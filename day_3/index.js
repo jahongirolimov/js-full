@@ -73,25 +73,32 @@
 
 // currying function
 // ishlatilishi quyidagicha asoslanadi
-const a = (a) => {
-    a += 10
-    return (b) => {
-        b++
-        return (c) => {
-            c -= 1
-            return (d) => {
+// const a = (a) => {
+//     a += 10
+//     return (b) => {
+//         b++
+//         return (c) => {
+//             c -= 1
+//             return (d) => {
 
-                return a + b + d + c;
+//                 return a + b + d + c;
 
-            };
-        };
-    };
-};
-console.log(a(1)(2)(3)(4));
-// qoida kelib chiqadi bunda funksiya ozining scopidagi vazifani bajaradi
-// oddiy funcksiyadan farqi ketma ketlik bajarilishini kutishi
-const f=(a,b,c,d)=>{
-return result=a+b+d+c
-}
-f(1,2,3,4)
-console.log(result);
+//             };
+//         };
+//     };
+// };
+// console.log(a(1)(2)(3)(4));
+// // qoida kelib chiqadi bunda funksiya ozining scopidagi vazifani bajaradi
+// // oddiy funcksiyadan farqi ketma ketlik bajarilishini kutishi
+// const f=(a,b,c,d)=>{
+// return result=a+b+d+c
+// }
+// f(1,2,3,4)
+// console.log(result);
+
+// pipe function
+// const task1 = (arg) => arg + 10
+// const task2 = (arg) => arg / 2
+// const task3 = (arg) => arg * arg
+// const result = task3(task2(task1(10)))
+// console.log(result);
