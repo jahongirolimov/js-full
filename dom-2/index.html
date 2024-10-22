@@ -1,12 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Document</title>
-</head>
-<body>
-    
-</body>
-<script src="./index.js"></script>
+    <style>
+      .parent {
+        border: 2px solid green;
+        padding: 15px;
+      }
+      .child {
+        padding: 20px;
+        border: solid yellow 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>top</h1>
+    <div class="parent">
+      <div class="child">
+        <h1>first</h1>
+        <h2>second</h2>
+        <p>thrid</p>
+      </div>
+    </div>
+    <h1>bottom</h1>
+  </body>
+  <script src="./index.js"></script>
 </html>
