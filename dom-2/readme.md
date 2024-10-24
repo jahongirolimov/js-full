@@ -38,3 +38,13 @@ bo'sh spacelarga qaramasdan birinchi elementni olib beradi
 bo'sh spacelarga qaramasdan oxirgi elementni olib beradi
 
 ```
+
+- cssText 
+```
+cssText style berish uchun 
+
+masalan : element.style.cssText="color:red;font-size:40px;
+width:400px
+"
+
+```
