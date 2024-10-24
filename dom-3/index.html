@@ -9,12 +9,20 @@
   <body>
     <h1>login from</h1>
     <form action="#" id="loginform">
-      <label  for="username">
+      <label for="username">
         <input id="username" type="text" placeholder="username" />
-    </label>
+      </label>
       <label for="password">
-        <input id="password" type="password" placeholder="password" />
-    </label>
+        <input id="password" type="password" placeholder="Password" />
+      </label>
+      <button
+      onclick="toggleForm()"
+        type="submit"
+        style="text-transform: uppercase; padding: 20px 20px 20px 20px"
+      >
+        Submit
+      </button>
+      <button id="reset" onclick="resetForm()">reset</button>
     </form>
   </body>
   <script src="./index.js"></script>

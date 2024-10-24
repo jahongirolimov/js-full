@@ -6,3 +6,7 @@ form{
     display: flex;
     flex-direction: column;
 }
+input{
+    width: 85%;
+    padding: 20px 20px 20px 20px;;
+}
