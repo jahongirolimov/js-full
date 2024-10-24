@@ -48,3 +48,34 @@ width:400px
 "
 
 ```
+- clientWidth / clientHeight
+```
+clientWidth elementning uzunligini / balandligini olchab beradi
+
+borderni hisoblamaydi
+padding qoshiladi
+
+
+ps: element.clientWidth / clientHeight
+
+```
+
+- offsetWidth / offsetHeight
+
+```
+offsetWidth / Height 
+
+border qoshiladi 
+padding qoshiladi
+
+```
+
+- offsetTop 
+
+```
+
+yuqoridan masofa
+
+```
+
+### https://javascript.info/size-and-scroll

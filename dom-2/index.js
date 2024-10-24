@@ -34,23 +34,33 @@ let h1=document.querySelector('h1')
 box.style.width="400px";
 box.style.height="500px";
 box.style.margin="120px auto"
-box.style.border="solid 2px blue"
+box.style.border="20px solid blue"
 h1.style.color="red"
 h1.style.textAlign="center"
 // box.style.display="grid"
 // box.style.placeItems="center"
 box.style.justifyContent="center"
 box.style.display="flex"
-
+box.style.alignItems = "center";
 box.style.cssText=`
 color:red;
 width:300px;
 height:400px;
 margin:150px auto;
-border:solid 4px;
+border:solid 100px;
 background:blue;
 display:grid;
+padding:20px;
 place-items:center
+border:none;
+align-items:center;
+
 `
-box.style.alignItems="center"
-console.log(box);
+
+// console.log(box.clientHeight);
+// console.log(box.clientWidth);
+// console.log(box.offsetHeight);
+// console.log(box.offsetWidth);
+// console.log(box.offsetTop);
+// console.log(box.offsetLeft);
+// console.log(box.offsetRight);
