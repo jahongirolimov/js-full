@@ -5,6 +5,7 @@ let nameuser = document.querySelector("#username");
 let parol = document.querySelector("#password");
 let btn = document.querySelector("button");
 let resetBtn=document.querySelector("reset")
+let h1=document.querySelectorAll('h1')[1]
 // let body = document.querySelector("body");
 // console.log(loginform.id);
 // console.log(username.type);
@@ -24,8 +25,7 @@ function toggleForm() {
   let username = nameuser.value;
   let password = parol.value;
 
-  console.log(username);
-  console.log(password);
+  
 
   if (username.length < 8 || password.length < 8) {
     //   alert("o' yban blya")
@@ -50,9 +50,14 @@ function toggleForm() {
     } else if (password.length > 8) {
       parol.style.cssText = `border:2px solid limegreen;`;
     }
+    console.log(username);
+    console.log(password);
 }
 
 function resetForm(){
     parol.value=""
     nameuser.value=""
 }
+h1.setAttribute("class" , "h1_edit")
+// h1.textContent=""
+h1.innerHTML = "<i>oga siz zorisiz</i> salom dunyo";
