@@ -59,18 +59,18 @@ hasAttribute(name) / boolean
 
 ## Dom 
 
-1. dynamically dom manupulation
+### Dynamically dom manupulation
 
-- createElement()
+- createElement('tagName')
 
 - createTextNode()
  
-- appendChild()
+- appendChild(element)
 
-- append()
+- append(element )
 
-- prepend()
-
+- prepend(element)
+- prependChild(element)
 - innerHtml()
 
 - textContent()
@@ -78,3 +78,38 @@ hasAttribute(name) / boolean
 - createDocumentFragment()
 
 - parentNode.removeChild(childNode)
+
+-  maping
+
+### DOM event
+
+
+- on // addEventListener
+
+#### on mouse
+
+- click
+- dblClick
+- mouseLeave
+- mouseOver
+- mouseMove
+
+
+#### on keyboard
+
+- keyDown
+- keyUp
+- keyPress
+
+#### Browser / window events
+-  DOMContentLoaded / loaded
+- scroll 
+- resize
+
+
+#### maping
+
+- forEach
+- map 
+- filter
+- reduce
