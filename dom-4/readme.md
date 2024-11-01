@@ -61,7 +61,7 @@ hasAttribute(name) / boolean
 
 ### Dynamically dom manupulation
 
-- createElement('tagName')
+- createElement('tagName') // htmlda yangi elemnt qurib beradi
 
 - createTextNode()
  
