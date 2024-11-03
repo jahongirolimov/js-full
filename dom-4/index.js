@@ -58,7 +58,7 @@ card.innerHTML = `
             <h5>${el.category}</h5>
             <strong>${el.price}</strong>
             </div>
-          <p>${el.description}</p>
+          <p>${el.description.substring(0,20)}</p>
             <span${el.description}</span>
             <div>
                 <span>${el.rating[0]}</span>
