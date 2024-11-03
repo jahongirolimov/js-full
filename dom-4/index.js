@@ -46,3 +46,27 @@ let box = document.querySelector(".box-wrapper");
 // }
 // console.log(product);
 console.log(db);
+
+db.forEach((el)=>{
+let card=document.createElement('div')
+card.classList.add('card')
+card.innerHTML = `
+
+
+ <img src="${el.image}" alt="">
+            <div class="card-body">
+            <h5>${el.category}</h5>
+            <strong>${el.price}</strong>
+            </div>
+          <p>${el.description}</p>
+            <span${el.description}</span>
+            <div>
+                <span>${el.rating[0]}</span>
+                <span>${el.rating[1]}</span>
+            </div>
+
+
+`;
+console.log(el);
+box.append(card)
+})
