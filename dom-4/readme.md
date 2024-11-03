@@ -65,12 +65,23 @@ hasAttribute(name) / boolean
 
 - createTextNode()
  
-- appendChild(element)
+- appendChild(element)  //  append(element )
 
-- append(element )
+```
+elementni oxiridan   qoshib beradi
+```
 
-- prepend(element)
-- prependChild(element)
+- prepend(element)  //  prependChild(element)
+
+```
+elementni boshidan   qoshib beradi
+
+```
+- after / before
+
+```  ater elemetndan keyin before elmentdan oldin
+```
+
 - innerHtml()
 
 - textContent()

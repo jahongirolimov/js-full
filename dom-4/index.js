@@ -1,16 +1,48 @@
-"use strict"
+"use strict";
+
+let box = document.querySelector(".box-wrapper");
+// let div=document.createElement("div")
+
+// div.setAttribute("id","box")
+
+// console.log(div);
+// box.innerHTML="<div class='btn btn-primary border'> SUBMIT </div>"
+// for(let i=0;i<100;i++){
+//   div.setAttribute("id", "box");
+//   div.textConten="salom"
+//   div.classList.add("w-40px;","h-40px;","bg-black;" )
+//   console.log(div, i);
+// }
+
+// let boxItem=document.createElement('div')
+// boxItem.classList.add("border-2","bg-warning","p-4", "m-1")
+// boxItem.textContent=`box item`
+// box.append(boxItem)
+
+// console.log(product);
+
+// for (let i = 0; i < product.length; i++) {
+//   let card = document.createElement("div");
+//   card.innerHTML = ` 
+         
+//         <div class="border border-3 p-1">
+//             <img src="https://picsum.photos/id/123/300/250" alt="product" />
+//           <div class="card-body">
+//             <h5>${product[i].name}</h5>
+//             <p><strong>price:</strong>${product[i].price}</p>
+//             <ul>
+//               <li>memory:${product[i].id}</li>
+//               <li>brand:${product[i].brand}</li>
+//               <li>color:${product[i].count}</li>
+//             </ul>
+//           </div>
+//         </div>
 
 
-let box=document.querySelector(".box")
-let div=document.createElement("div")
+// `;
+// box.append(card)
+// console.log(card);
 
-div.setAttribute("id","box")
-
-console.log(div);
-box.innerHTML="<div class='btn btn-primary border'> SUBMIT </div>"
-for(let i=0;i<100;i++){
-  div.setAttribute("id", "box");
-  div.textConten="salom"
-  div.classList.add("w-40px;","h-40px;","bg-black;" )
-  console.log(div, i);  
-}
+// }
+// console.log(product);
+console.log(db);
