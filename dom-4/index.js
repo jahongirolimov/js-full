@@ -58,15 +58,16 @@ card.innerHTML = `
             <h5>${el.category}</h5>
             <strong>${el.price}</strong>
             </div>
-          <p>${el.description.substring(0,20)}</p>
+          <p>${el.description.substring(0, 20)}</p>
             <span${el.description}</span>
-            <div>
-                <span>${el.rating[0]}</span>
-                <span>${el.rating[1]}</span>
+            <div class="salom">
+                <span>rating: ${el.rating.rate}</span>
+                <span>count: ${el.rating.count}</span>
+                
             </div>
-
+              <button class="btn btn-primary"> add to shop</button>
 
 `;
-console.log(el);
+console.log(el.rating[0]);
 box.append(card)
 })

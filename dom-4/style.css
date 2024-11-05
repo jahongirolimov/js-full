@@ -1,22 +1,34 @@
-*{
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
-.box-wrapper{
-   display: flex;
-   flex-wrap: wrap;
-gap: 10px 20px;
-
+.box-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 25px 20px;
+  
 }
-.card{
+.card {
+  width: 250px;
+  padding: 2px;
 
-    width: 250px;
-    height: 300px;
-    padding: 2px;
-   img{
+  img {
     width: 100%;
     height: 100px;
-object-fit: contain;
+    object-fit: contain;
+  }
+
 }
+
+.salom{
+    padding: 10px;
+    display: flex;
+    justify-content: space-around;
+    color:wheat;
+    background: rebeccapurple;
+}
+button{
+    display: block;
+  width: 100%;
 }
