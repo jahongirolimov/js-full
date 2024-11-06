@@ -1,6 +1,8 @@
 "use strict";
 
 let box = document.querySelector(".box-wrapper");
+let body=document.querySelector("body")
+let darkBtn=document.querySelector(".darkBtn")
 // let div=document.createElement("div")
 
 // div.setAttribute("id","box")
@@ -45,7 +47,7 @@ let box = document.querySelector(".box-wrapper");
 
 // }
 // console.log(product);
-console.log(db);
+console.log(darkBtn);
 
 db.forEach((el)=>{
 let card=document.createElement('div')
