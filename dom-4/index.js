@@ -2,7 +2,7 @@
 
 let box = document.querySelector(".box-wrapper");
 let body=document.querySelector("body")
-let darkBtn=document.querySelector(".darkBtn")
+let darkBtn=document.querySelector(".dark-btn")
 // let div=document.createElement("div")
 
 // div.setAttribute("id","box")
@@ -73,3 +73,16 @@ card.innerHTML = `
 console.log(el.rating[0]);
 box.append(card)
 })
+darkBtn.addEventListener('click',()=>{
+body.classList.toggle("bg-black");
+card.cssText=`
+color:white;
+
+`
+})
+
+
+//  body.classList.add("bg-black")
+  
+
+// console.log(darkBtn);
