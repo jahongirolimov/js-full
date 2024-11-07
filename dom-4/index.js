@@ -75,11 +75,9 @@ box.append(card)
 })
 darkBtn.addEventListener('click',()=>{
 body.classList.toggle("bg-black");
-card.cssText=`
-color:white;
-
-`
 })
+
+
 
 
 //  body.classList.add("bg-black")
