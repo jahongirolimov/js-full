@@ -7,7 +7,7 @@ let i = 0;
 // primaryBtn.onclick=function(){
 //     console.log("f");
 // }
-card.style;
+
 // primaryBtn.addEventListener('click',()=>{
 
 //     card.innerHTML=`
@@ -35,12 +35,18 @@ card.style;
 // });
 
 // textInput.addEventListener("keyup", (ev) => {
-//   console.log(ev.target.value);
-//   if (ev.target.value === "hide") {
-//     card.style = `display:none;`;
-//   } else if (ev.target.value === "show") {
-//     card.style = `display:block;`;
+  // console.log(ev.target.value);
+  // if (ev.target.value === "hide") {
+  //   card.style = `display:none;`;
+  // } else if (ev.target.value === "show") {
+  //   card.style = `display:block;`;
+  // }
+
+//   console.log(ev.keyCode);
+//   if(ev.keyCode===13){
+//     textInput.value=""
 //   }
+
 // });
 
 
@@ -70,20 +76,26 @@ card.style;
 
 //   // console.log("gg");
 // });
-primaryBtn.addEventListener("mouseleave", () => {
-  card.innerHTML = `
+// primaryBtn.addEventListener("mouseleave", () => {
+//   card.innerHTML = `
     
-    click${i++}
-    `;
-  card.style.display = "block";
+//     click${i++}
+//     `;
+//   card.style.display = "block";
 
-  // console.log("gg");
-});
-primaryBtn.addEventListener("mousemove", () => {
-  card.innerHTML = `
+//   // console.log("gg");
+// });
+// primaryBtn.addEventListener("mousemove", () => {
+//   card.innerHTML = `
     
-    click${i++}
-    `;
+//     click${i++}
+//     `;
 
-  // console.log("gg");
-});
+//   // console.log("gg");
+// });
+
+window.addEventListener("DOMContentLoaded",(e)=>{console.log("loaded1");})
+window.addEventListener("load",(e)=>{console.log("loaded2");})
+window.addEventListener("resize",(e)=>{console.log(e.currentTarget.innerWidth);})
+window.addEventListener("scroll",(a)=>{console.log(a);
+})
