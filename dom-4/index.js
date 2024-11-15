@@ -3,6 +3,7 @@
 let box = document.querySelector(".box-wrapper");
 let body=document.querySelector("body")
 let darkBtn=document.querySelector(".dark-btn")
+let mouse=document.querySelector(".mouse")
 // let div=document.createElement("div")
 
 // div.setAttribute("id","box")
@@ -73,10 +74,16 @@ card.innerHTML = `
 console.log(el.rating[0]);
 box.append(card)
 })
-darkBtn.addEventListener('click',()=>{
-body.classList.toggle("bg-black");
-})
+darkBtn.addEventListener("click", () => {
+  body.classList.toggle("bg-black");
+ 
+});
 
+// mouse.classList="bg-black"
+// mouse.addEventListener("mousemove",(e)=>{
+// let x=e.clientX
+// y=e.clienty
+// })
 
 
 
