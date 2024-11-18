@@ -1,8 +1,8 @@
-"use strict";
-let textInput = document.querySelector("#textInput");
-let primaryBtn = document.querySelector(".btn-primary");
-let card = document.querySelector(".card");
-let i = 0;
+// "use strict";
+// let textInput = document.querySelector("#textInput");
+// let primaryBtn = document.querySelector(".btn-primary");
+// let card = document.querySelector(".card");
+// let i = 0;
 // console.log(primaryBtn);
 // primaryBtn.onclick=function(){
 //     console.log("f");
@@ -94,8 +94,8 @@ let i = 0;
 //   // console.log("gg");
 // });
 
-window.addEventListener("DOMContentLoaded",(e)=>{console.log("loaded1");})
-window.addEventListener("load",(e)=>{console.log("loaded2");})
-window.addEventListener("resize",(e)=>{console.log(e.currentTarget.innerWidth);})
-window.addEventListener("scroll",(a)=>{console.log(a);
-})
+// window.addEventListener("DOMContentLoaded",(e)=>{console.log("loaded1");})
+// window.addEventListener("load",(e)=>{console.log("loaded2");})
+// window.addEventListener("resize",(e)=>{console.log(e.currentTarget.innerWidth);})
+// window.addEventListener("scroll",(a)=>{console.log(a);
+// })
