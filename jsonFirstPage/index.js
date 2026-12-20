@@ -1,48 +1,45 @@
-"use strict"
+"use strict";
 
+/// JSON
+// let person = [
+//   { nomi: "ali", yosh: 20 },
+//   { nomi: "komil", yosh: 21 },
+// ];
 
+// let stringData = JSON.stringify(person);
+// let parseData = JSON.parse(stringData);
 
-// let person=[
-
-//     {
-//         nomi:"ali",
-//         age:20,
-//     },
-//     {
-//         nomi:"komil",
-//         age:21,
-//     }
-// ]
-
-// let stringData=JSON.stringify(person)
-
-// let parseData=JSON.parse(stringData)
-
-// console.log(stringData);
-// console.log(parseData);
-
+// console.log(stringData); // string
+// console.log(parseData); // array
 
 /// Local Storage
-// let name="Kamol";
-// let age=30;
-// localStorage.setItem("name",name)
-// localStorage.setItem("age",JSON.stringify(age))
-// let person=[{
-//     nomi:"qiyshiq",
-//     rangi:"qizil",
-// }]
-// localStorage.setItem("qodir",JSON.stringify(person))
-// // localStorage.clear()
-// let nomi=document.getElementById('nomi')
-// let yoshi=document.getElementById('yoshi');
-// let inputYosh=document.getElementById('inputyosh')
-// let inputNom=document.getElementById('inputnom')
-// let getNomi=localStorage.getItem("name", name)
-// let getYoshi=localStorage.getItem("age",age)
-// let inputyosh=inputYosh.value
-// let inputnom=inputNom.value
+// let person = [{ nomi: "qiyshiq", rangi: "qizil" }];
+// localStorage.setItem("qodir", JSON.stringify(person)); // array faqat string bo'lib saqlanadi
+// console.log(JSON.parse(localStorage.getItem("qodir")));
+// localStorage.removeItem("qodir");
 
-// nomi.innerText=getNomi
-// yoshi.innerText=getYoshi    
+// Misol: yozilgan ism va yosh sahifa yangilansa ham saqlanib qoladi
+let nomi = document.getElementById("nomi");
+let yoshi = document.getElementById("yoshi");
+let inputNom = document.getElementById("inputnom");
+let inputYosh = document.getElementById("inputyosh");
 
+// getItem faqat kalitni oladi. Saqlanmagan bo'lsa null keladi, ?? uni bo'sh stringga almashtiradi
+inputNom.value = localStorage.getItem("nomi") ?? "";
+inputYosh.value = localStorage.getItem("yosh") ?? "";
 
+function korsat() {
+  nomi.textContent = inputNom.value;
+  yoshi.textContent = inputYosh.value;
+}
+korsat();
+
+inputNom.addEventListener("input", () => {
+  localStorage.setItem("nomi", inputNom.value);
+  korsat();
+});
+
+inputYosh.addEventListener("input", () => {
+  localStorage.setItem("yosh", inputYosh.value);
+  korsat();
+});

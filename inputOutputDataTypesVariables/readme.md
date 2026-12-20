@@ -8,101 +8,89 @@
 
 <hr>
 
-input / output
+### input / output
 
-```
+```js
+// "use strict" faylning eng birinchi qatorida va qo'shtirnoq ichida yoziladi.
+// U yashirin xatolarni (masalan, e'lon qilinmagan o'zgaruvchini) ko'rsatib beradi
+"use strict";
 
-// fix bugs
-use strict
-
-
-//input
-
-prompt("enter massage");
+// input
+const ism = prompt("Ismingizni kiriting"); // string qaytaradi, "Cancel" bosilsa null
+const rozimi = confirm("Davom etamizmi?"); // true yoki false qaytaradi
 
 // output
-
-alert("massage");
-
-confirm("massage");
-
-console.log("massage")
-
-console.warn("massage")
-
-console.info("massage")
-
-// operators
- + , - , / , * , % , ++ , --
-
- //veriables
-
- - var 
- - let
- - const
-
+alert("message"); // faqat xabar ko'rsatadi, undefined qaytaradi
+console.log("message");
+console.warn("message");
+console.info("message");
+console.error("message");
 ```
-### Data types in javaScript
-<hr>
-1. Primative
-<hr>
 
-1. string
+> `prompt` doim **string** qaytaradi. Son kerak bo'lsa: `Number(prompt("Yoshingiz?"))`.
+> `prompt`, `alert`, `confirm` faqat brauzerda bor, Node.js da yo'q.
 
-``
-``
+### Operators
 
-2. number
+| Turi | Operatorlar |
+|---|---|
+| Arifmetik | `+` `-` `*` `/` `%` (qoldiq) `**` (daraja) |
+| Bittaga oshirish / kamaytirish | `++` `--` |
+| Qiymat berish | `=` `+=` `-=` `*=` `/=` |
+| Solishtirish | `===` `!==` `>` `<` `>=` `<=` |
+| Mantiqiy | `&&` `\|\|` `!` `??` |
 
-``
-``
+```js
+console.log(5 == "5"); // true  - turini o'zgartirib solishtiradi
+console.log(5 === "5"); // false - turini ham solishtiradi, shuni ishlating
+```
 
-3. boolean
-
-``
-``
-
-4. null
-
-``
-``
-
-5. underfined
-
-``
-``
-
-6. symbol
-
-``
-``
-
-7. bigInt
-
-``
-``
-<hr>
-2. Non primative
-<hr>
-
-8. object
-
-- object
-- array 
-- functions
-- etc ...
-<hr>
-
-### Veriables in javascript
-
-// veriables
-
- - var 
- - let
- - const
+### Data types in JavaScript
 
 <hr>
 
+**1. Primitive (7 ta)**: qiymatning o'zi nusxalanadi
 
+```js
+const matn = "salom"; // 1. string
+const son = 42; // 2. number (butun ham, kasr ham: 3.14)
+const rostmi = true; // 3. boolean
+const bosh = null; // 4. null - "ataylab bo'sh"
+let berilmagan; // 5. undefined - qiymat hali berilmagan
+const belgi = Symbol("id"); // 6. symbol - takrorlanmas qiymat
+const katta = 9007199254740993n; // 7. bigint - juda katta butun sonlar, oxirida n
 
+console.log(typeof matn); // "string"
+console.log(typeof berilmagan); // "undefined"
+console.log(typeof katta); // "bigint"
+console.log(typeof bosh); // "object" - JavaScriptning eski xatosi, null aslida primitive
+```
 
+**2. Non-primitive (reference)**: xotiradagi manzili (havolasi) nusxalanadi
+
+Bu bitta tur: **object**. Array va function ham object hisoblanadi.
+
+```js
+console.log(typeof { name: "Ali" }); // "object"
+console.log(typeof [1, 2, 3]); // "object"
+console.log(Array.isArray([1, 2, 3])); // true - arrayni shunday tekshiriladi
+console.log(typeof function () {}); // "function" - lekin bu ham object
+```
+
+### Variables in JavaScript
+
+| | Scope | Qayta qiymat berish | Qayta e'lon qilish |
+|---|---|---|---|
+| `var` | function | mumkin | mumkin |
+| `let` | block `{ }` | mumkin | mumkin emas |
+| `const` | block `{ }` | mumkin emas | mumkin emas |
+
+```js
+const user = { name: "Ali" };
+user.name = "Vali"; // mumkin: object ichini o'zgartirsa bo'ladi
+// user = {};       // TypeError: o'zgaruvchining o'ziga yangi qiymat berib bo'lmaydi
+```
+
+> Qoida: avval `const` yozing, qiymati o'zgarishi kerak bo'lsa `let`. `var` ni yangi kodda ishlatmang.
+
+<hr>

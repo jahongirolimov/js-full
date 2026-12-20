@@ -14,7 +14,7 @@
 // console.log(text);
 // let obj={}
 // let obj2={}
-// console.log(obj==obj2)
+// console.log(obj==obj2) // false - objectlar qiymati emas, manzili bilan solishtiriladi
 // let arr=[1,2,3]
 // let arr2=[1,2,3]
-// console.log(arr==arr2);
+// console.log(arr==arr2); // false

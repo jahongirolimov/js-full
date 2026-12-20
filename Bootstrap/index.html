@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bootstrap misollari</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous" />
+  </head>
+  <body class="bg-body-tertiary">
+    <!-- 1. Navbar: telefonda menyu tugma ichiga yig'iladi (JS kerak) -->
+    <nav class="navbar navbar-expand-md bg-dark" data-bs-theme="dark">
+      <div class="container">
+        <span class="navbar-brand">Do'kon</span>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Menyu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menu">
+          <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="#cards">Mahsulotlar</a>
+            <a class="nav-link" href="#form">Aloqa</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-4">
+      <!-- 2. Grid: telefonda 1, planshetda 2, kompyuterda 3 ustun -->
+      <h2 class="mb-3">Mahsulotlar</h2>
+      <div id="cards" class="row g-3"></div>
+
+      <!-- 3. Modal: JavaScript yozmasdan, data-bs atributlari bilan ochiladi -->
+      <button class="btn btn-outline-dark mt-4" data-bs-toggle="modal" data-bs-target="#oyna">Yetkazib berish haqida</button>
+      <div class="modal fade" id="oyna" tabindex="-1" aria-labelledby="oynaTitle" aria-hidden="true">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3 class="modal-title fs-5" id="oynaTitle">Yetkazib berish</h3>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Yopish"></button>
+            </div>
+            <div class="modal-body">Bu Bootstrapning tayyor modal oynasi.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Forma -->
+      <h2 class="mt-5 mb-3">Aloqa</h2>
+      <form id="form" class="card card-body" style="max-width: 28rem">
+        <label for="ism" class="form-label">Ismingiz</label>
+        <input id="ism" class="form-control mb-3" required />
+        <button class="btn btn-primary">Yuborish</button>
+        <p id="javob" class="mt-3 mb-0" role="status"></p>
+      </form>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script>
+      const mahsulotlar = [
+        { nomi: "Klaviatura", narxi: 45, bor: true },
+        { nomi: "Sichqoncha", narxi: 20, bor: true },
+        { nomi: "Monitor", narxi: 180, bor: false },
+      ];
+
+      document.querySelector("#cards").innerHTML = mahsulotlar
+        .map(
+          (m) => `
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="card">
+              <div class="card-body">
+                <h3 class="card-title fs-5">${m.nomi}</h3>
+                <p class="card-text">$${m.narxi}</p>
+                <span class="badge ${m.bor ? "text-bg-success" : "text-bg-danger"}">${m.bor ? "Sotuvda bor" : "Tugagan"}</span>
+              </div>
+            </div>
+          </div>`
+        )
+        .join("");
+
+      document.querySelector("#form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        document.querySelector("#javob").textContent = `Rahmat, ${document.querySelector("#ism").value}!`;
+      });
+    </script>
+  </body>
+</html>

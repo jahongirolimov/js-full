@@ -74,25 +74,25 @@
 //     {
 //       name: "NAJOT TALIM CHILONZOR FILIALI",
 //       size: "large",
-//       isMane: true,
+//       isMain: true,
 //       roomCount: 50,
 //     },
 //     {
 //       name: "NAJOT TALIM XADRA FILIALI",
 //       size: "medium",
-//       isMane: false,
+//       isMain: false,
 //       roomCount: 20,
 //     },
 //     {
 //       name: "NAJOT TALIM CHIMBOY FILIALI",
 //       size: "medium",
-//       isMane: false,
+//       isMain: false,
 //       roomCount: 20,
 //     },
 //     {
 //       name: "NAJOT TALIM FARGONA FILIALI",
 //       size: "large",
-//       isMane: false,
+//       isMain: false,
 //       roomCount: 20,
 //     },
 //   ],
@@ -101,7 +101,7 @@
 //   foundedYear: 2017,
 // };
 // const chilonzorBranch = {
-//   name: "najot talim chilonzor brach",
+//   name: "najot talim chilonzor branch",
 //   location: "chilonzor 9",
 //   roomCount: 50,
 // };
@@ -131,20 +131,20 @@
 // const data=obj.getData()
 // console.log(data);
 
-// // const frontend={
-//     technalogies:["html", "css"," scss","js" ],
-//     api:"aplication programming interface",
+// const frontend={
+//     technologies:["html", "css","scss","js" ],
+//     api:"application programming interface",
 //     figma:"ui/ux tools",
 //     codeEditor:"vscode,sublime,webstorm",
 //     extensions:"prettier",
 //     github:""
-// // }
-
-// for(let key in ['html','css',"sql","c"]){
-// console.log(key)
 // }
 
-// arr = ["1", "2", "3", "4"];
+// for(let key in ['html','css',"sql","c"]){
+// console.log(key) // for/in arrayda indexni beradi: 0, 1, 2, 3
+// }
+
+// let arr = ["1", "2", "3", "4"];
 
 // for (let i = 0; i < arr.length; i++) {
 //   console.log(arr[i]);

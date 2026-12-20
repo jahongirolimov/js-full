@@ -4,7 +4,7 @@
 
 // }
 // getNumber(1, 2, 3, 4, 5, 6, 7, 8, 9);
-// // reset
+// // rest - qolgan argumentlarni arrayga yig'adi
 
 // //pure function
 
@@ -15,7 +15,7 @@
 
 // //impure function
 
-// // global scopeda ozgarish bolsa
+// // funksiya tashqaridagi qiymatni o'zgartirsa
 // let arr=[]
 // function impure(a){
 // arr.push(a)
@@ -39,8 +39,8 @@
 //  }
 //  funC(-1,funB,funA)
 
-//closure / lexical enviroment
-// ishlab turgan funksiya o'zidan bitta katta yoki undan katta ozgaruvchilarini chaqorib olib ishlatilishi
+//closure / lexical environment
+// ichki funksiya tashqi scopedagi o'zgaruvchilarni eslab qoladi va ishlata oladi
 // let a=20
 // function closure(){
 //     // let a=12
@@ -53,9 +53,9 @@
 // }
 // closure()
 
-// HOF higher order funtion
+// HOF higher order function
 
-// funksiya funksiyani qaytarsa hof boladi
+// funksiyani argument qilib olsa yoki funksiya qaytarsa, hof bo'ladi
 
 // function funF(data){
 //     if(data.length>0){
@@ -95,12 +95,11 @@
 // };
 // console.log(a(1)(2)(3)(4));
 // // qoida kelib chiqadi bunda funksiya ozining scopidagi vazifani bajaradi
-// // oddiy funcksiyadan farqi ketma ketlik bajarilishini kutishi
+// // oddiy funksiyadan farqi: argumentlarni bittadan, alohida chaqiruvlarda oladi
 // const f=(a,b,c,d)=>{
-// return result=a+b+d+c
+// return a+b+d+c
 // }
-// f(1,2,3,4)
-// console.log(result);
+// console.log(f(1,2,3,4));
 
 // pipe function
 
@@ -110,7 +109,7 @@
 // const result = task3(task2(task1(10)))
 // console.log(result);
 
-//fuctory function
+//factory function
 
 // const laptop = (name, brand, color, memory, price) => {
 //     return {
@@ -125,11 +124,11 @@
 //     }
 // }
 
-// let macBookProM2=laptop("macBookProM2","Aplle","Grey","512gb",2700)
+// let macBookProM2=laptop("macBookProM2","Apple","Grey","512gb",2700)
 // console.log(macBookProM2);
 // macBookProM2.getFullInfo()
 
-// function generator
+// generator function
 
 // function* signUpTelegram() {
 //     yield "telefon raqamingizni kiriting"
@@ -141,5 +140,5 @@
 // const telegram=signUpTelegram()
 // console.log(telegram.next().value);
 // console.log(telegram.next().value);
-// console.log(telegram.next());
-// console.log(telegram.next());
+// console.log(telegram.next()); // { value: "tabriklaymiz", done: false }
+// console.log(telegram.next()); // { value: undefined, done: true }

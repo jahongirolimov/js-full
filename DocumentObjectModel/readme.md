@@ -1,81 +1,52 @@
-- parentElement
-```
-elementning ota elementini chiqarib beradi
-```
-- nextElementSibling
-```
-elementning ozidan keyingi elementni tanlashda yordam beradi
-```
-- previousElementSibling
+## DOM: elementlar orasida yurish va o'lchamlar
 
-```
-elementning ozidan oldingi elementni qayataradi
-```
-- children 
-```
-html collection qayataradi elementning ichidagi birnchi elementni belgilab oladi
+### Elementlar orasida yurish
 
-```
+| Property | Nima qaytaradi |
+|---|---|
+| `parentElement` | ota element |
+| `nextElementSibling` | o'zidan keyingi qo'shni element |
+| `previousElementSibling` | o'zidan oldingi qo'shni element |
+| `children` | ichidagi **hamma** bola elementlar (HTMLCollection) |
+| `childNodes` | hamma bola tugunlar: elementlar, matn (probel va yangi qator ham), kommentlar (NodeList) |
+| `firstChild` / `lastChild` | birinchi / oxirgi **tugun**, probel bo'lsa `#text` chiqadi |
+| `firstElementChild` / `lastElementChild` | probellarga qaramasdan birinchi / oxirgi **element** |
 
-- childNodes
+Mos element topilmasa, `null` qaytadi.
 
-```
-childNodes element ichidagi spacelarni "text" va ichidagi elementni arrayda qaytaradi
+```html
+<ul>
+  <li>bir</li>
+  <li>ikki</li>
+</ul>
 ```
 
-- first/lastChild
-```
-agar space bolmasa birinchi/oxirgi elementni olib beradi
-```
-
-- firstElementChild
-```
-bo'sh spacelarga qaramasdan birinchi elementni olib beradi
-```
-- lastElementChild
-
-```
-bo'sh spacelarga qaramasdan oxirgi elementni olib beradi
-
+```js
+const ul = document.querySelector("ul");
+console.log(ul.children.length); // 2
+console.log(ul.childNodes.length); // 5 - 2 ta li + 3 ta probelli matn
+console.log(ul.firstElementChild.textContent); // "bir"
 ```
 
-- cssText 
-```
-cssText style berish uchun 
+### style va cssText
 
-masalan : element.style.cssText="color:red;font-size:40px;
-width:400px
-"
-
-```
-- clientWidth / clientHeight
-```
-clientWidth elementning uzunligini / balandligini olchab beradi
-
-borderni hisoblamaydi
-padding qoshiladi
-
-
-ps: element.clientWidth / clientHeight
-
+```js
+const element = document.querySelector("ul");
+element.style.color = "red"; // bitta xususiyat, nomi camelCase: backgroundColor
+element.style.cssText = "color: red; font-size: 40px; width: 400px;";
 ```
 
-- offsetWidth / offsetHeight
+> `cssText` elementning `style` atributini **butunlay almashtiradi**: oldin `element.style...` bilan berilgan hamma stillar o'chadi.
+> Har bir qator oxirida `;` bo'lishi shart. Bittasi tushib qolsa, o'sha qator ham, keyingisi ham ishlamaydi.
 
-```
-offsetWidth / Height 
+### O'lchamlar
 
-border qoshiladi 
-padding qoshiladi
+| Property | Nima o'lchaydi | padding | border |
+|---|---|---|---|
+| `clientWidth` / `clientHeight` | eni / balandligi | qo'shiladi | qo'shilmaydi |
+| `offsetWidth` / `offsetHeight` | eni / balandligi | qo'shiladi | qo'shiladi |
 
-```
+- `offsetTop` / `offsetLeft`: `offsetParent` ning (eng yaqin `position` berilgan ota element, bo'lmasa `body`) yuqorisidan / chapidan masofa
+- `offsetRight` va `offsetBottom` degan property **yo'q**. Kerak bo'lsa: `element.getBoundingClientRect().right`
 
-- offsetTop 
-
-```
-
-yuqoridan masofa
-
-```
-
-### https://javascript.info/size-and-scroll
+Batafsil: https://javascript.info/size-and-scroll

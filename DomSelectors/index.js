@@ -1,10 +1,10 @@
 "use strict"
-// let massage=prompt("send massage")
+// let message=prompt("send message")
 // let h1=document.getElementById('text')
 // let ul=document.getElementsByName("list")
 // let li=document.getElementsByTagName("li")
 // let p=document.getElementsByClassName('class')
-// h1.innerHTML=massage
+// h1.innerHTML=message
 // console.log(h1,ul,li);
 
 

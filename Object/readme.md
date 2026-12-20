@@ -1,167 +1,188 @@
 ## Object
-```
-- object literal syntax
 
-const person={
+**1. Object literal**: asosiy usul
 
-    name: "Jahongir",
-
-    age: "21",
-
-    hobbie:["playing" , "reading" , "swimming"]
-
-}
-///////////////////////////////
-
-console.log(person["hobbie"][1])
-
-///////////////////////////////
-
-console.log(person.hobbie[1])
-
-––––––––––––––––––––––––––––––––––––
-
-- class instance
-
-const person = new Object({
-
-name: "Jahongir",
-
-age: "21",
-
-hobbie:["playing" , "reading" , "swimming"],
-
-});
-
-```
-
-```
-
-const=laptop={
-    name:"macbook",
-    brand:"apple",
-    price:"2000$",
-    color:"silver",
-    cpu:"16",
-    screenSize:[1980x1080,2400x1280],
-    language:["uzbek","english","russian"],
-    batterycycle:110,
-    year:2021,
-    getFullname: function(){
-        console.log("apple, macbook")
-    },
-
+```js
+const person = {
+  name: "Jahongir",
+  age: 21,
+  hobbies: ["playing", "reading", "swimming"],
 };
-laptop.getFullname();
 
-––––––––––––––––––––––––––––––––––––––––
+console.log(person["hobbies"][1]); // "reading" - bracket notation
+console.log(person.hobbies[1]); // "reading" - dot notation
+```
 
-––––––––    ––––––––    ––––––––––
+**2. Object constructor**: natijasi bir xil, amalda kam ishlatiladi
 
-- object da function
+```js
+const person = new Object({
+  name: "Jahongir",
+  age: 21,
+  hobbies: ["playing", "reading", "swimming"],
+});
+console.log(person.name);
+```
 
-––––––––    ––––––––    ––––––––––
+**3. Class instance**: class asosida yaratilgan object
 
+```js
+class Person {
+  constructor(name, age) {
+    this.name = name;
+    this.age = age;
+  }
+}
+const jahongir = new Person("Jahongir", 21);
+console.log(jahongir.name);
+```
 
+### Object ichida function (method)
+
+```js
+const laptop = {
+  name: "macbook",
+  brand: "apple",
+  price: "2000$",
+  color: "silver",
+  cpu: "16",
+  screenSize: ["1980x1080", "2400x1280"],
+  language: ["uzbek", "english", "russian"],
+  batteryCycle: 110,
+  year: 2021,
+  getFullName: function () {
+    console.log(`${this.brand}, ${this.name}`); // this - laptopning o'zi
+  },
+};
+laptop.getFullName(); // apple, macbook
+```
+
+```js
 const calc = {
   addNumber: function (a, b) {
     return a + b;
   },
-  cutnumber: function (a, b) {
+  cutNumber: function (a, b) {
     return a - b;
   },
   kop: function (a, b) {
     return a * b;
   },
-  bol: function (a, b) {
+  // qisqa yozilishi
+  bol(a, b) {
     return a / b;
   },
 };
-let result = calc.addNumber(2, 4);
-let result2 = calc.cutnumber(16, 4);
-let result3 = calc.kop(7, 5);
-let result4 = calc.bol(8, 4);
-console.log(
-   `birinchi: ${result}`,
-   `ikkinchi: ${result2}`,
-   `uchinchi: ${result3}`,
-   `tortinchi: ${result4}`
-);
-
-
+console.log(calc.addNumber(2, 4)); // 6
+console.log(calc.cutNumber(16, 4)); // 12
+console.log(calc.kop(7, 5)); // 35
+console.log(calc.bol(8, 4)); // 2
 ```
-  
+
 ## this
+
+`this` oddiy funksiyada **qanday chaqirilganiga** qarab aniqlanadi.
+
+| Qayerda | `this` nimaga teng |
+|---|---|
+| object methodi: `user.salom()` | nuqtadan oldingi object (`user`) |
+| oddiy chaqiruv: `salom()`, `"use strict"` bilan | `undefined` |
+| oddiy chaqiruv: `salom()`, `"use strict"` siz | `window` |
+| arrow function | o'ziniki yo'q, **yozilgan joyidagi** tashqi `this` ni oladi |
+| `new Person()` | yangi yaratilgan object |
+| `addEventListener` ichidagi oddiy funksiya | hodisa ulangan element |
+| global scope, oddiy script | `window` |
+| global scope, `type="module"` | `undefined` |
+
+Function declaration va function expression bu borada bir xil ishlaydi.
+
+```js
+const user = {
+  ism: "Ali",
+  oddiy() {
+    return this.ism;
+  },
+  ichkiArrow() {
+    const f = () => this.ism; // tashqi methodning this ini oladi
+    return f();
+  },
+};
+console.log(user.oddiy()); // "Ali"
+console.log(user.ichkiArrow()); // "Ali"
 ```
-1. function declorationda - this - "use strict" ishlatilganda undefinded qiymat qaytaradi
-2. function expression - this -  "use strict" bolganda undefinded qiymat qaytaradi 
-3.  arrow function  da esa - this - global windowni qaytaradi 
 
-- global scopda this windowni qaytaradi
+## Object methodlari
 
-```
+| Method | Nima qaytaradi |
+|---|---|
+| `Object.keys(obj)` | kalitlar arrayi |
+| `Object.values(obj)` | qiymatlar arrayi |
+| `Object.entries(obj)` | `[kalit, qiymat]` juftliklari arrayi |
+| `Object.fromEntries(arr)` | teskarisi: `[kalit, qiymat]` juftliklaridan object |
 
-```
-Object.keys({}) metodi objectni array shaklida qaytaradi
-
-Object.values({}) metodi objectni value larini array shaklida qaytaradi
-
-Object.enteries({}) metodi elementlarni array shaklida qaytaradi va ['key','value']
-
-Object.fromEntries({}) metodi enteries
-
-bu method code quyidagicha ishlaydi
-–––––––––––––––––––––––––––
-const frontend={
-    technalogies:["html", "css"," scss","js" ],
-    api:"aplication programming interface",
-    figma:"ui/ux tools",
-    codeEditor:"vscode,sublime,webstorm",
-    extensions:"prettier",
-    github:""
+```js
+const frontend = {
+  technologies: ["html", "css", "scss", "js"],
+  api: "application programming interface",
+  figma: "ui/ux tools",
 };
 
-console.log(Object.keys(frontend));
+console.log(Object.keys(frontend)); // ["technologies", "api", "figma"]
 
-////////////////////////
-
-let keys=[];
-
-for(let key in frontend){
+// Object.keys taxminan shunday ishlaydi
+let keys = [];
+for (let key in frontend) {
   keys.push(key);
 }
-console.log(keys)
+console.log(keys);
 
-////////////////////////
+const juftliklar = Object.entries({ a: 1, b: 2 });
+console.log(juftliklar); // [["a", 1], ["b", 2]]
+console.log(Object.fromEntries(juftliklar)); // { a: 1, b: 2 }
 ```
 
+## Reference, shallow copy, deep copy
+
+**1. Reference**: bu nusxa emas, bitta arrayga ikkita nom
+
+```js
+let arr = [1, 2, 3, 4];
+let b = arr;
+arr.push(5);
+
+console.log(arr); // [1, 2, 3, 4, 5]
+console.log(b); // [1, 2, 3, 4, 5] - b ham o'zgardi
 ```
-deep copy /// shallow copy
- 
- // shallow copy
 
- let arr=[1,2,3,4];
- let b=arr;
- arr.push(5);
+**2. Shallow copy**: faqat birinchi qavat nusxalanadi
 
- console.log(arr);
- console,log(b);
-
-  // deep copy
-
-let arr=[1,2,3,4]
-let b=[]
-
-for(i=0;i<arr.length;i++){
-  b.push(arr[i])
+```js
+let arr = [1, 2, [3, 4]];
+let b = [];
+for (let i = 0; i < arr.length; i++) {
+  b.push(arr[i]);
 }
+// qisqasi: let b = [...arr]  yoki  arr.slice()
 
+b[0] = 100;
+b[2].push(5);
+console.log(arr[0]); // 1 - ta'sir qilmadi
+console.log(arr[2]); // [3, 4, 5] - ichki array umumiy, o'zgarib ketdi
 ```
+
+**3. Deep copy**: hamma qavat nusxalanadi
+
+```js
+let arr = [1, 2, [3, 4]];
+let b = structuredClone(arr);
+b[2].push(5);
+console.log(arr[2]); // [3, 4] - asl array o'zgarmadi
+```
+
+> `JSON.parse(JSON.stringify(obj))` ham deep copy qiladi, lekin function va `undefined` ni yo'qotadi, `Date` ni stringga aylantiradi. `structuredClone` esa ichida function bo'lsa xato beradi.
 
 <hr>
 
+Xotirada joylashuvi (soddalashtirilgan): primitive qiymatlar stackda, objectlar heapda, o'zgaruvchida esa objectning manzili turadi.
 
-![alt text](image.png)
-
-
-
+![call stack va heap](image.png)

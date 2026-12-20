@@ -12,8 +12,8 @@ let mouse=document.querySelector(".mouse")
 // box.innerHTML="<div class='btn btn-primary border'> SUBMIT </div>"
 // for(let i=0;i<100;i++){
 //   div.setAttribute("id", "box");
-//   div.textConten="salom"
-//   div.classList.add("w-40px;","h-40px;","bg-black;" )
+//   div.textContent="salom"
+//   div.classList.add("w-25","p-4","bg-black" )
 //   console.log(div, i);
 // }
 
@@ -34,9 +34,9 @@ let mouse=document.querySelector(".mouse")
 //             <h5>${product[i].name}</h5>
 //             <p><strong>price:</strong>${product[i].price}</p>
 //             <ul>
-//               <li>memory:${product[i].id}</li>
+//               <li>id:${product[i].id}</li>
 //               <li>brand:${product[i].brand}</li>
-//               <li>color:${product[i].count}</li>
+//               <li>count:${product[i].count}</li>
 //             </ul>
 //           </div>
 //         </div>
@@ -48,21 +48,18 @@ let mouse=document.querySelector(".mouse")
 
 // }
 // console.log(product);
-console.log(darkBtn);
-
 db.forEach((el)=>{
 let card=document.createElement('div')
 card.classList.add('card')
 card.innerHTML = `
 
 
- <img src="${el.image}" alt="">
+ <img src="${el.image}" alt="${el.title}">
             <div class="card-body">
             <h5>${el.category}</h5>
-            <strong>${el.price}</strong>
+            <strong>$${el.price}</strong>
             </div>
-          <p>${el.description.substring(0, 20)}</p>
-            <span${el.description}</span>
+          <p>${el.description.substring(0, 20)}...</p>
             <div class="salom">
                 <span>rating: ${el.rating.rate}</span>
                 <span>count: ${el.rating.count}</span>
@@ -71,7 +68,6 @@ card.innerHTML = `
               <button class="btn btn-primary"> add to shop</button>
 
 `;
-console.log(el.rating[0]);
 box.append(card)
 })
 darkBtn.addEventListener("click", () => {
@@ -79,10 +75,10 @@ darkBtn.addEventListener("click", () => {
  
 });
 
-// mouse.classList="bg-black"
+// mouse.classList.add("bg-black")
 // mouse.addEventListener("mousemove",(e)=>{
 // let x=e.clientX
-// y=e.clienty
+// let y=e.clientY
 // })
 
 

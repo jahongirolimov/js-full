@@ -1,126 +1,101 @@
-## Dom
+## DOM
 
-1. selectors
+1. Selectors
 
+```js
+document.querySelector(".card");
+document.querySelectorAll(".card");
+
+document.getElementsByClassName("card");
+document.getElementsByTagName("div");
+document.getElementsByName("email");
+document.getElementById("title");
 ```
 
-querySelector
+2. HTMLCollection vs NodeList
 
-querySelectorAll
+| | Qaysi method qaytaradi | `forEach` | Jonli (live) |
+|---|---|---|---|
+| HTMLCollection | `getElementsByClassName`, `getElementsByTagName`, `children` | yo'q | ha |
+| NodeList | `querySelectorAll` | bor | yo'q |
+| NodeList | `getElementsByName`, `childNodes` | bor | ha |
 
-––––––––––––––––––––––––––
-getElementsByClassname
-
-getElemenstByTagName
-
-getElementsByName
-
-getElementById
-
-```
-
-2. HtmlCollection vs NodeList
-
-```
-
-- querySelectorAll -> NodeList
-
-- getElementsByName -> HtmlCollection
-
-```
+"Jonli" degani: sahifaga yangi element qo'shilsa, ro'yxat o'zi yangilanadi.
+Ikkalasi ham haqiqiy array emas. `map`, `filter` kerak bo'lsa: `[...list]` yoki `Array.from(list)`.
 
 3. Attributes
 
+```js
+element.getAttribute("id"); // qiymatini o'qiydi
+element.setAttribute("id", "box"); // qiymat beradi
+element.hasAttribute("id"); // true / false
+element.removeAttribute("id"); // o'chiradi
 ```
 
-getAttribute(name)
+4. classList -> DOMTokenList (arrayga o'xshaydi, lekin array emas)
 
-setAttribute(name , value )
-
-hasAttribute(name) / boolean
-
+```js
+element.classList.add("class1", "class2"); // har bir class alohida string, nuqta va ; siz
+element.classList.remove("class1", "class2");
+element.classList.contains("class1"); // true / false
+element.classList.toggle("class1"); // bor bo'lsa o'chiradi, yo'q bo'lsa qo'shadi
 ```
 
-4. classList-> DomTokenList(array)
+### Dynamic DOM manipulation
 
+| Yozilishi | Nima qiladi |
+|---|---|
+| `document.createElement("div")` | yangi element yaratadi (sahifaga hali qo'shilmaydi) |
+| `document.createTextNode("salom")` | matn tuguni yaratadi |
+| `ota.append(el)` | oxiriga qo'shadi; bir nechta element va string ham qabul qiladi |
+| `ota.appendChild(el)` | oxiriga qo'shadi; faqat bitta tugun qabul qiladi va uni qaytaradi |
+| `ota.prepend(el)` | boshiga qo'shadi (`prependChild` degan method yo'q) |
+| `el.after(yangi)` / `el.before(yangi)` | elementdan keyin / oldin qo'shadi |
+| `el.remove()` | elementni o'chiradi |
+| `ota.removeChild(bola)` | eski usul, natijasi bir xil |
+| `document.createDocumentFragment()` | ko'p elementni yig'ib, sahifaga birdaniga qo'shish uchun |
 
+`innerHTML` va `textContent` method emas, **property**, qavssiz yoziladi:
+
+```js
+element.textContent = "<b>salom</b>"; // ekranda aynan <b>salom</b> matni chiqadi
+element.innerHTML = "<b>salom</b>"; // qalin yozilgan salom chiqadi
 ```
 
-- .add("className1", "className2","className3")
+> Foydalanuvchi yozgan matnni `innerHTML` ga bermang: u orqali sahifaga begona kod kirishi mumkin (XSS). `textContent` xavfsiz.
 
-- .remove("className1","className2","className3")
+### DOM events
 
-- .contains("className1") // boolean
-
-- .toggle("className1") // true then false else true 
-
-
+```js
+button.onclick = () => {}; // bitta hodisaga faqat bitta funksiya
+button.addEventListener("click", () => {}); // bir nechta funksiya ulasa bo'ladi, shuni ishlating
 ```
 
-## Dom 
+Hodisa nomlari **faqat kichik harfda** yoziladi. `"dblClick"` yoki `"keyDown"` deb yozilsa, ishlamaydi. Yagona istisno: `DOMContentLoaded`.
 
-### Dynamically dom manupulation
+#### Mouse
 
-- createElement('tagName') // htmlda yangi elemnt qurib beradi
+- `click`
+- `dblclick`
+- `mouseenter` / `mouseleave`: elementga kirganda / chiqqanda
+- `mouseover` / `mouseout`: shunga o'xshash, lekin ichki elementlarga o'tganda ham ishlaydi
+- `mousemove`
 
-- createTextNode()
- 
-- appendChild(element)  //  append(element )
+#### Keyboard
 
-```
-elementni oxiridan   qoshib beradi
-```
+- `keydown`: tugma bosilganda
+- `keyup`: tugma qo'yib yuborilganda
+- `keypress`: **eskirgan**, o'rniga `keydown`
+- `event.key === "Enter"`: qaysi tugma ekanini aniqlash (`event.keyCode` eskirgan)
+- `input`: maydondagi matn o'zgarganda
 
-- prepend(element)  //  prependChild(element)
+#### Browser / window
 
-```
-elementni boshidan   qoshib beradi
+- `DOMContentLoaded`: HTML o'qib bo'lindi, rasmlar hali yuklanmagan bo'lishi mumkin
+- `load`: rasm va stillar bilan hammasi yuklandi
+- `scroll`
+- `resize`
 
-```
-- after / before
+#### Arrayni sahifaga chiqarish
 
-```  ater elemetndan keyin before elmentdan oldin
-```
-
-- innerHtml()
-
-- textContent()
-
-- createDocumentFragment()
-
-- parentNode.removeChild(childNode)
-
--  maping
-
-### DOM event
-
-
-- on // addEventListener
-
-#### on mouse
-
-- click
-- dblClick
-- mouseLeave
-- mouseOver
-- mouseMove
-
-
-#### on keyboard
-
-- keyDown
-- keyUp
-- keyPress
-
-#### Browser / window events
--  DOMContentLoaded / loaded
-- scroll 
-- resize
-
-
-#### maping
-
-- forEach
-- map 
-- filter
-- reduce
+`forEach`, `map`, `filter`, `reduce`: batafsil [Array](../Array/readme.md) mavzusida. Misol shu papkadagi `index.js` da: `db` dagi har bir mahsulotdan card yasaladi.
