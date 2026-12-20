@@ -1,0 +1,106 @@
+Object, destructuring va nusxalash birga. Bu mashqlar serverdan kelgan haqiqiy ma'lumotga o'xshaydi.
+
+## Ma'lumotni tartibga keltirish
+
+Tashqaridan kelgan ma'lumotning kalitlari ko'pincha noqulay: `movie_title`, `imdb_rating`. Uni bir marta, boshida o'zimizga qulay ko'rinishga keltiramiz (**normalize**). Keyin butun dastur toza ma'lumot bilan ishlaydi.
+
+```js ishlat
+const kelgan = [{ Title: " Titanik ", movie_year: "1997", Categories: "drama|romantika" }];
+
+const filmlar = kelgan.map((f) => ({
+  nomi: f.Title.trim(),
+  yil: Number(f.movie_year),
+  janrlar: f.Categories.split("|"),
+}));
+console.log(filmlar[0]);
+```
+
+> Arrow funksiyadan object qaytarganda uni `( )` ichiga oling: `() => ({ a: 1 })`. Aks holda `{ }` funksiya tanasi deb o'qiladi.
+
+:::mashq m2-09-a | Filmlarni normalize qilish
+`tartibla(kelgan)` har bir filmni shunday ko'rinishga keltirsin:
+
+`{ id, nomi, yil, janrlar, reyting }`
+
+- `imdb_id` → `id`
+- `Title` → `nomi`, chetdagi probelsiz
+- `movie_year` string → `yil` son
+- `Categories` `"a|b"` → `janrlar` array; bo'lmasa `[]`
+- `imdb_rating` → `reyting`, bo'lmasa `0`
+--- kod
+function tartibla(kelgan) {
+
+}
+--- yechim
+function tartibla(kelgan) {
+  return kelgan.map((f) => ({
+    id: f.imdb_id,
+    nomi: f.Title.trim(),
+    yil: Number(f.movie_year),
+    janrlar: f.Categories?.split("|") ?? [],
+    reyting: f.imdb_rating ?? 0,
+  }));
+}
+--- test
+$teng("To'liq film", () => tartibla([{ imdb_id: "t1", Title: " Titanik ", movie_year: "1997", Categories: "drama|romantika", imdb_rating: 7.9 }]), [{ id: "t1", nomi: "Titanik", yil: 1997, janrlar: ["drama", "romantika"], reyting: 7.9 }]);
+$teng("Yetishmaydigan qismlar", () => tartibla([{ imdb_id: "t2", Title: "X", movie_year: "2000" }]), [{ id: "t2", nomi: "X", yil: 2000, janrlar: [], reyting: 0 }]);
+:::
+
+:::mashq m2-09-b | Noyob janrlar
+`janrlar(filmlar)` hamma filmlardagi janrlarning takrorsiz ro'yxatini alifbo tartibida qaytarsin. Har filmda `janrlar` array bor.
+
+Yordam: `flatMap` arraylarni bittaga birlashtirib beradi: `filmlar.flatMap((f) => f.janrlar)`.
+--- kod
+function janrlar(filmlar) {
+
+}
+--- yechim
+function janrlar(filmlar) {
+  return filmlar
+    .flatMap((f) => f.janrlar)
+    .filter((j, i, hammasi) => hammasi.indexOf(j) === i)
+    .sort();
+}
+--- test
+$teng("Uchta noyob janr", () => janrlar([{ janrlar: ["drama", "komediya"] }, { janrlar: ["drama", "afsona"] }]), ["afsona", "drama", "komediya"]);
+$teng("Bo'sh", () => janrlar([]), []);
+:::
+
+:::mashq m2-09-c | Hammasi birga
+`topFilmlar(filmlar, { janr, soni = 3 })` berilgan janrdagi filmlarni reytingi bo'yicha kamayish tartibida saralab, birinchi `soni` tasining **nomlarini** qaytarsin. `janr` berilmasa, hamma janr olinsin. Asl array o'zgarmasin.
+--- kod
+function topFilmlar(filmlar, { janr, soni = 3 }) {
+
+}
+--- yechim
+function topFilmlar(filmlar, { janr, soni = 3 }) {
+  return filmlar
+    .filter((f) => !janr || f.janrlar.includes(janr))
+    .sort((a, b) => b.reyting - a.reyting)
+    .slice(0, soni)
+    .map(({ nomi }) => nomi);
+}
+--- test
+const tf = [{ nomi: "A", reyting: 5, janrlar: ["drama"] }, { nomi: "B", reyting: 9, janrlar: ["drama", "jang"] }, { nomi: "C", reyting: 7, janrlar: ["jang"] }, { nomi: "D", reyting: 8, janrlar: ["drama"] }];
+$teng("drama", () => topFilmlar(tf, { janr: "drama" }), ["B", "D", "A"]);
+$teng("drama, 1 ta", () => topFilmlar(tf, { janr: "drama", soni: 1 }), ["B"]);
+$teng("Janrsiz", () => topFilmlar(tf, {}), ["B", "D", "C"]);
+$teng("Asl tartib joyida", () => { topFilmlar(tf, {}); return tf.map((f) => f.nomi).join(""); }, "ABCD");
+--- maslahat
+`filter` yangi array bergani uchun undan keyingi `sort` asliga tegmaydi.
+:::
+
+:::savol m2-09-s1
+`const f = () => { a: 1 };` `f()` nima qaytaradi?
+- [ ] `{ a: 1 }`
+- [x] `undefined`
+izoh: `{ }` funksiya tanasi deb o'qildi. To'g'risi: `() => ({ a: 1 })`.
+:::
+
+:::savol m2-09-s2
+Closure (1-modul) qaysi misolda ishlatilgan?
+- [x] `const oshir = () => { let n = 0; return () => ++n; };`
+- [ ] `const kv = (n) => n * n;`
+- [ ] `[1, 2].map(String)`
+izoh: Qaytgan funksiya tashqaridagi `n` ni eslab qoladi.
+:::

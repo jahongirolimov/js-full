@@ -1,0 +1,146 @@
+Qidiruv, kategoriya tanlash, o'chirish: bularning hammasi `filter` va uning qarindoshlari.
+
+## filter
+
+Callback `true` qaytargan elementlar qoladi. Natija doim array, hech narsa mos kelmasa, bo'sh array.
+
+```js ishlat
+const ballar = [45, 82, 60, 91, 30];
+
+const otganlar = ballar.filter((b) => b >= 60);
+console.log(otganlar);
+console.log(ballar.filter((b) => b > 100)); // []
+```
+
+Arraydan o'chirish ham `filter` bilan qilinadi: "shundan boshqasini qoldir".
+
+```js ishlat
+const savat = ["olma", "non", "sut"];
+console.log(savat.filter((m) => m !== "non"));
+```
+
+## Objectlar arrayi
+
+Haqiqiy ma'lumot ko'pincha shunday keladi:
+
+```js ishlat
+const qoshiqlar = [
+  { id: 1, nomi: "Yurak", janr: "pop", yil: 2024 },
+  { id: 2, nomi: "Tun", janr: "rok", yil: 2021 },
+  { id: 3, nomi: "Bahor", janr: "pop", yil: 2022 },
+];
+
+const poplar = qoshiqlar.filter((q) => q.janr === "pop");
+console.log(poplar.map((q) => q.nomi)); // filter va map ketma-ket
+
+console.log(qoshiqlar.find((q) => q.id === 2)); // birinchi mos kelgani
+console.log(qoshiqlar.find((q) => q.id === 99)); // topilmasa undefined
+```
+
+## some va every
+
+```js ishlat
+const yoshlar = [17, 22, 30];
+console.log(yoshlar.some((y) => y < 18)); // kamida bittasi: true
+console.log(yoshlar.every((y) => y >= 18)); // hammasi: false
+```
+
+| Method | Nima qaytaradi |
+|---|---|
+| `filter` | mos elementlar arrayi |
+| `find` | birinchi mos element yoki `undefined` |
+| `findIndex` | uning indexi yoki `-1` |
+| `some` / `every` | `true` / `false` |
+
+:::mashq m2-03-a | Qidiruv
+`qidir(nomlar, soz)` nomida `soz` bor qo'shiqlarni qaytarsin. Katta-kichik harf farq qilmasin.
+--- kod
+function qidir(nomlar, soz) {
+
+}
+
+console.log(qidir(["Yurak", "Bahor", "Yurtim"], "yur"));
+--- yechim
+function qidir(nomlar, soz) {
+  const s = soz.toLowerCase();
+  return nomlar.filter((n) => n.toLowerCase().includes(s));
+}
+
+console.log(qidir(["Yurak", "Bahor", "Yurtim"], "yur"));
+--- test
+$teng("yur", () => qidir(["Yurak", "Bahor", "Yurtim"], "yur"), ["Yurak", "Yurtim"]);
+$teng("BAH", () => qidir(["Yurak", "Bahor"], "BAH"), ["Bahor"]);
+$teng("Topilmasa bo'sh array", () => qidir(["Yurak"], "xyz"), []);
+$teng("Bo'sh qidiruv hammasini beradi", () => qidir(["a", "b"], ""), ["a", "b"]);
+:::
+
+:::mashq m2-03-b | Savatdan o'chirish
+Savatda objectlar bor. `ochir(savat, id)` shu `id` li mahsulotsiz **yangi** savat qaytarsin.
+--- kod
+const savat = [
+  { id: 1, nomi: "Olma" },
+  { id: 2, nomi: "Non" },
+  { id: 3, nomi: "Sut" },
+];
+
+function ochir(savat, id) {
+
+}
+--- yechim
+const savat = [
+  { id: 1, nomi: "Olma" },
+  { id: 2, nomi: "Non" },
+  { id: 3, nomi: "Sut" },
+];
+
+function ochir(savat, id) {
+  return savat.filter((m) => m.id !== id);
+}
+--- test
+$teng("id 2 o'chdi", () => ochir(savat, 2).map((m) => m.id), [1, 3]);
+$teng("Yo'q id: hech narsa o'zgarmaydi", () => ochir(savat, 99).length, 3);
+$teng("Asl savat joyida", () => { ochir(savat, 1); return savat.length; }, 3);
+:::
+
+:::mashq m2-03-c | Buyurtmani tekshirish
+Har bir mahsulotda `nomi`, `narxi` va `qoldiq` bor. Uchta funksiya yozing:
+
+1. `hammasiBormi(m)`: hamma mahsulotning `qoldiq` i 0 dan kattami
+2. `qimmatiBormi(m, narx)`: narxi `narx` dan katta mahsulot bormi
+3. `narxOl(m, nomi)`: shu nomli mahsulot narxi, topilmasa `null`
+--- kod
+
+--- yechim
+const hammasiBormi = (m) => m.every((x) => x.qoldiq > 0);
+const qimmatiBormi = (m, narx) => m.some((x) => x.narxi > narx);
+const narxOl = (m, nomi) => {
+  const topildi = m.find((x) => x.nomi === nomi);
+  return topildi ? topildi.narxi : null;
+};
+--- test
+const tm = [{ nomi: "Olma", narxi: 100, qoldiq: 5 }, { nomi: "Non", narxi: 300, qoldiq: 0 }];
+$teng("Hammasi bormi: yo'q", () => hammasiBormi(tm), false);
+$teng("Hammasi bormi: ha", () => hammasiBormi([tm[0]]), true);
+$teng("200 dan qimmati bor", () => qimmatiBormi(tm, 200), true);
+$teng("300 dan qimmati yo'q", () => qimmatiBormi(tm, 300), false);
+$teng("Olma narxi", () => narxOl(tm, "Olma"), 100);
+$teng("Yo'q mahsulot: null", () => narxOl(tm, "Sut"), null);
+--- maslahat
+`find` topa olmasa `undefined` beradi. `undefined.narxi` xato chiqaradi, shuning uchun avval topilganini tekshiring.
+:::
+
+:::savol m2-03-s1
+Bitta elementni id bo'yicha olish uchun qaysi biri to'g'ri?
+- [ ] `filter`, u elementning o'zini beradi
+- [x] `find`
+- [ ] `map`
+izoh: `filter` bitta topsa ham array qaytaradi: `[{...}]`.
+:::
+
+:::savol m2-03-s2
+`[].every((x) => x > 5)` natijasi?
+- [x] `true`
+- [ ] `false`
+- [ ] `undefined`
+izoh: Bo'sh arrayda qoidani buzadigan element yo'q, shuning uchun `true`. Bo'sh savatni tekshirayotganda shuni yodda tuting.
+:::

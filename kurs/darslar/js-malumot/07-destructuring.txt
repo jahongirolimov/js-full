@@ -1,0 +1,128 @@
+Bu yozuvlar React kodining har qatorida uchraydi. Ustozingizning guruhlarida ham array methodlaridan keyin eng ko'p ishlatilgani shu.
+
+## Objectdan olish
+
+```js ishlat
+const user = { ism: "Ali", yosh: 20, manzil: { shahar: "Buxoro" } };
+
+const { ism, yosh } = user; // kalit nomi bilan
+const { ism: login } = user; // boshqa nom berish
+const { rol = "mehmon" } = user; // bo'lmasa standart qiymat
+const { manzil: { shahar } } = user; // ichma-ich
+
+console.log(ism, yosh, login, rol, shahar);
+```
+
+## Arraydan olish
+
+Arrayda nom emas, **tartib** muhim:
+
+```js ishlat
+const [birinchi, , uchinchi] = ["a", "b", "c"];
+console.log(birinchi, uchinchi);
+
+let x = 1, y = 2;
+[x, y] = [y, x]; // o'rin almashtirish
+console.log(x, y);
+```
+
+## Parametrda
+
+```js ishlat
+function karta({ nomi, narx = 0 }) {
+  return `${nomi}: ${narx} so'm`;
+}
+console.log(karta({ nomi: "Non", narx: 3000 }));
+console.log(karta({ nomi: "Suv" }));
+```
+
+React komponenti props ni aynan shunday oladi.
+
+## Spread: yoyish
+
+```js ishlat
+const a = [1, 2];
+const b = [...a, 3]; // array
+console.log(b);
+
+const user = { ism: "Ali", yosh: 20 };
+const yangi = { ...user, yosh: 21 }; // object: keyingisi oldingisini bosadi
+console.log(yangi, user);
+```
+
+## Rest: qolganini yig'ish
+
+Ko'rinishi bir xil, ishi teskari. Spread ochadi, rest yig'adi:
+
+```js ishlat
+const [bosh, ...qolgani] = [1, 2, 3, 4];
+const { parol, ...ochiq } = { ism: "Ali", parol: "123", yosh: 20 };
+
+console.log(bosh, qolgani);
+console.log(ochiq); // parolsiz nusxa
+```
+
+:::mashq m2-07-a | Destructuring bilan qisqartirish
+Funksiyani parametrda destructuring ishlatib qayta yozing. `valyuta` berilmasa, `"so'm"` olinsin.
+
+`narxYoz({ nomi: "Olma", narx: 8000 })` natijasi `"Olma: 8000 so'm"`.
+--- kod
+function narxYoz(mahsulot) {
+  return mahsulot.nomi + ": " + mahsulot.narx;
+}
+--- yechim
+function narxYoz({ nomi, narx, valyuta = "so'm" }) {
+  return `${nomi}: ${narx} ${valyuta}`;
+}
+--- test
+$teng("Standart valyuta", () => narxYoz({ nomi: "Olma", narx: 8000 }), "Olma: 8000 so'm");
+$teng("Dollar", () => narxYoz({ nomi: "Kitob", narx: 10, valyuta: "$" }), "Kitob: 10 $");
+$manba("Destructuring ishlatilgan", /\{[^}]*\bnomi\b[^}]*\}\s*(\)|=)/, "function narxYoz({ nomi, ... })");
+:::
+
+:::mashq m2-07-b | Profilni yangilash
+`yangila(user, ozgarish)` asl `user` ga tegmasdan, `ozgarish` dagi qiymatlar qo'llangan **yangi** object qaytarsin. Har safar `yangilangan: true` ham qo'shilsin.
+--- kod
+function yangila(user, ozgarish) {
+
+}
+--- yechim
+function yangila(user, ozgarish) {
+  return { ...user, ...ozgarish, yangilangan: true };
+}
+--- test
+$teng("Yosh o'zgardi", () => yangila({ ism: "Ali", yosh: 20 }, { yosh: 21 }), { ism: "Ali", yosh: 21, yangilangan: true });
+$teng("Asl object joyida", () => { const u = { yosh: 20 }; yangila(u, { yosh: 30 }); return u; }, { yosh: 20 });
+:::
+
+:::mashq m2-07-c | Parolni yashirish
+`xavfsiz(users)` har bir foydalanuvchidan `parol` kalitini olib tashlab, yangi array qaytarsin. Qolgan kalitlar qanday bo'lsa, shunday qolsin.
+--- kod
+function xavfsiz(users) {
+
+}
+--- yechim
+function xavfsiz(users) {
+  return users.map(({ parol, ...qolgani }) => qolgani);
+}
+--- test
+$teng("Parolsiz", () => xavfsiz([{ ism: "Ali", parol: "1" }, { ism: "Laylo", yosh: 22, parol: "2" }]), [{ ism: "Ali" }, { ism: "Laylo", yosh: 22 }]);
+$teng("Asl ma'lumot joyida", () => { const u = [{ ism: "A", parol: "x" }]; xavfsiz(u); return u[0].parol; }, "x");
+--- maslahat
+`map` ichida parametrda ajrating: `({ parol, ...qolgani }) => qolgani`.
+:::
+
+:::savol m2-07-s1
+`{ ...{ a: 1, b: 2 }, a: 5 }` natijasi?
+- [x] `{ a: 5, b: 2 }`
+- [ ] `{ a: 1, b: 2 }`
+- [ ] xato
+izoh: Keyin yozilgani oldingisini bosadi. Tartib muhim.
+:::
+
+:::savol m2-07-s2
+`const { ism } = undefined;` nima bo'ladi?
+- [ ] `ism` `undefined` bo'ladi
+- [x] `TypeError` chiqadi
+izoh: `undefined` ichidan hech narsa olib bo'lmaydi. Shubha bo'lsa: `const { ism } = user ?? {}`.
+:::

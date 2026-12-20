@@ -1,0 +1,190 @@
+`this` funksiya **qanday chaqirilganiga** qarab aniqlanadi, qayerda yozilganiga emas. Arrow funksiya bundan mustasno.
+
+## Method ichida
+
+```js ishlat
+const pleyer = {
+  qoshiq: "Yurak",
+  ijro() {
+    console.log(`Chalinmoqda: ${this.qoshiq}`);
+  },
+};
+pleyer.ijro(); // nuqtadan oldingi object: pleyer
+```
+
+## Yo'qolgan this
+
+```js ishlat
+"use strict";
+const pleyer = {
+  qoshiq: "Yurak",
+  ijro() {
+    return this?.qoshiq;
+  },
+};
+const f = pleyer.ijro; // faqat funksiyaning o'zi olindi
+console.log(f()); // undefined: nuqta yo'q
+console.log(f.call(pleyer)); // this ni qo'lda berish
+console.log(f.bind(pleyer)()); // this ga bog'langan yangi funksiya
+```
+
+| Chaqirish | `this` |
+|---|---|
+| `obj.f()` | `obj` |
+| `f()` strict rejimda | `undefined` |
+| `f.call(x)`, `f.apply(x)`, `f.bind(x)()` | `x` |
+| `new F()` | yangi object |
+| arrow | o'ziniki yo'q, tashqaridan oladi |
+
+Shuning uchun object methodini arrow bilan yozmang, method **ichidagi** callbackni esa arrow bilan yozing:
+
+```js ishlat
+const guruh = {
+  nomi: "N9",
+  azolar: ["Ali", "Laylo"],
+  royxat() {
+    return this.azolar.map((a) => `${a} (${this.nomi})`); // arrow: this guruh bo'lib qoladi
+  },
+};
+console.log(guruh.royxat());
+```
+
+## Class
+
+Bir xil tuzilishdagi ko'p object kerak bo'lsa:
+
+```js ishlat
+class Hisob {
+  #balans = 0; // # bilan boshlansa, tashqaridan ko'rinmaydi
+
+  constructor(egasi) {
+    this.egasi = egasi;
+  }
+  qoy(summa) {
+    this.#balans += summa;
+    return this; // zanjir qilish uchun
+  }
+  get balans() {
+    return this.#balans; // qavssiz o'qiladi: h.balans
+  }
+}
+
+const h = new Hisob("Ali");
+h.qoy(100).qoy(50);
+console.log(h.egasi, h.balans);
+```
+
+Voris olish uchun `extends`, ota class konstruktorini chaqirish uchun `super`:
+
+```js ishlat
+class Hayvon {
+  constructor(ism) { this.ism = ism; }
+  ovoz() { return `${this.ism}: ...`; }
+}
+class It extends Hayvon {
+  ovoz() { return `${this.ism}: vov`; }
+}
+console.log(new It("Olapar").ovoz());
+```
+
+Zamonaviy React'da class kam yoziladi, lekin kutubxonalar va eski loyihalarda ko'p uchraydi.
+
+:::mashq m2-11-a | Savat methodlari
+`savat` objectini to'ldiring:
+
+- `qosh(nomi, narx)`: `mahsulotlar` ga `{ nomi, narx }` qo'shadi
+- `jami()`: narxlar yig'indisini qaytaradi
+
+Ikkalasi ham `this` orqali ishlasin.
+--- kod
+const savat = {
+  mahsulotlar: [],
+
+};
+--- yechim
+const savat = {
+  mahsulotlar: [],
+  qosh(nomi, narx) {
+    this.mahsulotlar.push({ nomi, narx });
+  },
+  jami() {
+    return this.mahsulotlar.reduce((j, m) => j + m.narx, 0);
+  },
+};
+--- test
+$teng("Bo'sh savat", () => savat.jami(), 0);
+$teng("Ikki mahsulot", () => { savat.qosh("Olma", 100); savat.qosh("Non", 50); return savat.jami(); }, 150);
+$teng("Saqlanishi", () => savat.mahsulotlar[0], { nomi: "Olma", narx: 100 });
+$manba("this ishlatilgan", /this\.mahsulotlar/);
+:::
+
+:::mashq m2-11-b | Yo'qolgan this
+`bot.salomlar()` noto'g'ri ishlayapti: `Salom` o'rniga `undefined` chiqadi yoki xato beradi. Sababini toping va tuzating: `["Salom, Ali!", "Salom, Laylo!"]` qaytishi kerak.
+--- kod
+const bot = {
+  soz: "Salom",
+  ismlar: ["Ali", "Laylo"],
+  salomlar() {
+    return this.ismlar.map(function (ism) {
+      return `${this.soz}, ${ism}!`;
+    });
+  },
+};
+--- yechim
+const bot = {
+  soz: "Salom",
+  ismlar: ["Ali", "Laylo"],
+  salomlar() {
+    return this.ismlar.map((ism) => `${this.soz}, ${ism}!`);
+  },
+};
+--- test
+$teng("salomlar()", () => bot.salomlar(), ["Salom, Ali!", "Salom, Laylo!"]);
+$teng("soz o'zgarsa ham ishlaydi", () => { bot.soz = "Hayr"; return bot.salomlar()[0]; }, "Hayr, Ali!");
+--- maslahat
+`map` ga berilgan oddiy `function` ning o'z `this` i bor. Arrow ga almashtiring.
+:::
+
+:::mashq m2-11-c | Pleylist class
+`Pleylist` classini yozing:
+
+- `new Pleylist(nomi)`: `nomi` saqlanadi, `qoshiqlar` bo'sh array
+- `qosh(qoshiq)`: ro'yxatda bo'lmasa qo'shadi, `this` qaytaradi
+- `uzunlik` getter: nechta qo'shiq borligi
+--- kod
+
+--- yechim
+class Pleylist {
+  constructor(nomi) {
+    this.nomi = nomi;
+    this.qoshiqlar = [];
+  }
+  qosh(qoshiq) {
+    if (!this.qoshiqlar.includes(qoshiq)) this.qoshiqlar.push(qoshiq);
+    return this;
+  }
+  get uzunlik() {
+    return this.qoshiqlar.length;
+  }
+}
+--- test
+$teng("nomi", () => new Pleylist("Yoz").nomi, "Yoz");
+$teng("Zanjir va takror", () => new Pleylist("Yoz").qosh("A").qosh("B").qosh("A").uzunlik, 2);
+$teng("Ikki pleylist mustaqil", () => { const a = new Pleylist("a"), b = new Pleylist("b"); a.qosh("X"); return b.uzunlik; }, 0);
+:::
+
+:::savol m2-11-s1
+Arrow funksiyaning `this` i qayerdan keladi?
+- [ ] Nuqtadan oldingi objectdan
+- [x] Yozilgan joyidagi tashqi scope dan
+- [ ] Doim `window`
+izoh: Arrow ning o'z `this` i yo'q, shuning uchun `call` va `bind` ham unga ta'sir qilmaydi.
+:::
+
+:::savol m2-11-s2
+`class` ichida `#balans` nimani bildiradi?
+- [x] Faqat class ichidan ko'rinadigan maydon
+- [ ] Komment
+- [ ] O'zgarmas qiymat
+izoh: Tashqaridan `h.#balans` deb yozilsa, `SyntaxError` chiqadi.
+:::

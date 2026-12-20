@@ -1,0 +1,123 @@
+`reduce` butun arrayni bitta qiymatga yig'adi. Boshida qiyin tuyuladi, lekin aslida 1-moduldagi "yig'ib borish" ning o'zi.
+
+## reduce
+
+```js ishlat
+const narxlar = [100, 250, 400];
+
+// sikl bilan
+let jami = 0;
+for (const n of narxlar) jami += n;
+
+// reduce bilan
+const jami2 = narxlar.reduce((yigilgan, n) => yigilgan + n, 0);
+console.log(jami, jami2);
+```
+
+Callback qaytargan qiymat keyingi qadamda `yigilgan` bo'lib keladi. Oxiridagi `0` **boshlang'ich qiymat**. Uni doim yozing: usiz bo'sh array xato beradi.
+
+Qadamlarini ko'ring:
+
+```js ishlat
+[100, 250, 400].reduce((yigilgan, n) => {
+  console.log(`yigilgan: ${yigilgan}, n: ${n}`);
+  return yigilgan + n;
+}, 0);
+```
+
+## Objectga yig'ish
+
+```js ishlat
+const ovozlar = ["ha", "yo'q", "ha", "ha"];
+const hisob = ovozlar.reduce((h, o) => {
+  h[o] = (h[o] ?? 0) + 1;
+  return h; // har doim qaytarish shart
+}, {});
+console.log(hisob);
+```
+
+## sort
+
+```js ishlat
+console.log([10, 9, 1].sort()); // [1, 10, 9]: matn kabi tartibladi!
+console.log([10, 9, 1].sort((a, b) => a - b)); // o'sish
+console.log([10, 9, 1].sort((a, b) => b - a)); // kamayish
+
+const ismlar = ["Sardor", "Ali", "O'ktam"];
+console.log(ismlar.sort((a, b) => a.localeCompare(b, "uz")));
+```
+
+Solishtirish funksiyasi manfiy son qaytarsa `a` oldinda, musbat qaytarsa `b` oldinda turadi.
+
+> `sort` asl arrayni o'zgartiradi. Buni istamasangiz, `toSorted` ishlating yoki avval nusxa oling: `[...arr].sort(...)`.
+
+:::mashq m2-05-a | Savat jami
+`jami(savat)` savatdagi `narx * soni` larning yig'indisini `reduce` bilan hisoblasin. Bo'sh savat uchun `0`.
+--- kod
+function jami(savat) {
+
+}
+
+console.log(jami([{ narx: 100, soni: 2 }, { narx: 50, soni: 1 }]));
+--- yechim
+function jami(savat) {
+  return savat.reduce((y, m) => y + m.narx * m.soni, 0);
+}
+
+console.log(jami([{ narx: 100, soni: 2 }, { narx: 50, soni: 1 }]));
+--- test
+$teng("Ikki mahsulot", () => jami([{ narx: 100, soni: 2 }, { narx: 50, soni: 1 }]), 250);
+$teng("Bo'sh savat", () => jami([]), 0);
+$manba("reduce ishlatilgan", /\.reduce\(/);
+:::
+
+:::mashq m2-05-b | Mashhurlik bo'yicha
+`saralab(qoshiqlar)` qo'shiqlarni `tinglash` soni bo'yicha **kamayish** tartibida, yangi array qilib qaytarsin. Teng bo'lsa, `nomi` alifbo tartibida tursin. Asl array o'zgarmasin.
+--- kod
+function saralab(qoshiqlar) {
+
+}
+--- yechim
+function saralab(qoshiqlar) {
+  return [...qoshiqlar].sort((a, b) => b.tinglash - a.tinglash || a.nomi.localeCompare(b.nomi));
+}
+--- test
+const ts = [{ nomi: "Tun", tinglash: 5 }, { nomi: "Yurak", tinglash: 90 }, { nomi: "Bahor", tinglash: 5 }];
+$teng("Tartib", () => saralab(ts).map((q) => q.nomi), ["Yurak", "Bahor", "Tun"]);
+$teng("Asl array joyida", () => { saralab(ts); return ts[0].nomi; }, "Tun");
+--- maslahat
+`b.tinglash - a.tinglash` natijasi 0 (falsy) bo'lsa, `||` ikkinchi solishtirishga o'tadi.
+:::
+
+:::mashq m2-05-c | Janrlar statistikasi
+`janrHisob(qoshiqlar)` har janrda nechta qo'shiq borligini object qilib qaytarsin: `{ pop: 2, rok: 1 }`.
+--- kod
+function janrHisob(qoshiqlar) {
+
+}
+--- yechim
+function janrHisob(qoshiqlar) {
+  return qoshiqlar.reduce((h, q) => {
+    h[q.janr] = (h[q.janr] ?? 0) + 1;
+    return h;
+  }, {});
+}
+--- test
+$teng("pop 2, rok 1", () => janrHisob([{ janr: "pop" }, { janr: "rok" }, { janr: "pop" }]), { pop: 2, rok: 1 });
+$teng("Bo'sh", () => janrHisob([]), {});
+:::
+
+:::savol m2-05-s1
+`[].reduce((a, b) => a + b)` nima qiladi?
+- [ ] `0` qaytaradi
+- [x] Xato beradi
+- [ ] `undefined` qaytaradi
+izoh: Boshlang'ich qiymatsiz bo'sh arrayda `TypeError` chiqadi. Doim ikkinchi argumentni bering.
+:::
+
+:::savol m2-05-s2
+`[5, 40, 100].sort()` natijasi?
+- [ ] `[5, 40, 100]`
+- [x] `[100, 40, 5]`
+izoh: Standart holatda matn kabi solishtiradi: "1" < "4" < "5".
+:::

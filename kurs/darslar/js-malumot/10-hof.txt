@@ -1,0 +1,151 @@
+1-modulda funksiya asoslarini o'rgandik. Endi ustozingizning dasturidagi ilg'or mavzular: HOF, rekursiya, currying va IIFE.
+
+## Higher order function
+
+Funksiyani argument qilib **oladigan** yoki funksiya **qaytaradigan** funksiya HOF deyiladi. `map`, `filter` va `addEventListener` ham HOF.
+
+```js ishlat
+const tekshirgich = (min) => (son) => son >= min; // funksiya qaytaradi
+
+const voyaga = tekshirgich(18);
+console.log(voyaga(20), voyaga(15));
+console.log([12, 18, 40].filter(tekshirgich(18)));
+```
+
+Argumentlarni bittadan olib, funksiya qaytarib borish **currying** deyiladi: `f(a, b)` o'rniga `f(a)(b)`.
+
+## Pipe
+
+Bir funksiya natijasini keyingisiga uzatish:
+
+```js ishlat
+const pipe = (...fnlar) => (qiymat) => fnlar.reduce((n, fn) => fn(n), qiymat);
+
+const slug = pipe(
+  (s) => s.trim(),
+  (s) => s.toLowerCase(),
+  (s) => s.replaceAll(" ", "-")
+);
+console.log(slug("  Yurak Sadosi "));
+```
+
+## Rekursiya
+
+Funksiya o'zini o'zi chaqirishi. Ichma-ich ma'lumotda (kommentlar, papkalar, menyular) qulay:
+
+```js ishlat
+function faktorial(n) {
+  if (n <= 1) return 1; // to'xtash sharti: bu bo'lmasa, xato chiqadi
+  return n * faktorial(n - 1);
+}
+console.log(faktorial(5)); // 5 * 4 * 3 * 2 * 1
+```
+
+## Natijani eslab qolish
+
+Closure bilan og'ir hisobni takrorlamaslik mumkin (**memoize**). React'dagi `useMemo` g'oyasi ham shu:
+
+```js ishlat
+function eslab(fn) {
+  const xotira = {};
+  return (n) => {
+    if (n in xotira) return xotira[n];
+    console.log("hisoblanmoqda...");
+    return (xotira[n] = fn(n));
+  };
+}
+const kv = eslab((n) => n * n);
+console.log(kv(9));
+console.log(kv(9)); // ikkinchi marta hisoblanmadi
+```
+
+## IIFE
+
+Yaratilgan zahoti chaqiriladigan funksiya. Modullar paydo bo'lguncha o'zgaruvchilarni yashirish uchun ishlatilgan, eski kodda uchraydi:
+
+```js ishlat
+(function () {
+  const maxfiy = 1;
+  console.log("darrov ishladi");
+})();
+```
+
+:::mashq m2-10-a | Formatlovchi yasash
+`formatYasa(valyuta)` funksiya qaytarsin. U sonni olib, `"500 so'm"` ko'rinishida matn bersin. Keyin `narxlar` ni shu funksiya va `map` yordamida `natija` ga o'giring.
+--- kod
+const narxlar = [500, 1200];
+
+--- yechim
+const narxlar = [500, 1200];
+
+const formatYasa = (valyuta) => (son) => `${son} ${valyuta}`;
+const natija = narxlar.map(formatYasa("so'm"));
+--- test
+$teng("natija", () => natija, ["500 so'm", "1200 so'm"]);
+$teng("Boshqa valyuta", () => formatYasa("$")(5), "5 $");
+$manba("map ga funksiya berilgan", /\.map\(\s*[\w$]+(\(|\s*\))/, "narxlar.map(formatYasa(\"so'm\"))");
+--- maslahat
+`formatYasa("so'm")` funksiya qaytaradi, uni to'g'ridan-to'g'ri `map` ga bersa bo'ladi.
+:::
+
+:::mashq m2-10-b | Ichma-ich sonlar
+`yigindi(arr)` ichida arraylar bo'lishi mumkin bo'lgan arraydagi hamma sonlar yig'indisini qaytarsin. Qavatlar soni noma'lum.
+
+`yigindi([1, [2, [3, 4]]])` natijasi `10`. Rekursiya bilan yozing, `flat` ishlatmang.
+--- kod
+function yigindi(arr) {
+
+}
+--- yechim
+function yigindi(arr) {
+  return arr.reduce((j, x) => j + (Array.isArray(x) ? yigindi(x) : x), 0);
+}
+--- test
+$teng("Uch qavat", () => yigindi([1, [2, [3, 4]]]), 10);
+$teng("Bir qavat", () => yigindi([1, 2, 3]), 6);
+$teng("Bo'sh", () => yigindi([]), 0);
+$teng("Chuqur", () => yigindi([[[[[5]]]]]), 5);
+$mansiz("flat ishlatilmagan", /\.flat\(/);
+--- maslahat
+`Array.isArray(x)` bo'lsa, shu ichki array uchun `yigindi(x)` ni chaqiring.
+:::
+
+:::mashq m2-10-c | Bir marta ishlaydigan funksiya
+`birMarta(fn)` shunday funksiya qaytarsinki, u `fn` ni faqat **birinchi** chaqiruvda ishga tushirsin. Keyingi chaqiruvlarda o'sha birinchi natijani qaytarsin. To'lov tugmasi ikki marta bosilganda shu kerak bo'ladi.
+--- kod
+function birMarta(fn) {
+
+}
+--- yechim
+function birMarta(fn) {
+  let chaqirildi = false;
+  let natija;
+  return (...args) => {
+    if (!chaqirildi) {
+      chaqirildi = true;
+      natija = fn(...args);
+    }
+    return natija;
+  };
+}
+--- test
+$teng("fn faqat bir marta ishladi", () => { let n = 0; const f = birMarta(() => ++n); f(); f(); f(); return n; }, 1);
+$teng("Birinchi natija qaytadi", () => { const f = birMarta((a) => a * 2); return [f(5), f(100)]; }, [10, 10]);
+$teng("undefined qaytarsa ham bir marta", () => { let n = 0; const f = birMarta(() => { n++; }); f(); f(); return n; }, 1);
+:::
+
+:::savol m2-10-s1
+Rekursiyada to'xtash sharti unutilsa?
+- [ ] Dastur `undefined` qaytaradi
+- [x] `Maximum call stack size exceeded` xatosi chiqadi
+- [ ] Sikl kabi abadiy ishlaydi
+izoh: Har chaqiruv xotiradan (call stack) joy oladi va u tugaydi.
+:::
+
+:::savol m2-10-s2
+Qaysi biri HOF emas?
+- [ ] `map`
+- [ ] `setTimeout`
+- [x] `Math.max`
+izoh: `Math.max` funksiya olmaydi va qaytarmaydi, faqat sonlar bilan ishlaydi.
+:::

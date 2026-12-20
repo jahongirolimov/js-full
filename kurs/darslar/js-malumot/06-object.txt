@@ -1,0 +1,146 @@
+Object bir narsa haqidagi ma'lumotlarni nomlari bilan saqlaydi. Array "ro'yxat" bo'lsa, object "anketa".
+
+```js ishlat
+const qoshiq = {
+  nomi: "Yurak",
+  yil: 2024,
+  janrlar: ["pop", "lirika"],
+  ijrochi: { ism: "Nodira", shahar: "Buxoro" },
+};
+
+console.log(qoshiq.nomi);
+console.log(qoshiq.ijrochi.shahar); // ichma-ich
+console.log(qoshiq.janrlar[0]);
+
+qoshiq.yil = 2025; // o'zgartirish
+qoshiq.tinglash = 100; // yangi kalit
+delete qoshiq.janrlar; // o'chirish
+console.log(qoshiq);
+```
+
+## Nuqta yoki qavs
+
+Kalit nomi oldindan ma'lum bo'lsa, nuqta. O'zgaruvchida turgan bo'lsa, qavs:
+
+```js ishlat
+const narxlar = { olma: 8000, non: 3000 };
+const tanlandi = "non";
+
+console.log(narxlar[tanlandi]); // 3000
+console.log(narxlar.tanlandi); // undefined: "tanlandi" degan kalit yo'q
+```
+
+## Qisqa yozuv
+
+```js ishlat
+const ism = "Ali";
+const yosh = 20;
+const kalit = "rol";
+
+const user = { ism, yosh, [kalit]: "admin" }; // { ism: ism, yosh: yosh }
+console.log(user);
+```
+
+## Aylanib chiqish
+
+```js ishlat
+const ball = { html: 90, css: 75, js: 60 };
+
+console.log(Object.keys(ball));
+console.log(Object.values(ball));
+for (const [fan, b] of Object.entries(ball)) {
+  console.log(`${fan}: ${b}`);
+}
+```
+
+`Object.fromEntries` buning teskarisi: juftliklardan object yasaydi.
+
+## Optional chaining
+
+Serverdan kelgan ma'lumotda ba'zi qismlar bo'lmasligi mumkin. `?.` bor bo'lsa davom etadi, bo'lmasa `undefined` beradi:
+
+```js ishlat
+const user = { ism: "Ali" };
+
+console.log(user.manzil?.shahar); // undefined, xato emas
+console.log(user.manzil?.shahar ?? "Ko'rsatilmagan");
+```
+
+> `?.` ni hamma joyga qo'ymang. Doim bo'lishi kerak bo'lgan narsa yo'qolsa, xato chiqqani yaxshi: muammoni darrov ko'rasiz.
+
+:::mashq m2-06-a | Profil
+`profil(ism, yosh, shahar)` shunday object qaytarsin:
+
+`{ ism: "Ali", yosh: 20, manzil: { shahar: "Buxoro" }, faol: true }`
+
+Qisqa yozuvdan foydalaning.
+--- kod
+function profil(ism, yosh, shahar) {
+
+}
+--- yechim
+function profil(ism, yosh, shahar) {
+  return { ism, yosh, manzil: { shahar }, faol: true };
+}
+--- test
+$teng("Profil", () => profil("Ali", 20, "Buxoro"), { ism: "Ali", yosh: 20, manzil: { shahar: "Buxoro" }, faol: true });
+$mansiz("Qisqa yozuv ishlatilgan", /\b(ism\s*:\s*ism|yosh\s*:\s*yosh|shahar\s*:\s*shahar)\b/, "ism: ism o'rniga shunchaki ism yozsa bo'ladi");
+:::
+
+:::mashq m2-06-b | Eng qimmat mahsulot
+`engQimmat(narxlar)` `{ olma: 8000, gosht: 90000 }` ko'rinishidagi objectdan eng qimmat mahsulot **nomini** qaytarsin. Object bo'sh bo'lsa, `null`.
+--- kod
+function engQimmat(narxlar) {
+
+}
+--- yechim
+function engQimmat(narxlar) {
+  let nomi = null;
+  let eng = -Infinity;
+  for (const [k, n] of Object.entries(narxlar)) {
+    if (n > eng) {
+      eng = n;
+      nomi = k;
+    }
+  }
+  return nomi;
+}
+--- test
+$teng("gosht", () => engQimmat({ olma: 8000, gosht: 90000, non: 3000 }), "gosht");
+$teng("Bittasi", () => engQimmat({ non: 3000 }), "non");
+$teng("Bo'sh: null", () => engQimmat({}), null);
+--- maslahat
+`Object.entries` bilan aylaning va hozirgacha ko'rilgan eng kattasini eslab boring.
+:::
+
+:::mashq m2-06-c | Xavfsiz o'qish
+Serverdan foydalanuvchi keladi. `shaharOl(user)` `user.manzil.shahar` ni qaytarsin. `user` `null` bo'lsa ham, `manzil` yoki `shahar` bo'lmasa ham `"Noma'lum"` qaytsin.
+--- kod
+function shaharOl(user) {
+  return user.manzil.shahar;
+}
+--- yechim
+function shaharOl(user) {
+  return user?.manzil?.shahar ?? "Noma'lum";
+}
+--- test
+$teng("To'liq", () => shaharOl({ manzil: { shahar: "Buxoro" } }), "Buxoro");
+$teng("manzil yo'q", () => shaharOl({}), "Noma'lum");
+$teng("user null", () => shaharOl(null), "Noma'lum");
+$teng("shahar yo'q", () => shaharOl({ manzil: {} }), "Noma'lum");
+:::
+
+:::savol m2-06-s1
+`const k = "yosh"; const u = { yosh: 20 };` `u.k` nima beradi?
+- [ ] `20`
+- [x] `undefined`
+izoh: `u.k` "k" nomli kalitni qidiradi. O'zgaruvchi uchun `u[k]` kerak.
+:::
+
+:::savol m2-06-s2
+`Object.entries({ a: 1 })` natijasi?
+- [ ] `["a", 1]`
+- [x] `[["a", 1]]`
+- [ ] `{ a: 1 }`
+izoh: Juftliklar arrayi: har bir kalit uchun bitta ichki array.
+:::

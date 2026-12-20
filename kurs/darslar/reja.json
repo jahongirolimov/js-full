@@ -225,19 +225,210 @@
     {
       "id": "js-malumot",
       "nomi": "Array, object va funksiyalar chuqurroq",
-      "holat": "reja",
+      "holat": "tayyor",
       "tavsif": "Ma'lumotlar bilan ishlash: React'da har kuni kerak bo'ladigan qism.",
-      "mavzular": [
-        "Array va uning methodlari",
-        "forEach, map, filter, reduce",
-        "find, some, every, sort",
-        "Object va methodlari",
-        "Destructuring, spread, rest",
-        "Reference, shallow va deep copy",
-        "this",
-        "Map, Set, Date",
-        "RegExp asoslari",
-        "Loyiha: xarajatlar hisobi"
+      "darslar": [
+        {
+          "id": "m2-01",
+          "nomi": "Array asoslari",
+          "tur": "dars",
+          "tavsif": "push, pop, slice, splice va qidirish.",
+          "fayl": "js-malumot/01-array.txt",
+          "birliklar": [
+            "m2-01-a",
+            "m2-01-b",
+            "m2-01-c",
+            "m2-01-s1",
+            "m2-01-s2"
+          ]
+        },
+        {
+          "id": "m2-02",
+          "nomi": "forEach va map",
+          "tur": "dars",
+          "tavsif": "Ro'yxatni aylanish va o'zgartirish.",
+          "fayl": "js-malumot/02-map.txt",
+          "birliklar": [
+            "m2-02-a",
+            "m2-02-b",
+            "m2-02-c",
+            "m2-02-s1",
+            "m2-02-s2"
+          ]
+        },
+        {
+          "id": "m2-03",
+          "nomi": "filter, find, some, every",
+          "tur": "dars",
+          "tavsif": "Ajratish va qidirish.",
+          "fayl": "js-malumot/03-filter.txt",
+          "birliklar": [
+            "m2-03-a",
+            "m2-03-b",
+            "m2-03-c",
+            "m2-03-s1",
+            "m2-03-s2"
+          ]
+        },
+        {
+          "id": "m2-04",
+          "nomi": "Umumiy mashqlar 1",
+          "tur": "takror",
+          "tavsif": "Methodlarni zanjir qilib ulash.",
+          "fayl": "js-malumot/04-takror-1.txt",
+          "birliklar": [
+            "m2-04-a",
+            "m2-04-b",
+            "m2-04-c",
+            "m2-04-s1",
+            "m2-04-s2"
+          ]
+        },
+        {
+          "id": "m2-05",
+          "nomi": "reduce va sort",
+          "tur": "dars",
+          "tavsif": "Yig'ish va saralash.",
+          "fayl": "js-malumot/05-reduce.txt",
+          "birliklar": [
+            "m2-05-a",
+            "m2-05-b",
+            "m2-05-c",
+            "m2-05-s1",
+            "m2-05-s2"
+          ]
+        },
+        {
+          "id": "m2-06",
+          "nomi": "Object asoslari",
+          "tur": "dars",
+          "tavsif": "Kalitlar, entries va optional chaining.",
+          "fayl": "js-malumot/06-object.txt",
+          "birliklar": [
+            "m2-06-a",
+            "m2-06-b",
+            "m2-06-c",
+            "m2-06-s1",
+            "m2-06-s2"
+          ]
+        },
+        {
+          "id": "m2-07",
+          "nomi": "Destructuring, spread, rest",
+          "tur": "dars",
+          "tavsif": "React kodining har qatorida uchraydi.",
+          "fayl": "js-malumot/07-destructuring.txt",
+          "birliklar": [
+            "m2-07-a",
+            "m2-07-b",
+            "m2-07-c",
+            "m2-07-s1",
+            "m2-07-s2"
+          ]
+        },
+        {
+          "id": "m2-08",
+          "nomi": "Havola va nusxa olish",
+          "tur": "dars",
+          "tavsif": "Asliga tegmasdan yangilash.",
+          "fayl": "js-malumot/08-nusxa.txt",
+          "birliklar": [
+            "m2-08-a",
+            "m2-08-b",
+            "m2-08-c",
+            "m2-08-s1",
+            "m2-08-s2"
+          ]
+        },
+        {
+          "id": "m2-09",
+          "nomi": "Umumiy mashqlar 2",
+          "tur": "takror",
+          "tavsif": "Serverdan kelgan ma'lumotni tartiblash.",
+          "fayl": "js-malumot/09-takror-2.txt",
+          "birliklar": [
+            "m2-09-a",
+            "m2-09-b",
+            "m2-09-c",
+            "m2-09-s1",
+            "m2-09-s2"
+          ]
+        },
+        {
+          "id": "m2-10",
+          "nomi": "HOF, rekursiya, currying",
+          "tur": "dars",
+          "tavsif": "Funksiyalarning ilg'or imkoniyatlari.",
+          "fayl": "js-malumot/10-hof.txt",
+          "birliklar": [
+            "m2-10-a",
+            "m2-10-b",
+            "m2-10-c",
+            "m2-10-s1",
+            "m2-10-s2"
+          ]
+        },
+        {
+          "id": "m2-11",
+          "nomi": "this va class",
+          "tur": "dars",
+          "tavsif": "Method, bind va class.",
+          "fayl": "js-malumot/11-this.txt",
+          "birliklar": [
+            "m2-11-a",
+            "m2-11-b",
+            "m2-11-c",
+            "m2-11-s1",
+            "m2-11-s2"
+          ]
+        },
+        {
+          "id": "m2-12",
+          "nomi": "Set, Map, JSON va Date",
+          "tur": "dars",
+          "tavsif": "Ma'lumot bilan ishlashning qolgan qurollari.",
+          "fayl": "js-malumot/12-json.txt",
+          "birliklar": [
+            "m2-12-a",
+            "m2-12-b",
+            "m2-12-c",
+            "m2-12-s1",
+            "m2-12-s2"
+          ]
+        },
+        {
+          "id": "m2-13",
+          "nomi": "Umumiy mashqlar 3",
+          "tur": "takror",
+          "tavsif": "Modul yakuni: suhbat masalalari.",
+          "fayl": "js-malumot/13-takror-3.txt",
+          "birliklar": [
+            "m2-13-a",
+            "m2-13-b",
+            "m2-13-c",
+            "m2-13-s1",
+            "m2-13-s2",
+            "m2-13-s3"
+          ]
+        },
+        {
+          "id": "m2-14",
+          "nomi": "Qo'shiqlar katalogi",
+          "tur": "loyiha",
+          "tavsif": "Qidiruv, saralash va statistika.",
+          "fayl": "js-malumot/14-loyiha.txt",
+          "birliklar": [
+            "m2-14-1",
+            "m2-14-2",
+            "m2-14-3",
+            "m2-14-4",
+            "m2-14-5",
+            "m2-14-6",
+            "m2-14-7",
+            "m2-14-8",
+            "m2-14-9"
+          ]
+        }
       ]
     },
     {
@@ -246,14 +437,21 @@
       "holat": "reja",
       "tavsif": "Sahifani chiroyli va telefonga mos qilish.",
       "mavzular": [
-        "Semantik HTML va formalar",
-        "Box model va position",
+        "Semantik HTML, media va jadval",
+        "Forma elementlari va label",
+        "Selectorlar, pseudo-class va pseudo-element",
+        "Box model va display",
         "Flexbox",
+        "Position va z-index",
         "Grid",
-        "Responsive va mobile first",
-        "Animatsiya va CSS o'zgaruvchilari",
-        "BEM va SCSS",
-        "Tailwind CSS",
+        "Responsive: mobile first va breakpointlar",
+        "Transition, transform, animatsiya",
+        "CSS o'zgaruvchilari va dark mode",
+        "BEM va papka tuzilishi",
+        "SCSS: nesting, mixin, extend",
+        "Bootstrap 5",
+        "Tailwind CSS v4",
+        "Takrorlash: har 3-4 darsda",
         "Loyiha: landing sahifa"
       ]
     },
@@ -263,15 +461,20 @@
       "holat": "reja",
       "tavsif": "JavaScript bilan jonli sahifa qilish.",
       "mavzular": [
-        "Selectorlar va classList",
-        "Element yaratish va template",
+        "DOM daraxti va selectorlar",
+        "classList, style, atributlar",
+        "createElement, template, fragment",
+        "innerHTML va textContent: XSS",
         "Hodisalar va event object",
-        "Event delegation va dataset",
-        "Formalar va tekshirish",
-        "Timerlar",
-        "localStorage va JSON",
-        "Modal, tab va slider",
-        "Loyiha: filmlar ilovasi"
+        "Event delegation, closest, dataset",
+        "Formalar va RegExp bilan tekshirish",
+        "setTimeout, setInterval, debounce",
+        "localStorage va ma'lumotni saqlash",
+        "Modal, tab, accordion",
+        "Slider",
+        "Pagination",
+        "Takrorlash: har 3-4 darsda",
+        "Loyiha: filmlar ilovasi (qidiruv, janr, saralash, bookmark)"
       ]
     },
     {
@@ -280,13 +483,18 @@
       "holat": "reja",
       "tavsif": "Serverdan ma'lumot olish va yuborish.",
       "mavzular": [
-        "Event loop va setTimeout",
-        "Promise",
+        "Sinxron va asinxron, event loop",
+        "Callback va Promise",
         "async / await",
-        "fetch va xatolarni ushlash",
-        "REST API va CRUD",
-        "ES modullar",
-        "Loyiha: namoz vaqtlari ilovasi"
+        "fetch, status kodlar, xatolar",
+        "Yuklanmoqda, xato va bo'sh holatlar",
+        "JSON Server bilan CRUD",
+        "Login, token va sahifani himoyalash",
+        "ES modullar va CommonJS",
+        "axios va API qatlamini ajratish",
+        "Takrorlash: har 3-4 darsda",
+        "Loyiha 1: namoz vaqtlari",
+        "Loyiha 2: davlatlar ilovasi"
       ]
     },
     {
@@ -296,11 +504,12 @@
       "tavsif": "Jamoada ishlatiladigan asboblar, VS Code'da o'rganiladi.",
       "mavzular": [
         "Terminal buyruqlari",
-        "Git: commit, branch, merge",
-        "GitHub va pull request",
-        "npm va package.json",
-        "Vite loyihasi",
-        "ESLint va Prettier"
+        "Git: commit, branch, merge, konflikt",
+        "GitHub, pull request va .gitignore",
+        "npm, package.json va semver",
+        "Vite loyihasi va papka tuzilishi",
+        "ESLint va Prettier",
+        "Loyihani deploy qilish"
       ]
     },
     {
@@ -309,14 +518,18 @@
       "holat": "reja",
       "tavsif": "Xatolarni kod ishga tushishidan oldin topish.",
       "mavzular": [
-        "Turlar va inference",
-        "Object turlari: type va interface",
-        "Union, literal va narrowing",
+        "Nega TypeScript: inference va asosiy turlar",
+        "Array, tuple va object turlari",
+        "type va interface",
+        "Union, literal turlar va narrowing",
         "Funksiya turlari",
+        "Enum va as const",
         "Generics",
-        "Utility types",
-        "tsconfig",
-        "Loyiha: JS ilovani TS ga o'tkazish"
+        "Utility types: Partial, Pick, Omit, Record",
+        "DOM element va hodisa turlari",
+        "any, unknown va tsconfig strict",
+        "Takrorlash: har 3-4 darsda",
+        "Loyiha: katalogni TS ga o'tkazish"
       ]
     },
     {
@@ -325,13 +538,17 @@
       "holat": "reja",
       "tavsif": "Komponentlardan interfeys yig'ish.",
       "mavzular": [
+        "SPA va React qanday ishlaydi",
         "JSX va komponentlar",
         "Props va children",
-        "useState",
+        "Hodisalar va useState",
         "Ro'yxat va key",
         "Shartli ko'rsatish",
-        "Formalar",
+        "State'ni o'zgartirmasdan yangilash",
+        "Formalar: controlled input",
         "State'ni yuqoriga ko'tarish",
+        "CSS Modules, SCSS va Tailwind",
+        "Takrorlash: har 3-4 darsda",
         "Loyiha: Todo ilovasi"
       ]
     },
@@ -341,13 +558,16 @@
       "holat": "reja",
       "tavsif": "Effektlar, umumiy holat va o'z hooklaringiz.",
       "mavzular": [
-        "useEffect va hayot sikli",
+        "useEffect va cleanup",
+        "Ma'lumot yuklash va race condition",
         "useRef",
-        "useReducer",
         "useContext: tema va til",
+        "useReducer",
         "Custom hooklar",
         "memo, useMemo, useCallback",
-        "Error boundary va Suspense",
+        "Portal, lazy va Suspense",
+        "Error boundary",
+        "Takrorlash: har 3-4 darsda",
         "Loyiha: musiqa pleyeri"
       ]
     },
@@ -358,11 +578,14 @@
       "tavsif": "Ishga olishda so'raladigan asosiy juftlik.",
       "mavzular": [
         "Props va children turlari",
-        "Hooklarni turlash",
+        "useState, useRef, useReducer turlari",
         "Hodisa va forma turlari",
+        "Context va custom hook turlari",
         "Generic komponentlar",
-        "API javobini turlash",
-        "Loyiha: Todo'ni TS ga o'tkazish"
+        "API javobini turlash va zod",
+        "UI kit: Button, Input, Select, Card",
+        "Takrorlash: har 3-4 darsda",
+        "Loyiha: admin panel qobig'i"
       ]
     },
     {
@@ -371,14 +594,19 @@
       "holat": "reja",
       "tavsif": "Katta ilovalar uchun kutubxonalar.",
       "mavzular": [
-        "React Router",
-        "Himoyalangan sahifalar va JWT",
-        "React Hook Form va validatsiya",
+        "React Router: nested, useParams, useNavigate",
+        "Himoyalangan sahifalar",
+        "JWT, access va refresh token",
+        "axios interceptor",
+        "React Hook Form va zod",
         "TanStack Query",
-        "Redux Toolkit",
-        "Zustand",
-        "shadcn/ui va Tailwind",
-        "Loyiha: onlayn do'kon"
+        "Redux asoslari: store, action, reducer",
+        "Redux Toolkit: createSlice, createAsyncThunk",
+        "RTK Query",
+        "Zustand va qaysi birini tanlash",
+        "shadcn/ui",
+        "Takrorlash: har 3-4 darsda",
+        "Loyiha: onlayn do'kon va admin panel"
       ]
     },
     {
@@ -388,12 +616,16 @@
       "tavsif": "Portfolio, suhbat va birinchi ish.",
       "mavzular": [
         "Vitest va Testing Library",
-        "Tezlik va accessibility",
-        "Next.js asoslari",
-        "Deploy",
-        "Portfolio va rezyume",
-        "Suhbat savollari",
-        "Yakuniy loyiha: musiqa sayti"
+        "Playwright asoslari",
+        "Tezlik: bundle, lazy, Lighthouse",
+        "Accessibility",
+        "Next.js: App Router va server components",
+        "Next.js: SEO, metadata, server actions",
+        "Deploy va muhit o'zgaruvchilari",
+        "Algoritm masalalari",
+        "JavaScript va React suhbat savollari",
+        "Portfolio, README va rezyume",
+        "Yakuniy loyiha: musiqa sayti Next.js da"
       ]
     }
   ]

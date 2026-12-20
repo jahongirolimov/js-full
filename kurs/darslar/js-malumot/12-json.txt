@@ -1,0 +1,133 @@
+Bu darsda ma'lumot bilan ishlashning qolgan qurollari: `Set`, `Map`, `JSON` va `Date`.
+
+## Set: takrorsiz to'plam
+
+```js ishlat
+const teglar = new Set(["js", "css", "js"]);
+teglar.add("react");
+console.log(teglar.size, teglar.has("css"));
+console.log([...teglar]); // arrayga
+
+console.log([...new Set([1, 2, 2, 3, 1])]); // takrorlarni olishning eng qisqa yo'li
+```
+
+## Map: istalgan kalit bilan
+
+```js ishlat
+const tinglash = new Map();
+tinglash.set("Yurak", 10);
+tinglash.set("Yurak", tinglash.get("Yurak") + 1);
+
+console.log(tinglash.get("Yurak"), tinglash.size);
+for (const [nomi, soni] of tinglash) console.log(nomi, soni);
+```
+
+Tuzilishi oldindan ma'lum ma'lumotga object, kalitlar ko'p qo'shilib-o'chib turadigan lug'atga `Map` qulay.
+
+## JSON
+
+Ma'lumot internet orqali va localStorage da **matn** bo'lib yuradi:
+
+```js ishlat
+const user = { ism: "Ali", yosh: 20, rasm: undefined };
+
+const matn = JSON.stringify(user);
+console.log(matn); // undefined qiymatlar tushib qoladi
+console.log(typeof matn);
+
+const qayta = JSON.parse(matn);
+console.log(qayta.ism);
+```
+
+Noto'g'ri matn berilsa, `JSON.parse` xato chiqaradi, shuning uchun tashqi ma'lumotni `try...catch` bilan o'qing.
+
+## Date
+
+```js ishlat
+const sana = new Date(2026, 11, 21); // oy 0 dan boshlanadi: 11 = dekabr!
+console.log(sana.getFullYear(), sana.getMonth() + 1, sana.getDate());
+console.log(sana.getDay()); // hafta kuni: 0 yakshanba, 1 dushanba
+
+const ertaga = new Date(2026, 11, 22);
+const farq = ertaga - sana; // millisekund
+console.log(farq / (1000 * 60 * 60 * 24), "kun");
+```
+
+> `getDate()` oyning kuni, `getDay()` hafta kuni, `getMonth()` esa 0 dan boshlanadi. Uchalasini ham chalkashtirish oson.
+
+:::mashq m2-12-a | Umumiy qiziqishlar
+`umumiy(a, b)` ikkala arrayda ham bor elementlarni **takrorsiz** qaytarsin, tartib `a` dagidek.
+--- kod
+function umumiy(a, b) {
+
+}
+--- yechim
+function umumiy(a, b) {
+  const bor = new Set(b);
+  return [...new Set(a)].filter((x) => bor.has(x));
+}
+--- test
+$teng("Ikkitasi umumiy", () => umumiy(["js", "css", "js", "go"], ["css", "js"]), ["js", "css"]);
+$teng("Umumiysi yo'q", () => umumiy([1], [2]), []);
+:::
+
+:::mashq m2-12-b | Xavfsiz JSON
+`oqi(matn, standart)` JSON matnni o'qib, natijasini qaytarsin. Matn buzilgan yoki `null` bo'lsa, `standart` qaytsin.
+
+localStorage dan o'qiyotganda aynan shu funksiya kerak: kalit yo'q bo'lsa, `null` keladi.
+--- kod
+function oqi(matn, standart) {
+  return JSON.parse(matn);
+}
+--- yechim
+function oqi(matn, standart) {
+  try {
+    return JSON.parse(matn) ?? standart;
+  } catch {
+    return standart;
+  }
+}
+--- test
+$teng("To'g'ri matn", () => oqi('{"a":1}', {}), { a: 1 });
+$teng("Buzilgan matn", () => oqi("{a:", []), []);
+$teng("null", () => oqi(null, []), []);
+$teng("0 saqlanib qoladi", () => oqi("0", 5), 0);
+--- maslahat
+`JSON.parse(null)` xato bermaydi, `null` qaytaradi. Uni `??` bilan ushlang.
+:::
+
+:::mashq m2-12-c | Necha kun qoldi
+`kunQoldi(bugun, sana)` ikkita `Date` orasidagi kunlar sonini butun son qilib qaytarsin. Sana o'tib ketgan bo'lsa, `0`.
+--- kod
+function kunQoldi(bugun, sana) {
+
+}
+
+console.log(kunQoldi(new Date(2026, 11, 21), new Date(2027, 0, 1)));
+--- yechim
+function kunQoldi(bugun, sana) {
+  const kun = 1000 * 60 * 60 * 24;
+  return Math.max(0, Math.ceil((sana - bugun) / kun));
+}
+
+console.log(kunQoldi(new Date(2026, 11, 21), new Date(2027, 0, 1)));
+--- test
+$teng("21-dekabrdan 1-yanvargacha", () => kunQoldi(new Date(Date.UTC(2026, 11, 21)), new Date(Date.UTC(2027, 0, 1))), 11);
+$teng("Yarim kun ham bir kun", () => kunQoldi(new Date(Date.UTC(2026, 0, 1, 12)), new Date(Date.UTC(2026, 0, 2))), 1);
+$teng("O'tib ketgan sana", () => kunQoldi(new Date(Date.UTC(2026, 5, 10)), new Date(Date.UTC(2026, 5, 1))), 0);
+:::
+
+:::savol m2-12-s1
+`new Date(2026, 1, 5)` qaysi oy?
+- [ ] Yanvar
+- [x] Fevral
+izoh: Oylar 0 dan boshlanadi: 0 yanvar, 1 fevral.
+:::
+
+:::savol m2-12-s2
+`JSON.stringify({ a: undefined, b: null })` natijasi?
+- [ ] `{"a":undefined,"b":null}`
+- [x] `{"b":null}`
+- [ ] xato
+izoh: JSON da `undefined` yo'q, shuning uchun u kalit tushib qoladi. `null` esa bor.
+:::

@@ -1,0 +1,144 @@
+React'da "nega ekran yangilanmayapti?" degan savolning yarmi shu mavzuga borib taqaladi.
+
+## Qiymat va havola
+
+Primitive nusxalanganda qiymatning o'zi ko'chadi. Object va arrayda esa faqat **havola** (xotiradagi manzili) ko'chadi:
+
+```js ishlat
+let a = 5;
+let b = a;
+b = 10;
+console.log(a); // 5
+
+const u1 = { ism: "Ali" };
+const u2 = u1; // nusxa emas, ikkinchi nom
+u2.ism = "Vali";
+console.log(u1.ism); // Vali!
+```
+
+Shu sababli ikkita bir xil ko'rinishdagi object teng emas:
+
+```js ishlat
+console.log({ a: 1 } === { a: 1 }); // false: ikki xil manzil
+const x = { a: 1 };
+console.log(x === x);
+```
+
+React ham aynan shunday solishtiradi: manzil o'zgarmagan bo'lsa, "hech narsa o'zgarmadi" deb o'ylaydi.
+
+## Shallow copy
+
+Spread, `slice` va `map` faqat birinchi qavatni nusxalaydi:
+
+```js ishlat
+const asl = { ism: "Ali", manzil: { shahar: "Buxoro" } };
+const nusxa = { ...asl };
+
+nusxa.ism = "Vali"; // birinchi qavat: alohida
+nusxa.manzil.shahar = "Toshkent"; // ichkarisi: umumiy!
+console.log(asl);
+```
+
+## Deep copy
+
+```js ishlat
+const asl = { manzil: { shahar: "Buxoro" } };
+const toliq = structuredClone(asl);
+
+toliq.manzil.shahar = "Toshkent";
+console.log(asl.manzil.shahar); // Buxoro
+```
+
+`structuredClone` funksiyalarni nusxalay olmaydi va katta ma'lumotda sekin. Shuning uchun amalda ko'pincha faqat **o'zgaradigan yo'l** nusxalanadi.
+
+## O'zgartirmasdan yangilash
+
+```js ishlat
+const asl = { ism: "Ali", manzil: { shahar: "Buxoro", uy: 5 } };
+const yangi = { ...asl, manzil: { ...asl.manzil, shahar: "Toshkent" } };
+
+const r = [1, 2, 3];
+console.log([...r, 4]); // qo'shish
+console.log(r.filter((x) => x !== 2)); // o'chirish
+console.log(r.map((x) => (x === 2 ? 20 : x))); // almashtirish
+console.log(asl, yangi);
+```
+
+Bu uch qatorni yoddan bilsangiz, React'dagi ro'yxatlar oson bo'ladi.
+
+:::mashq m2-08-a | Todo holatini almashtirish
+`almashtir(todolar, id)` shu `id` li vazifaning `bajarildi` qiymatini teskarisiga o'zgartirib, **yangi array** qaytarsin. Asl array ham, ichidagi object ham o'zgarmasin.
+--- kod
+function almashtir(todolar, id) {
+  const t = todolar.find((x) => x.id === id);
+  t.bajarildi = !t.bajarildi;
+  return todolar;
+}
+--- yechim
+function almashtir(todolar, id) {
+  return todolar.map((t) => (t.id === id ? { ...t, bajarildi: !t.bajarildi } : t));
+}
+--- test
+const tt = () => [{ id: 1, bajarildi: false }, { id: 2, bajarildi: true }];
+$teng("1-vazifa bajarildi", () => almashtir(tt(), 1), [{ id: 1, bajarildi: true }, { id: 2, bajarildi: true }]);
+$teng("Asl object o'zgarmadi", () => { const t = tt(); almashtir(t, 1); return t[0].bajarildi; }, false);
+$rost("Yangi array qaytdi", () => { const t = tt(); return almashtir(t, 1) !== t; }, "Asl arrayning o'zini qaytardingiz");
+--- maslahat
+`map` ichida: id mos kelsa `{ ...t, bajarildi: !t.bajarildi }`, aks holda `t` ning o'zi.
+:::
+
+:::mashq m2-08-b | Ichki qavat
+`shaharAlmash(user, shahar)` faqat `manzil.shahar` o'zgargan yangi user qaytarsin. Asl user butunlay joyida qolsin. `structuredClone` siz yozing.
+--- kod
+function shaharAlmash(user, shahar) {
+
+}
+--- yechim
+function shaharAlmash(user, shahar) {
+  return { ...user, manzil: { ...user.manzil, shahar } };
+}
+--- test
+const tu = () => ({ ism: "Ali", manzil: { shahar: "Buxoro", uy: 5 } });
+$teng("Shahar o'zgardi, uy qoldi", () => shaharAlmash(tu(), "Nukus"), { ism: "Ali", manzil: { shahar: "Nukus", uy: 5 } });
+$teng("Asl user joyida", () => { const u = tu(); shaharAlmash(u, "Nukus"); return u.manzil.shahar; }, "Buxoro");
+$mansiz("structuredClone siz", /structuredClone|JSON\.parse/, "Spread bilan yozing");
+:::
+
+:::mashq m2-08-c | Savatga qo'shish
+`savatga(savat, mahsulot)`:
+
+- shu `id` savatda bo'lsa, uning `soni` bittaga oshsin
+- bo'lmasa, `soni: 1` bilan oxiriga qo'shilsin
+
+Natija yangi array bo'lsin, asl savatga tegilmasin. Har bir onlayn do'konda shu funksiya bor.
+--- kod
+function savatga(savat, mahsulot) {
+
+}
+--- yechim
+function savatga(savat, mahsulot) {
+  if (savat.some((m) => m.id === mahsulot.id)) {
+    return savat.map((m) => (m.id === mahsulot.id ? { ...m, soni: m.soni + 1 } : m));
+  }
+  return [...savat, { ...mahsulot, soni: 1 }];
+}
+--- test
+$teng("Yangi mahsulot", () => savatga([], { id: 1, nomi: "Olma" }), [{ id: 1, nomi: "Olma", soni: 1 }]);
+$teng("Bor mahsulot", () => savatga([{ id: 1, nomi: "Olma", soni: 1 }], { id: 1, nomi: "Olma" }), [{ id: 1, nomi: "Olma", soni: 2 }]);
+$teng("Asl savat joyida", () => { const s = [{ id: 1, soni: 1 }]; savatga(s, { id: 1 }); savatga(s, { id: 2 }); return s; }, [{ id: 1, soni: 1 }]);
+:::
+
+:::savol m2-08-s1
+`const a = [1]; const b = a; b.push(2); console.log(a.length);`
+- [ ] `1`
+- [x] `2`
+izoh: `b` nusxa emas, o'sha arrayning ikkinchi nomi.
+:::
+
+:::savol m2-08-s2
+Qaysi biri **deep** copy?
+- [ ] `{ ...obj }`
+- [ ] `Object.assign({}, obj)`
+- [x] `structuredClone(obj)`
+izoh: Birinchi ikkitasi shallow. `Object.assign` ni deep deb o'rgatadigan darslar ham uchraydi, bu xato.
+:::

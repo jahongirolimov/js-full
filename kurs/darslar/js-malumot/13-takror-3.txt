@@ -1,0 +1,115 @@
+2-modul yakuni. Uchala masala ham haqiqiy suhbatlarda beriladiganlarga o'xshaydi. Kod yozishdan oldin qadamlarni oddiy so'z bilan yozib oling.
+
+| Savol | Eslang |
+|---|---|
+| Asl arrayni o'zgartiradimi? | `push` `splice` `sort` `reverse`: ha |
+| `reduce` yozyapsizmi? | boshlang'ich qiymat va `return` |
+| Object qaytaradigan arrow | `() => ({ ... })` |
+| Ichki qavatni yangilash | har qavatni spread qiling |
+| `this` yo'qoldimi? | nuqta qayerda, arrow qayerda |
+
+:::mashq m2-13-a | Guruhlash
+`guruhla(arr, kalit)` objectlarni berilgan kalit qiymati bo'yicha guruhlasin:
+
+```
+guruhla([{ t: "a", n: 1 }, { t: "b", n: 2 }, { t: "a", n: 3 }], "t")
+// { a: [{ t: "a", n: 1 }, { t: "a", n: 3 }], b: [{ t: "b", n: 2 }] }
+```
+--- kod
+function guruhla(arr, kalit) {
+
+}
+--- yechim
+function guruhla(arr, kalit) {
+  return arr.reduce((g, x) => {
+    const k = x[kalit];
+    g[k] ??= [];
+    g[k].push(x);
+    return g;
+  }, {});
+}
+--- test
+$teng("Ikki guruh", () => guruhla([{ t: "a", n: 1 }, { t: "b", n: 2 }, { t: "a", n: 3 }], "t"), { a: [{ t: "a", n: 1 }, { t: "a", n: 3 }], b: [{ t: "b", n: 2 }] });
+$teng("Boshqa kalit", () => Object.keys(guruhla([{ yil: 2024 }, { yil: 2025 }], "yil")), ["2024", "2025"]);
+$teng("Bo'sh", () => guruhla([], "x"), {});
+--- maslahat
+Kalit o'zgaruvchida, demak `x[kalit]`. Guruh hali yo'q bo'lsa, avval bo'sh array yarating.
+:::
+
+:::mashq m2-13-b | Xarajatlar hisoboti
+Xarajatlar: `{ tur: "ovqat", summa: 50000, sana: "2026-12-03" }`. `hisobot(xarajatlar, oy)` `"2026-12"` kabi oy uchun shunday object qaytarsin:
+
+`{ jami, soni, engKop }`
+
+`engKop` eng ko'p pul ketgan **tur** nomi (bitta turdagi summalar qo'shiladi). O'sha oyda xarajat bo'lmasa: `{ jami: 0, soni: 0, engKop: null }`.
+--- kod
+function hisobot(xarajatlar, oy) {
+
+}
+--- yechim
+function hisobot(xarajatlar, oy) {
+  const shuOy = xarajatlar.filter((x) => x.sana.startsWith(oy));
+  const turlar = shuOy.reduce((h, { tur, summa }) => {
+    h[tur] = (h[tur] ?? 0) + summa;
+    return h;
+  }, {});
+  const [engKop = null] = Object.entries(turlar).sort((a, b) => b[1] - a[1])[0] ?? [];
+  return { jami: shuOy.reduce((j, x) => j + x.summa, 0), soni: shuOy.length, engKop };
+}
+--- test
+const tx = [{ tur: "ovqat", summa: 50, sana: "2026-12-03" }, { tur: "yo'l", summa: 70, sana: "2026-12-05" }, { tur: "ovqat", summa: 40, sana: "2026-12-09" }, { tur: "kitob", summa: 500, sana: "2026-11-30" }];
+$teng("Dekabr", () => hisobot(tx, "2026-12"), { jami: 160, soni: 3, engKop: "ovqat" });
+$teng("Noyabr", () => hisobot(tx, "2026-11"), { jami: 500, soni: 1, engKop: "kitob" });
+$teng("Bo'sh oy", () => hisobot(tx, "2025-01"), { jami: 0, soni: 0, engKop: null });
+--- maslahat
+Uch qadam: 1) oy bo'yicha `filter`, 2) tur bo'yicha `reduce`, 3) `Object.entries` ni saralab birinchisini olish.
+:::
+
+:::mashq m2-13-c | Chuqur tenglik
+`===` objectlarni manzili bilan solishtiradi. `teng(a, b)` ularni **ichi** bilan solishtirsin. Primitive, array va oddiy object bilan, har qanday chuqurlikda ishlasin. `JSON.stringify` ishlatmang.
+--- kod
+function teng(a, b) {
+  return a === b;
+}
+--- yechim
+function teng(a, b) {
+  if (a === b) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const ka = Object.keys(a);
+  const kb = Object.keys(b);
+  return ka.length === kb.length && ka.every((k) => kb.includes(k) && teng(a[k], b[k]));
+}
+--- test
+$teng("Primitive", () => [teng(1, 1), teng(1, "1")], [true, false]);
+$teng("Object", () => teng({ a: 1, b: { c: 2 } }, { b: { c: 2 }, a: 1 }), true);
+$teng("Ichki farq", () => teng({ a: { b: 1 } }, { a: { b: 2 } }), false);
+$teng("Array", () => [teng([1, [2]], [1, [2]]), teng([1, 2], [1])], [true, false]);
+$teng("null", () => [teng(null, null), teng(null, {})], [true, false]);
+$teng("Kalitlar boshqa", () => teng({ a: undefined }, { b: undefined }), false);
+$mansiz("JSON.stringify siz", /JSON\.stringify/);
+--- maslahat
+Rekursiya kerak. `typeof null` `"object"` ekanini unutmang.
+:::
+
+:::savol m2-13-s1
+Ro'yxatdagi bitta elementni asliga tegmasdan yangilash?
+- [ ] `arr[i] = yangi`
+- [x] `arr.map((x) => (x.id === id ? yangi : x))`
+- [ ] `arr.splice(i, 1, yangi)`
+izoh: Birinchi va uchinchisi asl arrayni o'zgartiradi.
+:::
+
+:::savol m2-13-s2
+`typeof []` nima?
+- [ ] `"array"`
+- [x] `"object"`
+izoh: Arrayni `Array.isArray(x)` bilan tekshiring.
+:::
+
+:::savol m2-13-s3
+`[1, 2, 3].includes("2")` natijasi?
+- [ ] `true`
+- [x] `false`
+izoh: `includes` turni ham solishtiradi. Formadan kelgan `"2"` ni avval `Number` qiling.
+:::

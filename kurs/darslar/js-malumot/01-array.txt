@@ -1,0 +1,133 @@
+Array bir nechta qiymatni tartib bilan saqlaydi: qo'shiqlar ro'yxati, savatdagi mahsulotlar, xabarlar. Saytdagi har bir ro'yxat ortida array turadi.
+
+```js ishlat
+const qoshiqlar = ["Yurak", "Bahor", "Sog'inch"];
+
+console.log(qoshiqlar.length); // nechta element
+console.log(qoshiqlar[0]); // index 0 dan boshlanadi
+console.log(qoshiqlar.at(-1)); // oxirgisi
+console.log(qoshiqlar[10]); // yo'q element: undefined
+```
+
+## Qo'shish va o'chirish
+
+```js ishlat
+const r = ["b", "c"];
+
+r.push("d"); // oxiriga
+r.unshift("a"); // boshiga
+console.log(r);
+
+const oxirgi = r.pop(); // oxiridan oladi va qaytaradi
+const birinchi = r.shift(); // boshidan oladi va qaytaradi
+console.log(oxirgi, birinchi, r);
+```
+
+`push` va `unshift` yangi uzunlikni qaytaradi, arrayni emas. `const yangi = r.push("x")` deb yozish ko'p uchraydigan xato.
+
+## slice va splice
+
+Nomi o'xshash, ishi boshqa:
+
+```js ishlat
+const sonlar = [10, 20, 30, 40, 50];
+
+console.log(sonlar.slice(1, 3)); // 1 dan 3 gacha nusxa, 3 kirmaydi
+console.log(sonlar.splice(1, 2)); // 1-indexdan 2 TA element kesib oladi
+console.log(sonlar); // asl array o'zgardi
+```
+
+| Asl arrayni o'zgartiradi | O'zgartirmaydi |
+|---|---|
+| `push` `pop` `unshift` `shift` `splice` `sort` `reverse` | `slice` `concat` `join` `includes` `indexOf` `map` `filter` `flat` |
+
+Bu jadval React'da juda muhim: u yerda faqat o'ng tomondagilar bilan ishlanadi.
+
+## Qidirish va ulash
+
+```js ishlat
+const janrlar = ["pop", "rok", "jaz"];
+console.log(janrlar.includes("rok"), janrlar.indexOf("jaz"), janrlar.indexOf("rep")); // topilmasa -1
+console.log(janrlar.join(", "));
+console.log("a-b-c".split("-")); // join ning teskarisi
+```
+
+:::mashq m2-01-a | Navbat
+Pleyerda qo'shiqlar navbati bor. Array methodlari bilan ketma-ket bajaring:
+
+1. `"Tong"` ni navbat **oxiriga** qo'shing.
+2. `"Reklama"` ni navbat **boshiga** qo'shing.
+3. Boshidagi elementni oling va `hozir` ga saqlang.
+--- kod
+const navbat = ["Yurak", "Bahor"];
+
+--- yechim
+const navbat = ["Yurak", "Bahor"];
+
+navbat.push("Tong");
+navbat.unshift("Reklama");
+const hozir = navbat.shift();
+--- test
+$teng("hozir: Reklama", () => hozir, "Reklama");
+$teng("Navbatda uchta qoldi", () => navbat, ["Yurak", "Bahor", "Tong"]);
+$manba("unshift ishlatilgan", /\.unshift\(/);
+$manba("shift ishlatilgan", /\.shift\(/);
+:::
+
+:::mashq m2-01-b | Birinchi uchtasi
+`top3(royxat)` ro'yxatning birinchi uch elementini yangi array qilib qaytarsin. **Asl ro'yxat o'zgarmasin.**
+--- kod
+function top3(royxat) {
+  return royxat.splice(0, 3);
+}
+--- yechim
+function top3(royxat) {
+  return royxat.slice(0, 3);
+}
+--- test
+$teng("Birinchi uchtasi", () => top3([1, 2, 3, 4, 5]), [1, 2, 3]);
+$teng("Uchtadan kam bo'lsa", () => top3(["a"]), ["a"]);
+$teng("Asl ro'yxat o'zgarmadi", () => { const r = [1, 2, 3, 4]; top3(r); return r; }, [1, 2, 3, 4]);
+--- maslahat
+`splice` asl arrayni kesadi. Nusxa oladigani qaysi edi?
+:::
+
+:::mashq m2-01-c | Teglar
+Foydalanuvchi teglarni bitta qatorga yozdi. `tegYasa(matn, yangi)`:
+
+- matnni `", "` bo'yicha arrayga ajratsin
+- `yangi` teg ro'yxatda **bo'lmasa**, oxiriga qo'shsin
+- natijani `" | "` bilan ulab, matn qilib qaytarsin
+
+`tegYasa("js, css", "react")` natijasi `"js | css | react"`.
+--- kod
+function tegYasa(matn, yangi) {
+
+}
+--- yechim
+function tegYasa(matn, yangi) {
+  const teglar = matn.split(", ");
+  if (!teglar.includes(yangi)) {
+    teglar.push(yangi);
+  }
+  return teglar.join(" | ");
+}
+--- test
+$teng("Yangi teg", () => tegYasa("js, css", "react"), "js | css | react");
+$teng("Bor teg qo'shilmaydi", () => tegYasa("js, css", "css"), "js | css");
+:::
+
+:::savol m2-01-s1
+`const a = [1, 2]; const b = a.push(3); console.log(b);`
+- [ ] `[1, 2, 3]`
+- [x] `3`
+- [ ] `undefined`
+izoh: `push` yangi uzunlikni qaytaradi. O'zgargan array `a` ning o'zida.
+:::
+
+:::savol m2-01-s2
+`const` bilan e'lon qilingan arrayga `push` qilsa bo'ladimi?
+- [x] Ha
+- [ ] Yo'q, xato chiqadi
+izoh: `const` o'zgaruvchiga boshqa array berishni taqiqlaydi, arrayning ichini o'zgartirishni emas.
+:::

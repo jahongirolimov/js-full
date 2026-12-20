@@ -1,0 +1,55 @@
+Loyiha: **Qo'shiqlar katalogi**. VS Code'da, o'zingiz yozasiz. Musiqa saytingizga yaqin vazifa, keyinroq React modulida shuni qayta quramiz.
+
+## Nima qilasiz
+
+Qo'shiqlar ro'yxati: qidirish, janr bo'yicha ajratish, saralash va statistika.
+
+## Papkalar
+
+```
+katalog/
+  index.html
+  style.css
+  malumot.js    qo'shiqlar arrayi (kamida 15 ta)
+  mantiq.js     faqat hisob-kitob funksiyalari
+  index.js      sahifaga chiqarish
+```
+
+HTML da scriptlarni shu tartibda ulang: `malumot.js`, `mantiq.js`, `index.js`.
+
+Bitta qo'shiq: `{ id, nomi, ijrochi, janr, yil, tinglash }`
+
+## mantiq.js
+
+Bu funksiyalar sahifa haqida hech narsa bilmaydi: ma'lumot oladi, yangi ma'lumot qaytaradi.
+
+- `qidir(royxat, soz)`: nomi yoki ijrochisi bo'yicha
+- `janrBoyicha(royxat, janr)`
+- `sarala(royxat, tartib)`: `"nomi"`, `"yil"`, `"tinglash"`
+- `statistika(royxat)`: `{ soni, jamiTinglash, janrlar }`
+
+Avval har birini `console.log` bilan sinang, keyin sahifaga o'ting.
+
+## Sahifaga chiqarish
+
+```js
+function chiz(royxat) {
+  joy.innerHTML = royxat.map((q) => `<li>${q.nomi} - ${q.ijrochi}</li>`).join("");
+}
+```
+
+Qidiruv, janr yoki tartib o'zgarganda hammasini qayta hisoblab, `chiz` ni chaqiring. React ham shu g'oya bilan ishlaydi: ma'lumot o'zgaradi, ko'rinish qayta chiziladi.
+
+> Bu yerda ma'lumotni o'zingiz yozgansiz, shuning uchun `innerHTML` xavfsiz. Foydalanuvchi yozgan matnni `innerHTML` ga bermang.
+
+:::reja m2-14
+- m2-14-1 | Papka va fayllar tayyor, kamida 15 ta qo'shiq yozildi
+- m2-14-2 | `mantiq.js` dagi to'rt funksiya konsolda sinaldi
+- m2-14-3 | Funksiyalar asl arrayni o'zgartirmaydi
+- m2-14-4 | Ro'yxat sahifaga chiqdi
+- m2-14-5 | Qidiruv yozish paytida ishlaydi
+- m2-14-6 | Janr va saralash birga ishlaydi
+- m2-14-7 | Hech narsa topilmasa, tushunarli xabar chiqadi
+- m2-14-8 | Statistika ko'rinadi
+- m2-14-9 | GitHub'ga kamida 4 ta alohida commit bilan yuklandi
+:::

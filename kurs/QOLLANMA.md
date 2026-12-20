@@ -64,9 +64,7 @@ Testlar o'quvchi o'zgaruvchilarini to'g'ridan-to'g'ri ko'radi.
 
 ## Reja manbalari
 
-[mukhriddin-dev](https://github.com/mukhriddin-dev) ochiq repolari: JavaScript-course, Reactjs, React-dev-roadmap-2024, FRONTEND-BOOTCAMP-N8, web-group-55, hamda shu repodagi konspekt.
-
-Yangilangan joylari: create-react-app o'rniga Vite, node-sass o'rniga sass, createStore o'rniga Redux Toolkit, PropTypes o'rniga TypeScript, `keypress` o'rniga `keydown`.
+Qaysi repolar o'rganilgani va mavzular qayerdan olingani: [MANBALAR.md](MANBALAR.md).
 
 ## Tashqi kutubxonalar
 

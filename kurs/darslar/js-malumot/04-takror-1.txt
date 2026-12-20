@@ -1,0 +1,94 @@
+Array methodlari va 1-modulni birlashtiramiz. Methodlarni ketma-ket ulash (**chaining**) ishda har kuni kerak bo'ladi.
+
+```js ishlat
+const natija = ["  olma", "NON ", "", " sut "]
+  .map((x) => x.trim().toLowerCase()) // 1. tozalash
+  .filter((x) => x) // 2. bo'shlarini olib tashlash
+  .join(", "); // 3. ulash
+console.log(natija);
+```
+
+Uzun zanjirda adashsangiz, har qadamni alohida o'zgaruvchiga saqlab, `console.log` qiling.
+
+| Kerak | Method |
+|---|---|
+| o'zgartirish | `map` |
+| ajratish | `filter` |
+| bittasini topish | `find` |
+| bor-yo'qligi | `some`, `every`, `includes` |
+
+:::mashq m2-04-a | Mehmonlar ro'yxati
+`tayyorla(matn)` vergul bilan yozilgan ismlarni tozalab, array qaytarsin: chetdagi probellar olinadi, bo'shlari tashlanadi, har ismning birinchi harfi katta, qolgani kichik bo'ladi.
+
+`tayyorla(" ali, LAYLO,, jasur ")` natijasi `["Ali", "Laylo", "Jasur"]`.
+--- kod
+function tayyorla(matn) {
+
+}
+--- yechim
+function tayyorla(matn) {
+  return matn
+    .split(",")
+    .map((x) => x.trim())
+    .filter((x) => x)
+    .map((x) => x[0].toUpperCase() + x.slice(1).toLowerCase());
+}
+--- test
+$teng("Uchta ism", () => tayyorla(" ali, LAYLO,, jasur "), ["Ali", "Laylo", "Jasur"]);
+$teng("Bitta ism", () => tayyorla("nodira"), ["Nodira"]);
+$teng("Bo'sh matn", () => tayyorla(""), []);
+--- maslahat
+Tartib: `split`, `map(trim)`, `filter`, keyin yana `map`.
+:::
+
+:::mashq m2-04-b | Yangi pop qo'shiqlar
+`yangiPop(qoshiqlar, yil)` janri `"pop"` va yili `yil` dan **katta yoki teng** qo'shiqlarni shunday matnlar qilib qaytarsin: `"Yurak (2024)"`.
+--- kod
+function yangiPop(qoshiqlar, yil) {
+
+}
+--- yechim
+function yangiPop(qoshiqlar, yil) {
+  return qoshiqlar
+    .filter((q) => q.janr === "pop" && q.yil >= yil)
+    .map((q) => `${q.nomi} (${q.yil})`);
+}
+--- test
+const tq = [{ nomi: "Yurak", janr: "pop", yil: 2024 }, { nomi: "Tun", janr: "rok", yil: 2024 }, { nomi: "Bahor", janr: "pop", yil: 2020 }, { nomi: "Yoz", janr: "pop", yil: 2022 }];
+$teng("2022 dan", () => yangiPop(tq, 2022), ["Yurak (2024)", "Yoz (2022)"]);
+$teng("2025 dan: bo'sh", () => yangiPop(tq, 2025), []);
+:::
+
+:::mashq m2-04-c | Takrorlarni olib tashlash
+Ustozingizning dasturida bor, suhbatda ham so'raladi. `noyob(arr)` takrorlangan elementlarni olib tashlab, birinchi uchragan tartibda qaytarsin. `Set` ishlatmang, uni keyinroq o'rganamiz.
+--- kod
+function noyob(arr) {
+
+}
+--- yechim
+function noyob(arr) {
+  return arr.filter((x, i) => arr.indexOf(x) === i);
+}
+--- test
+$teng("Sonlar", () => noyob([1, 2, 2, 3, 1]), [1, 2, 3]);
+$teng("Matnlar", () => noyob(["a", "b", "a"]), ["a", "b"]);
+$teng("Takrorsiz", () => noyob([5, 6]), [5, 6]);
+$mansiz("Set ishlatilmagan", /\bnew\s+Set\b/, "Bu safar Set siz yeching");
+--- maslahat
+`indexOf` elementning **birinchi** uchragan joyini beradi. U hozirgi index bilan teng bo'lsa, bu birinchi marta.
+:::
+
+:::savol m2-04-s1
+`["b", "a"].map((x) => x).push("c")` nima qaytaradi?
+- [ ] `["b", "a", "c"]`
+- [x] `3`
+izoh: Zanjirning oxiridagi method nima qaytarsa, natija shu. `push` uzunlik beradi.
+:::
+
+:::savol m2-04-s2
+`0 ?? 10` va `0 || 10` natijalari?
+- [x] `0` va `10`
+- [ ] `10` va `10`
+- [ ] `0` va `0`
+izoh: 1-moduldan: `??` faqat `null` va `undefined` ga qaraydi, `||` esa hamma falsy ga.
+:::

@@ -1,0 +1,127 @@
+Ustozingizning guruhlarida eng ko'p ishlatilgan method `map`. React'da ro'yxat ham faqat shu bilan chiqariladi.
+
+## forEach: har biri uchun ish bajarish
+
+```js ishlat
+const ismlar = ["Ali", "Laylo", "Jasur"];
+
+ismlar.forEach((ism, index) => {
+  console.log(`${index + 1}. ${ism}`);
+});
+```
+
+Callback uchta qiymat oladi: element, uning indexi va arrayning o'zi. Odatda birinchi bir-ikkitasi yetadi. `forEach` hech narsa qaytarmaydi.
+
+## map: har birini o'zgartirish
+
+`map` har bir elementni callback qaytargan qiymatga almashtirib, **o'sha uzunlikdagi yangi array** beradi:
+
+```js ishlat
+const narxlar = [1000, 2500, 4000];
+
+const chegirmali = narxlar.map((n) => n * 0.9);
+const yorliqlar = narxlar.map((n) => `${n} so'm`);
+
+console.log(chegirmali);
+console.log(yorliqlar);
+console.log(narxlar); // asli joyida
+```
+
+## Qaysi birini tanlash
+
+| Kerak | Method |
+|---|---|
+| yangi array | `map` |
+| faqat ish bajarish (konsol, sahifaga yozish) | `forEach` |
+| yarmida to'xtatish | `for...of` va `break` |
+
+`forEach` va `map` ni `break` bilan to'xtatib bo'lmaydi.
+
+## HTML yig'ish
+
+```js ishlat
+const menyu = ["Bosh sahifa", "Top", "Aloqa"];
+const html = menyu.map((m) => `<li>${m}</li>`).join("");
+console.log(html);
+```
+
+`join("")` yozilmasa, elementlar orasida vergul chiqib qoladi.
+
+:::mashq m2-02-a | Dollardan so'mga
+`somga(narxlar, kurs)` dollardagi narxlar arrayini so'mga o'girib, **yangi** array qaytarsin.
+--- kod
+function somga(narxlar, kurs) {
+
+}
+
+console.log(somga([1, 5, 10], 12000));
+--- yechim
+function somga(narxlar, kurs) {
+  return narxlar.map((n) => n * kurs);
+}
+
+console.log(somga([1, 5, 10], 12000));
+--- test
+$teng("Uchta narx", () => somga([1, 5, 10], 12000), [12000, 60000, 120000]);
+$teng("Bo'sh array", () => somga([], 12000), []);
+$teng("Asl array o'zgarmadi", () => { const a = [2]; somga(a, 10); return a; }, [2]);
+$manba("map ishlatilgan", /\.map\(/);
+:::
+
+:::mashq m2-02-b | Reyting jadvali
+`reyting(qoshiqlar)` qo'shiq nomlaridan shunday array yasasin: `["1. Yurak", "2. Bahor"]`.
+--- kod
+function reyting(qoshiqlar) {
+
+}
+--- yechim
+function reyting(qoshiqlar) {
+  return qoshiqlar.map((q, i) => `${i + 1}. ${q}`);
+}
+--- test
+$teng("Ikkita qo'shiq", () => reyting(["Yurak", "Bahor"]), ["1. Yurak", "2. Bahor"]);
+$teng("Bo'sh ro'yxat", () => reyting([]), []);
+--- maslahat
+Callback ning ikkinchi parametri index. U 0 dan boshlanadi.
+:::
+
+:::mashq m2-02-c | O'z map funksiyangiz
+`map` ichkarida qanday ishlashini tushunish uchun uni o'zingiz yozing. `meningMap(arr, fn)` har element uchun `fn(element, index)` ni chaqirib, natijalarni yangi arrayga yig'sin. Tayyor `.map` ni ishlatmang.
+--- kod
+function meningMap(arr, fn) {
+
+}
+
+console.log(meningMap([1, 2, 3], (n) => n * 10));
+--- yechim
+function meningMap(arr, fn) {
+  const natija = [];
+  for (let i = 0; i < arr.length; i++) {
+    natija.push(fn(arr[i], i));
+  }
+  return natija;
+}
+
+console.log(meningMap([1, 2, 3], (n) => n * 10));
+--- test
+$teng("n * 10", () => meningMap([1, 2, 3], (n) => n * 10), [10, 20, 30]);
+$teng("Index ham beriladi", () => meningMap(["a", "b"], (x, i) => x + i), ["a0", "b1"]);
+$teng("Bo'sh array", () => meningMap([], (n) => n), []);
+$mansiz("Tayyor map ishlatilmagan", /\.map\(/, "Sikl bilan yozing");
+:::
+
+:::savol m2-02-s1
+`[1, 2, 3].map((n) => { n * 2 })` natijasi?
+- [ ] `[2, 4, 6]`
+- [x] `[undefined, undefined, undefined]`
+- [ ] `[]`
+izoh: `{ }` ochilgan, lekin `return` yo'q. `map` da eng ko'p qilinadigan xato.
+:::
+
+:::savol m2-02-s2
+`const x = [1, 2].forEach((n) => n * 2);` `x` nima?
+- [ ] `[2, 4]`
+- [x] `undefined`
+- [ ] `[1, 2]`
+izoh: `forEach` hech narsa qaytarmaydi. Yangi array kerak bo'lsa, `map`.
+:::
