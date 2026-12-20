@@ -1,0 +1,230 @@
+# h3-1 | Sonlar, yosh va narx
+@nazariya
+1 dan 10 gacha: оди́н, два, три, четы́ре, пять, шесть, семь, во́семь, де́вять, де́сять.
+
+11-19 ga **-надцать** qo'shiladi: оди́ннадцать, двена́дцать, пятна́дцать.
+
+O'nliklar: два́дцать, три́дцать, **со́рок**, пятьдеся́т, шестьдеся́т, се́мьдесят, во́семьдесят, **девяно́сто**, сто.
+
+Qo'shma son oson: 25 — двадцать пять.
+
+## Sondan keyin ot o'zgaradi
+
+| Son | Yil (yosh) | Rubl | So'm |
+|---|---|---|---|
+| 1, 21, 31 | год | рубль | сум |
+| 2, 3, 4, 22 | года | рубля | сума |
+| 5-20, 25 | лет | рублей | сумов |
+
+Oxirgi raqamga qaraladi, lekin **11-14 doim uchinchi qatordan**: 11 лет.
+
+Yosh aytilganda "men" **мне** bo'ladi: **Мне** двадцать пять лет.
+
+> Оди́н va два jinsga qarab o'zgaradi: один дом, **одна** машина, **одно** окно; два дома, **две** машины.
+@sozlar
+год | yil | m
+лет | yil, yosh (5 va undan ko'p)
+рубль | rubl | m
+ты́сяча | ming | j
+сто | yuz
+со́рок | qirq
+цена́ | narx | j
+до́рого | qimmat
+дёшево | arzon
+ско́лько вам лет | yoshingiz nechada
+пе́рвый | birinchi
+второ́й | ikkinchi
+@gaplar
+Сколько вам лет? | Yoshingiz nechada?
+Мне двадцать пять лет. | Men yigirma besh yoshdaman.
+Моему сыну два года. | O'g'lim ikki yoshda.
+Сколько стоит этот телефон? | Bu telefon qancha turadi?
+Это очень дорого! | Bu juda qimmat!
+Одна тысяча рублей. | Bir ming rubl.
+@mashq
+Мне двадцать ___. | лет | год; года | 20 → лет.
+Ему три ___. | года | лет; год | 2, 3, 4 → года.
+Ей двадцать один ___. | год | лет; года | Oxiri 1 → год.
+Ему одиннадцать ___. | лет | год; года | 11-14 doim лет.
+___ тридцать лет. (men) | Мне | Я; Меня | Yosh: мне, тебе, ему...
+Две ___. | машины | машина; машин | 2, 3, 4 dan keyin: машины.
+@dialog
+Покупатель: Сколько стоит этот арбуз? | Bu tarvuz qancha turadi?
+Продавец: Двести рублей. | Ikki yuz rubl.
+Покупатель: Дорого! Можно дешевле? | Qimmat! Arzonroq bo'ladimi?
+Продавец: Сто восемьдесят. | Bir yuz sakson.
+Покупатель: Хорошо, беру. | Xo'p, olaman.
+
+# h3-2 | Menda bor, menda yo'q
+@nazariya
+O'zbekchadagi "menda bor" ruschada ham xuddi shunday tuziladi:
+
+**у + kim + есть + narsa**
+
+| Kimda | Bor |
+|---|---|
+| у меня | есть |
+| у тебя | есть |
+| у него / у неё | есть |
+| у нас | есть |
+| у вас | есть |
+| у них | есть |
+
+У меня **есть** машина. Menda mashina bor.
+
+## Yo'q bo'lsa
+
+**нет** dan keyin ot o'zgaradi (qaratqich kelishigi, Р.п.):
+
+| Jins | Nima bo'ladi | Misol |
+|---|---|---|
+| erkak | + -а / -я | брат → нет брат**а** |
+| ayol | -а → -ы, -я → -и | машина → нет машин**ы** |
+| o'rta | -о → -а | окно → нет окн**а** |
+
+г, к, х, ж, ч, ш, щ dan keyin yana **и**: книга → нет книг**и**.
+
+> Sifati haqida gapirsangiz, есть tushib qoladi: У неё голубые глаза. Gap borligi haqida emas, qandayligi haqida.
+@sozlar
+у меня́ есть | menda bor
+у меня́ нет | menda yo'q
+вре́мя | vaqt | s
+рабо́та | ish | j
+биле́т | chipta | m
+па́спорт | pasport | m
+боле́знь | kasallik | j
+ребёнок | bola | m
+соба́ка | it | j
+ко́шка | mushuk | j
+кварти́ра | kvartira | j
+пробле́ма | muammo | j
+@gaplar
+У меня есть брат. | Mening akam bor.
+У меня нет машины. | Menda mashina yo'q.
+У вас есть вопросы? | Savollaringiz bormi?
+У него нет времени. | Uning vaqti yo'q.
+У нас есть билеты. | Bizda chiptalar bor.
+У неё двое детей. | Uning ikkita bolasi bor.
+@mashq
+У меня нет ___. (брат) | брата | брат; брату | Erkak: + -а.
+У неё нет ___. (машина) | машины | машина; машину | -а → -ы.
+У ___ есть вопрос. (men) | меня | мне; я | у dan keyin меня.
+У нас нет ___. (собака) | собаки | собакы; собака | к dan keyin и.
+У него нет ___. (время) | времени | время; времена | Yodlang: время → времени.
+У них ___ дети. | есть | нет; быть | Bor → есть.
+@dialog
+Коллега: У тебя есть время? | Vaqting bormi?
+Вы: Да, есть. А что? | Ha, bor. Nima edi?
+Коллега: У меня проблема с компьютером. | Kompyuterim bilan muammo.
+Вы: Сейчас посмотрю. | Hozir qarayman.
+Коллега: Спасибо! У меня нет другого. | Rahmat! Menda boshqasi yo'q.
+
+# h3-3 | Vaqt va hafta kunlari
+@nazariya
+**Который час?** yoki **Сколько времени?** — Soat necha?
+
+Soat ham sondan keyin o'zgaradi:
+
+- 1 — час
+- 2, 3, 4 — час**а**
+- 5-20 — час**ов**
+
+Сейчас три часа двадцать минут. Hozir soat uchdan yigirma daqiqa o'tdi.
+
+| Savol | Javob |
+|---|---|
+| Когда? (soat) | **в** пять часов |
+| Когда? (kun) | **в** понедельник, **в** среду |
+| Когда? (kun qismi) | утром, днём, вечером, ночью |
+| Когда? (fasl) | весной, летом, осенью, зимой |
+
+Kun nomida в dan keyin ayol jins o'zgaradi: сред**а** → в сред**у**, суббот**а** → в суббот**у**.
+
+> Hafta kunlari va oylar kichik harf bilan yoziladi.
+@sozlar
+сего́дня | bugun
+за́втра | ertaga
+вчера́ | kecha
+час | soat (vaqt) | m
+неде́ля | hafta | j
+ме́сяц | oy | m
+понеде́льник | dushanba | m
+среда́ | chorshanba | j
+пя́тница | juma | j
+суббо́та | shanba | j
+у́тром | ertalab
+ве́чером | kechqurun
+@gaplar
+Который час? | Soat necha?
+Сейчас пять часов. | Hozir soat besh.
+Урок в среду утром. | Dars chorshanba kuni ertalab.
+Я работаю до шести часов. | Men soat oltigacha ishlayman.
+Завтра суббота. | Ertaga shanba.
+Что ты делаешь вечером? | Kechqurun nima qilasan?
+@mashq
+Сейчас два ___. | часа | час; часов | 2, 3, 4 → часа.
+Сейчас семь ___. | часов | часа; час | 5-20 → часов.
+Встреча ___ среду. | в | на; до | Kun: в среду.
+Я отдыхаю в ___. | субботу | суббота; субботы | в + ayol jins: -у.
+___ я пью кофе. (ertalab) | Утром | Утро; В утро | Kun qismi bir so'z bilan: утром.
+Вчера, ___, завтра. | сегодня | сейчас; всегда | Kecha, bugun, ertaga.
+@dialog
+Врач: Вы можете прийти в среду? | Chorshanba kuni kela olasizmi?
+Вы: Нет, в среду я работаю. | Yo'q, chorshanba ishlayman.
+Врач: А в пятницу? | Juma kuni-chi?
+Вы: Да, в пятницу могу. В котором часу? | Ha, juma bo'ladi. Soat nechada?
+Врач: В десять часов утра. | Ertalab soat o'nda.
+Вы: Хорошо, спасибо. | Xo'p, rahmat.
+
+# h3-4 | Sifatlar
+@nazariya
+Sifat otning jinsi va soniga moslashadi. Savoli ham: **какой? какая? какое? какие?**
+
+| Jins | Oxiri | Misol |
+|---|---|---|
+| erkak | -ый, -ий, -ой | новый, маленький, большой |
+| ayol | -ая, -яя | новая, синяя |
+| o'rta | -ое, -ее | новое, хорошее |
+| ko'plik | -ые, -ие | новые, большие |
+
+Yana o'sha qoida: г, к, х, ж, ч, ш, щ dan keyin ы emas, **и**: маленький, большие.
+
+## Qarama-qarshi juftliklar
+
+Juft qilib yodlash ikki baravar tez: большой — маленький, новый — старый, хороший — плохой.
+
+> Этот / эта / это / эти (bu, shu) ham moslashadi: **эта** новая машина. Lekin "bu — mashina" deganda o'zgarmas **это**: Это машина.
+@sozlar
+большо́й | katta
+ма́ленький | kichik
+но́вый | yangi
+ста́рый | eski, qari
+хоро́ший | yaxshi (qanaqa? sifat)
+плохо́й | yomon
+краси́вый | chiroyli
+кра́сный | qizil
+бе́лый | oq
+чёрный | qora
+вку́сный | mazali
+холо́дный | sovuq
+@gaplar
+Это новая машина. | Bu yangi mashina.
+Какой красивый город! | Qanday chiroyli shahar!
+У нас маленькая квартира. | Bizning kvartiramiz kichik.
+Какая сегодня погода? | Bugun ob-havo qanday?
+Вода очень холодная. | Suv juda sovuq.
+Мне нравятся белые цветы. | Menga oq gullar yoqadi.
+@mashq
+Это ___ дом. (katta) | большой | большая; большое | Дом erkak jins.
+У неё ___ платье. (qizil) | красное | красная; красный | Платье o'rta jins.
+___ это книга? | Какая | Какой; Какое | Книга ayol jins.
+Это мои ___ друзья. (yaxshi) | хорошие | хорошый; хорошая | Ko'plik, ш dan keyin и.
+___ машина старая. (bu) | Эта | Этот; Эти | Эта машина.
+Очень ___ плов! (mazali) | вкусный | вкусная; вкусное | Плов erkak jins.
+@dialog
+Подруга: Какое красивое платье! | Qanday chiroyli ko'ylak!
+Вы: Спасибо, оно новое. | Rahmat, u yangi.
+Подруга: Дорогое? | Qimmatmi?
+Вы: Нет, недорогое. | Yo'q, qimmat emas.
+Подруга: А какого цвета туфли? | Tuflilar-chi, qanaqa rangda?
+Вы: Чёрные. | Qora.

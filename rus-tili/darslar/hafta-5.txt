@@ -1,0 +1,224 @@
+# h5-1 | Qayerda? в va на
+@nazariya
+Joy aytish uchun **в** (ichida) yoki **на** (ustida) va otning oxiriga **-е** qo'yiladi. Bu predlojniy kelishik (П.п.).
+
+| Birlik | Где? |
+|---|---|
+| стол | на стол**е** |
+| школа | в школ**е** |
+| окно | на окн**е** |
+| площадь, Россия, здание | на площад**и**, в Росси**и**, в здани**и** |
+
+-ь (ayol jins), -ия va -ие bilan tugagan so'zlarda **-и** bo'ladi.
+
+## "Ustida" bo'lmasa ham на
+
+Bularni yodlab oling: **на** работе, **на** уроке, **на** рынке, **на** улице, **на** вокзале, **на** заводе, **на** почте.
+
+Ba'zi erkak so'zlar -у oladi: в сад**у**, в лес**у**, в шкаф**у**, на мост**у**.
+
+> В shaharlar bilan: в Бухаре, в Ташкенте. "Uyda" esa alohida so'z: **дома**.
+@sozlar
+шко́ла | maktab | j
+ры́нок | bozor | m
+вокза́л | vokzal | m
+больни́ца | shifoxona | j
+апте́ка | dorixona | j
+банк | bank | m
+мост | ko'prik | m
+пло́щадь | maydon | j
+зда́ние | bino | s
+сад | bog' | m
+на у́лице | ko'chada, tashqarida
+ря́дом | yonida, yaqin joyda
+@gaplar
+Я работаю в больнице. | Men shifoxonada ishlayman.
+Мама на рынке. | Oyim bozorda.
+Где здесь аптека? | Bu yerda dorixona qayerda?
+Дети играют в саду. | Bolalar bog'da o'ynashyapti.
+На улице холодно. | Tashqari sovuq.
+Банк рядом, на площади. | Bank yaqinda, maydonda.
+@mashq
+Брат работает в ___. (школа) | школе | школу; школы | Qayerda → -е.
+Мы сейчас ___ работе. | на | в; у | Yodlang: на работе.
+Она живёт в ___. (Россия) | России | Россие; Россию | -ия → -ии.
+Книга лежит ___ столе. | на | в; из | Ustida → на.
+Дедушка в ___. (сад) | саду | саде; сада | Istisno: в саду.
+Папа сейчас ___. (uyda) | дома | в доме; домой | "Uyda" odatda дома.
+@dialog
+Прохожий: Извините, где здесь банк? | Kechirasiz, bu yerda bank qayerda?
+Вы: На площади, рядом с аптекой. | Maydonda, dorixona yonida.
+Прохожий: Это далеко? | Uzoqmi?
+Вы: Нет, пять минут пешком. | Yo'q, piyoda besh daqiqa.
+Прохожий: Большое спасибо! | Katta rahmat!
+
+# h5-2 | Qayerga? в va на
+@nazariya
+Predloglar o'sha: в va на. Lekin **yo'nalishda** ot boshqa kelishikda (vinitelniy, В.п.) turadi.
+
+| | Где? (-da) | Куда? (-ga) |
+|---|---|---|
+| ayol | в школ**е** | в школ**у** |
+| ayol | на площад**и** | на площад**ь** |
+| erkak | в магазин**е** | в магазин |
+| o'rta | в здани**и** | в здани**е** |
+
+Faqat **ayol jins** -а → **-у**, -я → **-ю** bo'lib o'zgaradi. Qolganlari boshlang'ich shaklda.
+
+## Uy
+
+- Где? — **дома** (uyda)
+- Куда? — **домой** (uyga)
+
+Здесь / там — shu yerda / o'sha yerda. **Сюда / туда** — bu yerga / u yerga.
+
+> Fe'lga qarang: turgan (жить, работать, быть) → где. Harakat (идти, ехать) → куда.
+@sozlar
+домо́й | uyga
+сюда́ | bu yerga
+туда́ | u yerga
+иду́ | ketyapman, boryapman (piyoda)
+е́ду | ketyapman (transportda)
+по́чта | pochta | j
+университе́т | universitet | m
+це́рковь | cherkov | j
+мече́ть | masjid | j
+гости́ница | mehmonxona | j
+дере́вня | qishloq | j
+в го́сти | mehmonga
+@gaplar
+Я иду в школу. | Men maktabga boryapman.
+Мы едем в деревню. | Biz qishloqqa ketyapmiz.
+Куда вы идёте? | Qayerga ketyapsiz?
+Я иду домой. | Uyga ketyapman.
+Иди сюда! | Bu yerga kel!
+Вечером мы идём в гости. | Kechqurun mehmonga boramiz.
+@mashq
+Я иду в ___. (аптека) | аптеку | аптеке; аптека | Куда → -у.
+Она работает в ___. (аптека) | аптеке | аптеку; аптека | Где → -е.
+Мы едем ___. (uyga) | домой | дома; дом | Yo'nalish: домой.
+Вчера он был ___. (uyda) | дома | домой; в дом | Joy: дома.
+Дети идут на ___. (площадь) | площадь | площади; площаду | -ь ayol: o'zgarmaydi.
+Поставь стул ___! (bu yerga) | сюда | здесь; там | Harakat: сюда.
+@dialog
+Сосед: Куда вы идёте? | Qayerga ketyapsiz?
+Вы: На рынок. А вы? | Bozorga. Siz-chi?
+Сосед: А я домой, я с работы. | Men uyga, ishdan kelyapman.
+Вы: Приходите к нам в гости! | Biznikiga mehmonga keling!
+Сосед: Спасибо, приду в субботу. | Rahmat, shanba kuni boraman.
+
+# h5-3 | Yurish fe'llari
+@nazariya
+O'zbekchada "bormoq" bitta, ruschada esa ikki narsa so'raladi: **piyodami yoki transportda**, **bir tomongami yoki umuman**.
+
+| | Bir tomonga, hozir | Umuman, borib-kelish |
+|---|---|---|
+| piyoda | идти | ходить |
+| transportda | ехать | ездить |
+| uchib | лететь | летать |
+
+- Я **иду** в школу. Hozir yo'ldaman.
+- Я **хожу** в школу. Har kuni qatnayman.
+- Вчера я **ходил** в музей. Bordim va qaytdim.
+
+| | идти | ехать | ходить |
+|---|---|---|---|
+| я | иду | еду | хожу |
+| ты | идёшь | едешь | ходишь |
+| они | идут | едут | ходят |
+
+## Old qo'shimchalar yo'nalishni aniqlashtiradi
+
+**при-** kelmoq, **у-** ketmoq, **вы-** chiqmoq, **в-** kirmoq, **пере-** kesib o'tmoq: прийти, уйти, выйти, войти, перейти.
+
+> Shahar ichida avtobus haqida ham **идёт** deyishadi: Автобус идёт в центр.
+@sozlar
+идти́ | bormoq (piyoda, hozir)
+ходи́ть | qatnamoq, yurmoq (piyoda)
+е́хать | bormoq (transportda, hozir)
+е́здить | qatnamoq (transportda)
+лете́ть | uchib bormoq
+прийти́ | kelmoq
+уйти́ | ketmoq
+вы́йти | chiqmoq
+войти́ | kirmoq
+пешко́м | piyoda
+по́езд | poyezd | m
+самолёт | samolyot | m
+@gaplar
+Я каждый день хожу на работу. | Men har kuni ishga qatnayman.
+Сейчас я иду на работу. | Hozir ishga ketyapman.
+Летом мы ездили на море. | Yozda dengizga borib keldik.
+Он уже ушёл. | U allaqachon ketdi.
+Самолёт летит в Москву. | Samolyot Moskvaga uchyapti.
+Вы пришли вовремя. | Siz vaqtida keldingiz.
+@mashq
+Я каждый день ___ на работу и обратно. | хожу | иду; шёл | Takror, piyoda: ходить.
+Смотри, вон ___ Али! | идёт | ходит; ездит | Hozir, bir tomonga: идёт.
+Поезд ___ в Самарканд. | едет | летит; плывёт | Transport: едет.
+Прошлым летом мы ___ в Турцию. (borib kelish) | ездили | ехали; шли | Borib-qaytish: ездили.
+Его нет дома, он ___. (ketdi) | ушёл | пришёл; вошёл | у- ketmoq.
+Входите! — Спасибо. Он ___ в комнату. | вошёл | вышел; ушёл | в- kirmoq.
+@dialog
+Коллега: Как ты ездишь на работу? | Ishga qanday qatnaysan?
+Вы: На автобусе. А ты? | Avtobusda. Sen-chi?
+Коллега: Я хожу пешком. | Men piyoda qatnayman.
+Вы: Это далеко? | Uzoqmi?
+Коллега: Нет, иду двадцать минут. | Yo'q, yigirma daqiqa yuraman.
+
+# h5-4 | Qayerdan? Transport
+@nazariya
+"Qayerdan" savoliga **из** yoki **с** javob beradi. Qaysi biri? Juftiga qarang:
+
+| Куда? | Где? | Откуда? |
+|---|---|---|
+| в школу | в школе | **из** школы |
+| на работу | на работе | **с** работы |
+| к врачу | у врача | **от** врача |
+
+**в ↔ из**, **на ↔ с**, odam bilan **к ↔ от**. Uchchalasidan keyin qaratqich kelishigi (нет dan keyingi shakl): из дом**а**, из Бухар**ы**.
+
+## Nimada?
+
+Transport **на** + -е: на автобус**е**, на машин**е**, на поезд**е**. O'zgarmaydiganlari: на метро, на такси.
+
+## Yo'lda kerakli gaplar
+
+- Как доехать до центра? — Markazga qanday borsa bo'ladi?
+- На какой остановке выходить? — Qaysi bekatda tushish kerak?
+
+> "Uydan" ikki xil: **из дома** (uydan chiqib).
+@sozlar
+из | -dan (ichidan)
+от | -dan (odamdan)
+до | -gacha
+авто́бус | avtobus | m
+метро́ | metro | s
+такси́ | taksi | s
+остано́вка | bekat | j
+ста́нция | stansiya | j
+напра́во | o'ngga
+нале́во | chapga
+пря́мо | to'g'riga
+далеко́ | uzoq
+@gaplar
+Я еду из дома на работу. | Men uydan ishga ketyapman.
+Она пришла с работы поздно. | U ishdan kech keldi.
+Как доехать до вокзала? | Vokzalga qanday borsa bo'ladi?
+Идите прямо, потом направо. | To'g'ri yuring, keyin o'ngga.
+Это письмо от мамы. | Bu oyimdan xat.
+Мы едем на такси. | Biz taksida ketyapmiz.
+@mashq
+Я из ___. (Бухара) | Бухары | Бухара; Бухаре | из + -ы.
+Он идёт ___ работы. | с | из; от | на работу ↔ с работы.
+Мы приехали ___ Ташкента. | из | с; от | в Ташкент ↔ из Ташкента.
+Подарок ___ друга. | от | из; с | Odamdan: от.
+Я езжу на ___. (автобус) | автобусе | автобус; автобуса | Nimada: -е.
+Как доехать до ___? (центр) | центра | центр; центре | до + -а.
+@dialog
+Вы: Извините, как доехать до музея? | Kechirasiz, muzeyga qanday borsa bo'ladi?
+Прохожая: На метро или на автобусе. | Metroda yoki avtobusda.
+Вы: На какой остановке выходить? | Qaysi bekatda tushish kerak?
+Прохожая: «Центр». Потом идите прямо. | "Markaz"da. Keyin to'g'ri yuring.
+Вы: А это далеко от остановки? | Bekatdan uzoqmi?
+Прохожая: Нет, две минуты. | Yo'q, ikki daqiqa.

@@ -1,0 +1,223 @@
+# h2-1 | Hozirgi zamon: 1-tuslanish
+@nazariya
+Ruschada fe'l oxiri kim haqida gap ketayotganini ko'rsatadi, xuddi o'zbekchadagi "ishlay-man, ishlay-san" kabi. Hozirgi zamon **bitta**: я работаю ham "ishlayman", ham "ishlayapman".
+
+-ать va -ять bilan tugagan fe'llarning ko'pi shunday tuslanadi. -ть ni olib, qo'shimcha qo'ying:
+
+| | работать | Qo'shimcha |
+|---|---|---|
+| я | работаю | -ю |
+| ты | работаешь | -ешь |
+| он, она | работает | -ет |
+| мы | работаем | -ем |
+| вы | работаете | -ете |
+| они | работают | -ют |
+
+Inkor uchun oldiga **не** qo'yiladi: я **не** знаю.
+
+Savolga alohida so'z kerak emas, ovoz ko'tariladi: Ты работаешь**?**
+
+> O'zbekchada "men" ni tashlab ketamiz, ruschada esa я, ты odatda aytiladi.
+@sozlar
+рабо́тать | ishlamoq
+знать | bilmoq (ma'lumotni)
+понима́ть | tushunmoq
+чита́ть | o'qimoq
+ду́мать | o'ylamoq
+де́лать | qilmoq
+слу́шать | tinglamoq
+отдыха́ть | dam olmoq
+гуля́ть | sayr qilmoq
+отвеча́ть | javob bermoq
+сейча́с | hozir
+всегда́ | doim
+@gaplar
+Я работаю дома. | Men uyda ishlayman.
+Ты понимаешь меня? | Meni tushunyapsanmi?
+Он не знает ответ. | U javobni bilmaydi.
+Мы слушаем музыку. | Biz musiqa tinglayapmiz.
+Что вы делаете сейчас? | Hozir nima qilyapsiz?
+Они всегда много читают. | Ular doim ko'p o'qishadi.
+@mashq
+Я ___ в банке. | работаю | работаешь; работает | я → -ю.
+Ты ___ по-русски? | понимаешь | понимает; понимаю | ты → -ешь.
+Мы не ___. | знаем | знают; знаете | мы → -ем.
+Дети ___ в парке. | гуляют | гуляет; гуляем | Дети = они → -ют.
+Что вы ___? | делаете | делаешь; делают | вы → -ете.
+Моя сестра много ___. | читает | читаю; читают | Сестра = она → -ет.
+@dialog
+Игорь: Что ты делаешь? | Nima qilyapsan?
+Азиз: Я слушаю музыку. А ты? | Musiqa tinglayapman. Sen-chi?
+Игорь: Я работаю. | Men ishlayapman.
+Азиз: Ты всегда работаешь! | Sen doim ishlaysan!
+Игорь: Да, знаю. | Ha, bilaman.
+Азиз: Надо отдыхать. | Dam olish kerak.
+
+# h2-2 | Hozirgi zamon: 2-tuslanish
+@nazariya
+-ить bilan tugagan fe'llarning ko'pi va bir nechta -еть, -ать fe'llari boshqacha tuslanadi. Farqi: е o'rniga **и**, oxirida -ют o'rniga **-ят**.
+
+| | говорить | Qo'shimcha |
+|---|---|---|
+| я | говорю | -ю |
+| ты | говоришь | -ишь |
+| он, она | говорит | -ит |
+| мы | говорим | -им |
+| вы | говорите | -ите |
+| они | говорят | -ят |
+
+## "Я" shaklidagi o'zgarish
+
+Ba'zi fe'llarda faqat **я** da undosh almashadi:
+
+- любить → я лю**бл**ю, ты любишь
+- видеть → я ви**ж**у, ты видишь
+- платить → я пла**ч**у, ты платишь
+
+> "Ruscha gapirmoq" — говорить **по-русски**. "Rus tili" esa — **русский язык**. Я говорю по-русски, lekin: я учу русский язык.
+@sozlar
+говори́ть | gapirmoq
+люби́ть | sevmoq, yoqtirmoq
+ви́деть | ko'rmoq
+смотре́ть | qaramoq, tomosha qilmoq
+учи́ть | o'rganmoq, yodlamoq
+по́мнить | eslamoq
+стро́ить | qurmoq
+плати́ть | to'lamoq
+кури́ть | chekmoq
+гото́вить | tayyorlamoq, ovqat qilmoq
+язы́к | til | m
+немно́го | ozgina
+@gaplar
+Я немного говорю по-русски. | Men ozgina ruscha gapiraman.
+Вы говорите по-узбекски? | Siz o'zbekcha gapirasizmi?
+Я люблю чай. | Men choyni yoqtiraman.
+Мы смотрим фильм. | Biz film ko'ryapmiz.
+Мама готовит плов. | Oyim palov qilyapti.
+Они учат русский язык. | Ular rus tilini o'rganishyapti.
+@mashq
+Я ___ по-русски. | говорю | говорит; говоришь | я → -ю.
+Они ___ плов. | любят | любют; любит | 2-tuslanishda они → -ят.
+Я ___ чай. (yoqtirmoq) | люблю | любю; любишь | я shaklida л qo'shiladi.
+Ты ___ дом? (ko'rmoq) | видишь | вижу; видит | ты → -ишь.
+Я учу русский ___. | язык | по-русски; русски | Til nomi: русский язык.
+Вы ___ телевизор? | смотрите | смотрете; смотрят | 2-tuslanish: -ите.
+@dialog
+Продавец: Вы говорите по-русски? | Ruscha gapirasizmi?
+Вы: Немного. Я учу язык. | Ozgina. Tilni o'rganyapman.
+Продавец: Вы хорошо говорите! | Yaxshi gapirar ekansiz!
+Вы: Спасибо. Говорите медленно, пожалуйста. | Rahmat. Iltimos, sekin gapiring.
+Продавец: Хорошо, конечно. | Xo'p, albatta.
+
+# h2-3 | Xohlayman, qila olaman, kerak
+@nazariya
+Bu uch qolip bilan fe'lni tuslamasdan ham juda ko'p gap tuzasiz. Ulardan keyin fe'l **boshlang'ich shaklda** (-ть) qoladi.
+
+| | хотеть (xohlamoq) | мочь (qila olmoq) |
+|---|---|---|
+| я | хочу | могу |
+| ты | хочешь | можешь |
+| он, она | хочет | может |
+| мы | хотим | можем |
+| вы | хотите | можете |
+| они | хотят | могут |
+
+- Я **хочу** спать. Uxlagim kelyapti.
+- Ты **можешь** помочь? Yordam bera olasanmi?
+
+## Shaxssiz so'zlar
+
+- **надо / нужно** — kerak: Надо работать.
+- **можно** — mumkin: Можно войти?
+- **нельзя** — mumkin emas: Здесь нельзя курить.
+
+> **Мочь** imkoniyat haqida, **уметь** esa o'rganilgan ko'nikma haqida: Я умею плавать (suzishni bilaman). Сегодня я не могу плавать (bugun suza olmayman).
+@sozlar
+хоте́ть | xohlamoq
+мочь | qila olmoq (imkoni bo'lmoq)
+уме́ть | bilmoq (ko'nikma)
+на́до | kerak
+мо́жно | mumkin
+нельзя́ | mumkin emas
+спать | uxlamoq
+есть | yemoq; bor
+пить | ichmoq
+помо́чь | yordam bermoq (bir marta)
+купи́ть | sotib olmoq (bir marta)
+вода́ | suv | j
+@gaplar
+Я хочу пить. | Chanqadim.
+Что вы хотите купить? | Nima sotib olmoqchisiz?
+Ты можешь мне помочь? | Menga yordam bera olasanmi?
+Можно войти? | Kirsam mumkinmi?
+Здесь нельзя курить. | Bu yerda chekish mumkin emas.
+Надо много работать. | Ko'p ishlash kerak.
+@mashq
+Я ___ есть. | хочу | хочешь; хотят | я хочу.
+Мы ___ купить машину. | хотим | хочем; хотят | Ko'plikda т: хотим, хотите, хотят.
+Вы ___ говорить медленно? | можете | можешь; могут | вы можете.
+Он ___ плавать. (o'rgangan) | умеет | может; можно | Ko'nikma: уметь.
+Здесь ___ курить! (taqiq) | нельзя | можно; надо | Taqiq: нельзя.
+Надо ___. | спать | сплю; спит | Надо dan keyin boshlang'ich shakl.
+@dialog
+Гость: Можно войти? | Kirsam mumkinmi?
+Хозяин: Да, конечно! Хотите чай? | Ha, albatta! Choy ichasizmi?
+Гость: Да, спасибо. | Ha, rahmat.
+Хозяин: Вы хотите есть? | Ovqat yeysizmi?
+Гость: Нет, я не могу. Мне надо идти. | Yo'q, iloji yo'q. Ketishim kerak.
+
+# h2-4 | Savol so'zlar
+@nazariya
+Savol so'z gap boshida turadi, keyingi so'zlar tartibi o'zgarmaydi: Где ты работаешь?
+
+| Ruscha | O'zbekcha | Misol |
+|---|---|---|
+| кто | kim | Кто это? |
+| что | nima | Что ты делаешь? |
+| где | qayerda | Где вы живёте? |
+| куда | qayerga | Куда ты идёшь? |
+| откуда | qayerdan | Откуда вы? |
+| когда | qachon | Когда урок? |
+| как | qanday | Как дела? |
+| почему | nega | Почему нет? |
+| сколько | qancha | Сколько стоит? |
+
+**Почему yoki зачем?** Почему sababni so'raydi (nega?), зачем maqsadni (nima uchun?).
+
+**Что** "shto" deb o'qiladi.
+
+> Где, куда, откуда xuddi o'zbekchadagi "-da, -ga, -dan" farqi. Bu sizga ustunlik: inglizlar buni uzoq o'rganishadi.
+@sozlar
+где | qayerda
+куда́ | qayerga
+отку́да | qayerdan
+когда́ | qachon
+почему́ | nega, nima sababdan
+заче́м | nima uchun, nima maqsadda
+ско́лько | qancha, nechta
+жить | yashamoq
+сто́ить | turmoq (narxi)
+уро́к | dars | m
+вопро́с | savol | m
+потому́ что | chunki
+@gaplar
+Где вы живёте? | Qayerda yashaysiz?
+Откуда вы? | Siz qayerdansiz?
+Сколько это стоит? | Bu qancha turadi?
+Когда начинается урок? | Dars qachon boshlanadi?
+Почему ты не спишь? | Nega uxlamayapsan?
+Я живу в Бухаре. | Men Buxoroda yashayman.
+@mashq
+___ ты живёшь? — В Бухаре. | Где | Куда; Откуда | Joy: qayerda → где.
+___ ты идёшь? — Домой. | Куда | Где; Когда | Yo'nalish: qayerga → куда.
+___ вы? — Я из Узбекистана. | Откуда | Где; Куда | Qayerdan → откуда.
+___ стоит хлеб? | Сколько | Как; Когда | Narx: сколько стоит.
+___ ты учишь язык? — Чтобы работать. | Зачем | Почему; Когда | Maqsad so'ralyapti: зачем.
+Я не иду, ___ я работаю. | потому что | почему; зачем | Chunki → потому что.
+@dialog
+Попутчик: Откуда вы? | Siz qayerdansiz?
+Вы: Я из Узбекистана, из Бухары. | Men O'zbekistondanman, Buxorodan.
+Попутчик: А где вы живёте сейчас? | Hozir-chi, qayerda yashaysiz?
+Вы: Здесь, в городе. | Shu yerda, shaharda.
+Попутчик: Почему вы учите русский? | Nega ruschani o'rganyapsiz?
+Вы: Потому что это нужно для работы. | Chunki bu ish uchun kerak.

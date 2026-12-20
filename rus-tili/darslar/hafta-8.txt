@@ -1,0 +1,234 @@
+# h8-1 | Gaplarni bog'lash
+@nazariya
+Bog'lovchilar qisqa gaplarni ravon nutqqa aylantiradi.
+
+| Bog'lovchi | Ma'nosi | Misol |
+|---|---|---|
+| и | va | чай и хлеб |
+| а | ...esa | Я врач, **а** он учитель |
+| но | lekin | Дорого, **но** хорошо |
+| или | yoki | чай **или** кофе |
+| потому что | chunki | не иду, **потому что** устал |
+| поэтому | shuning uchun | Устал, **поэтому** не иду |
+| если | agar | **Если** будет время, приду |
+| когда | -ganda | **Когда** я пришёл, он спал |
+| что | -ligini, deb | Я знаю, **что** он дома |
+| чтобы | uchun | Учу язык, **чтобы** работать |
+
+## Который
+
+"...gan" ma'nosidagi gaplar uchun. Jinsi va soni oldingi otdan olinadi:
+
+Человек, **который** живёт здесь. Shu yerda yashaydigan odam.
+Машина, **которая** стоит там. U yerda turgan mashina.
+
+> Что, чтобы, если, который, потому что oldidan ruschada **doim vergul** qo'yiladi.
+@sozlar
+и́ли | yoki
+но | lekin
+е́сли | agar
+поэ́тому | shuning uchun
+что́бы | -ish uchun, -sin deb
+кото́рый | qaysiki, -gan
+хотя́ | garchi
+то́же | ham
+то́лько | faqat
+ещё | yana; hali
+да́же | hatto
+мо́жет быть | balki
+@gaplar
+Я устал, поэтому иду домой. | Charchadim, shuning uchun uyga ketyapman.
+Если будет время, я приду. | Vaqt bo'lsa, kelaman.
+Я учу язык, чтобы найти работу. | Ish topish uchun til o'rganyapman.
+Я думаю, что он прав. | U haq deb o'ylayman.
+Это дом, который мы купили. | Bu biz sotib olgan uy.
+Может быть, завтра будет дождь. | Balki ertaga yomg'ir yog'ar.
+@mashq
+Я не пришёл, ___ был болен. | потому что | поэтому; чтобы | Sabab: chunki.
+Было поздно, ___ мы ушли. | поэтому | потому что; если | Natija: shuning uchun.
+Я учусь, ___ стать врачом. | чтобы | что; потому что | Maqsad: чтобы.
+Он врач, ___ она учитель. (esa) | а | но; или | Taqqoslash: ...esa.
+Девушка, ___ живёт рядом. | которая | который; которое | Девушка ayol jins.
+Я знаю, ___ он дома. | что | чтобы; который | Fakt: что.
+@dialog
+Друг: Ты придёшь вечером? | Kechqurun kelasanmi?
+Вы: Приду, если закончу работу. | Ishni tugatsam, kelaman.
+Друг: А если не закончишь? | Tugatmasang-chi?
+Вы: Тогда позвоню, чтобы ты не ждал. | Unda kutmasliging uchun qo'ng'iroq qilaman.
+Друг: Хорошо. Я думаю, что ты успеешь! | Xo'p. Ulgurasan deb o'ylayman!
+
+# h8-2 | Iltimos va buyruq
+@nazariya
+Fe'lning они shaklidan oxirini olib tashlang va qo'shing:
+
+- unlidan keyin **-й**: чита-ют → чита**й**
+- undoshdan keyin **-и**: говор-ят → говор**и**
+- вы uchun yana **-те**: читай**те**, говорите
+
+| | ты | вы |
+|---|---|---|
+| gapir | говори | говорите |
+| ayt | скажи | скажите |
+| ko'r, qara | смотри | смотрите |
+| ber | дай | дайте |
+| kel | приходи | приходите |
+
+## Birga qilish taklifi
+
+**Давай(те)** + СВ: Давай **пойдём**! Yur, boraylik! Yoki НСВ: Давайте **говорить** по-русски.
+
+## Muloyim so'rash
+
+Buyruq qattiq eshitilmasligi uchun: **пожалуйста**, yoki savol: **Не могли бы вы** помочь? Можно...?
+
+> Taqiqda odatda НСВ: **Не говори**! **Не забывай**! Ogohlantirishda СВ: **Не забудь** ключи!
+@sozlar
+скажи́те | ayting
+покажи́те | ko'rsating
+да́йте | bering
+подожди́те | kuting
+повтори́те | takrorlang
+проходи́те | o'ting, kiring
+сади́тесь | o'tiring
+осторо́жно | ehtiyot bo'ling
+помоги́те | yordam bering
+откро́йте | oching
+закро́йте | yoping
+дава́йте | keling (birga)
+@gaplar
+Скажите, пожалуйста, где выход? | Ayting-chi, chiqish qayerda?
+Подождите минуту. | Bir daqiqa kuting.
+Проходите, садитесь. | Kiring, o'tiring.
+Не забудь ключи! | Kalitlarni unutma!
+Давай пойдём в кино! | Yur, kinoga boramiz!
+Не могли бы вы повторить? | Takrorlab yubora olasizmi?
+@mashq
+___, пожалуйста, меню. (bering) | Дайте | Дать; Даёт | Вы uchun: дайте.
+Мама, ___ сюда! (qara, ты) | смотри | смотрит; смотрят | ты: смотри.
+Давай ___ чай! | попьём | пьёт; попил | Давай + СВ birga: попьём.
+Не ___ так громко! | говори | скажи; говорить | Taqiqda НСВ.
+Не ___ паспорт! (ogohlantirish) | забудь | забывать; забудет | Ogohlantirish: СВ.
+Не могли ___ вы помочь? | бы | ли; же | Muloyim qolip: не могли бы вы.
+@dialog
+Администратор: Здравствуйте! Проходите. | Assalomu alaykum! Marhamat.
+Вы: Здравствуйте. У меня забронирован номер. | Assalomu alaykum. Menda bron qilingan xona bor.
+Администратор: Дайте, пожалуйста, паспорт. | Iltimos, pasportingizni bering.
+Вы: Вот, пожалуйста. | Mana, marhamat.
+Администратор: Ваш номер на втором этаже. | Xonangiz ikkinchi qavatda.
+Вы: Скажите, когда завтрак? | Ayting-chi, nonushta qachon?
+
+# h8-3 | Sifatdosh va ravishdosh
+@nazariya
+Bular asosan **yozma** matnda uchraydi: yangilik, hujjat, kitob. Vazifa bitta: ko'rganda **tanish**. Gapirganda o'rniga который va когда ishlating.
+
+## Sifatdosh (причастие): "...gan, ...yotgan"
+
+| Qo'shimcha | Ma'nosi | Misol |
+|---|---|---|
+| -ущ-, -ющ-, -ащ-, -ящ- | hozir qilayotgan | работа**ющ**ий человек |
+| -вш- | qilgan | прочита**вш**ий книгу |
+| -нн-, -т- | qilingan | написа**нн**ое письмо, закры**т**ая дверь |
+
+Qisqa shakli kundalik nutqda ham ko'p: Магазин **закрыт**. Всё **сделано**. Здесь **занято**?
+
+## Ravishdosh (деепричастие): "...ib, ...gach"
+
+- **-я**: ikki ish bir paytda. Он ест, смотр**я** телевизор. Televizor ko'rib ovqatlanadi.
+- **-в**: avval biri, keyin ikkinchisi. Прочита**в** письмо, он ушёл. Xatni o'qib, ketdi.
+
+> Ikkala ishni ham **bitta odam** qilishi shart.
+@sozlar
+закры́т | yopiq
+откры́т | ochiq
+за́нят | band
+свобо́ден | bo'sh
+гото́в | tayyor
+запрещено́ | taqiqlangan
+сде́лано | qilingan, yasalgan
+рабо́тающий | ishlayotgan
+сле́дующий | keyingi
+проше́дший | o'tgan
+дверь | eshik | j
+ме́сто | joy | s
+@gaplar
+Магазин закрыт. | Do'kon yopiq.
+Это место свободно? | Bu joy bo'shmi?
+Курить запрещено. | Chekish taqiqlangan.
+Сделано в Узбекистане. | O'zbekistonda ishlab chiqarilgan.
+Следующая остановка — центр. | Keyingi bekat — markaz.
+Прочитав письмо, он улыбнулся. | Xatni o'qib, u jilmaydi.
+@mashq
+Аптека уже ___. (yopiq) | закрыта | закрыт; закрывает | Аптека ayol: -а.
+Работающий человек — это человек, который ___. | работает | работал; будет работать | -ющ- hozir qilayotgan.
+Написанное письмо — это письмо, которое ___. | написали | пишет; напишут | -нн- qilingan.
+Он слушает музыку, ___ посуду. | моя | мыть; мыл | Bir paytda: мыть → моя.
+___ работу, она пошла домой. | Закончив | Закончить; Заканчивает | Avval tugatdi: -в.
+Извините, здесь ___? (band) | занято | занят; занимать | O'rta shakl: занято.
+@dialog
+Вы: Извините, это место свободно? | Kechirasiz, bu joy bo'shmi?
+Пассажир: Нет, занято. Но вот свободное. | Yo'q, band. Lekin mana bo'shi.
+Вы: Спасибо. Какая следующая станция? | Rahmat. Keyingi stansiya qaysi?
+Пассажир: Центральная. Там выход закрыт. | Markaziy. U yerda chiqish yopiq.
+Вы: Почему? | Nega?
+Пассажир: Ремонт. | Ta'mirlash.
+
+# h8-4 | Erkin suhbat
+@nazariya
+Oxirgi dars: hammasini birlashtirib, o'zingiz haqingizda gapirasiz. Quyidagi reja bilan **bir daqiqalik** hikoya tuzing va baland ovozda ayting.
+
+1. Меня зовут... Мне ... лет. Я из...
+2. Я живу в... с... (kim bilan)
+3. Я работаю... / Я учусь...
+4. Раньше я... (o'tgan zamon)
+5. Сейчас я учу русский язык, чтобы...
+6. В свободное время я...
+7. В будущем я хочу... / я буду...
+
+## Fikr bildirish
+
+- По-моему... — Menimcha...
+- Я согласен / согласна — Roziman
+- Ты прав / права — Haqsan
+- Честно говоря... — Rostini aytsam...
+
+## Tushunmay qolsangiz
+
+- Извините, я не понял / не поняла.
+- Что значит это слово?
+- Как сказать по-русски...?
+
+> Xato qilishdan qo'rqmang. Odamlar xatoni emas, gapirishga harakatingizni ko'radi.
+@sozlar
+по-мо́ему | menimcha
+согла́сен | roziman (erkak)
+прав | haq (erkak)
+зна́чить | anglatmoq
+сло́во | so'z | s
+бу́дущее | kelajak | s
+мечта́ть | orzu qilmoq
+свобо́дное вре́мя | bo'sh vaqt
+не́сколько | bir nechta
+жизнь | hayot | j
+наде́яться | umid qilmoq
+уда́чи | omad
+@gaplar
+Что значит это слово? | Bu so'z nimani anglatadi?
+Как сказать это по-русски? | Buni ruscha qanday aytiladi?
+По-моему, ты прав. | Menimcha, sen haqsan.
+Я мечтаю работать программистом. | Dasturchi bo'lib ishlashni orzu qilaman.
+Надеюсь, всё будет хорошо. | Umid qilamanki, hammasi yaxshi bo'ladi.
+Желаю вам удачи! | Sizga omad tilayman!
+@mashq
+___, это хороший план. (menimcha) | По-моему | Мне; Мой | Fikr: по-моему.
+Что ___ это слово? | значит | значить; знает | Слово = оно → значит.
+Анна, ты ___! (haqsan) | права | прав; правы | Ayol: права.
+Я учу русский уже ___ месяца. | два | две; второй | Месяц erkak jins: два.
+Я хочу стать ___. (программист) | программистом | программист; программиста | стать + -ом.
+Раньше я не ___ по-русски, а теперь говорю! | говорил | говорю; буду говорить | Раньше: o'tgan zamon.
+@dialog
+Анна: Вы давно учите русский? | Ruschani anchadan beri o'rganasizmi?
+Вы: Только два месяца. | Atigi ikki oy.
+Анна: Правда? Вы хорошо говорите! | Rostdanmi? Yaxshi gapirasiz!
+Вы: Спасибо, но я ещё делаю ошибки. | Rahmat, lekin hali xato qilaman.
+Анна: Это нормально. Что вам помогло? | Bu tabiiy. Nima yordam berdi?
+Вы: Я учил понемногу, но каждый день. | Oz-ozdan, lekin har kuni o'rgandim.

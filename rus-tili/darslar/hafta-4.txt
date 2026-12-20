@@ -1,0 +1,219 @@
+# h4-1 | O'tgan zamon
+@nazariya
+Bu ruschadagi eng oson zamon. Shaxsga qarab o'zgarmaydi, faqat **jins va songa** qaraydi. -ть ni olib, -л qo'ying:
+
+| Kim | Qo'shimcha | работать |
+|---|---|---|
+| erkak | -л | он работал |
+| ayol | -ла | она работала |
+| o'rta | -ло | оно работало |
+| ko'plik | -ли | они работали |
+
+Я va ты da **gapirayotgan odamning jinsi** muhim: erkak я работал, ayol я работала deydi. Вы bilan doim -ли.
+
+"Bo'lmoq" o'tgan zamonda qaytib keladi: Вчера я **был** дома. Она **была** дома.
+
+## Noto'g'ri shakllar
+
+- идти → шёл, шла, шли
+- мочь → мог, могла, могли
+- есть (yemoq) → ел, ела, ели
+
+> "Menda bor edi": у меня **был** брат, **была** машина, **было** время, **были** деньги. Fe'l egasi narsaning o'zi.
+@sozlar
+был | edi, bo'lgan (erkak)
+спал | uxladi (erkak)
+жил | yashadi, yashagan (erkak)
+шёл | borayotgan edi (erkak)
+ел | yedi (erkak)
+до́ма | uyda
+давно́ | ancha oldin, anchadan beri
+ра́ньше | ilgari
+пото́м | keyin
+уста́л | charchadi (erkak)
+фильм | film | m
+неде́лю наза́д | bir hafta oldin
+@gaplar
+Вчера я был дома. | Kecha men uyda edim.
+Она работала весь день. | U kun bo'yi ishladi.
+Что вы делали вчера? | Kecha nima qildingiz?
+Мы смотрели хороший фильм. | Biz yaxshi film ko'rdik.
+Раньше я жил в Ташкенте. | Ilgari men Toshkentda yashaganman.
+У меня не было времени. | Vaqtim yo'q edi.
+@mashq
+Вчера она ___ дома. | была | был; были | Ayol: -ла.
+Мы ___ музыку. | слушали | слушал; слушала | Ko'plik: -ли.
+Анна ___ книгу. | читала | читал; читали | Anna ayol.
+Вы ___ в Москве? | были | был; была | Вы bilan doim -ли.
+Вчера он не ___ прийти. (мочь) | мог | может; мочь | O'tgan zamon, erkak: мог.
+У меня ___ машина. (bor edi) | была | был; было | Машина ayol jins.
+@dialog
+Друг: Где ты был вчера? | Kecha qayerda eding?
+Вы: Я был на работе. | Ishda edim.
+Друг: Весь день? | Kun bo'yi?
+Вы: Да. Потом я спал. А ты? | Ha. Keyin uxladim. Sen-chi?
+Друг: А мы смотрели футбол. | Biz futbol ko'rdik.
+
+# h4-2 | Fe'l turlari: НСВ va СВ
+@nazariya
+Ruscha fe'llar juft yuradi. Ikkalasi bir ma'no, lekin qarash boshqa:
+
+- **Tugallanmagan (НСВ)**: jarayon, takror, odat. Я **писал** письмо. Xat yozayotgan edim.
+- **Tugallangan (СВ)**: bir marta, natija bor. Я **написал** письмо. Xatni yozib bo'ldim.
+
+| НСВ | СВ | Ma'nosi |
+|---|---|---|
+| делать | сделать | qilmoq |
+| писать | написать | yozmoq |
+| читать | прочитать | o'qimoq |
+| покупать | купить | sotib olmoq |
+| говорить | сказать | gapirmoq / aytmoq |
+| брать | взять | olmoq |
+
+## Yordamchi so'zlar
+
+- НСВ: часто, всегда, каждый день, долго
+- СВ: уже, наконец, вдруг, один раз
+
+> Oddiy sinov: "yozib **bo'ldim**", "yozib **qo'ydim**" deya olsangiz, СВ kerak. "Yozardim, yozayotgan edim" bo'lsa, НСВ.
+@sozlar
+писа́ть | yozmoq (jarayon)
+написа́ть | yozib bo'lmoq
+прочита́ть | o'qib chiqmoq
+сде́лать | qilib bo'lmoq
+сказа́ть | aytmoq (bir marta)
+взять | olmoq (bir marta)
+покупа́ть | sotib olmoq (doim)
+ка́ждый день | har kuni
+ча́сто | tez-tez
+уже́ | allaqachon
+до́лго | uzoq vaqt
+наконе́ц | nihoyat
+@gaplar
+Я долго писал письмо. | Men xatni uzoq yozdim.
+Я уже написал письмо. | Men xatni yozib bo'ldim.
+Мама каждый день покупает хлеб. | Oyim har kuni non sotib oladi.
+Вчера я купил телефон. | Kecha telefon sotib oldim.
+Что он сказал? | U nima dedi?
+Ты уже сделал работу? | Ishni qilib bo'ldingmi?
+@mashq
+Вчера весь вечер я ___ книгу. | читал | прочитал; прочитаю | Весь вечер — jarayon: НСВ.
+Я уже ___ книгу. | прочитал | читал; читаю | Уже — natija: СВ.
+Он каждый день ___ газету. | покупал | купил; куплю | Каждый день — takror: НСВ.
+Вдруг она ___: «Стоп!» | сказала | говорила; говорит | Вдруг — bir zumda: СВ.
+Мы долго ___ дом. | строили | построили; построим | Долго — davomiylik: НСВ.
+Наконец он ___ письмо! | написал | писал; пишет | Наконец — natija: СВ.
+@dialog
+Начальник: Вы сделали отчёт? | Hisobotni qilib bo'ldingizmi?
+Вы: Я делал его весь день. | Kun bo'yi qildim.
+Начальник: И что, сделали? | Xo'sh, bitdimi?
+Вы: Да, уже сделал! | Ha, bo'ldi!
+Начальник: Отлично, спасибо. | A'lo, rahmat.
+
+# h4-3 | Kelasi zamon: буду
+@nazariya
+Tugallanmagan fe'lda kelasi zamon ikki so'zdan tuziladi: **быть** ning kelasi shakli va boshlang'ich fe'l.
+
+| | |
+|---|---|
+| я | **буду** работать |
+| ты | **будешь** работать |
+| он, она | **будет** работать |
+| мы | **будем** работать |
+| вы | **будете** работать |
+| они | **будут** работать |
+
+Bu shakl jarayon yoki takrorni bildiradi: Завтра я **буду работать** весь день.
+
+Ot bilan o'zi yetadi: Завтра я **буду** дома. Ertaga uyda bo'laman.
+
+> Буду dan keyin **faqat НСВ** fe'l: буду читать ✓, буду прочитать ✗. O'zbeklar eng ko'p qiladigan xato shu.
+@sozlar
+бу́ду | bo'laman; -moqchiman
+бу́дет | bo'ladi
+послеза́втра | indinga
+ско́ро | tez orada
+ле́том | yozda
+зимо́й | qishda
+весь день | kun bo'yi
+пого́да | ob-havo | j
+дождь | yomg'ir | m
+снег | qor | m
+тепло́ | iliq (ob-havo)
+о́тпуск | ta'til (ishda) | m
+@gaplar
+Завтра я буду дома. | Ertaga uyda bo'laman.
+Что ты будешь делать вечером? | Kechqurun nima qilasan?
+Летом мы будем отдыхать. | Yozda dam olamiz.
+Завтра будет дождь. | Ertaga yomg'ir yog'adi.
+Они не будут смотреть фильм. | Ular film ko'rishmaydi.
+Скоро будет тепло. | Yaqinda kunlar isiydi.
+@mashq
+Завтра я ___ работать. | буду | будет; будешь | я буду.
+Мы ___ отдыхать летом. | будем | будут; будете | мы будем.
+Я буду ___ книгу. | читать | прочитать; читаю | Буду + НСВ.
+Завтра ___ снег. | будет | будут; буду | Снег = он → будет.
+Что вы ___ делать? | будете | будешь; будут | вы будете.
+Они не ___ спать. | будут | будет; будем | они будут.
+@dialog
+Жена: Что мы будем делать в субботу? | Shanba kuni nima qilamiz?
+Муж: Если будет тепло, будем гулять. | Iliq bo'lsa, sayr qilamiz.
+Жена: А если будет дождь? | Yomg'ir yog'sa-chi?
+Муж: Тогда будем смотреть фильмы. | Unda film ko'ramiz.
+Жена: Хорошая идея! | Yaxshi fikr!
+
+# h4-4 | Kelasi zamon: natija
+@nazariya
+Tugallangan fe'l hozirgi zamon qo'shimchalarini olsa, **kelasi zamon** bo'ladi. Буду kerak emas:
+
+| НСВ: hozir | СВ: kelasi |
+|---|---|
+| я пишу (yozyapman) | я **напишу** (yozib qo'yaman) |
+| я делаю | я **сделаю** |
+| я звоню | я **позвоню** |
+| я беру | я **возьму** |
+| я даю | я **дам** |
+| я говорю | я **скажу** |
+| я покупаю | я **куплю** |
+
+## Solishtiring
+
+- Завтра я **буду читать**. Ertaga o'qish bilan band bo'laman (jarayon).
+- Завтра я **прочитаю** книгу. Ertaga kitobni o'qib tugataman (natija).
+
+Va'da berganda deyarli doim СВ: Я **позвоню**! Qo'ng'iroq qilaman!
+
+> СВ fe'lning hozirgi zamoni **yo'q**: tugagan ish "hozir ketayotgan" bo'la olmaydi.
+@sozlar
+позвони́ть | qo'ng'iroq qilmoq (bir marta)
+позвоню́ | qo'ng'iroq qilaman
+скажу́ | aytaman
+возьму́ | olaman
+дам | beraman
+куплю́ | sotib olaman
+приду́ | kelaman (piyoda)
+прие́ду | kelaman (transportda)
+помогу́ | yordam beraman
+че́рез час | bir soatdan keyin
+обяза́тельно | albatta
+ра́но | erta, barvaqt
+@gaplar
+Я позвоню тебе завтра. | Ertaga senga qo'ng'iroq qilaman.
+Я приду через час. | Bir soatdan keyin kelaman.
+Мы купим новый стол. | Biz yangi stol sotib olamiz.
+Я обязательно помогу. | Albatta yordam beraman.
+Когда ты приедешь? | Qachon kelasan?
+Она скажет вам завтра. | U sizga ertaga aytadi.
+@mashq
+Я ___ тебе вечером! (va'da) | позвоню | буду позвонить; звонил | Va'da, natija: СВ, буду siz.
+Завтра весь день я ___. | буду работать | буду поработать; сделаю | Весь день — jarayon: буду + НСВ.
+Я быстро ___ письмо и приду. | напишу | буду написать; писал | Natija: СВ.
+Мы ___ этот дом. (sotib olamiz) | купим | покупим; будем купить | купить → купим.
+Он ___ вам ответ завтра. | даст | даёт; дал | дать → даст.
+Подожди, я ___ ключи. | возьму | буду взять; взял | взять → возьму.
+@dialog
+Мастер: Я приеду завтра утром. | Ertaga ertalab kelaman.
+Вы: В котором часу? | Soat nechada?
+Мастер: В девять. Я позвоню. | To'qqizda. Qo'ng'iroq qilaman.
+Вы: Вы сделаете всё за один день? | Hammasini bir kunda qilasizmi?
+Мастер: Да, обязательно сделаю. | Ha, albatta qilaman.

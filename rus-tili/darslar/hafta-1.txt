@@ -1,0 +1,224 @@
+# h1-1 | Talaffuz va salomlashish
+@nazariya
+Harflarni bilsangiz ham, ruscha so'z doim yozilganidek o'qilmaydi. To'rtta qoida yetadi.
+
+**1. Urg'u.** Har so'zda bitta bo'g'in kuchli va cho'ziqroq aytiladi. Biz uni belgi bilan ko'rsatamiz: спаси́бо.
+
+**2. Urg'usiz о "a" bo'lib eshitiladi.** Yoziladi хорошо́, aytiladi "xarasho".
+
+**3. Oxiridagi jarangli undosh jarangsiz bo'ladi.** хлеб "xlep", друг "druk".
+
+**4. Yumshatish belgisi ь** oldingi undoshni yumshatadi: брат (aka) va брать (olmoq) ikki xil so'z.
+
+| Harf | Qanday aytiladi | Misol |
+|---|---|---|
+| ы | tilni orqaga tortib "i" | ты, мы |
+| щ | uzun va yumshoq "sh" | ещё |
+| ц | "ts" | центр |
+| ё | "yo", doim urg'uli | моё |
+
+> **ты** bitta yaqin odamga, **вы** notanish, katta yoshli odamga yoki ko'pchilikka. Adashsangiz, вы deng, xafa bo'lishmaydi.
+@sozlar
+здра́вствуйте | assalomu alaykum (hurmat bilan)
+приве́т | salom
+до свида́ния | xayr, ko'rishguncha
+спаси́бо | rahmat
+пожа́луйста | iltimos; arzimaydi
+да | ha
+нет | yo'q
+хорошо́ | yaxshi (qanday? ravish)
+извини́те | kechirasiz
+до́брое у́тро | xayrli tong
+до́брый день | xayrli kun
+о́чень прия́тно | tanishganimdan xursandman
+@gaplar
+Здравствуйте! Как дела? | Assalomu alaykum! Ishlar qalay?
+Спасибо, хорошо. | Rahmat, yaxshi.
+Как вас зовут? | Ismingiz nima?
+Меня зовут Али. | Mening ismim Ali.
+Очень приятно! | Tanishganimdan xursandman!
+До свидания, до завтра! | Xayr, ertagacha!
+@mashq
+Notanish odamga nima deysiz? ___ | Здравствуйте | Привет; Пока | Привет faqat yaqinlarga.
+Как ___ зовут? (hurmat bilan) | вас | ты; вы | "Sizni qanday chaqirishadi?" Shuning uchun вас.
+Меня ___ Али. | зовут | зову; имя | Tayyor qolip: меня зовут...
+Спасибо! — ___ | Пожалуйста | Извините; Привет | Rahmatga javob: пожалуйста.
+Хорошо so'zida birinchi о qanday eshitiladi? ___ | а | о; у | Urg'usiz о "a" ga yaqin.
+Доброе ___! (ertalab) | утро | день; свидания | Утро o'rta jins, shuning uchun доброе.
+@dialog
+Анна: Здравствуйте! | Assalomu alaykum!
+Вы: Здравствуйте! Как вас зовут? | Assalomu alaykum! Ismingiz nima?
+Анна: Меня зовут Анна. А вас? | Mening ismim Anna. Sizniki-chi?
+Вы: Меня зовут Жасур. | Mening ismim Jasur.
+Анна: Очень приятно! | Tanishganimdan xursandman!
+Вы: Мне тоже. | Men ham.
+
+# h1-2 | Otlarning jinsi
+@nazariya
+O'zbekchada jins yo'q, ruschada esa har bir ot uchta jinsdan biriga kiradi. Jins sifat, olmosh va fe'lni o'zgartiradi, shuning uchun so'zni jinsi bilan yodlang.
+
+| Jins | Oxiri | Misol |
+|---|---|---|
+| Erkak (он) | undosh, -й | стол, чай |
+| Ayol (она) | -а, -я | книга, семья |
+| O'rta (оно) | -о, -е, -мя | окно, море, имя |
+
+**-ь bilan tugasa**, erkak ham, ayol ham bo'lishi mumkin, yodlash kerak: день (erkak), ночь (ayol).
+
+**Odamda ma'no hal qiladi:** папа va дедушка -а bilan tugaydi, lekin erkak jins.
+
+## Это
+
+Ruschada hozirgi zamonda "bo'lmoq" tushib qoladi. "Bu kitob" deyish uchun это va ot yetadi:
+
+- **Кто это?** Это мама.
+- **Что это?** Это книга.
+
+> Кто odam va **hayvonlarga**, что esa faqat buyumlarga ishlatiladi.
+@sozlar
+дом | uy | m
+стол | stol | m
+стул | stul | m
+телефо́н | telefon | m
+маши́на | mashina | j
+кни́га | kitob | j
+ру́чка | ruchka | j
+ла́мпа | chiroq, lampa | j
+окно́ | deraza | s
+письмо́ | xat | s
+день | kun | m
+ночь | tun | j
+@gaplar
+Что это? Это книга. | Bu nima? Bu kitob.
+Кто это? Это мой брат. | Bu kim? Bu mening akam.
+Это не стол, это стул. | Bu stol emas, bu stul.
+Где телефон? Вот он. | Telefon qani? Mana u.
+Где книга? Она там. | Kitob qayerda? U o'sha yerda.
+Окно большое. | Deraza katta.
+@mashq
+Где машина? ___ там. | Она | Он; Оно | Машина -а bilan tugaydi: ayol jins.
+Где окно? Вот ___. | оно | он; она | Окно -о bilan tugaydi: o'rta jins.
+___ это? — Это кошка. | Кто | Что; Где | Hayvonga ham кто deyiladi.
+Папа — это ___ род. | мужской | женский; средний | -а bilan tugasa ham, ma'nosi erkak.
+Ночь — это ___ род. | женский | мужской; средний | Ночь ayol, день erkak jins.
+Это ___ стол, это стул. | не | нет; ни | "Emas" — не, "yo'q" — нет.
+@dialog
+Сын: Мама, что это? | Oyi, bu nima?
+Мама: Это письмо. | Bu xat.
+Сын: А кто это? | Bu-chi, kim?
+Мама: Это твой дедушка. | Bu sening bobong.
+Сын: Где моя книга? | Kitobim qani?
+Мама: Вот она, на столе. | Mana u, stol ustida.
+
+# h1-3 | Ko'plik
+@nazariya
+Ko'plik qo'shimchasi otning oxiriga bog'liq.
+
+| Birlik oxiri | Ko'plik | Misol |
+|---|---|---|
+| undosh | -ы | стол → столы |
+| -а | -ы | лампа → лампы |
+| -ь, -й, -я | -и | ночь → ночи, музей → музеи |
+| -о | -а | окно → окна |
+| -е | -я | море → моря |
+
+**Muhim istisno:** г, к, х, ж, ч, ш, щ dan keyin ы yozilmaydi, **и** yoziladi: книга → книги, ключ → ключи.
+
+## Yodlanadigan ko'pliklar
+
+Eng ko'p ishlatiladigan so'zlar aynan qoidaga bo'ysunmaydi:
+
+- человек → **люди**, ребёнок → **дети**
+- друг → **друзья**, брат → **братья**, стул → **стулья**
+- дом → **дома**, город → **города**
+
+> Ba'zi so'zlar faqat ko'plikda bo'ladi: деньги (pul), часы (soat), очки (ko'zoynak). Ular haqida они deyiladi.
+@sozlar
+друзья́ | do'stlar
+лю́ди | odamlar
+де́ти | bolalar
+го́род | shahar | m
+у́лица | ko'cha | j
+музе́й | muzey | m
+ключ | kalit | m
+магази́н | do'kon | m
+де́ньги | pul
+часы́ | soat (buyum)
+очки́ | ko'zoynak
+мо́ре | dengiz | s
+@gaplar
+Это мои друзья. | Bular mening do'stlarim.
+Где ключи? Вот они. | Kalitlar qani? Mana ular.
+Дети дома. | Bolalar uyda.
+Здесь люди и машины. | Bu yerda odamlar va mashinalar bor.
+Это красивые города. | Bular chiroyli shaharlar.
+Деньги там, на столе. | Pul o'sha yerda, stol ustida.
+@mashq
+Одна книга, две ___. | книги | книгы; книга | г dan keyin ы yozilmaydi.
+Один друг — мои ___. | друзья | други; друга | Yodlanadigan ko'plik.
+Окно — ___. | окна | окны; окно | -о → -а.
+Человек — ___. | люди | человеки; дети | Butunlay boshqa so'z.
+Где деньги? ___ там. | Они | Она; Оно | Деньги faqat ko'plikda.
+Ключ — ___. | ключи | ключы; ключа | ч dan keyin и.
+@dialog
+Оля: Кто эти люди? | Bu odamlar kim?
+Рустам: Это мои друзья. | Bular mening do'stlarim.
+Оля: А дети? | Bolalar-chi?
+Рустам: Это их дети. | Bular ularning bolalari.
+Оля: Где мои ключи? | Kalitlarim qani?
+Рустам: Вот они! | Mana ular!
+
+# h1-4 | Oila va "mening"
+@nazariya
+Egalik olmoshi keyingi otning jinsiga moslashadi. **Sizning** jinsingiz ahamiyatsiz: erkak ham моя мама deydi.
+
+| Kimning | Erkak | Ayol | O'rta | Ko'plik |
+|---|---|---|---|---|
+| mening | мой | моя | моё | мои |
+| sening | твой | твоя | твоё | твои |
+| bizning | наш | наша | наше | наши |
+| sizning | ваш | ваша | ваше | ваши |
+
+**O'zgarmaydiganlari** oson: его (uning, erkak), её (uning, ayol), их (ularning). его дом, его мама, его дети.
+
+Его "yevo" deb o'qiladi: г bu yerda "v" bo'ladi.
+
+## Чей? Kimniki?
+
+Savol ham jinsga qarab o'zgaradi: **чей** дом? **чья** машина? **чьё** окно? **чьи** дети?
+
+> Ruschada aka va uka bitta so'z: брат. Aniqlash kerak bo'lsa: старший брат (aka), младший брат (uka).
+@sozlar
+семья́ | oila | j
+ма́ма | oyi, ona | j
+па́па | dada, ota | m
+брат | aka, uka | m
+сестра́ | opa, singil | j
+сын | o'g'il | m
+дочь | qiz (farzand) | j
+муж | er | m
+жена́ | xotin | j
+ба́бушка | buvi | j
+де́душка | bobo | m
+роди́тели | ota-ona
+@gaplar
+Это моя семья. | Bu mening oilam.
+Мой старший брат врач. | Mening akam shifokor.
+Как зовут вашу дочь? | Qizingizning ismi nima?
+Её муж работает в банке. | Uning eri bankda ishlaydi.
+Наши родители дома. | Ota-onamiz uyda.
+Чья это машина? | Bu kimning mashinasi?
+@mashq
+Это ___ мама. (mening) | моя | мой; моё | Мама ayol jins.
+Это ___ дедушка. (bizning) | наш | наша; наше | Дедушка erkak, garchi -а bilan tugasa ham.
+Анна и ___ брат. (uning) | её | его; их | Anna ayol: её.
+___ это дети? | Чьи | Чья; Чей | Дети ko'plik.
+Где ___ письмо? (sening) | твоё | твой; твоя | Письмо o'rta jins.
+Это ___ родители. (mening) | мои | моя; мой | Ko'plik: мои.
+@dialog
+Лена: У тебя большая семья? | Oilang kattami?
+Бек: Да. Папа, мама, брат и сестра. | Ha. Dadam, oyim, akam va singlim.
+Лена: Это твоя сестра? | Bu singlingmi?
+Бек: Нет, это моя жена! | Yo'q, bu xotinim!
+Лена: Ой, извини! | Voy, kechir!
+Бек: Ничего! | Hechqisi yo'q!

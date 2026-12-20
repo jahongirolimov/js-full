@@ -6,6 +6,10 @@ JavaScript asoslari bo'yicha konspekt va misollar. Har bir papkada `readme.md` (
 
 [`kurs/`](kurs/) papkasida brauzerda kod yozib o'rganiladigan dastur bor. GitHub Pages yoqilgach manzili: https://jahongirolimov.github.io/js-full/kurs/
 
+## Rus tili
+
+[`rus-tili/`](rus-tili/) papkasida o'zbek tilida tushuntirilgan 8 haftalik rus tili kursi bor: https://jahongirolimov.github.io/js-full/rus-tili/
+
 ## Mavzular
 
 | # | Mavzu | Nimalar bor |

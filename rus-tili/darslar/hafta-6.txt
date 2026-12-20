@@ -1,0 +1,226 @@
+# h6-1 | Kimni? Nimani? (Винительный)
+@nazariya
+Ruschada oltita kelishik bor. Ko'pini allaqachon ishlatyapsiz. Endi birma-bir mustahkamlaymiz.
+
+**Винительный** o'zbekchadagi "-ni": Я вижу дом. Uyni ko'ryapman.
+
+| Jins | Nimani? | Kimni? |
+|---|---|---|
+| ayol | книгу | сестру |
+| erkak, buyum | стол (o'zgarmaydi) | |
+| erkak, jonli | | брата (+ -а) |
+| o'rta | письмо (o'zgarmaydi) | |
+
+Erkak jinsda **jonli** bo'lsa, qaratqich shakli olinadi: вижу стол, lekin вижу брат**а**.
+
+## Qaysi fe'llardan keyin
+
+видеть, знать, любить, читать, слушать, купить, ждать, искать.
+
+> E'tibor bering: слушать музык**у** (musiqa**ni**), lekin смотреть **на** картину — biror narsaga tikilib qarash.
+@sozlar
+хлеб | non | m
+молоко́ | sut | s
+мя́со | go'sht | s
+ры́ба | baliq | j
+ка́ша | bo'tqa | j
+сок | sharbat | m
+я́блоко | olma | s
+карто́шка | kartoshka | j
+иска́ть | qidirmoq
+ждать | kutmoq
+за́втрак | nonushta | m
+обе́д | tushlik | m
+@gaplar
+Я ем кашу на завтрак. | Men nonushtaga bo'tqa yeyman.
+Мы ждём автобус. | Biz avtobusni kutyapmiz.
+Ты знаешь моего брата? | Akamni taniysanmi?
+Мама купила рыбу и молоко. | Oyim baliq va sut sotib oldi.
+Кого вы ищете? | Kimni qidiryapsiz?
+Я люблю картошку. | Men kartoshkani yoqtiraman.
+@mashq
+Я читаю ___. (книга) | книгу | книга; книги | Ayol: -у.
+Мы купили ___. (хлеб) | хлеб | хлеба; хлебу | Buyum, erkak: o'zgarmaydi.
+Я вижу ___. (брат) | брата | брат; брату | Jonli, erkak: -а.
+Она ждёт ___. (сестра) | сестру | сестра; сестре | Ayol: -у.
+Я пью ___. (молоко) | молоко | молоку; молока | O'rta jins o'zgarmaydi.
+___ ты ждёшь? — Маму. | Кого | Что; Кто | Odamni: кого.
+@dialog
+Официант: Что вы будете? | Nima buyurasiz?
+Вы: Я буду рыбу и картошку. | Baliq va kartoshka olaman.
+Официант: А что будете пить? | Nima ichasiz?
+Вы: Яблочный сок, пожалуйста. | Olma sharbati, iltimos.
+Официант: Хлеб нужен? | Non kerakmi?
+Вы: Да, чёрный. | Ha, qorasidan.
+
+# h6-2 | Kimning? Qancha? (Родительный)
+@nazariya
+Bu kelishik ko'p ish qiladi. Asosiylari:
+
+1. **Egalik** ("-ning"): машина брат**а** — akamning mashinasi. Tartib teskari: avval narsa, keyin egasi.
+2. **Yo'qlik**: нет времени.
+3. **Miqdor**: много, мало, сколько, килограмм, бутылка.
+4. Predloglar: **у, от, до, из, с, без, для, после, около**.
+
+| | Birlik | Ko'plik |
+|---|---|---|
+| erkak | брат**а**, стол**а** | стол**ов** |
+| ayol | машин**ы**, книг**и** | машин, книг (qo'shimchasiz) |
+| -ь | ночи, дня | ноч**ей**, дн**ей** |
+
+## Miqdor
+
+- Sanalmaydigan: много **воды**, килограмм **мяса** (birlik).
+- Sanaladigan: много **машин**, пять **столов** (ko'plik).
+
+> Ko'p ishlatiladigan qoliplar: стакан воды, чашка чая, бутылка сока, килограмм яблок.
+@sozlar
+мно́го | ko'p
+ма́ло | oz, kam
+без | -siz
+для | uchun (kim, nima)
+по́сле | -dan keyin
+килогра́мм | kilogramm | m
+буты́лка | shisha (idish) | j
+стака́н | stakan | m
+ча́шка | piyola, chashka | j
+са́хар | shakar | m
+соль | tuz | j
+сыр | pishloq | m
+@gaplar
+Это машина моего брата. | Bu akamning mashinasi.
+Дайте килограмм мяса. | Bir kilo go'sht bering.
+Я пью чай без сахара. | Men choyni shakarsiz ichaman.
+После работы я отдыхаю. | Ishdan keyin dam olaman.
+Здесь много людей. | Bu yerda odam ko'p.
+Это подарок для мамы. | Bu oyimga sovg'a.
+@mashq
+Это дом ___. (брат) | брата | брат; брату | Egalik: -а.
+Стакан ___. (вода) | воды | вода; воду | Miqdor: -ы.
+Чай без ___. (сахар) | сахара | сахар; сахару | без + -а.
+Здесь много ___. (машина) | машин | машины; машинов | Ko'plik, ayol: qo'shimchasiz.
+Подарок для ___. (сестра) | сестры | сестра; сестре | для + -ы.
+Пять ___. (стол) | столов | стола; столы | 5 dan: -ов.
+@dialog
+Вы: Дайте, пожалуйста, бутылку воды. | Iltimos, bir shisha suv bering.
+Продавец: С газом или без газа? | Gazlimi yoki gazsizmi?
+Вы: Без газа. И килограмм яблок. | Gazsiz. Yana bir kilo olma.
+Продавец: Что-нибудь ещё? | Yana biror narsa?
+Вы: Нет, это всё. Сколько с меня? | Yo'q, shu. Qancha bo'ldi?
+
+# h6-3 | Kimga? (Дательный)
+@nazariya
+**Дательный** odam bilan kelgan "-ga": Я звоню брат**у**. Akamga qo'ng'iroq qilyapman.
+
+| Jins | Qo'shimcha | Misol |
+|---|---|---|
+| erkak, o'rta | -у, -ю | брату, учителю |
+| ayol | -е, -и | маме, дочери |
+
+| я | ты | он | она | мы | вы | они |
+|---|---|---|---|---|---|---|
+| мне | тебе | ему | ей | нам | вам | им |
+
+## Eng kerakli qoliplar
+
+- **Мне нравится** этот город. Menga yoqadi. Ko'plikda: мне нравят**ся** эти города.
+- **Мне нужно / надо** идти. Ketishim kerak.
+- **Мне** холодно, жарко, скучно, интересно.
+- **Мне** двадцать лет.
+
+Predloglari: **к** (odamning oldiga) — иду **к** врачу; **по** — **по** улице, **по** телефону.
+
+> Куда? Joyga → в, на. Odamga → **к**: в больницу, lekin к врачу.
+@sozlar
+нра́виться | yoqmoq
+помога́ть | yordam bermoq (doim)
+звони́ть | qo'ng'iroq qilmoq (doim)
+дава́ть | bermoq (doim)
+пода́рок | sovg'a | m
+врач | shifokor | m
+боли́т | og'riyapti
+голова́ | bosh | j
+жа́рко | issiq (ob-havo, xona)
+ску́чно | zerikarli
+интере́сно | qiziq
+мне ну́жно | menga kerak
+@gaplar
+Мне нравится этот город. | Menga bu shahar yoqadi.
+Я звоню маме каждый день. | Men oyimga har kuni qo'ng'iroq qilaman.
+Вам помочь? | Sizga yordam beraymi?
+Мне нужно к врачу. | Shifokorga borishim kerak.
+Брату двадцать лет. | Akam yigirma yoshda.
+Нам очень интересно. | Bizga juda qiziq.
+@mashq
+Я помогаю ___. (мама) | маме | маму; мамы | Kimga: -е.
+___ холодно. (men) | Мне | Я; Меня | Holat: мне.
+Мне ___ эти песни. | нравятся | нравится; нравлюсь | Ko'plik: нравятся.
+Он идёт ___ врачу. | к | в; на | Odamga: к.
+Мы дали подарок ___. (друг) | другу | друга; друг | Erkak: -у.
+___ нужно отдыхать. (siz) | Вам | Вы; Вас | вам нужно.
+@dialog
+Врач: Что у вас болит? | Nimangiz og'riyapti?
+Вы: У меня болит голова. | Boshim og'riyapti.
+Врач: Давно? | Anchadan berimi?
+Вы: Два дня. Мне плохо и холодно. | Ikki kundan beri. Ahvolim yomon, sovqotyapman.
+Врач: Вам нужно пить много воды и спать. | Ko'p suv ichib, uxlashingiz kerak.
+
+# h6-4 | Kim bilan? (Творительный)
+@nazariya
+**Творительный** "bilan" ma'nosini beradi.
+
+| Jins | Qo'shimcha | Misol |
+|---|---|---|
+| erkak, o'rta | -ом, -ем | с брат**ом**, с учител**ем** |
+| ayol | -ой, -ей | с мам**ой**, с семь**ёй** |
+| ayol -ь | -ью | с дочер**ью**, с сол**ью** |
+
+| со мной | с тобой | с ним | с ней | с нами | с вами | с ними |
+|---|---|---|---|---|---|---|
+
+## С kerakmi?
+
+- Birga → **с**: чай **с** лимоном, иду **с** другом.
+- Asbob → **с siz**: пишу ручк**ой**, режу нож**ом**.
+
+## Kasb
+
+работать, быть, стать dan keyin: Я работаю врач**ом**. Он хочет стать программист**ом**.
+
+Predloglari: с, над (tepasida), под (ostida), перед (oldida), за (orqasida), между (orasida), рядом с.
+
+> "Men va do'stim" ruschada ko'pincha **мы с другом** deyiladi, "biz do'st bilan" kabi.
+@sozlar
+вме́сте | birga
+нож | pichoq | m
+ло́жка | qoshiq | j
+лимо́н | limon | m
+программи́ст | dasturchi | m
+учи́тель | o'qituvchi | m
+води́тель | haydovchi | m
+стать | bo'lmoq (biror kasb egasi)
+занима́ться | shug'ullanmoq
+под | ostida
+над | tepasida
+ме́жду | orasida
+@gaplar
+Я пью чай с лимоном. | Men limonli choy ichaman.
+Он работает водителем. | U haydovchi bo'lib ishlaydi.
+Я хочу стать программистом. | Men dasturchi bo'lmoqchiman.
+Пойдём со мной! | Men bilan yur!
+Мы с другом занимаемся спортом. | Do'stim bilan sport bilan shug'ullanamiz.
+Кошка спит под столом. | Mushuk stol ostida uxlayapti.
+@mashq
+Я иду с ___. (брат) | братом | брата; брату | с + -ом.
+Кофе с ___. (молоко) | молоком | молока; молоко | O'rta jins: -ом.
+Она работает ___. (врач) | врачом | врач; врача | Kasb: -ом.
+Я пишу ___. (ручка) | ручкой | с ручкой; ручка | Asbob: с siz.
+Поговори со ___! (men) | мной | мне; меня | со мной.
+Лампа висит над ___. (стол) | столом | столе; стола | над + -ом.
+@dialog
+Знакомый: Кем вы работаете? | Kim bo'lib ishlaysiz?
+Вы: Сейчас учусь. Хочу стать программистом. | Hozir o'qiyapman. Dasturchi bo'lmoqchiman.
+Знакомый: Здорово! А с кем вы живёте? | Zo'r! Kim bilan yashaysiz?
+Вы: С женой и ребёнком. | Xotinim va bolam bilan.
+Знакомый: Чем занимаетесь в свободное время? | Bo'sh vaqtingizda nima bilan shug'ullanasiz?
+Вы: Гуляю с семьёй. | Oilam bilan sayr qilaman.

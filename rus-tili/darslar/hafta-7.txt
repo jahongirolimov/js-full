@@ -1,0 +1,224 @@
+# h7-1 | Olmoshlar hamma kelishikda
+@nazariya
+Bu jadval og'zaki nutqning yarmi. Kichik qismlarga bo'lib yodlang.
+
+| Kim | Kimni / kimda | Kimga | Kim bilan | Kim haqida |
+|---|---|---|---|---|
+| я | меня | мне | мной | обо мне |
+| ты | тебя | тебе | тобой | о тебе |
+| он | его | ему | им | о нём |
+| она | её | ей | ей | о ней |
+| мы | нас | нам | нами | о нас |
+| вы | вас | вам | вами | о вас |
+| они | их | им | ими | о них |
+
+## Н qo'shilishi
+
+Predlogdan keyin он, она, они oldiga **н** qo'shiladi: я вижу **его**, lekin у **него**; звоню **ей**, lekin к **ней**; знаю **их**, lekin с **ними**.
+
+## Себя
+
+"O'zim, o'zing" hamma shaxs uchun bitta: Я купил **себе** телефон. Расскажите о **себе**.
+
+> Себя ning bosh kelishigi yo'q. "Men o'zim qildim" — я **сам** сделал (ayol: сама).
+@sozlar
+себя́ | o'zini
+сам | o'zim, o'zi (erkak)
+рассказа́ть | aytib bermoq
+спроси́ть | so'ramoq (bir marta)
+проси́ть | iltimos qilmoq
+ве́рить | ishonmoq
+встре́тить | uchratmoq
+друг дру́га | bir-birini
+кто́-то | kimdir
+что́-нибудь | biror narsa
+никто́ | hech kim
+ничего́ | hech narsa; hechqisi yo'q
+@gaplar
+Расскажите о себе. | O'zingiz haqingizda gapirib bering.
+Я верю тебе. | Men senga ishonaman.
+Мы хорошо знаем друг друга. | Biz bir-birimizni yaxshi bilamiz.
+Я сам это сделал. | Buni o'zim qildim.
+Никто не знает. | Hech kim bilmaydi.
+Вы что-нибудь хотите? | Biror narsa xohlaysizmi?
+@mashq
+У ___ есть машина. (он) | него | его; ему | Predlogdan keyin н: у него.
+Я позвоню ___ завтра. (она) | ей | её; ней | Kimga, predlogsiz: ей.
+Мы говорили о ___. (ты) | тебе | тебя; тобой | о тебе.
+Пойдём с ___! (мы) | нами | нас; нам | с нами.
+Я купил ___ куртку. (o'zimga) | себе | меня; себя | O'ziga: себе.
+Никто ___ пришёл. | не | ни; нет | Никто bilan fe'l oldida ham не.
+@dialog
+Директор: Расскажите немного о себе. | O'zingiz haqingizda ozgina gapiring.
+Вы: Меня зовут Жасур, мне двадцать семь лет. | Ismim Jasur, yigirma yetti yoshdaman.
+Директор: Кто вам рассказал о нас? | Biz haqimizda kim aytdi?
+Вы: Мой друг. Он работает у вас. | Do'stim. U sizlarda ishlaydi.
+Директор: Мы его хорошо знаем! | Uni yaxshi bilamiz!
+
+# h7-2 | Sifat kelishiklarda
+@nazariya
+Sifat ot bilan birga kelishik o'zgartiradi. Erkak va o'rta jinsda bitta naqsh bor: **-ого, -ому, -ым, -ом**.
+
+| Kelishik | Erkak / o'rta | Ayol | Ko'plik |
+|---|---|---|---|
+| Kim? Nima? | новый / новое | новая | новые |
+| Kimning? | нов**ого** | нов**ой** | нов**ых** |
+| Kimga? | нов**ому** | нов**ой** | нов**ым** |
+| Nimani? | новый / нов**ого** (jonli) | нов**ую** | новые / новых |
+| Nima bilan? | нов**ым** | нов**ой** | нов**ыми** |
+| Qayerda? | в нов**ом** | в нов**ой** | в нов**ых** |
+
+**Yengillik:** ayol jinsda deyarli hammasi **-ой**, faqat "nimani" -ую.
+
+-ого dagi г "v" deb o'qiladi: нового — "novava".
+
+> Bu jadvalni bir kunda yodlash shart emas. Avval uchtasini avtomat qiling: в новом доме, новую машину, нет новой машины.
+@sozlar
+оде́жда | kiyim | j
+руба́шка | ko'ylak (erkaklar) | j
+пла́тье | ko'ylak (ayollar) | s
+брю́ки | shim
+ку́ртка | kurtka | j
+о́бувь | poyabzal | j
+разме́р | o'lcham | m
+си́ний | ko'k, to'q ko'k
+зелёный | yashil
+тёплый | issiq (kiyim haqida)
+ме́рить | kiyib ko'rmoq
+друго́й | boshqa
+@gaplar
+Я купил новую куртку. | Men yangi kurtka sotib oldim.
+Мы живём в большом доме. | Biz katta uyda yashaymiz.
+У меня нет тёплой одежды. | Menda issiq kiyim yo'q.
+Можно померить синее платье? | Ko'k ko'ylakni kiyib ko'rsam bo'ladimi?
+Есть другой размер? | Boshqa o'lchami bormi?
+Она пришла с новым другом. | U yangi do'sti bilan keldi.
+@mashq
+Я хочу ___ рубашку. (белая) | белую | белая; белой | Nimani, ayol: -ую.
+Он живёт в ___ доме. (старый) | старом | старый; старого | Qayerda: -ом.
+У нас нет ___ машины. (новая) | новой | новая; новую | нет + -ой.
+Я говорил с ___ врачом. (хороший) | хорошим | хорошего; хорошем | с + -им.
+Это дом ___ человека. (богатый) | богатого | богатый; богатому | Kimning: -ого.
+Подарок ___ сестре. (младшая) | младшей | младшая; младшую | Kimga, ayol: -ей.
+@dialog
+Продавец: Вам помочь? | Yordam beraymi?
+Вы: Я ищу тёплую куртку. | Issiq kurtka qidiryapman.
+Продавец: Какой у вас размер? | O'lchamingiz qanday?
+Вы: Сорок восьмой. Можно померить синюю? | Qirq sakkizinchi. Ko'kini kiyib ko'rsam bo'ladimi?
+Продавец: Конечно. Примерочная там. | Albatta. Kiyinish xonasi o'sha yerda.
+Вы: Она мала. Есть другая? | Kichik ekan. Boshqasi bormi?
+
+# h7-3 | Taqqoslash
+@nazariya
+**-roq** ma'nosi ikki usulda beriladi:
+
+1. Qisqa: -ый o'rniga **-ее**: интересный → интересн**ее**, быстрый → быстр**ее**
+2. Uzun: **более** + sifat: более интересный
+
+## Yodlanadiganlar
+
+| | | |
+|---|---|---|
+| хороший → **лучше** | плохой → **хуже** | большой → **больше** |
+| маленький → **меньше** | дорогой → **дороже** | дешёвый → **дешевле** |
+| молодой → **моложе** | старый → **старше** | простой → **проще** |
+
+## "-dan"
+
+- Брат старше, **чем** я. (чем + bosh kelishik)
+- Брат старше **меня**. (чем siz, qaratqich kelishigi)
+
+## Eng
+
+**самый** + sifat: сам**ый** большой город, сам**ая** красивая девушка. Moslashadi.
+
+> "Juda katta" — очень большой. "Eng katta" — самый большой. "Ancha kattaroq" — **намного** больше.
+@sozlar
+лу́чше | yaxshiroq
+ху́же | yomonroq
+бо́льше | ko'proq, kattaroq
+ме́ньше | kamroq, kichikroq
+доро́же | qimmatroq
+деше́вле | arzonroq
+ста́рше | yoshi kattaroq
+моло́же | yoshroq
+са́мый | eng
+чем | -dan ko'ra
+бы́стрый | tez (qanaqa? sifat)
+намно́го | ancha
+@gaplar
+Сегодня теплее, чем вчера. | Bugun kechagidan iliqroq.
+Мой брат старше меня. | Akam mendan katta.
+Это самый большой город. | Bu eng katta shahar.
+На рынке дешевле. | Bozorda arzonroq.
+Говорите медленнее, пожалуйста. | Iltimos, sekinroq gapiring.
+Так намного лучше! | Shunday ancha yaxshi!
+@mashq
+Этот фильм ___, чем тот. (интересный) | интереснее | интересный; самый интересный | -ее.
+Чай ___, чем кофе. (хороший) | лучше | хорошее; хороший | Yodlang: лучше.
+Сестра моложе ___. (я) | меня | я; мне | чем siz: меня.
+Он старше, чем ___. (я) | я | меня; мне | чем bilan: я.
+Это ___ красивая улица. | самая | самый; самое | Улица ayol jins.
+Поезд ___, чем самолёт. (дешёвый) | дешевле | дешевее; дешёвый | Yodlang: дешевле.
+@dialog
+Жена: Какой телефон лучше? | Qaysi telefon yaxshiroq?
+Муж: Этот быстрее, но дороже. | Bunisi tezroq, lekin qimmatroq.
+Жена: А тот дешевле? | Anavisi-chi, arzonroqmi?
+Муж: Да, намного. Но камера хуже. | Ha, ancha. Lekin kamerasi yomonroq.
+Жена: Тогда возьмём этот. | Unda bunisini olamiz.
+
+# h7-4 | Ravishlar
+@nazariya
+Ravish ish **qanday** bajarilishini bildiradi va **hech qachon o'zgarmaydi**. Sifatdan -о bilan yasaladi:
+
+- хороший → хорош**о**
+- быстрый → быстр**о**
+- интересный → интересн**о**
+
+Savoliga qarang: **какой?** (qanday narsa) → sifat. **как?** (qanday qildi) → ravish.
+
+- Он **хороший** врач. U yaxshi shifokor.
+- Он **хорошо** говорит. U yaxshi gapiradi.
+
+Til va uslub haqida **по-**: по-русски, по-узбекски, по-моему (menimcha), по-другому (boshqacha).
+
+## Qanchalik tez-tez?
+
+никогда → редко → иногда → часто → обычно → всегда
+
+Никогда bilan **не** ham kerak: Я **никогда не** курю.
+
+> Ikki inkor ruschada xato emas, shart: Никто никогда ничего не говорит.
+@sozlar
+бы́стро | tez (qanday? ravish)
+ме́дленно | sekin
+гро́мко | baland ovozda
+ти́хо | jim, past ovozda
+пра́вильно | to'g'ri
+иногда́ | ba'zan
+ре́дко | kamdan-kam
+никогда́ | hech qachon
+обы́чно | odatda
+по́здно | kech
+легко́ | oson
+тру́дно | qiyin
+@gaplar
+Он говорит очень быстро. | U juda tez gapiradi.
+Обычно я встаю рано. | Odatda erta turaman.
+Я никогда не был в Москве. | Men hech qachon Moskvada bo'lmaganman.
+Повторите медленно, пожалуйста. | Iltimos, sekin takrorlang.
+Это трудно, но интересно. | Bu qiyin, lekin qiziq.
+Вы говорите правильно. | To'g'ri gapiryapsiz.
+@mashq
+Она ___ поёт. (yaxshi) | хорошо | хорошая; хороший | Как? → ravish.
+Он ___ учитель. (yaxshi) | хороший | хорошо; хорошая | Какой? → sifat.
+Я никогда ___ курю. | не | нет; ни | Никогда + не.
+Говорите ___! (baland ovozda) | громко | громкий; тихо | Как? → громко.
+Мы говорим ___. (o'zbekcha) | по-узбекски | узбекский; узбекски | по- + -ски.
+___ я пью кофе, но редко. | Иногда | Никогда; Всегда | Mantiqan: ba'zan.
+@dialog
+Учитель: Как вы учите слова? | So'zlarni qanday yodlaysiz?
+Вы: Обычно утром, понемногу. | Odatda ertalab, oz-ozdan.
+Учитель: Вам трудно? | Qiyinmi?
+Вы: Иногда. Люди говорят быстро. | Ba'zan. Odamlar tez gapirishadi.
+Учитель: Не бойтесь говорить медленно! | Sekin gapirishdan qo'rqmang!
