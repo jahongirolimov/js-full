@@ -1,0 +1,149 @@
+Zamonaviy kodda, ayniqsa React'da, funksiyalarning ko'pi arrow ko'rinishida yoziladi.
+
+## Uch xil yozuv
+
+```js ishlat
+// 1. declaration
+function qosh1(a, b) {
+  return a + b;
+}
+
+// 2. expression: funksiya o'zgaruvchiga saqlanadi
+const qosh2 = function (a, b) {
+  return a + b;
+};
+
+// 3. arrow
+const qosh3 = (a, b) => a + b;
+
+console.log(qosh1(1, 2), qosh2(1, 2), qosh3(1, 2));
+```
+
+Arrow qoidalari:
+
+- Bitta ifoda bo'lsa, `{ }` va `return` yozilmaydi: `(n) => n * 2`
+- `{ }` ochilsa, `return` **shart**: `(n) => { return n * 2; }`
+- Parametr bo'lmasa ham qavs qo'yiladi: `() => 42`
+
+2 va 3 o'zgaruvchi bo'lgani uchun e'lon qilinishidan oldin chaqirib bo'lmaydi.
+
+## Default parametr
+
+```js ishlat
+const salom = (ism = "Mehmon") => `Salom, ${ism}!`;
+
+console.log(salom("Ali"));
+console.log(salom()); // qiymat berilmadi
+```
+
+## Rest parametr
+
+Nechta argument kelishi noma'lum bo'lsa, `...` ularni bitta arrayga yig'adi:
+
+```js ishlat
+const yigindi = (...sonlar) => {
+  let jami = 0;
+  for (const s of sonlar) jami += s;
+  return jami;
+};
+console.log(yigindi(1, 2, 3, 4));
+```
+
+## Callback
+
+Funksiya ham qiymat, shuning uchun uni boshqa funksiyaga berib yuborsa bo'ladi. Berilgan funksiya **callback** deyiladi.
+
+```js ishlat
+function takrorla(marta, ish) {
+  for (let i = 1; i <= marta; i++) ish(i);
+}
+
+takrorla(3, (n) => console.log(`${n}-urinish`));
+```
+
+> Berayotganda qavs qo'yilmaydi: `takrorla(3, ish)`. `ish()` deb yozsangiz, funksiyaning o'zi emas, natijasi beriladi. Keyinroq tugma bosilishini ushlashda ham shu qoida ishlaydi.
+
+:::mashq m1-11-a | Arrow ga o'giring
+Uchala funksiyani bir qatorli arrow ko'rinishida qayta yozing. Nomlari va natijasi o'zgarmasin.
+--- kod
+function kvadrat(n) {
+  return n * n;
+}
+function juftmi(n) {
+  return n % 2 === 0;
+}
+function toliqIsm(ism, familiya) {
+  return `${ism} ${familiya}`;
+}
+--- yechim
+const kvadrat = (n) => n * n;
+const juftmi = (n) => n % 2 === 0;
+const toliqIsm = (ism, familiya) => `${ism} ${familiya}`;
+--- test
+$teng("kvadrat(5)", () => kvadrat(5), 25);
+$teng("juftmi(4)", () => juftmi(4), true);
+$teng("juftmi(7)", () => juftmi(7), false);
+$teng("toliqIsm", () => toliqIsm("Ali", "Valiyev"), "Ali Valiyev");
+$mansiz("function so'zi qolmagan", /\bfunction\b/, "Hammasini arrow bilan yozing");
+$mansiz("return qolmagan", /\breturn\b/, "Bir qatorli arrow da return yozilmaydi");
+--- maslahat
+`const nom = (parametr) => natija;`
+:::
+
+:::mashq m1-11-b | Standart qiymatlar
+`havola(yol, domen)` arrow funksiyasi to'liq manzil qaytarsin. `domen` berilmasa, `"muzaro.net"` olinsin.
+
+- `havola("top")`: `"https://muzaro.net/top"`
+- `havola("yangi", "example.com")`: `"https://example.com/yangi"`
+--- kod
+
+--- yechim
+const havola = (yol, domen = "muzaro.net") => `https://${domen}/${yol}`;
+--- test
+$teng("Domensiz", () => havola("top"), "https://muzaro.net/top");
+$teng("Domen bilan", () => havola("yangi", "example.com"), "https://example.com/yangi");
+$manba("Default parametr ishlatilgan", /\(\s*yol\s*,\s*domen\s*=/, "Standart qiymatni qavs ichida bering: domen = ...");
+:::
+
+:::mashq m1-11-c | O'z callback funksiyangiz
+`sanab(n, ish)` funksiyasini yozing: 1 dan `n` gacha har bir son uchun `ish` ni chaqirib, natijalarini qo'shib, **yig'indisini** qaytarsin.
+
+`sanab(3, (x) => x * 10)` natijasi `10 + 20 + 30 = 60`.
+--- kod
+const sanab = (n, ish) => {
+
+};
+
+console.log(sanab(3, (x) => x * 10));
+--- yechim
+const sanab = (n, ish) => {
+  let jami = 0;
+  for (let i = 1; i <= n; i++) {
+    jami += ish(i);
+  }
+  return jami;
+};
+
+console.log(sanab(3, (x) => x * 10));
+--- test
+$teng("x * 10", () => sanab(3, (x) => x * 10), 60);
+$teng("Kvadratlar", () => sanab(4, (x) => x * x), 30);
+$teng("n = 0", () => sanab(0, (x) => x), 0);
+--- maslahat
+Sikl ichida `ish(i)` ni chaqirasiz, u qaytargan sonni `jami` ga qo'shasiz.
+:::
+
+:::savol m1-11-s1
+`const f = (n) => { n * 2 };` va `f(5)`. Natija?
+- [ ] `10`
+- [x] `undefined`
+- [ ] xato
+izoh: `{ }` ochilgani uchun `return` yozish shart edi.
+:::
+
+:::savol m1-11-s2
+Callback qanday beriladi?
+- [x] `takrorla(3, ish)`
+- [ ] `takrorla(3, ish())`
+izoh: Qavssiz nom funksiyaning o'zini beradi. Qavs bilan esa u darrov chaqirilib, natijasi beriladi.
+:::

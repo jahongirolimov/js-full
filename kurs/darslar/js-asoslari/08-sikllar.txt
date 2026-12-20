@@ -1,0 +1,159 @@
+Bir ishni ko'p marta bajarish uchun kodni ko'chirib yozmaymiz, sikl (loop) ishlatamiz.
+
+## for
+
+```js ishlat
+for (let i = 1; i <= 5; i++) {
+  console.log(`${i}-dars`);
+}
+```
+
+Qavs ichida uch qism bor: **boshlanishi** `let i = 1`, **sharti** `i <= 5` (to'g'ri ekan, davom etadi) va **qadami** `i++` (har aylanish oxirida).
+
+## Yig'ib borish
+
+Sikldan oldin o'zgaruvchi ochib, ichida unga qo'shib boramiz. Bu eng ko'p uchraydigan usul:
+
+```js ishlat
+let jami = 0;
+for (let i = 1; i <= 4; i++) {
+  jami += i;
+  console.log(`i = ${i}, jami = ${jami}`);
+}
+```
+
+## while va do while
+
+Necha marta aylanishi oldindan noma'lum bo'lsa, `while` qulay:
+
+```js ishlat
+let qarz = 1000;
+let oy = 0;
+
+while (qarz > 0) {
+  qarz -= 300;
+  oy++;
+}
+console.log(`${oy} oyda yopiladi`);
+```
+
+`do { } while (shart)` shartni oxirida tekshiradi, shuning uchun kamida bir marta bajariladi.
+
+> **Cheksiz sikl**: shart hech qachon `false` bo'lmasa, dastur qotib qoladi. Sikl ichida shartga ta'sir qiladigan qiymat o'zgarayotganini tekshiring. Bu dasturda bunday kod 4 soniyada to'xtatiladi.
+
+## for...of
+
+Matn yoki arrayning elementlarini birma-bir olish uchun eng qulayi:
+
+```js ishlat
+for (const harf of "kod") {
+  console.log(harf);
+}
+```
+
+## break va continue
+
+```js ishlat
+for (let i = 1; i <= 10; i++) {
+  if (i % 2 === 0) continue; // juftlarni tashlab o'tadi
+  if (i > 7) break; // siklni butunlay to'xtatadi
+  console.log(i);
+}
+```
+
+:::mashq m1-08-a | Ko'paytirish jadvali
+`7` ning ko'paytirish jadvalini 1 dan 10 gacha konsolga chiqaring. Har qator shunday bo'lsin:
+
+```
+7 x 1 = 7
+7 x 2 = 14
+```
+--- kod
+const son = 7;
+
+--- yechim
+const son = 7;
+
+for (let i = 1; i <= 10; i++) {
+  console.log(`${son} x ${i} = ${son * i}`);
+}
+--- test
+$chiqdi("10 ta qator to'g'ri", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => `7 x ${i} = ${7 * i}`));
+$manba("Sikl ishlatilgan", /\b(for|while)\s*\(/, "10 ta console.log o'rniga sikl yozing");
+:::
+
+:::mashq m1-08-b | Juft sonlar yig'indisi
+`juftYigindi(n)` 1 dan `n` gacha (n ham kiradi) bo'lgan juft sonlar yig'indisini qaytarsin.
+
+`juftYigindi(6)` natijasi `2 + 4 + 6 = 12`.
+--- kod
+function juftYigindi(n) {
+  let jami = 0;
+
+  return jami;
+}
+
+console.log(juftYigindi(6));
+--- yechim
+function juftYigindi(n) {
+  let jami = 0;
+  for (let i = 2; i <= n; i += 2) {
+    jami += i;
+  }
+  return jami;
+}
+
+console.log(juftYigindi(6));
+--- test
+$teng("juftYigindi(6)", () => juftYigindi(6), 12);
+$teng("juftYigindi(7)", () => juftYigindi(7), 12);
+$teng("juftYigindi(100)", () => juftYigindi(100), 2550);
+$teng("juftYigindi(1)", () => juftYigindi(1), 0);
+--- maslahat
+Ikki yo'li bor: hamma sonni aylanib, `i % 2 === 0` ni tekshirish yoki 2 dan boshlab `i += 2` qilish.
+:::
+
+:::mashq m1-08-c | Unli harflar
+`unlilar(matn)` matnda nechta unli harf borligini qaytarsin. Unlilar: `a`, `e`, `i`, `o`, `u`. Katta harflar ham hisoblansin.
+--- kod
+function unlilar(matn) {
+
+}
+
+console.log(unlilar("Buxoro"));
+--- yechim
+function unlilar(matn) {
+  let soni = 0;
+  for (const harf of matn.toLowerCase()) {
+    if ("aeiou".includes(harf)) {
+      soni++;
+    }
+  }
+  return soni;
+}
+
+console.log(unlilar("Buxoro"));
+--- test
+$teng("Buxoro: 3", () => unlilar("Buxoro"), 3);
+$teng("Andijon: 3", () => unlilar("Andijon"), 3);
+$teng("AEIOU: 5", () => unlilar("AEIOU"), 5);
+$teng("Bo'sh matn: 0", () => unlilar(""), 0);
+--- maslahat
+Har bir harfni `for...of` bilan oling va `"aeiou".includes(harf)` ni tekshiring.
+:::
+
+:::savol m1-08-s1
+`for (let i = 0; i < 5; i++)` necha marta aylanadi?
+- [ ] 4
+- [x] 5
+- [ ] 6
+izoh: i: 0, 1, 2, 3, 4. Beshta qiymat.
+:::
+
+:::savol m1-08-s2
+`continue` nima qiladi?
+- [x] Shu aylanishning qolganini tashlab, keyingisiga o'tadi
+- [ ] Siklni to'xtatadi
+- [ ] Siklni boshidan boshlaydi
+izoh: Siklni butunlay to'xtatadigani `break`.
+:::

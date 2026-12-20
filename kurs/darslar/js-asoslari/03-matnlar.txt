@@ -1,0 +1,137 @@
+Saytdagi deyarli hamma narsa matn: ism, sarlavha, narx yorlig'i. Ularni yig'ish va tozalash eng ko'p qilinadigan ish.
+
+## Template literal
+
+Matnni `+` bilan ulash chalkash. O'rniga teskari qo'shtirnoq (`` ` ``) ishlatiladi: `${ }` ichiga istalgan ifoda yoziladi.
+
+```js ishlat
+const ism = "Ali";
+const soni = 3;
+
+console.log("Salom, " + ism + "! Savatda " + soni + " ta mahsulot bor.");
+console.log(`Salom, ${ism}! Savatda ${soni} ta mahsulot bor.`);
+console.log(`Keyingi oy: ${soni + 1}`);
+```
+
+> `${ }` faqat teskari qo'shtirnoqda ishlaydi. `"Salom, ${ism}"` deb yozsangiz, ekranda aynan `${ism}` chiqadi.
+
+## Uzunlik va index
+
+Har bir belgining o'rni (index) bor va sanash **0 dan** boshlanadi.
+
+```js ishlat
+const til = "JavaScript";
+console.log(til.length); // 10
+console.log(til[0]); // "J"
+console.log(til.at(-1)); // "t": oxirgisi
+```
+
+## Ko'p ishlatiladigan methodlar
+
+| Method | Nima qiladi |
+|---|---|
+| `trim()` | chetdagi probellarni oladi |
+| `toLowerCase()` / `toUpperCase()` | kichik / katta harfga o'giradi |
+| `includes("x")` | ichida bormi: `true` / `false` |
+| `slice(start, end)` | bo'lagini oladi, `end` kirmaydi |
+| `replace(a, b)` / `replaceAll(a, b)` | birinchisini / hammasini almashtiradi |
+| `split(",")` | bo'laklarga ajratib, array beradi |
+
+```js ishlat
+const kiritilgan = "  Ali@Mail.com ";
+const email = kiritilgan.trim().toLowerCase(); // ketma-ket chaqirsa bo'ladi
+
+console.log(email);
+console.log(email.includes("@"));
+console.log(email.slice(0, 3));
+console.log(kiritilgan); // asl matn o'zgarmadi
+```
+
+String methodlari asl matnni **o'zgartirmaydi**, yangisini qaytaradi. Natijani o'zgaruvchiga saqlash shart.
+
+:::mashq m1-03-a | Salomlashish
+`xabar` o'zgaruvchisida template literal yordamida shu matnni yig'ing:
+
+`Salom, Nodira! Sizda 5 ta yangi xabar bor.`
+
+Ism va son o'zgaruvchilardan olinsin.
+--- kod
+const ism = "Nodira";
+const soni = 5;
+
+const xabar = "";
+--- yechim
+const ism = "Nodira";
+const soni = 5;
+
+const xabar = `Salom, ${ism}! Sizda ${soni} ta yangi xabar bor.`;
+--- test
+$teng("Matn to'g'ri", () => xabar, "Salom, Nodira! Sizda 5 ta yangi xabar bor.");
+$manba("ism ${ } orqali qo'yilgan", /\$\{\s*ism\s*\}/, "Ismni qo'lda yozmang: ${ism}");
+$manba("soni ${ } orqali qo'yilgan", /\$\{\s*soni\s*\}/, "Sonni qo'lda yozmang: ${soni}");
+--- maslahat
+Teskari qo'shtirnoq klaviaturada odatda `Esc` ostida yoki `Shift` yonida bo'ladi.
+:::
+
+:::mashq m1-03-b | Emailni tozalash
+Foydalanuvchi emailni probel va katta harflar bilan yozib yubordi.
+
+1. `email`: tozalangan holati, `"dilshod@gmail.com"`
+2. `togri`: emailda `@` bormi (`true` yoki `false`), method bilan aniqlang
+--- kod
+const kiritilgan = "   Dilshod@Gmail.COM  ";
+
+const email = kiritilgan;
+const togri = false;
+--- yechim
+const kiritilgan = "   Dilshod@Gmail.COM  ";
+
+const email = kiritilgan.trim().toLowerCase();
+const togri = email.includes("@");
+--- test
+$teng("email tozalangan", () => email, "dilshod@gmail.com");
+$teng("togri true", () => togri, true);
+$manba("trim ishlatilgan", /\.trim\(/, "Probellarni trim() bilan oling");
+$manba("includes ishlatilgan", /\.includes\(/, "@ borligini includes() bilan tekshiring");
+--- maslahat
+`trim()` va `toLowerCase()` ni ketma-ket chaqirsa bo'ladi.
+:::
+
+:::mashq m1-03-c | Uzun sarlavhani qisqartirish
+Qo'shiq kartasiga sarlavhaning faqat birinchi 10 ta belgisi sig'adi. `qisqa` ga birinchi 10 belgini va oxiriga `...` ni yozing.
+
+Natija: `"Yurak tubi..."`
+--- kod
+const sarlavha = "Yurak tubidagi sevgi qo'shig'i";
+
+--- yechim
+const sarlavha = "Yurak tubidagi sevgi qo'shig'i";
+
+const qisqa = `${sarlavha.slice(0, 10)}...`;
+--- test
+$teng("qisqa to'g'ri", () => qisqa, "Yurak tubi...");
+$manba("slice ishlatilgan", /\.(slice|substring)\(/, "Bo'lakni slice(0, 10) bilan oling");
+--- maslahat
+`slice(0, 10)` 0 dan 9 gacha bo'lgan 10 ta belgini beradi.
+:::
+
+:::savol m1-03-s1
+```js
+const a = "salom";
+a.toUpperCase();
+console.log(a);
+```
+Nima chiqadi?
+- [x] `salom`
+- [ ] `SALOM`
+- [ ] xato
+izoh: Method yangi matn qaytardi, lekin biz uni hech qayerga saqlamadik.
+:::
+
+:::savol m1-03-s2
+`"kod"[1]` nima beradi?
+- [ ] `"k"`
+- [x] `"o"`
+- [ ] `"d"`
+izoh: Index 0 dan boshlanadi: 0 = k, 1 = o, 2 = d.
+:::

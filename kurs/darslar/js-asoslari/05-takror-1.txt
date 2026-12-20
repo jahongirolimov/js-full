@@ -1,0 +1,94 @@
+Oxirgi to'rt darsni birlashtiramiz. Avval jadvalni **yopib**, o'zingiz eslab ko'ring, keyin tekshiring.
+
+| Mavzu | Eslab qoling |
+|---|---|
+| O'zgaruvchi | odatda `const`, o'zgarsa `let` |
+| Turlar | formadan doim string keladi, `Number()` bilan o'giring |
+| Matn | `` `${ }` ``; methodlar yangi matn qaytaradi |
+| Son | `%` qoldiq, `Math.ceil` yuqoriga, `Math.floor` pastga |
+
+Bu yerdagi mashqlarda qaysi mavzu kerakligi aytilmaydi. Haqiqiy ishda ham shunday bo'ladi.
+
+:::mashq m1-05-a | Chek
+Chek uchun `chek` degan matn tayyorlang. Qiymatlar formadan **string** bo'lib kelgan.
+
+Natija: `"Klaviatura: 3 x 45000 = 135000 so'm"`
+
+Mahsulot nomidagi ortiqcha probellar olib tashlansin.
+--- kod
+const nomi = "  Klaviatura ";
+const soni = "3";
+const narxi = "45000";
+
+--- yechim
+const nomi = "  Klaviatura ";
+const soni = "3";
+const narxi = "45000";
+
+const jami = Number(soni) * Number(narxi);
+const chek = `${nomi.trim()}: ${soni} x ${narxi} = ${jami} so'm`;
+--- test
+$teng("chek to'g'ri", () => chek, "Klaviatura: 3 x 45000 = 135000 so'm");
+$mansiz("135000 tayyor yozilmagan", /135000/, "Jami narxni hisoblab toping");
+$manba("Template literal ishlatilgan", /`[^`]*\$\{/, "Matnni `${ }` bilan yig'ing");
+--- maslahat
+Avval `jami` ni alohida hisoblang, keyin matnga qo'ying.
+:::
+
+:::mashq m1-05-b | Qo'shiq davomiyligi
+Qo'shiq `245` soniya davom etadi. `vaqt` ga `"4:05"` ko'rinishida yozing. Soniya bir xonali bo'lsa, oldiga `0` qo'shilsin.
+
+Yordamchi method: `String(5).padStart(2, "0")` natijasi `"05"`.
+--- kod
+const soniya = 245;
+
+--- yechim
+const soniya = 245;
+
+const daqiqa = Math.floor(soniya / 60);
+const qoldiq = soniya % 60;
+const vaqt = `${daqiqa}:${String(qoldiq).padStart(2, "0")}`;
+--- test
+$teng("vaqt 4:05", () => vaqt, "4:05");
+$manba("soniyadan hisoblangan", /soniya\s*\/\s*60/, "Daqiqa: soniya / 60, pastga yaxlitlanadi");
+$manba("Qoldiq olingan", /%\s*60/, "Qolgan soniya: soniya % 60");
+--- maslahat
+Daqiqa `Math.floor(soniya / 60)`, qolgan soniya `soniya % 60`.
+:::
+
+:::mashq m1-05-c | Login yasash
+To'liq ismdan login yasang: hammasi kichik harf, o'rtadagi probel o'rniga nuqta, oxirida tug'ilgan yilning oxirgi ikki raqami.
+
+Natija: `"jasur.karimov98"`
+--- kod
+const toliqIsm = "Jasur Karimov";
+const yil = 1998;
+
+--- yechim
+const toliqIsm = "Jasur Karimov";
+const yil = 1998;
+
+const login = toliqIsm.toLowerCase().replace(" ", ".") + String(yil).slice(-2);
+--- test
+$teng("login to'g'ri", () => login, "jasur.karimov98");
+$manba("Ismdan yasalgan", /toliqIsm\s*\.|toliqIsm\s*\}/, "toliqIsm dan methodlar bilan yasang");
+$manba("yil ishlatilgan", /yil\s*[%)\}]|String\(\s*yil/, "Oxirgi ikki raqamni yil dan oling");
+--- maslahat
+Oxirgi ikki raqam: `String(yil).slice(-2)` yoki `yil % 100`.
+:::
+
+:::savol m1-05-s1
+`Number("12 ta")` nima beradi?
+- [ ] `12`
+- [x] `NaN`
+- [ ] `0`
+izoh: `Number()` butun matn son bo'lishini talab qiladi. Boshidagi sonni olish uchun `parseInt("12 ta")` bor.
+:::
+
+:::savol m1-05-s2
+`const` bilan e'lon qilingan stringda `trim()` chaqirsa nima bo'ladi?
+- [x] Yangi string qaytadi, xato bo'lmaydi
+- [ ] Xato: const o'zgarmaydi
+- [ ] Asl string o'zgaradi
+izoh: `trim()` asl qiymatga tegmaydi, shuning uchun `const` ga zid emas.
+:::

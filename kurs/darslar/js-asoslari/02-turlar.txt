@@ -1,0 +1,115 @@
+Har bir qiymatning turi bor. Turga qarab u bilan nima qilish mumkinligi o'zgaradi: sonlar qo'shiladi, matnlar esa ulanadi.
+
+## Primitive turlar
+
+```js ishlat
+console.log(typeof "salom"); // string: matn
+console.log(typeof 3.14); // number: butun va kasr sonlar
+console.log(typeof true); // boolean: true yoki false
+console.log(typeof undefined); // undefined: qiymat berilmagan
+console.log(typeof 10n); // bigint: juda katta butun sonlar
+console.log(typeof Symbol("id")); // symbol: takrorlanmas belgi
+```
+
+Yettinchisi `null`: "bu yer ataylab bo'sh" degani. Amalda asosan `string`, `number`, `boolean`, `null` va `undefined` bilan ishlaysiz.
+
+Qolgan hamma narsa (object, array, function) **object** turiga kiradi. Ular keyingi modulda.
+
+## undefined va null
+
+```js ishlat
+let rasm; // qiymat berilmagan
+console.log(rasm); // undefined
+
+rasm = null; // "rasm yo'q" deb ataylab yozdik
+console.log(rasm);
+console.log(typeof rasm); // "object"
+```
+
+> `typeof null` natijasi `"object"`. Bu JavaScript'ning eski xatosi, eski saytlar buzilmasligi uchun tuzatilmagan. Suhbatlarda ko'p so'raladi.
+
+## Turni o'zgartirish
+
+Formadan kelgan qiymat **doim string**, hatto foydalanuvchi son yozgan bo'lsa ham:
+
+```js ishlat
+const kiritilgan = "25";
+
+console.log(kiritilgan + 1); // "251": matnga ulandi
+console.log(Number(kiritilgan) + 1); // 26
+
+console.log(Number("salom")); // NaN: son emas
+console.log(Number("")); // 0, ehtiyot bo'ling
+console.log(String(25)); // "25"
+console.log(Boolean("")); // false
+```
+
+`NaN` (Not a Number) noto'g'ri hisob natijasi. U hatto o'ziga ham teng emas, shuning uchun `Number.isNaN(x)` bilan tekshiriladi.
+
+:::mashq m1-02-a | Turlarni tanlang
+Foydalanuvchi profili uchun to'rtta o'zgaruvchi yarating:
+
+- `ism`: `"Laylo"` matni
+- `yosh`: `22` soni
+- `obuna`: `true`
+- `rasm`: rasm hali yo'q, buni ataylab bo'sh deb belgilang
+--- kod
+
+--- yechim
+const ism = "Laylo";
+const yosh = 22;
+const obuna = true;
+const rasm = null;
+--- test
+$teng("ism", () => ism, "Laylo");
+$teng("yosh son", () => yosh, 22);
+$teng("obuna boolean", () => obuna, true);
+$teng("rasm ataylab bo'sh", () => rasm, null);
+--- maslahat
+"Ataylab bo'sh" qiymat `null`. `true` va `null` qo'shtirnoqsiz yoziladi.
+:::
+
+:::mashq m1-02-b | Formadan kelgan sonlar
+Formadan ikkita qiymat keldi, ikkalasi ham string. Ularni songa aylantirib, `jami` ga yig'indisini yozing. Natija `1500250` emas, `1750` bo'lsin.
+
+Birinchi ikki qatorni o'zgartirmang.
+--- kod
+const mahsulotNarxi = "1500";
+const yetkazish = "250";
+
+const jami = mahsulotNarxi + yetkazish;
+--- yechim
+const mahsulotNarxi = "1500";
+const yetkazish = "250";
+
+const jami = Number(mahsulotNarxi) + Number(yetkazish);
+--- test
+$teng("jami 1750", () => jami, 1750);
+$rost("Berilgan qiymatlar o'zgarmagan", () => mahsulotNarxi === "1500" && yetkazish === "250", "Birinchi ikki qator o'z holicha qolsin");
+--- maslahat
+Har birini alohida `Number(...)` ichiga oling, keyin qo'shing.
+:::
+
+:::savol m1-02-s1
+`typeof "42"` natijasi nima?
+- [ ] `"number"`
+- [x] `"string"`
+- [ ] `"undefined"`
+izoh: Qo'shtirnoq ichidagi hamma narsa string, ichida raqam bo'lsa ham.
+:::
+
+:::savol m1-02-s2
+`"5" + 3` natijasi nima?
+- [ ] `8`
+- [x] `"53"`
+- [ ] xato
+izoh: `+` ning bir tomoni string bo'lsa, ikkinchisi ham stringga aylanadi va ulanadi.
+:::
+
+:::savol m1-02-s3
+`typeof null` nima beradi?
+- [ ] `"null"`
+- [x] `"object"`
+- [ ] `"undefined"`
+izoh: Bu tilning eski xatosi. `null` aslida primitive.
+:::

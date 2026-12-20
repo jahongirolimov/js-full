@@ -1,0 +1,130 @@
+Dastur bu kompyuterga beriladigan buyruqlar ro'yxati. JavaScript ularni yuqoridan pastga, birma-bir bajaradi.
+
+## console.log
+
+`console.log()` qavs ichidagi narsani konsolga chiqaradi. Dasturchi kod ichida nima bo'layotganini shu orqali ko'radi, shuning uchun uni har kuni ishlatasiz.
+
+```js ishlat
+console.log("Salom!");
+console.log(2026);
+console.log("Yil:", 2026); // vergul bilan bir nechta narsa chiqarsa bo'ladi
+```
+
+Matn doim qo'shtirnoq ichida yoziladi: `"..."` yoki `'...'`. Son esa qo'shtirnoqsiz.
+
+## O'zgaruvchi
+
+O'zgaruvchi bu qiymatga qo'yilgan nom. Qiymat bir joyda turadi, siz uni nomi orqali ko'p joyda ishlatasiz.
+
+```js ishlat
+const kurs = "JavaScript";
+let dars = 1;
+
+console.log(kurs, dars);
+
+dars = 2; // let: yangi qiymat bersa bo'ladi
+console.log(kurs, dars);
+```
+
+| | Yangi qiymat berish | Qachon |
+|---|---|---|
+| `const` | mumkin emas | odatda shuni yozing |
+| `let` | mumkin | qiymat keyin o'zgarsa |
+| `var` | mumkin | eski kodda uchraydi, yangi kodda yozilmaydi |
+
+`const` ga yangi qiymat berilsa, dastur to'xtaydi:
+
+```js ishlat
+const narx = 100;
+narx = 200; // bu qator xato beradi
+```
+
+## Nomlash qoidalari
+
+- Nom harf, `_` yoki `$` bilan boshlanadi, son bilan emas: `dars1` bo'ladi, `1dars` bo'lmaydi.
+- Bir necha so'z camelCase bilan yoziladi: `foydalanuvchiIsmi`.
+- Katta va kichik harf farq qiladi: `narx` va `Narx` ikki xil nom.
+- Nom nimani saqlashini aytib tursin: `x` emas, `mahsulotNarxi`.
+
+:::mashq m1-01-a | Birinchi buyruq
+Konsolga aynan shu ikki qatorni chiqaring:
+
+```
+Men dasturchi bo'laman
+2026
+```
+
+Ikkinchisi matn emas, **son** bo'lsin.
+--- kod
+// kodingizni shu yerga yozing
+
+--- yechim
+console.log("Men dasturchi bo'laman");
+console.log(2026);
+--- test
+$chiqdi("Ikki qator to'g'ri chiqdi", ["Men dasturchi bo'laman", 2026]);
+$manba("2026 qo'shtirnoqsiz yozilgan", /console\.log\(\s*2026\s*\)/, "Son qo'shtirnoqsiz yoziladi: console.log(2026)");
+--- maslahat
+Matnda `'` belgisi bor (`bo'laman`), shuning uchun uni ikkitalik qo'shtirnoqqa oling: `"..."`.
+:::
+
+:::mashq m1-01-b | const va let
+Onlayn do'kon uchun ikkita o'zgaruvchi kerak:
+
+1. `dokonNomi`: qiymati `"Muzaro"`, hech qachon o'zgarmaydi.
+2. `savatSoni`: avval `0`, keyingi qatorda unga `3` qiymatini bering.
+
+Har biriga to'g'ri kalit so'zni tanlang.
+--- kod
+// 1. dokonNomi
+
+// 2. savatSoni
+
+--- yechim
+const dokonNomi = "Muzaro";
+let savatSoni = 0;
+savatSoni = 3;
+--- test
+$teng("dokonNomi to'g'ri", () => dokonNomi, "Muzaro");
+$teng("savatSoni oxirida 3", () => savatSoni, 3);
+$manba("dokonNomi const bilan", /const\s+dokonNomi\b/, "O'zgarmaydigan qiymatga const ishlating");
+$manba("savatSoni let bilan, 0 dan boshlangan", /let\s+savatSoni\s*=\s*0\b/, "O'zgaradigan qiymat: let savatSoni = 0");
+--- maslahat
+Ikkinchi marta qiymat berganda `let` yozilmaydi: `savatSoni = 3;`
+:::
+
+:::mashq m1-01-c | Xatoni toping
+Bu kod ishlamaydi. **Ishga tushirish** ni bosing, konsoldagi xatoni o'qing va kodni tuzating. Konsolda `Ali 25` chiqishi kerak.
+--- kod
+const ism = "Ali";
+const yosh = 24;
+yosh = 25;
+console.log(Ism, yosh);
+--- yechim
+const ism = "Ali";
+let yosh = 24;
+yosh = 25;
+console.log(ism, yosh);
+--- test
+$chiqdi("Ali 25 chiqdi", ["Ali 25"]);
+$teng("yosh 25 ga o'zgargan", () => yosh, 25);
+$manba("24 dan boshlanib, keyin 25 berilgan", /yosh\s*=\s*24[\s\S]*yosh\s*=\s*25/, "24 ni olib tashlamang, faqat xatolarni tuzating");
+--- maslahat
+Ikkita xato bor: biri `const` bilan, ikkinchisi katta-kichik harf bilan bog'liq. Bittasini tuzatgach, qayta ishga tushiring.
+:::
+
+:::savol m1-01-s1
+Qiymat dastur davomida o'zgarmaydi. Qaysi birini yozasiz?
+- [ ] `var`
+- [ ] `let`
+- [x] `const`
+izoh: `const` o'qiyotgan odamga "bu qiymat almashmaydi" deb aytadi va tasodifiy o'zgarishdan saqlaydi.
+:::
+
+:::savol m1-01-s2
+Qaysi nom xato beradi?
+- [ ] `foydalanuvchi1`
+- [x] `1foydalanuvchi`
+- [ ] `_foydalanuvchi`
+izoh: O'zgaruvchi nomi son bilan boshlanmaydi.
+:::

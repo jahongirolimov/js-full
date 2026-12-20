@@ -1,0 +1,138 @@
+Shartlar va sikllar birga kelganda haqiqiy dastur boshlanadi. Avval eslab ko'ring, keyin jadvalga qarang.
+
+| Savol | Javob |
+|---|---|
+| Solishtirish | `===`, `!==` |
+| Falsy qiymatlar | `false`, `0`, `-0`, `0n`, `""`, `null`, `undefined`, `NaN` |
+| Standart qiymat | `??` |
+| Yig'ib borish | sikldan oldin `let jami = 0`, ichida `jami += ...` |
+
+## Masalani qanday yechish kerak
+
+1. Misolni qo'lda, qog'ozda yechib ko'ring.
+2. Qadamlarni oddiy so'zlar bilan izoh qilib yozing.
+3. Har bir izoh ostiga kodini yozing.
+4. Chegara holatlarini sinang: 0, bo'sh matn, eng kichik qiymat.
+
+:::mashq m1-09-a | FizzBuzz
+Suhbatlarda eng ko'p beriladigan masala. `fizzbuzz(n)` shunday qaytarsin:
+
+- 3 ga ham, 5 ga ham bo'linsa: `"FizzBuzz"`
+- faqat 3 ga: `"Fizz"`
+- faqat 5 ga: `"Buzz"`
+- qolganida sonning o'zi
+
+Keyin 1 dan 15 gacha natijalarni konsolga chiqaring.
+--- kod
+function fizzbuzz(n) {
+
+}
+
+// 1 dan 15 gacha chiqaring
+--- yechim
+function fizzbuzz(n) {
+  if (n % 15 === 0) return "FizzBuzz";
+  if (n % 3 === 0) return "Fizz";
+  if (n % 5 === 0) return "Buzz";
+  return n;
+}
+
+for (let i = 1; i <= 15; i++) {
+  console.log(fizzbuzz(i));
+}
+--- test
+$teng("9: Fizz", () => fizzbuzz(9), "Fizz");
+$teng("10: Buzz", () => fizzbuzz(10), "Buzz");
+$teng("30: FizzBuzz", () => fizzbuzz(30), "FizzBuzz");
+$teng("7: 7", () => fizzbuzz(7), 7);
+$chiqdi("1 dan 15 gacha chiqdi", [1, 2, "Fizz", 4, "Buzz", "Fizz", 7, 8, "Fizz", "Buzz", 11, "Fizz", 13, 14, "FizzBuzz"]);
+--- maslahat
+Ikkalasiga bo'linadigan holatni **birinchi** tekshiring, aks holda 15 "Fizz" bo'lib qoladi.
+:::
+
+:::mashq m1-09-b | Jamg'arma
+Har oy `oylik` so'm yig'asiz. `necheOy(maqsad, oylik)` maqsadga necha oyda yetishingizni qaytarsin. `oylik` 0 yoki manfiy bo'lsa, `null` qaytarsin (aks holda sikl cheksiz bo'ladi).
+
+`while` bilan yozing.
+--- kod
+function necheOy(maqsad, oylik) {
+
+}
+
+console.log(necheOy(1000000, 300000));
+--- yechim
+function necheOy(maqsad, oylik) {
+  if (oylik <= 0) return null;
+  let yigildi = 0;
+  let oy = 0;
+  while (yigildi < maqsad) {
+    yigildi += oylik;
+    oy++;
+  }
+  return oy;
+}
+
+console.log(necheOy(1000000, 300000));
+--- test
+$teng("1 000 000 / 300 000: 4 oy", () => necheOy(1000000, 300000), 4);
+$teng("Aniq bo'linsa: 5 oy", () => necheOy(1000000, 200000), 5);
+$teng("Maqsad 0: 0 oy", () => necheOy(0, 100), 0);
+$teng("oylik 0: null", () => necheOy(1000, 0), null);
+$manba("while ishlatilgan", /while\s*\(/);
+:::
+
+:::mashq m1-09-c | Belgilarni tozalash
+text-clean loyihangizdagi ishni qo'lda yozamiz. `tozala(matn)` matndan `.` `,` `!` `?` belgilarini olib tashlab, qolganini qaytarsin.
+
+Sikl bilan yozing: yangi matnni harfma-harf yig'ing.
+--- kod
+function tozala(matn) {
+  let natija = "";
+
+  return natija;
+}
+
+console.log(tozala("Salom, dunyo!"));
+--- yechim
+function tozala(matn) {
+  let natija = "";
+  for (const belgi of matn) {
+    if (!".,!?".includes(belgi)) {
+      natija += belgi;
+    }
+  }
+  return natija;
+}
+
+console.log(tozala("Salom, dunyo!"));
+--- test
+$teng("Salom, dunyo!", () => tozala("Salom, dunyo!"), "Salom dunyo");
+$teng("Faqat belgilar", () => tozala("?!.,"), "");
+$teng("Belgisiz matn", () => tozala("kod"), "kod");
+$teng("Probellar qoladi", () => tozala("a. b. c"), "a b c");
+$manba("Sikl ishlatilgan", /\b(for|while)\s*\(/, "Bu safar replace emas, sikl bilan");
+--- maslahat
+Belgi `".,!?"` ichida **bo'lmasa**, `natija += belgi`.
+:::
+
+:::savol m1-09-s1
+```js
+let x = 3;
+while (x > 0) {
+  console.log(x);
+}
+```
+Nima bo'ladi?
+- [ ] 3, 2, 1 chiqadi
+- [x] Cheksiz sikl
+- [ ] Hech narsa chiqmaydi
+izoh: `x` hech qachon kamaymaydi. Ichida `x--` bo'lishi kerak edi.
+:::
+
+:::savol m1-09-s2
+`null || 0 || "salom"` nima beradi?
+- [ ] `null`
+- [ ] `0`
+- [x] `"salom"`
+izoh: `||` birinchi truthy qiymatni qaytaradi.
+:::

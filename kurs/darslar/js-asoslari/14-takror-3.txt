@@ -1,0 +1,121 @@
+Modulning oxirgi takrorlashi. Bu mashqlar 1 dan 13 gacha hamma mavzuni aralashtiradi va suhbatda beriladigan masalalarga o'xshaydi.
+
+| Mavzu | Bir jumlada |
+|---|---|
+| `return` | natijani chaqirgan joyga beradi, `console.log` esa faqat ko'rsatadi |
+| Arrow | `{ }` ochilsa, `return` shart |
+| Callback | funksiya qavssiz beriladi |
+| Scope | ichkaridan tashqari ko'rinadi, aksi emas |
+| Closure | funksiya tug'ilgan joyidagi o'zgaruvchilarni eslaydi |
+| Xato | avval birinchi qatorini o'qing |
+
+Biror mashqda 15 daqiqadan ko'p qolib ketsangiz, tegishli darsga qaytib o'qing, keyin qayta urinib ko'ring. Yechimga birinchi navbatda qaramang.
+
+:::mashq m1-14-a | Palindrom
+Palindrom teskari o'qilganda ham bir xil bo'ladi: `kiyik`, `non`. `palindrommi(matn)` `true` yoki `false` qaytarsin. Katta-kichik harf va probel hisobga olinmasin.
+--- kod
+function palindrommi(matn) {
+
+}
+--- yechim
+function palindrommi(matn) {
+  const toza = matn.toLowerCase().replaceAll(" ", "");
+  let teskari = "";
+  for (const harf of toza) {
+    teskari = harf + teskari;
+  }
+  return toza === teskari;
+}
+--- test
+$teng("kiyik", () => palindrommi("kiyik"), true);
+$teng("Non", () => palindrommi("Non"), true);
+$teng("olma", () => palindrommi("olma"), false);
+$teng("Probelli: ki yi k", () => palindrommi("ki yi k"), true);
+--- maslahat
+Teskari matn: har bir harfni natijaning **oldiga** qo'shing, `teskari = harf + teskari`.
+:::
+
+:::mashq m1-14-b | Takrorlanuvchi chegirma
+`chegirmaYarat(foiz)` funksiya qaytarsin. Qaytgan funksiya narxni olib, chegirmali narxni butun songa yaxlitlab bersin. `foiz` berilmasa, 10 olinsin.
+
+```
+const yarim = chegirmaYarat(50);
+yarim(8000); // 4000
+```
+
+Arrow funksiyalar bilan bir qatorda ham yozsa bo'ladi.
+--- kod
+
+--- yechim
+const chegirmaYarat = (foiz = 10) => (narx) => Math.round(narx - (narx * foiz) / 100);
+--- test
+$teng("50 foiz", () => chegirmaYarat(50)(8000), 4000);
+$teng("Standart 10 foiz", () => chegirmaYarat()(1000), 900);
+$teng("Yaxlitlash", () => chegirmaYarat(33)(100), 67);
+$teng("Yaxlitlash: 99, 10 foiz", () => chegirmaYarat()(99), 89);
+$teng("Bir-biriga xalaqit bermaydi", () => { const a = chegirmaYarat(50), b = chegirmaYarat(25); a(1); return b(100); }, 75);
+:::
+
+:::mashq m1-14-c | So'zlarni sanash
+`eng(matn)` matndagi **eng uzun so'zni** qaytarsin. Bir nechta bo'lsa, birinchisini. Matn bo'sh bo'lsa, `""` qaytsin.
+
+So'zlar probel bilan ajratilgan. `matn.split(" ")` so'zlar ro'yxatini beradi, uni `for...of` bilan aylansa bo'ladi.
+--- kod
+function eng(matn) {
+
+}
+
+console.log(eng("men har kuni kod yozaman"));
+--- yechim
+function eng(matn) {
+  let uzun = "";
+  for (const soz of matn.split(" ")) {
+    if (soz.length > uzun.length) {
+      uzun = soz;
+    }
+  }
+  return uzun;
+}
+
+console.log(eng("men har kuni kod yozaman"));
+--- test
+$teng("yozaman", () => eng("men har kuni kod yozaman"), "yozaman");
+$teng("Teng bo'lsa birinchisi", () => eng("olma anor"), "olma");
+$teng("Bitta so'z", () => eng("kod"), "kod");
+$teng("Bo'sh matn", () => eng(""), "");
+--- maslahat
+Sikldan oldin `let uzun = ""` oching. Yangi so'z undan uzunroq bo'lsa, almashtiring. `>=` emas, `>` yozsangiz, birinchisi qoladi.
+:::
+
+:::savol m1-14-s1
+```js
+let x = 1;
+function f() {
+  let x = 2;
+}
+f();
+console.log(x);
+```
+- [x] `1`
+- [ ] `2`
+- [ ] xato
+izoh: Funksiya ichidagi `x` alohida o'zgaruvchi.
+:::
+
+:::savol m1-14-s2
+```js
+const f = (a, b = a * 2) => a + b;
+console.log(f(3));
+```
+- [ ] `3`
+- [x] `9`
+- [ ] `NaN`
+izoh: `b` berilmadi, demak `3 * 2 = 6`. Keyin `3 + 6 = 9`.
+:::
+
+:::savol m1-14-s3
+`0.1 + 0.2 === 0.3` natijasi?
+- [ ] `true`
+- [x] `false`
+izoh: Yig'indi `0.30000000000000004`. Pulni butun birlikda hisoblang.
+:::

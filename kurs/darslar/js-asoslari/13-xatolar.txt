@@ -1,0 +1,155 @@
+Tajribali dasturchi ham kuniga o'nlab xato oladi. Farqi: u xatoni o'qiydi va qayerga qarashni biladi.
+
+## Xato xabarini o'qish
+
+Xabar uch qismdan iborat: **turi**, **sababi** va **qatori**. Qo'rqmasdan birinchi qatorini o'qing.
+
+| Turi | Nima bo'lgan | Misol |
+|---|---|---|
+| `SyntaxError` | yozilishi xato, kod umuman boshlanmaydi | qavs yopilmagan |
+| `ReferenceError` | bunday nom yo'q | `consol.log` |
+| `TypeError` | qiymat bu ishga to'g'ri kelmaydi | `null.length` |
+
+```js ishlat
+const foydalanuvchi = null;
+console.log(foydalanuvchi.ism); // bu qator xato beradi
+```
+
+Yana bir turi bor: **xabarsiz xato**. Kod ishlaydi, lekin natija noto'g'ri. Bunda `console.log` bilan har bir qadamdagi qiymatni ko'ring va kutganingizdan qayerda farq qilganini toping.
+
+## try...catch
+
+Xato chiqishi mumkin bo'lgan joyni o'rab qo'ysak, dastur to'xtab qolmaydi:
+
+```js ishlat
+try {
+  const x = null;
+  x.ism;
+} catch (xato) {
+  console.log("Ushlandi:", xato.name);
+}
+console.log("Dastur davom etmoqda");
+```
+
+Uni hamma joyga qo'yish kerak emas. Sizga bog'liq bo'lmagan ishlarda ishlating: serverdan ma'lumot olish, foydalanuvchi bergan faylni o'qish.
+
+## throw
+
+O'zingiz ham xato chiqara olasiz. Noto'g'ri qiymat bilan jimgina davom etgandan ko'ra, darrov aytgan yaxshi:
+
+```js ishlat
+function bol(a, b) {
+  if (b === 0) throw new Error("0 ga bo'lib bo'lmaydi");
+  return a / b;
+}
+try {
+  bol(5, 0);
+} catch (xato) {
+  console.log(xato.message);
+}
+```
+
+## Xato bilan ishlash tartibi
+
+1. Xabarning birinchi qatorini o'qing: turi va sababi.
+2. Ko'rsatilgan qatorni oching.
+3. Shu qatordagi qiymatlarni `console.log` qiling.
+4. Bitta narsani o'zgartirib, qayta sinang.
+5. Topilmasa, xabarni aynan o'zini qidiruvga yozing.
+
+:::mashq m1-13-a | Uchta xato
+Bu kodda uch xil xato bor. Birma-bir ishga tushirib, tuzating. Konsolda shu chiqishi kerak:
+
+```
+Jami: 60000
+```
+--- kod
+const narx = 20000;
+const soni = 3;
+
+function jamiOl(narx, soni) {
+  return narx * son;
+}
+
+const jami = jamiOl(narx, soni;
+consol.log(`Jami: ${jami}`);
+--- yechim
+const narx = 20000;
+const soni = 3;
+
+function jamiOl(narx, soni) {
+  return narx * soni;
+}
+
+const jami = jamiOl(narx, soni);
+console.log(`Jami: ${jami}`);
+--- test
+$chiqdi("Jami: 60000", ["Jami: 60000"]);
+$teng("jamiOl(5, 4)", () => jamiOl(5, 4), 20);
+--- maslahat
+Avval `SyntaxError` chiqadi: qavs. Keyin ikkita `ReferenceError`: nomlar.
+:::
+
+:::mashq m1-13-b | Xabarsiz xato
+`ortacha(a, b, c)` uchta sonning o'rtachasini berishi kerak, lekin noto'g'ri natija chiqaryapti. Xato xabari yo'q. Toping.
+--- kod
+function ortacha(a, b, c) {
+  return a + b + c / 3;
+}
+
+console.log(ortacha(3, 6, 9)); // 6 bo'lishi kerak
+--- yechim
+function ortacha(a, b, c) {
+  return (a + b + c) / 3;
+}
+
+console.log(ortacha(3, 6, 9));
+--- test
+$teng("ortacha(3, 6, 9)", () => ortacha(3, 6, 9), 6);
+$teng("ortacha(10, 10, 10)", () => ortacha(10, 10, 10), 10);
+$teng("ortacha(0, 0, 3)", () => ortacha(0, 0, 3), 1);
+:::
+
+:::mashq m1-13-c | Himoyalangan funksiya
+`yoshTekshir(qiymat)`:
+
+- `Number(qiymat)` son bo'lmasa, `throw new Error("Yosh son bo'lishi kerak")`
+- 0 dan kichik yoki 120 dan katta bo'lsa, `throw new Error("Yosh noto'g'ri")`
+- aks holda sonni qaytarsin: `yoshTekshir("25")` natijasi `25`
+--- kod
+function yoshTekshir(qiymat) {
+
+}
+--- yechim
+function yoshTekshir(qiymat) {
+  const yosh = Number(qiymat);
+  if (Number.isNaN(yosh)) throw new Error("Yosh son bo'lishi kerak");
+  if (yosh < 0 || yosh > 120) throw new Error("Yosh noto'g'ri");
+  return yosh;
+}
+--- test
+const ushla = (fn) => { try { return fn(); } catch (e) { return "xato: " + e.message; } };
+$teng("\"25\" -> 25", () => ushla(() => yoshTekshir("25")), 25);
+$teng("\"salom\"", () => ushla(() => yoshTekshir("salom")), "xato: Yosh son bo'lishi kerak");
+$teng("-5", () => ushla(() => yoshTekshir(-5)), "xato: Yosh noto'g'ri");
+$teng("121", () => ushla(() => yoshTekshir(121)), "xato: Yosh noto'g'ri");
+$teng("0 va 120 to'g'ri", () => [ushla(() => yoshTekshir(0)), ushla(() => yoshTekshir(120))], [0, 120]);
+--- maslahat
+`NaN` ni `=== NaN` bilan tekshirib bo'lmaydi, `Number.isNaN(yosh)` ishlating.
+:::
+
+:::savol m1-13-s1
+`Cannot read properties of undefined (reading 'ism')` nimani bildiradi?
+- [ ] `ism` degan o'zgaruvchi yo'q
+- [x] Nuqtadan oldingi narsa `undefined`
+- [ ] `ism` ning qiymati `undefined`
+izoh: `x.ism` da `x` ning o'zi `undefined`. React va API bilan ishlaganda eng ko'p ko'radigan xatongiz shu bo'ladi.
+:::
+
+:::savol m1-13-s2
+Qavs yopilmagan bo'lsa, qaysi xato chiqadi?
+- [x] `SyntaxError`
+- [ ] `ReferenceError`
+- [ ] `TypeError`
+izoh: Yozilishi xato bo'lsa, kodning birorta qatori ham bajarilmaydi.
+:::

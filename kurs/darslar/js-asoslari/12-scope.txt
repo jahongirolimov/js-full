@@ -1,0 +1,160 @@
+O'zgaruvchi qayerda "ko'rinadi"? Buni **scope** belgilaydi.
+
+## Scope
+
+```js ishlat
+const sayt = "muzaro"; // global: hamma joyda ko'rinadi
+
+function ishla() {
+  const ichki = "faqat funksiyada";
+  if (true) {
+    let blok = "faqat shu { } ichida";
+    console.log(sayt, "|", ichki, "|", blok);
+  }
+  console.log(typeof blok); // undefined: blok bu yerda yo'q
+}
+ishla();
+```
+
+Qoida: ichkaridan tashqarini ko'rsa bo'ladi, tashqaridan ichkarini yo'q. `let` va `const` `{ }` bilan chegaralanadi. `var` esa `{ }` ga qaramaydi, faqat funksiya bilan chegaralanadi, shuning uchun undan voz kechilgan.
+
+```js ishlat
+for (var a = 0; a < 3; a++) {}
+console.log(a); // 3: sikldan tashqariga chiqib ketdi
+```
+
+## Bir xil nomlar
+
+Ichkarida xuddi shu nom qayta e'lon qilinsa, tashqaridagisi to'siladi (shadowing):
+
+```js ishlat
+const rang = "qizil";
+function f() {
+  const rang = "yashil";
+  console.log(rang);
+}
+f();
+console.log(rang); // tashqaridagisi o'zgarmadi
+```
+
+## Closure
+
+Funksiya o'zi yaratilgan joydagi o'zgaruvchilarni **eslab qoladi**, tashqi funksiya tugaganidan keyin ham:
+
+```js ishlat
+function hisoblagich() {
+  let son = 0;
+  return () => {
+    son++;
+    return son;
+  };
+}
+
+const bosildi = hisoblagich();
+console.log(bosildi(), bosildi(), bosildi()); // 1 2 3
+
+const boshqa = hisoblagich(); // o'zining alohida son i bor
+console.log(boshqa()); // 1
+```
+
+`son` ga tashqaridan tegib bo'lmaydi, faqat qaytgan funksiya orqali o'zgaradi. React'dagi `useState` ni tushunish uchun closure juda kerak bo'ladi.
+
+## Pure function
+
+Bir xil argumentga doim bir xil natija bersa va tashqaridagi narsani o'zgartirmasa, funksiya **pure** (toza) deyiladi. Uni tekshirish va qayta ishlatish oson. React komponentlari ham shunday bo'lishi kerak.
+
+:::mashq m1-12-a | Scope xatosi
+Bu kod xato beradi. Nega ekanini aniqlab, tuzating. `holatOl(80)` natijasi `"o'tdi"`, `holatOl(40)` natijasi `"yiqildi"` bo'lsin.
+--- kod
+function holatOl(ball) {
+  if (ball >= 60) {
+    const natija = "o'tdi";
+  } else {
+    const natija = "yiqildi";
+  }
+  return natija;
+}
+
+console.log(holatOl(80));
+--- yechim
+function holatOl(ball) {
+  let natija;
+  if (ball >= 60) {
+    natija = "o'tdi";
+  } else {
+    natija = "yiqildi";
+  }
+  return natija;
+}
+
+console.log(holatOl(80));
+--- test
+$teng("80 ball", () => holatOl(80), "o'tdi");
+$teng("40 ball", () => holatOl(40), "yiqildi");
+$teng("60 ball", () => holatOl(60), "o'tdi");
+--- maslahat
+`natija` `{ }` ichida e'lon qilingan, tashqarida ko'rinmaydi. Uni `if` dan oldin `let` bilan e'lon qiling yoki ternary yozing.
+:::
+
+:::mashq m1-12-b | Like hisoblagichi
+`likeYarat(boshlangich)` funksiya **qaytarsin**. Qaytgan funksiya har chaqirilganda sonni bittaga oshirib, yangi sonni bersin.
+
+```
+const like = likeYarat(10);
+like(); // 11
+like(); // 12
+```
+
+Ikki xil hisoblagich bir-biriga xalaqit bermasin.
+--- kod
+function likeYarat(boshlangich) {
+
+}
+--- yechim
+function likeYarat(boshlangich) {
+  let son = boshlangich;
+  return () => {
+    son++;
+    return son;
+  };
+}
+--- test
+$teng("Uch marta bosilganda", () => { const l = likeYarat(10); return [l(), l(), l()]; }, [11, 12, 13]);
+$teng("Ikki hisoblagich mustaqil", () => { const a = likeYarat(0), b = likeYarat(100); a(); a(); return [a(), b()]; }, [3, 101]);
+--- maslahat
+Ichkarida `let son = boshlangich` oching va `return () => { ... }` qiling.
+:::
+
+:::mashq m1-12-c | Toza funksiya
+`qosh` tashqaridagi `jami` ni o'zgartiradi, shuning uchun ikkinchi chaqiruvda noto'g'ri natija beradi. Uni pure qilib qayta yozing: `qosh(a, b)` faqat argumentlar yig'indisini qaytarsin.
+--- kod
+let jami = 0;
+function qosh(a, b) {
+  jami += a + b;
+  return jami;
+}
+--- yechim
+function qosh(a, b) {
+  return a + b;
+}
+--- test
+$teng("qosh(2, 3) birinchi marta", () => qosh(2, 3), 5);
+$teng("qosh(2, 3) ikkinchi marta ham 5", () => { qosh(2, 3); return qosh(2, 3); }, 5);
+$teng("qosh(10, -4)", () => qosh(10, -4), 6);
+:::
+
+:::savol m1-12-s1
+`let` bilan `if { }` ichida e'lon qilingan o'zgaruvchi qayerda ko'rinadi?
+- [x] Faqat shu `{ }` ichida
+- [ ] Butun funksiyada
+- [ ] Hamma joyda
+izoh: `let` va `const` block scope ga ega.
+:::
+
+:::savol m1-12-s2
+Closure nima?
+- [ ] Funksiyani yopish buyrug'i
+- [x] Funksiyaning o'zi yaratilgan joydagi o'zgaruvchilarni eslab qolishi
+- [ ] O'zgaruvchini o'chirish
+izoh: Suhbatlarda deyarli doim so'raladi. Hisoblagich misolini yoddan yoza oling.
+:::

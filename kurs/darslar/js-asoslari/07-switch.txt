@@ -1,0 +1,144 @@
+`if` hamma joyda ishlaydi, lekin ba'zi holatlarda qisqaroq va tushunarliroq yozuv bor.
+
+## Ternary
+
+Ikki qiymatdan birini tanlash uchun: `shart ? to'g'ri bo'lsa : noto'g'ri bo'lsa`.
+
+```js ishlat
+const soni = 0;
+const holat = soni > 0 ? "Sotuvda bor" : "Tugagan";
+console.log(holat);
+```
+
+React'da shartli ko'rsatish asosan shu bilan qilinadi. Bir ternary ichiga ikkinchisini qo'ymang, o'qish qiyinlashadi, `if` yozing.
+
+## switch
+
+Bitta qiymatni bir nechta aniq variant bilan solishtirish uchun:
+
+```js ishlat
+const buyurtma = "yolda";
+
+switch (buyurtma) {
+  case "yangi":
+    console.log("Qabul qilindi");
+    break;
+  case "yolda":
+    console.log("Kuryer yo'lda");
+    break;
+  case "yetdi":
+  case "yopildi": // ikkala holatda bir xil ish
+    console.log("Yakunlandi");
+    break;
+  default:
+    console.log("Noma'lum holat");
+}
+```
+
+> `break` yozilmasa, keyingi `case` ham bajarilib ketadi. `switch` da eng ko'p uchraydigan xato shu. Funksiya ichida `break` o'rniga `return` ishlatsa bo'ladi.
+
+## ?? va || bilan standart qiymat
+
+```js ishlat
+const ovoz = 0;
+
+console.log(ovoz || 50); // 50: 0 falsy bo'lgani uchun tashlab yuborildi
+console.log(ovoz ?? 50); // 0: ?? faqat null va undefined da ishlaydi
+```
+
+Foydalanuvchi ovozni ataylab 0 qilgan bo'lsa, `||` uni buzib qo'yadi. Standart qiymat uchun odatda `??` to'g'ri.
+
+| Holat | Nima yozasiz |
+|---|---|
+| ikki qiymatdan biri | ternary |
+| bitta qiymat, ko'p aniq variant | `switch` |
+| oraliq (`>`, `<`) yoki murakkab shart | `if` |
+| qiymat yo'q bo'lsa standarti | `??` |
+
+:::mashq m1-07-a | Tugma matni
+`tugmaMatni(obuna)` funksiyasi obuna `true` bo'lsa `"Obunani bekor qilish"`, aks holda `"Obuna bo'lish"` qaytarsin. Ternary bilan yozing.
+--- kod
+function tugmaMatni(obuna) {
+
+}
+--- yechim
+function tugmaMatni(obuna) {
+  return obuna ? "Obunani bekor qilish" : "Obuna bo'lish";
+}
+--- test
+$teng("Obuna bor", () => tugmaMatni(true), "Obunani bekor qilish");
+$teng("Obuna yo'q", () => tugmaMatni(false), "Obuna bo'lish");
+$manba("Ternary ishlatilgan", /\?[^?.][\s\S]*:/, "shart ? a : b ko'rinishida yozing");
+$mansiz("if ishlatilmagan", /\bif\s*\(/, "Bu safar if siz yozing");
+:::
+
+:::mashq m1-07-b | Kalkulyator
+`hisobla(a, amal, b)` funksiyasini `switch` bilan yozing. `amal`: `"+"`, `"-"`, `"*"` yoki `"/"`. Boshqa belgi kelsa, `null` qaytarsin. 0 ga bo'lishda ham `null` qaytsin.
+--- kod
+function hisobla(a, amal, b) {
+  switch (amal) {
+
+  }
+}
+
+console.log(hisobla(6, "*", 7));
+--- yechim
+function hisobla(a, amal, b) {
+  switch (amal) {
+    case "+":
+      return a + b;
+    case "-":
+      return a - b;
+    case "*":
+      return a * b;
+    case "/":
+      return b === 0 ? null : a / b;
+    default:
+      return null;
+  }
+}
+
+console.log(hisobla(6, "*", 7));
+--- test
+$teng("2 + 3", () => hisobla(2, "+", 3), 5);
+$teng("2 - 3", () => hisobla(2, "-", 3), -1);
+$teng("6 * 7", () => hisobla(6, "*", 7), 42);
+$teng("9 / 2", () => hisobla(9, "/", 2), 4.5);
+$teng("5 / 0 null", () => hisobla(5, "/", 0), null);
+$teng("Noma'lum amal null", () => hisobla(5, "^", 2), null);
+$manba("switch ishlatilgan", /switch\s*\(/);
+--- maslahat
+`return` funksiyani to'xtatadi, shuning uchun undan keyin `break` kerak emas.
+:::
+
+:::mashq m1-07-c | Ovoz sozlamasi
+`ovozOl(saqlangan)` saqlangan ovozni qaytarsin. Hech narsa saqlanmagan bo'lsa (`null` yoki `undefined`), `70` qaytsin. `0` bu haqiqiy qiymat, u `0` bo'lib qolishi kerak.
+--- kod
+function ovozOl(saqlangan) {
+  return saqlangan || 70;
+}
+--- yechim
+function ovozOl(saqlangan) {
+  return saqlangan ?? 70;
+}
+--- test
+$teng("30 saqlangan", () => ovozOl(30), 30);
+$teng("0 saqlangan", () => ovozOl(0), 0);
+$teng("null", () => ovozOl(null), 70);
+$teng("undefined", () => ovozOl(undefined), 70);
+:::
+
+:::savol m1-07-s1
+`switch` da `break` unutilsa nima bo'ladi?
+- [ ] Xato chiqadi
+- [x] Keyingi `case` lar ham bajarilib ketadi
+- [ ] `default` ga o'tadi
+izoh: Bu "fall-through" deyiladi. Ba'zan ataylab ishlatiladi, lekin ko'pincha xato.
+:::
+
+:::savol m1-07-s2
+`"" ?? "Mehmon"` nima beradi?
+- [x] `""`
+- [ ] `"Mehmon"`
+izoh: `??` faqat `null` va `undefined` ga qaraydi, bo'sh string unga haqiqiy qiymat.
+:::

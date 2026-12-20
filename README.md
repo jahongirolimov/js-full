@@ -2,6 +2,10 @@
 
 JavaScript asoslari bo'yicha konspekt va misollar. Har bir papkada `readme.md` (nazariya) va ko'pchiligida `index.html` + `index.js` (amaliyot) bor.
 
+## Qadam: interaktiv kurs
+
+[`kurs/`](kurs/) papkasida brauzerda kod yozib o'rganiladigan dastur bor. GitHub Pages yoqilgach manzili: https://jahongirolimov.github.io/js-full/kurs/
+
 ## Mavzular
 
 | # | Mavzu | Nimalar bor |

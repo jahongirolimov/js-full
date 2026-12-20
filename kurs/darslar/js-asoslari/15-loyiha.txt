@@ -1,0 +1,60 @@
+Birinchi mustaqil loyiha: **Sonni top** o'yini. Buni MacBook'ingizdagi VS Code'da, boshidan o'zingiz yozasiz. Yechim berilmaydi, ishda ham shunday bo'ladi.
+
+## O'yin qoidasi
+
+Dastur 1 dan 100 gacha son o'ylaydi. O'yinchi son yozadi, dastur "kattaroq", "kichikroq" yoki "topdingiz" deb javob beradi va urinishlarni sanaydi.
+
+## Kerakli qismlar
+
+- Son yoziladigan maydon va "Tekshirish" tugmasi
+- Javob matni va urinishlar soni
+- "Qaytadan" tugmasi: yangi son o'ylanadi, hisob nolga qaytadi
+- Son bo'lmagan, 1 dan kichik yoki 100 dan katta qiymatga tushunarli xabar
+
+## Sahifa bilan bog'lash
+
+DOM mavzusi to'liq keyinroq keladi. Hozircha shu uchtasi yetadi:
+
+```js
+const maydon = document.querySelector("#maydon"); // elementni topish
+javob.textContent = "Kattaroq"; // matn chiqarish
+tugma.addEventListener("click", () => {
+  const son = Number(maydon.value); // yozilgan qiymat doim string
+});
+```
+
+## Maslahat
+
+Hisoblash qismini sahifadan ajrating. `solishtir(taxmin, oylangan)` funksiyasi `"katta"`, `"kichik"` yoki `"teng"` qaytarsin, sahifaga hech narsa yozmasin. Avval shuni konsolda sinab, keyin tugmaga ulang.
+
+## Papka va GitHub
+
+```bash
+mkdir sonni-top
+cd sonni-top
+git init
+code .
+```
+
+Tayyor bo'lgach, GitHub'da yangi bo'sh repo oching. U ko'rsatgan `git remote add origin ...` buyrug'ini yozing, keyin:
+
+```bash
+git add .
+git commit -m "Sonni top o'yini"
+git push -u origin main
+```
+
+Push `main` topilmadi desa, avval `git branch -M main` yozing.
+
+GitHub'da **Settings > Pages** dan yoqsangiz, text-clean kabi linki ham bo'ladi.
+
+:::reja m1-15
+- m1-15-1 | Papka ochildi: `index.html`, `style.css`, `index.js`
+- m1-15-2 | 1 dan 100 gacha tasodifiy son o'ylanadi
+- m1-15-3 | `solishtir` funksiyasi alohida yozilgan va konsolda sinalgan
+- m1-15-4 | Javob va urinishlar soni sahifada ko'rinadi
+- m1-15-5 | Noto'g'ri qiymatga tushunarli xabar chiqadi
+- m1-15-6 | "Qaytadan" tugmasi ishlaydi
+- m1-15-7 | Telefonda ham ochib tekshirildi
+- m1-15-8 | GitHub'ga yuklandi va README yozildi
+:::

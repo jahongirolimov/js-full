@@ -1,0 +1,179 @@
+Dastur vaziyatga qarab har xil yo'l tutadi: foydalanuvchi kirganmi, pul yetadimi, maydon to'ldirilganmi.
+
+## Taqqoslash
+
+```js ishlat
+console.log(5 > 3, 5 <= 5);
+console.log(5 === 5); // qiymati ham, turi ham bir xil
+console.log(5 === "5"); // false: turi boshqa
+console.log(5 == "5"); // true: turini o'zi o'zgartirib yubordi
+console.log(5 !== 4); // teng emas
+```
+
+> Doim `===` va `!==` yozing. `==` turni yashirincha o'zgartiradi va topish qiyin xatolar keltiradi.
+
+## if, else if, else
+
+```js ishlat
+const ball = 72;
+
+if (ball >= 90) {
+  console.log("a'lo");
+} else if (ball >= 70) {
+  console.log("yaxshi");
+} else {
+  console.log("qayta topshirish");
+}
+```
+
+Shartlar yuqoridan tekshiriladi va **birinchi to'g'ri kelgani** bajariladi, qolganlariga qaralmaydi. Shuning uchun tartib muhim: `ball >= 70` birinchi tursa, 95 ball ham "yaxshi" bo'lib qoladi.
+
+## Mantiqiy operatorlar
+
+| Operator | Ma'nosi | Qachon `true` |
+|---|---|---|
+| `&&` | va | ikkalasi ham to'g'ri bo'lsa |
+| `\|\|` | yoki | kamida bittasi to'g'ri bo'lsa |
+| `!` | emas | aksi |
+
+```js ishlat
+const yosh = 20;
+const chipta = true;
+const dam = false;
+
+console.log(yosh >= 18 && chipta); // true
+console.log(dam || yosh > 60); // false
+console.log(!dam); // true
+```
+
+## Truthy va falsy
+
+Shart ichiga istalgan qiymat qo'yilsa bo'ladi, u `true` yoki `false` deb qabul qilinadi. **Falsy** qiymatlar sanoqli: `false`, `0`, `-0`, `0n`, `""`, `null`, `undefined`, `NaN`. Qolgan hammasi truthy, jumladan `"0"`, `" "` va bo'sh array `[]`.
+
+```js ishlat
+const ism = "";
+
+if (ism) {
+  console.log(`Salom, ${ism}`);
+} else {
+  console.log("Ism kiritilmagan");
+}
+```
+
+:::mashq m1-06-a | Yetkazib berish narxi
+Savatdagi summaga qarab `yetkazish` qiymatini belgilang:
+
+- `200000` va undan ko'p: `0`
+- `100000` dan `199999` gacha: `15000`
+- undan kam: `25000`
+
+Tekshiruv `summa` ning boshqa qiymatlarini ham sinaydi, shuning uchun kod `hisobla` funksiyasi ichida turibdi. Siz faqat ichini to'ldiring.
+--- kod
+function hisobla(summa) {
+  let yetkazish = 0;
+  // shartlarni shu yerga yozing
+
+  return yetkazish;
+}
+
+console.log(hisobla(150000));
+--- yechim
+function hisobla(summa) {
+  let yetkazish = 0;
+  if (summa >= 200000) {
+    yetkazish = 0;
+  } else if (summa >= 100000) {
+    yetkazish = 15000;
+  } else {
+    yetkazish = 25000;
+  }
+  return yetkazish;
+}
+
+console.log(hisobla(150000));
+--- test
+$teng("250000 so'm: bepul", () => hisobla(250000), 0);
+$teng("200000 so'm: bepul (chegara)", () => hisobla(200000), 0);
+$teng("150000 so'm: 15000", () => hisobla(150000), 15000);
+$teng("100000 so'm: 15000 (chegara)", () => hisobla(100000), 15000);
+$teng("40000 so'm: 25000", () => hisobla(40000), 25000);
+--- maslahat
+Eng kattasidan boshlang: avval `summa >= 200000`, keyin `else if (summa >= 100000)`.
+:::
+
+:::mashq m1-06-b | Parolni tekshirish
+`tekshir` funksiyasi quyidagilarni qaytarsin:
+
+- parol bo'sh bo'lsa: `"Parol kiriting"`
+- 8 belgidan qisqa bo'lsa: `"Parol juda qisqa"`
+- aks holda: `"Yaxshi"`
+
+`return "matn";` funksiyadan shu matnni qaytaradi va uni to'xtatadi.
+--- kod
+function tekshir(parol) {
+
+}
+
+console.log(tekshir("salom"));
+--- yechim
+function tekshir(parol) {
+  if (!parol) {
+    return "Parol kiriting";
+  }
+  if (parol.length < 8) {
+    return "Parol juda qisqa";
+  }
+  return "Yaxshi";
+}
+
+console.log(tekshir("salom"));
+--- test
+$teng("Bo'sh parol", () => tekshir(""), "Parol kiriting");
+$teng("5 belgi", () => tekshir("salom"), "Parol juda qisqa");
+$teng("7 belgi", () => tekshir("1234567"), "Parol juda qisqa");
+$teng("Aynan 8 belgi", () => tekshir("12345678"), "Yaxshi");
+--- maslahat
+Bo'sh string falsy: `if (!parol)`. Uzunlik: `parol.length`.
+:::
+
+:::mashq m1-06-c | Filmga kirish
+`kirsaBoladi` funksiyasi `true` yoki `false` qaytarsin. Kinoga kirish uchun:
+
+- chipta bo'lishi **shart**
+- va yosh kamida 16 **yoki** ota-onasi bilan bo'lishi kerak
+
+`if` siz, bitta `return` bilan yozib ko'ring.
+--- kod
+function kirsaBoladi(yosh, chipta, otaOnaBilan) {
+
+}
+--- yechim
+function kirsaBoladi(yosh, chipta, otaOnaBilan) {
+  return chipta && (yosh >= 16 || otaOnaBilan);
+}
+--- test
+$teng("20 yosh, chipta bor", () => kirsaBoladi(20, true, false), true);
+$teng("20 yosh, chipta yo'q", () => kirsaBoladi(20, false, false), false);
+$teng("12 yosh, ota-onasi bilan", () => kirsaBoladi(12, true, true), true);
+$teng("12 yosh, yolg'iz", () => kirsaBoladi(12, true, false), false);
+$teng("12 yosh, ota-onasi bor, chipta yo'q", () => kirsaBoladi(12, false, true), false);
+$teng("16 yosh (chegara)", () => kirsaBoladi(16, true, false), true);
+--- maslahat
+`&&` va `||` aralashganda qavs qo'ying: `chipta && (... || ...)`.
+:::
+
+:::savol m1-06-s1
+Qaysi biri truthy?
+- [ ] `0`
+- [ ] `""`
+- [x] `"0"`
+izoh: `"0"` bo'sh bo'lmagan string. Bo'sh bo'lmagan hamma stringlar truthy.
+:::
+
+:::savol m1-06-s2
+Nega `==` o'rniga `===` ishlatiladi?
+- [x] `==` turlarni yashirincha o'zgartirib solishtiradi
+- [ ] `===` tezroq yoziladi
+- [ ] `==` eskirgan va ishlamaydi
+izoh: Masalan, `0 == ""` natijasi `true`. Bunday kutilmagan holatlar xatoga olib keladi.
+:::

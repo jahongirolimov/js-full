@@ -1,0 +1,160 @@
+Funksiya bu nom berilgan ish. Bir marta yozasiz, kerak bo'lganda chaqirasiz. Katta dastur mayda funksiyalardan yig'iladi, React komponenti ham funksiya.
+
+## Yozish va chaqirish
+
+```js ishlat
+function salomlash(ism) {
+  return `Salom, ${ism}!`;
+}
+
+console.log(salomlash("Ali"));
+console.log(salomlash("Laylo"));
+```
+
+`ism` **parametr**: funksiya kutayotgan qiymat. `"Ali"` **argument**: chaqirganda berilgan haqiqiy qiymat.
+
+## return va console.log farqi
+
+Boshlovchilar eng ko'p adashadigan joy. `console.log` faqat ekranga chiqaradi. `return` natijani chaqirgan joyga **qaytarib beradi**, shunda u bilan yana ishlash mumkin.
+
+```js ishlat
+function chiqar(a, b) {
+  console.log(a + b);
+}
+function qosh(a, b) {
+  return a + b;
+}
+
+const x = chiqar(2, 3); // ekranga 5 chiqdi
+const y = qosh(2, 3);
+
+console.log(x); // undefined: hech narsa qaytmagan
+console.log(y * 10); // 50
+```
+
+`return` dan keyingi qatorlar bajarilmaydi. `return` yozilmasa, funksiya `undefined` qaytaradi.
+
+## Erta qaytish
+
+Yaroqsiz holatlarni boshida chiqarib yuborsangiz, ichma-ich `if` lar kamayadi:
+
+```js ishlat
+function narxYoz(narx) {
+  if (narx < 0) return "Xato narx";
+  if (narx === 0) return "Bepul";
+  return `${narx} so'm`;
+}
+console.log(narxYoz(0), narxYoz(5000));
+```
+
+## Hoisting
+
+`function` bilan yozilgan funksiyani e'lon qilingan joyidan oldin ham chaqirsa bo'ladi:
+
+```js ishlat
+console.log(ikkilantir(4));
+
+function ikkilantir(n) {
+  return n * 2;
+}
+```
+
+## Yaxshi funksiya
+
+- Bitta ish qiladi va nomi o'sha ishni aytadi: `hisoblaJami`, `tekshirEmail`.
+- Kerakli narsani parametr orqali oladi, natijani `return` qiladi.
+
+:::mashq m1-10-a | Birinchi funksiyangiz
+`yuza(eni, boyi)` funksiyasini yozing: to'rtburchak yuzasini **qaytarsin**. Keyin `yuza(4, 5)` natijasini konsolga chiqaring.
+--- kod
+
+--- yechim
+function yuza(eni, boyi) {
+  return eni * boyi;
+}
+
+console.log(yuza(4, 5));
+--- test
+$teng("yuza(4, 5) = 20", () => yuza(4, 5), 20);
+$teng("yuza(7, 3) = 21", () => yuza(7, 3), 21);
+$chiqdi("Konsolda 20", [20]);
+--- maslahat
+Konsolda 20 chiqib, birinchi tekshiruv o'tmasa, `return` o'rniga `console.log` yozgansiz.
+:::
+
+:::mashq m1-10-b | Narxni formatlash
+`narxFormat(son)` sonni uch xonadan probel bilan ajratib, oxiriga `so'm` qo'shsin:
+
+`narxFormat(1250000)` natijasi `"1 250 000 so'm"`. 0 yoki manfiy son kelsa, `"Narx ko'rsatilmagan"` qaytsin.
+
+Bir yo'li: sonni stringga o'girib, oxiridan boshlab uchtadan kesib oling.
+--- kod
+function narxFormat(son) {
+
+}
+
+console.log(narxFormat(1250000));
+--- yechim
+function narxFormat(son) {
+  if (son <= 0) return "Narx ko'rsatilmagan";
+  let qolgan = String(son);
+  let natija = "";
+  while (qolgan.length > 3) {
+    natija = " " + qolgan.slice(-3) + natija;
+    qolgan = qolgan.slice(0, -3);
+  }
+  return `${qolgan}${natija} so'm`;
+}
+
+console.log(narxFormat(1250000));
+--- test
+$teng("1250000", () => narxFormat(1250000), "1 250 000 so'm");
+$teng("500", () => narxFormat(500), "500 so'm");
+$teng("45000", () => narxFormat(45000), "45 000 so'm");
+$teng("0", () => narxFormat(0), "Narx ko'rsatilmagan");
+--- maslahat
+`matn.slice(-3)` oxirgi uchtasini, `matn.slice(0, -3)` oxirgi uchtasidan boshqasini beradi. Uzunligi 3 dan katta ekan, `while` bilan takrorlang.
+:::
+
+:::mashq m1-10-c | Funksiyalarni birga ishlatish
+Ikkita funksiya yozing:
+
+1. `chegirmaliNarx(narx, foiz)`: chegirmadan keyingi narxni qaytaradi.
+2. `savatJami(narx, soni, foiz)`: birinchi funksiyani **chaqirib**, `soni` ta mahsulotning jami narxini qaytaradi.
+--- kod
+
+--- yechim
+function chegirmaliNarx(narx, foiz) {
+  return narx - (narx * foiz) / 100;
+}
+
+function savatJami(narx, soni, foiz) {
+  return chegirmaliNarx(narx, foiz) * soni;
+}
+--- test
+$teng("chegirmaliNarx(1000, 10)", () => chegirmaliNarx(1000, 10), 900);
+$teng("chegirmaliNarx(500, 0)", () => chegirmaliNarx(500, 0), 500);
+$teng("savatJami(1000, 3, 10)", () => savatJami(1000, 3, 10), 2700);
+$manba("Birinchi funksiya ichkarida chaqirilgan", /savatJami[\s\S]*chegirmaliNarx\(|chegirmaliNarx\([\s\S]*chegirmaliNarx\(/, "Hisobni qayta yozmang, chegirmaliNarx ni chaqiring");
+:::
+
+:::savol m1-10-s1
+```js
+function f(a) {
+  a * 2;
+}
+console.log(f(5));
+```
+Nima chiqadi?
+- [ ] `10`
+- [x] `undefined`
+- [ ] xato
+izoh: Hisoblandi, lekin `return` yo'q.
+:::
+
+:::savol m1-10-s2
+`function kvadrat(n)` va `kvadrat(4)`. Bu yerda `4` nima?
+- [ ] Parametr
+- [x] Argument
+izoh: `n` parametr (e'londagi nom), `4` argument (berilgan qiymat).
+:::

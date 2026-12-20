@@ -1,0 +1,105 @@
+Narx, chegirma, sahifalar soni, reyting: hammasi hisob-kitob.
+
+## Operatorlar
+
+```js ishlat
+console.log(7 + 3, 7 - 3, 7 * 3);
+console.log(7 / 2); // 3.5
+console.log(7 % 2); // 1: bo'lishdan qolgan qoldiq
+console.log(2 ** 3); // 8: daraja
+
+let ball = 10;
+ball += 5; // ball = ball + 5
+ball++; // bittaga oshirish
+console.log(ball); // 16
+```
+
+Qoldiq `%` juft-toqni aniqlashda asqotadi: `son % 2 === 0` bo'lsa, son juft.
+
+Tartib matematikadagidek: avval `*` `/` `%`, keyin `+` `-`. Shubhalansangiz, qavs qo'ying.
+
+## Math
+
+```js ishlat
+console.log(Math.round(4.5)); // 5: eng yaqin butun
+console.log(Math.floor(4.9)); // 4: pastga
+console.log(Math.ceil(4.1)); // 5: yuqoriga
+console.log(Math.max(3, 9, 5)); // 9
+console.log(Math.random()); // 0 dan 1 gacha tasodifiy, 1 kirmaydi
+
+// 1 dan 6 gacha tasodifiy butun son
+console.log(Math.floor(Math.random() * 6) + 1);
+```
+
+## Kasr sonlardagi noaniqlik
+
+```js ishlat
+console.log(0.1 + 0.2); // 0.30000000000000004
+console.log((0.1 + 0.2).toFixed(2)); // "0.30": bu string
+console.log(Number((0.1 + 0.2).toFixed(2))); // 0.3
+```
+
+Kompyuter kasrlarni ikkilik sanoqda saqlaydi va ba'zilari aniq chiqmaydi. Pul bilan ishlaganda butun birlikda (so'm yoki tiyin) hisoblang.
+
+:::mashq m1-04-a | Chegirma
+Mahsulot narxi `80000` so'm, chegirma `15` foiz.
+
+- `chegirma`: necha so'm arzonlashadi
+- `yangiNarx`: chegirmadan keyingi narx
+
+Ikkalasi ham o'zgaruvchilardan hisoblansin.
+--- kod
+const narx = 80000;
+const foiz = 15;
+
+--- yechim
+const narx = 80000;
+const foiz = 15;
+
+const chegirma = (narx * foiz) / 100;
+const yangiNarx = narx - chegirma;
+--- test
+$teng("chegirma 12000", () => chegirma, 12000);
+$teng("yangiNarx 68000", () => yangiNarx, 68000);
+$manba("narx va foizdan hisoblangan", /narx\s*\*\s*foiz|foiz\s*\*\s*narx|foiz\s*\/\s*100/, "Sonni tayyor yozmang, narx va foiz dan hisoblang");
+--- maslahat
+Sonning foizi: `narx * foiz / 100`.
+:::
+
+:::mashq m1-04-b | Sahifalar soni
+Saytda `47` ta qo'shiq bor, bitta sahifaga `10` tadan chiqadi.
+
+- `sahifalar`: nechta sahifa kerak (oxirgisi to'lmagan bo'lsa ham)
+- `oxirgida`: oxirgi sahifada nechta qo'shiq qoladi
+--- kod
+const qoshiqlar = 47;
+const birSahifada = 10;
+
+--- yechim
+const qoshiqlar = 47;
+const birSahifada = 10;
+
+const sahifalar = Math.ceil(qoshiqlar / birSahifada);
+const oxirgida = qoshiqlar % birSahifada;
+--- test
+$teng("5 ta sahifa", () => sahifalar, 5);
+$teng("oxirgisida 7 ta", () => oxirgida, 7);
+$manba("Yuqoriga yaxlitlangan", /Math\.ceil\(/, "4.7 sahifa bo'lmaydi: qaysi Math methodi yuqoriga yaxlitlaydi?");
+$manba("Qoldiq olingan", /%/, "Qoldiqni % beradi");
+:::
+
+:::savol m1-04-s1
+`10 % 3` nima beradi?
+- [ ] `3`
+- [x] `1`
+- [ ] `3.33`
+izoh: 10 ichida 3 uch marta bor (9), qoldiq 1.
+:::
+
+:::savol m1-04-s2
+`Math.floor(Math.random() * 10)` qanday sonlar beradi?
+- [x] 0 dan 9 gacha
+- [ ] 0 dan 10 gacha
+- [ ] 1 dan 10 gacha
+izoh: `Math.random()` hech qachon 1 ga yetmaydi, shuning uchun 10 chiqmaydi.
+:::
