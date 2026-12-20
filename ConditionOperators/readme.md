@@ -1,4 +1,101 @@
 ### Condition operators
+1. if else
+2. switch case
+3. ternary
+
+<hr>
+
+### Loops
+- for
+```
+for (let n = 0; n < 10; n++ ){
+    console.log(n)
+}
+
+```
+
+- for/in
+```
+1.for/in arrayning ichidagi elementlarni indexlarini chiqarib beradi
+
+2.for/in objectning propertylarini chiqarib beradi
+–––––––––––––––––––––––––––––––––––––––––––––––– 
+1 - qoidaga misol
+let arr=["1","2","3","4"];
+for(let key in arr){
+  console.log(key)
+}
+–––––––––––––––––––––––––––––––––––––––––––––––––
+
+2 - qoidaga misol [] dot notation ornida qollanilgan
+
+const frontend={
+    technologies:["html", "css","scss","js" ],
+    api:"application programming interface",
+    figma:"ui/ux tools",
+    codeEditor:"vscode,sublime,webstorm",
+    extensions:"prettier",
+    github:""
+}
+
+
+for(let key in frontend){
+    console.log(`${key}: `, frontend[key])
+}
+
+```
+- for/of
+
+```
+
+1. for/of arrayning elementlarini chiqarib beradi
+
+––––––––––––––––––
+let arr=["1","2","3","4"];
+for(let key of arr){
+  console.log(key)
+}
+––––––––––––––––––
+
+for(let i=0;i<arr.length;i++){
+console.log(arr[i])
+}
+
+
+```
+
+- while
+```
+let n = 0;
+
+while (n<10){
+
+    n++;
+
+    console.log(n);
+}
+
+```
+
+- do while
+```
+
+let n = 0;
+
+do{
+
+    n++;
+    console.log(n);
+
+} while(n<20);
+
+```
+
+<hr>
+
+## Qo'shimcha
+
+### Condition operators misollari
 
 1. if else
 
@@ -48,85 +145,8 @@ const b = a;
 console.log(a === b); // true - bitta arrayga ikkita nom
 ```
 
-<hr>
+### Looplar haqida
 
-### Loops
-
-- for
-
-```js
-for (let n = 0; n < 10; n++) {
-  console.log(n); // 0 dan 9 gacha
-}
-```
-
-- for/in
-
-`for/in` objectning **kalitlarini** (property nomlarini) chiqarib beradi. Arrayda esa indexlarini beradi.
-
-```js
-const frontend = {
-  technologies: ["html", "css", "scss", "js"],
-  api: "application programming interface",
-  figma: "ui/ux tools",
-  codeEditor: "vscode, sublime, webstorm",
-  extensions: "prettier",
-  github: "",
-};
-
-for (let key in frontend) {
-  // key o'zgaruvchi bo'lgani uchun dot notation (frontend.key) emas,
-  // bracket notation (frontend[key]) ishlatiladi
-  console.log(`${key}: `, frontend[key]);
-}
-
-const arr = ["1", "2", "3", "4"];
-for (let key in arr) {
-  console.log(key, typeof key); // "0" string, "1" string ... - index string bo'lib keladi
-}
-```
-
-> Array uchun `for/in` emas, `for/of` yoki `forEach` ishlating.
-
-- for/of
-
-`for/of` arrayning (va string, Map, Set ning) **elementlarini** chiqarib beradi. Oddiy objectda ishlamaydi: `TypeError: ... is not iterable`.
-
-```js
-const arr = ["1", "2", "3", "4"];
-
-for (let element of arr) {
-  console.log(element);
-}
-
-// xuddi shu natija oddiy for bilan
-for (let i = 0; i < arr.length; i++) {
-  console.log(arr[i]);
-}
-```
-
-- while
-
-Shart **avval** tekshiriladi.
-
-```js
-let n = 0;
-
-while (n < 10) {
-  n++;
-  console.log(n); // 1 dan 10 gacha
-}
-```
-
-- do while
-
-Avval **bir marta bajariladi**, keyin shart tekshiriladi.
-
-```js
-let n = 100;
-
-do {
-  console.log(n); // shart noto'g'ri bo'lsa ham 100 bir marta chiqadi
-  n++;
-} while (n < 20);
-```
+- `for/in` arrayda indexlarni **string** qilib beradi (`"0"`, `"1"`), shuning uchun arrayga `for/of` qulayroq.
+- `for/of` oddiy objectda ishlamaydi: `TypeError: ... is not iterable`.
+- `while` shartni avval tekshiradi. `do while` esa avval bir marta bajaradi, keyin tekshiradi.

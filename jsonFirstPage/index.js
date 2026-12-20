@@ -1,45 +1,67 @@
-"use strict";
+"use strict"
 
-/// JSON
-// let person = [
-//   { nomi: "ali", yosh: 20 },
-//   { nomi: "komil", yosh: 21 },
-// ];
 
-// let stringData = JSON.stringify(person);
-// let parseData = JSON.parse(stringData);
 
-// console.log(stringData); // string
-// console.log(parseData); // array
+// let person=[
+
+//     {
+//         nomi:"ali",
+//         age:20,
+//     },
+//     {
+//         nomi:"komil",
+//         age:21,
+//     }
+// ]
+
+// let stringData=JSON.stringify(person)
+
+// let parseData=JSON.parse(stringData)
+
+// console.log(stringData);
+// console.log(parseData);
+
 
 /// Local Storage
-// let person = [{ nomi: "qiyshiq", rangi: "qizil" }];
-// localStorage.setItem("qodir", JSON.stringify(person)); // array faqat string bo'lib saqlanadi
-// console.log(JSON.parse(localStorage.getItem("qodir")));
-// localStorage.removeItem("qodir");
+// let name="Kamol";
+// let age=30;
+// localStorage.setItem("name",name)
+// localStorage.setItem("age",JSON.stringify(age))
+// let person=[{
+//     nomi:"qiyshiq",
+//     rangi:"qizil",
+// }]
+// localStorage.setItem("qodir",JSON.stringify(person))
+// // localStorage.clear()
+// let nomi=document.getElementById('nomi')
+// let yoshi=document.getElementById('yoshi');
+// let inputYosh=document.getElementById('inputyosh')
+// let inputNom=document.getElementById('inputnom')
+// let getNomi=localStorage.getItem("name")
+// let getYoshi=localStorage.getItem("age")
+// let inputyosh=inputYosh.value
+// let inputnom=inputNom.value
 
-// Misol: yozilgan ism va yosh sahifa yangilansa ham saqlanib qoladi
-let nomi = document.getElementById("nomi");
-let yoshi = document.getElementById("yoshi");
-let inputNom = document.getElementById("inputnom");
-let inputYosh = document.getElementById("inputyosh");
+// nomi.innerText=getNomi
+// yoshi.innerText=getYoshi
 
-// getItem faqat kalitni oladi. Saqlanmagan bo'lsa null keladi, ?? uni bo'sh stringga almashtiradi
-inputNom.value = localStorage.getItem("nomi") ?? "";
-inputYosh.value = localStorage.getItem("yosh") ?? "";
+// Ishlaydigan misol: yozilgan ism va yosh sahifa yangilansa ham saqlanib qoladi
+{
+  let nomi = document.getElementById("nomi");
+  let yoshi = document.getElementById("yoshi");
+  let inputYosh = document.getElementById("inputyosh");
+  let inputNom = document.getElementById("inputnom");
 
-function korsat() {
-  nomi.textContent = inputNom.value;
-  yoshi.textContent = inputYosh.value;
+  // saqlanmagan bo'lsa null keladi, ?? uni bo'sh stringga almashtiradi
+  nomi.innerText = inputNom.value = localStorage.getItem("name") ?? "";
+  yoshi.innerText = inputYosh.value = localStorage.getItem("age") ?? "";
+
+  inputNom.addEventListener("input", () => {
+    localStorage.setItem("name", inputNom.value);
+    nomi.innerText = inputNom.value;
+  });
+  inputYosh.addEventListener("input", () => {
+    localStorage.setItem("age", inputYosh.value);
+    yoshi.innerText = inputYosh.value;
+  });
 }
-korsat();
-
-inputNom.addEventListener("input", () => {
-  localStorage.setItem("nomi", inputNom.value);
-  korsat();
-});
-
-inputYosh.addEventListener("input", () => {
-  localStorage.setItem("yosh", inputYosh.value);
-  korsat();
-});

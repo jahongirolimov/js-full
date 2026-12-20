@@ -8,24 +8,97 @@
 
 <hr>
 
-### input / output
+input / output
 
-```js
-// "use strict" faylning eng birinchi qatorida va qo'shtirnoq ichida yoziladi.
-// U yashirin xatolarni (masalan, e'lon qilinmagan o'zgaruvchini) ko'rsatib beradi
-"use strict";
+```
 
-// input
-const ism = prompt("Ismingizni kiriting"); // string qaytaradi, "Cancel" bosilsa null
-const rozimi = confirm("Davom etamizmi?"); // true yoki false qaytaradi
+// fix bugs
+"use strict"
+
+
+//input
+
+prompt("enter message");
 
 // output
-alert("message"); // faqat xabar ko'rsatadi, undefined qaytaradi
-console.log("message");
-console.warn("message");
-console.info("message");
-console.error("message");
+
+alert("message");
+
+confirm("message");
+
+console.log("message")
+
+console.warn("message")
+
+console.info("message")
+
+// operators
+ + , - , / , * , % , ++ , --
+
+ //variables
+
+ - var 
+ - let
+ - const
+
 ```
+### Data types in javaScript
+<hr>
+1. Primitive
+<hr>
+
+1. string
+
+`"salom"`
+
+2. number
+
+`42 , 3.14`
+
+3. boolean
+
+`true , false`
+
+4. null
+
+`null`
+
+5. undefined
+
+`undefined`
+
+6. symbol
+
+`Symbol("id")`
+
+7. bigInt
+
+`9007199254740993n`
+<hr>
+2. Non primitive
+<hr>
+
+8. object
+
+- object
+- array 
+- functions
+- etc ...
+<hr>
+
+### Variables in javascript
+
+// variables
+
+ - var 
+ - let
+ - const
+
+<hr>
+
+<hr>
+
+## Qo'shimcha
 
 > `prompt` doim **string** qaytaradi. Son kerak bo'lsa: `Number(prompt("Yoshingiz?"))`.
 > `prompt`, `alert`, `confirm` faqat brauzerda bor, Node.js da yo'q.
@@ -45,11 +118,7 @@ console.log(5 == "5"); // true  - turini o'zgartirib solishtiradi
 console.log(5 === "5"); // false - turini ham solishtiradi, shuni ishlating
 ```
 
-### Data types in JavaScript
-
-<hr>
-
-**1. Primitive (7 ta)**: qiymatning o'zi nusxalanadi
+### Turini aniqlash: typeof
 
 ```js
 const matn = "salom"; // 1. string
@@ -66,10 +135,6 @@ console.log(typeof katta); // "bigint"
 console.log(typeof bosh); // "object" - JavaScriptning eski xatosi, null aslida primitive
 ```
 
-**2. Non-primitive (reference)**: xotiradagi manzili (havolasi) nusxalanadi
-
-Bu bitta tur: **object**. Array va function ham object hisoblanadi.
-
 ```js
 console.log(typeof { name: "Ali" }); // "object"
 console.log(typeof [1, 2, 3]); // "object"
@@ -77,7 +142,7 @@ console.log(Array.isArray([1, 2, 3])); // true - arrayni shunday tekshiriladi
 console.log(typeof function () {}); // "function" - lekin bu ham object
 ```
 
-### Variables in JavaScript
+### var, let, const farqi
 
 | | Scope | Qayta qiymat berish | Qayta e'lon qilish |
 |---|---|---|---|
@@ -92,5 +157,3 @@ user.name = "Vali"; // mumkin: object ichini o'zgartirsa bo'ladi
 ```
 
 > Qoida: avval `const` yozing, qiymati o'zgarishi kerak bo'lsa `let`. `var` ni yangi kodda ishlatmang.
-
-<hr>

@@ -16,12 +16,13 @@
         <input id="password" type="password" autocomplete="current-password" placeholder="Password" />
       </label>
       <button
+      onclick="toggleForm(event)"
         type="submit"
         style="text-transform: uppercase; padding: 20px 20px 20px 20px"
       >
         Submit
       </button>
-      <button id="reset" type="button">reset</button>
+      <button id="reset" type="button" onclick="resetForm()">reset</button>
     </form>
     <h1></h1>
     <script src="./index.js"></script>

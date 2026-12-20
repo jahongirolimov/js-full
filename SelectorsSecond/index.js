@@ -48,18 +48,20 @@ let mouse=document.querySelector(".mouse")
 
 // }
 // console.log(product);
+console.log(darkBtn);
+
 db.forEach((el)=>{
 let card=document.createElement('div')
 card.classList.add('card')
 card.innerHTML = `
 
 
- <img src="${el.image}" alt="${el.title}">
+ <img src="${el.image}" alt="">
             <div class="card-body">
             <h5>${el.category}</h5>
-            <strong>$${el.price}</strong>
+            <strong>${el.price}</strong>
             </div>
-          <p>${el.description.substring(0, 20)}...</p>
+          <p>${el.description.substring(0, 20)}</p>
             <div class="salom">
                 <span>rating: ${el.rating.rate}</span>
                 <span>count: ${el.rating.count}</span>
@@ -68,6 +70,7 @@ card.innerHTML = `
               <button class="btn btn-primary"> add to shop</button>
 
 `;
+console.log(el.rating.rate);
 box.append(card)
 })
 darkBtn.addEventListener("click", () => {

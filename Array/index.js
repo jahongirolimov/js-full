@@ -1,6 +1,6 @@
 // ///// /// // / / / / / / / /
 // forEach method
-// har element uchun ish bajaradi, undefined qaytaradi
+// condition ishlaydi
 
 let numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
@@ -28,13 +28,10 @@ console.log(numbers[i]);
 // }
 
 
-// map - iteration method
-// yangi array qaytaradi, asl arrayni o'zgartirmaydi (deep clone emas, ichki objectlar umumiy qoladi)
-// elementlarni shart bo'yicha ajratmaydi, buning uchun filter bor
-// const doubled=numbers.map((element,ind,arr)=>{
-// return element*2
-// })
-// console.log(doubled)
+//  map return array // iteration method // shallow copy // no mutation // condition (ishlamaydi)
+// numbers.map((elements,ind,arr)=>{
+// console.log(elements,ind,arr);
+// }) 
 
 
 // filter
@@ -42,11 +39,11 @@ console.log(numbers[i]);
 // no mutation
 // implemented condition
 // const filteredValue=numbers.filter((ell, ind, arr)=>{
+// console.log(ell,ind);
 // return ell>5 // shart return qilinmasa, natija bo'sh array bo'ladi
 // })
-// console.log(filteredValue)
 
-// reduce
+// reduce 
 // const reduceCount=numbers.reduce((a,b)=>{
 //     return a+b
 // },0)

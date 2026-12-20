@@ -1,22 +1,21 @@
-## Atributlar va formalar
-
-- element: html tag
-- selectors: elementni topish ([DomSelectors](../DomSelectors/readme.md))
-- attribute: `class`, `name`, `id`, `alt`, `type`, `value`, `placeholder`, `data-*`
+- element html tags
+- selectors
+- attribute :class name id alt type value placeholder data set attribute
 
 - getAttribute
-
-```js
-// atribut qiymatini o'qib beradi, atribut yo'q bo'lsa null
-input.getAttribute("placeholder");
+```
+atributnni  belgilab olish 
 ```
 
 - setAttribute
 
-```js
-// atributga qiymat beradi, atribut yo'q bo'lsa yaratadi
-input.setAttribute("placeholder", "ismingiz");
 ```
+atributnni yuborish (atributga qiymat berish)
+```
+
+<hr>
+
+## Qo'shimcha
 
 ### `input.value` va `getAttribute("value")` farqi
 

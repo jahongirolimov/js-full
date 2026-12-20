@@ -1,6 +1,56 @@
 ## JSON
+- JSON.stringify(object/array)
 
-JSON: ma'lumotni **string** ko'rinishida saqlash va yuborish formati. Kalitlar ham, matnlar ham qo'shtirnoqda (`"`) yoziladi, oxirgi elementdan keyin vergul qo'yilmaydi. Misol: [db.json](db.json).
+```
+object yoki arrayni stringga orab beradi
+```
+
+- JSON.parse(string)
+
+
+```
+object/arrayni stringdan chiqaradi
+```
+## BROWSER STORAGE
+
+1. LOCAL STORAGE
+
+```
+SIZE - taxminan 5 MB
+EXPIRE - INFINITY
+BROWSER
+```
+1. localStorage.setItem()
+2. localStorage.getItem()
+3. localStorage.removeItem()
+4. localStorage.clear()
+
+##
+
+2. SESSION STORAGE
+
+```
+SIZE - taxminan 5 MB
+EXPIRE - TAB CLOSE
+BROWSER
+```
+
+##
+
+3. COOKIES
+
+```
+SIZE -  taxminan 4KB
+EXPIRE - Expires / Max-Age da, berilmasa brauzer yopilganda
+BROWSER
+SERVER
+```
+
+<hr>
+
+## Qo'shimcha
+
+### JSON misoli
 
 ```js
 const person = { nomi: "Ali", yosh: 20 };
@@ -14,26 +64,7 @@ const obyekt = JSON.parse(matn);
 console.log(obyekt.nomi); // Ali
 ```
 
-> `JSON.parse` ga string beriladi, object emas. String noto'g'ri yozilgan bo'lsa, `SyntaxError` chiqadi.
-
-## BROWSER STORAGE
-
-| | localStorage | sessionStorage | Cookies |
-|---|---|---|---|
-| Hajmi | taxminan 5 MB | taxminan 5 MB | har biri taxminan 4 KB |
-| Qachon o'chadi | o'zi o'chmaydi, kod yoki foydalanuvchi o'chiradi | tab yopilganda | `Expires` / `Max-Age` da; berilmasa brauzer yopilganda |
-| Serverga yuboriladimi | yo'q | yo'q | ha, har bir so'rov bilan |
-
-Hajm brauzerga qarab biroz farq qilishi mumkin.
-
-```js
-localStorage.setItem("ism", "Ali"); // saqlash
-localStorage.getItem("ism"); // o'qish, yo'q bo'lsa null
-localStorage.removeItem("ism"); // bittasini o'chirish
-localStorage.clear(); // hammasini o'chirish
-```
-
-`sessionStorage` da ham xuddi shu methodlar ishlaydi.
+### Storage da object saqlash
 
 Storage faqat **string** saqlaydi, shuning uchun object va array JSON orqali saqlanadi:
 

@@ -1,51 +1,61 @@
 ### Functions
+- named functions
 
 1. function declaration
 
-E'lon qilingan joyidan **oldin** ham chaqirsa bo'ladi (hoisting).
-
-```js
-function remember(a, b) {
-  console.log(`${a} + ${b} = ${a + b}`);
-}
-remember(2, 3); // 2 + 3 = 5
-remember(); // undefined + undefined = NaN - argument berilmasa shunday bo'ladi
+```
+function remember( a , b ){
+ console.log(` ${a} + ${b} = ${a+b} `)
+};
+remember(2, 3)
 ```
 
 2. function expression
-
-Faqat e'lon qilingandan **keyin** chaqiriladi.
-
-```js
-const addNumber = function () {
-  console.log(10 + 12);
+```
+const addNumber=function(){
+    console.log(10+12);
 };
 addNumber();
 ```
 
+
 3. arrow function
+```
+const arrow=()=>{
+    console.log(10+12);
 
-O'zining `this` i va `arguments` i yo'q.
-
-```js
-const arrow = () => {
-  console.log(10 + 12);
 };
 arrow();
-
-const kvadrat = (n) => n * n; // { } bo'lmasa, return yozilmaydi
-console.log(kvadrat(5)); // 25
 ```
 
 <hr>
 
-4. IIFE: yaratilgan zahoti o'zi chaqiriladigan funksiya
-
-```js
-(function (arg) {
-  console.log(arg); // 11
-})(11);
+4. IIFE
 ```
+(function (arg){
+console.log(arg)
+})(11)
+```
+5. PIPE
+6. currying
+7. generator function
+8.  factory function
+9. constructor function
+
+
+
+```
+
+stringga undefined qo'shilsa type conversion boladi
+
+```
+<hr>
+
+<hr>
+
+## Qo'shimcha
+
+### 5-9 punktlarga misollar
 
 5. pipe: bir funksiyaning natijasini keyingisiga uzatish
 
@@ -98,6 +108,8 @@ function Laptop(name, price) {
 console.log(new Laptop("macbook", 2000));
 ```
 
+### Boshqa tushunchalar
+
 10. pure function: bir xil argumentga doim bir xil natija beradi va tashqaridagi narsani o'zgartirmaydi
 
 11. callback: boshqa funksiyaga argument qilib berilgan funksiya
@@ -119,9 +131,10 @@ console.log(oshir()); // 1
 console.log(oshir()); // 2 - son eslab qolindi
 ```
 
-<hr>
+### Eslatmalar
 
-**Type conversion**: stringga boshqa tur qo'shilsa, u stringga aylanadi.
+- function declaration ni e'lon qilingan joyidan oldin ham chaqirsa bo'ladi (hoisting), function expression va arrow functionni esa faqat keyin.
+- arrow functionning o'z `this` i va `arguments` i yo'q.
 
 ```js
 console.log("salom " + undefined); // "salom undefined"

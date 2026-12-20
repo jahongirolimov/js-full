@@ -1,80 +1,101 @@
 // "use strict";
-// Har bir misolni alohida ko'ring: avval shu uchta qatorni, keyin kerakli misolni kommentdan oching.
 // let textInput = document.querySelector("#textInput");
 // let primaryBtn = document.querySelector(".btn-primary");
 // let card = document.querySelector(".card");
 // let i = 0;
+// console.log(primaryBtn);
+// primaryBtn.onclick=function(){
+//     console.log("f");
+// }
 
-//==-==-==   mouse   ==-==-==//
+// primaryBtn.addEventListener('click',()=>{
 
-// onclick: bitta hodisaga faqat bitta funksiya
-// primaryBtn.onclick = function () {
-//   console.log("f");
-// };
+//     card.innerHTML=`
 
-// primaryBtn.addEventListener("click", () => {
-//   i++;
-//   card.textContent = `click ${i}`;
+//     click${i++}
+//     `
+// })
+
+// keypress eskirgan, o'rniga keydown ishlatiladi
+// textInput.addEventListener("keypress", (ev) => {
+//   console.log(ev.target.value);
+//   if(ev.target.value==="hide"){
+//     card.style=`display:none;`
+//   }else if(ev.target.value==="show"){
+//     card.style=`display:block;`
+//   }
+
+// });
+
+// textInput.addEventListener("keydown", (ev) => {
+//   console.log(ev.target.value);
+//   if (ev.target.value === "hide") {
+//     card.style = `display:none;`;
+//   } else if (ev.target.value === "show") {
+//     card.style = `display:block;`;
+//   }
+// });
+
+// textInput.addEventListener("keyup", (ev) => {
+//   console.log(ev.target.value);
+//   if (ev.target.value === "hide") {
+//     card.style = `display:none;`;
+//   } else if (ev.target.value === "show") {
+//     card.style = `display:block;`;
+//   }
+
+//   console.log(ev.key); // keyCode eskirgan
+//   if(ev.key==="Enter"){
+//     textInput.value=""
+//   }
+
 // });
 
 // primaryBtn.addEventListener("dblclick", () => {
-//   i++;
-//   card.textContent = `dblclick ${i}`;
-// });
+//   card.innerHTML = `
 
-// tugma ustiga kelganda card yashirinadi
+//     click${i++}
+//     `;
+
+//   // console.log("gg");
+// });
 // primaryBtn.addEventListener("mouseover", () => {
-//   card.style.display = "none";
-// });
+//   card.innerHTML = `
 
-// tugmadan chiqqanda card qaytadi
-// primaryBtn.addEventListener("mouseleave", () => {
-//   card.style.display = "block";
-// });
+//     click${i++}
+//     `;
+// card.style.display="none";
 
+//   // console.log("gg");
+// });
 // primaryBtn.addEventListener("mouseout", () => {
-//   i++;
-//   card.textContent = `mouseout ${i}`;
-// });
+//   card.innerHTML = `
 
+//     click${i++}
+//     `;
+
+//   // console.log("gg");
+// });
+// primaryBtn.addEventListener("mouseleave", () => {
+//   card.innerHTML = `
+    
+//     click${i++}
+//     `;
+//   card.style.display = "block";
+
+//   // console.log("gg");
+// });
 // primaryBtn.addEventListener("mousemove", () => {
-//   i++;
-//   card.textContent = `mousemove ${i}`;
+//   card.innerHTML = `
+    
+//     click${i++}
+//     `;
+
+//   // console.log("gg");
 // });
 
-//==-==-==   keyboard   ==-==-==//
-
-// keydown tugma bosilganda ishlaydi, shu payt yangi harf hali value ga tushmagan bo'ladi
-// textInput.addEventListener("keydown", (ev) => {
-//   console.log(ev.key, ev.target.value);
-// });
-
-// keyup da yangi harf value ichida bo'ladi
-// textInput.addEventListener("keyup", (ev) => {
-//   if (ev.target.value === "hide") {
-//     card.style.display = "none";
-//   } else if (ev.target.value === "show") {
-//     card.style.display = "block";
-//   }
-//   // keyCode eskirgan, o'rniga key ishlatiladi
-//   if (ev.key === "Enter") {
-//     textInput.value = "";
-//   }
-// });
-
-// keypress eskirgan, o'rniga keydown ishlating
-
-//==-==-==   window   ==-==-==//
-
-// window.addEventListener("DOMContentLoaded", () => {
-//   console.log("HTML o'qib bo'lindi");
-// });
-// window.addEventListener("load", () => {
-//   console.log("rasm va stillar ham yuklandi");
-// });
-// window.addEventListener("resize", () => {
-//   console.log(window.innerWidth);
-// });
-// window.addEventListener("scroll", () => {
-//   console.log(window.scrollY);
-// });
+// window.addEventListener("DOMContentLoaded",(e)=>{console.log("loaded1");})
+// window.addEventListener("load",(e)=>{console.log("loaded2");})
+// window.addEventListener("resize",(e)=>{console.log(e.currentTarget.innerWidth);})
+// window.addEventListener("scroll",(a)=>{console.log(a);
+// })

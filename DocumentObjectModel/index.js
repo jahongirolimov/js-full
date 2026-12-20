@@ -1,6 +1,5 @@
 "use strict";
 
-// .parent va .child index.html da komment ichida turibdi, shuning uchun hozir bular null
 let parent = document.querySelector(".parent"),
   child = document.querySelector(".child"),
   firstTitle = document.querySelector(".child h1"),
@@ -43,12 +42,12 @@ h1.style.textAlign="center"
 box.style.justifyContent="center"
 box.style.display="flex"
 box.style.alignItems = "center";
-// cssText yuqorida box.style bilan berilgan hamma stillarni o'chirib, o'rniga o'zinikini yozadi
 box.style.cssText=`
 color:red;
 width:300px;
 height:400px;
 margin:150px auto;
+border:solid 100px;
 background:blue;
 display:grid;
 padding:20px;
