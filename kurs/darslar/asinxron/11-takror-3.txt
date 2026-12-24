@@ -1,0 +1,126 @@
+Modul yakuni. Endi serverdan ma'lumot olib, chiroyli ko'rsatib, xatolarga ham chidamli sahifa yoza olasiz.
+
+| Suhbatda so'raladi | Qisqa javob |
+|---|---|
+| Event loop nima? | stack bo'shagach, avval microtask, keyin bitta task |
+| `all` va `allSettled` farqi? | birinchisi bitta xatoda yiqiladi |
+| `fetch` 404 da nima qiladi? | xato tashlamaydi, `ok` `false` |
+| Race condition nima? | eski javob kechikib, yangisini bosib ketishi |
+
+:::mashq m5-11-a | Kesh
+`keshla(fn)` funksiya qaytarsin. `fn(kalit)` Promise qaytaradi. Bir xil kalit bilan ikkinchi marta chaqirilsa, `fn` qayta chaqirilmasin, birinchi natija qaytsin. Birinchisi hali tugamagan bo'lsa ham bitta so'rov ketsin. Xato bo'lsa, eslab qolinmasin.
+--- kod
+function keshla(fn) {
+
+}
+--- yechim
+function keshla(fn) {
+  const kesh = new Map();
+  return (kalit) => {
+    if (!kesh.has(kalit)) {
+      const p = fn(kalit);
+      kesh.set(kalit, p);
+      p.catch(() => kesh.delete(kalit));
+    }
+    return kesh.get(kalit);
+  };
+}
+--- test
+$teng("Ikkinchisi keshdan", async () => { let n = 0; const k = keshla(async (x) => { n++; return x * 2; }); return [await k(2), await k(2), await k(3), n]; }, [4, 4, 6, 2]);
+$teng("Bir vaqtda ham bitta so'rov", async () => { let n = 0; const k = keshla(async () => { n++; await $kut(20); return "a"; }); const r = await Promise.all([k("x"), k("x")]); return [r, n]; }, [["a", "a"], 1]);
+$teng("Xato eslab qolinmaydi", async () => { let n = 0; const k = keshla(async () => { if (++n === 1) throw new Error("x"); return "ok"; }); await k("a").catch(() => {}); await $kut(5); return k("a"); }, "ok");
+--- maslahat
+Keshda natijani emas, **Promise'ning o'zini** saqlang.
+:::
+
+:::mashq m5-11-b | Ko'pi bilan ikkitadan
+`chekla(ishlar, n)` funksiyalar arrayini bajaradi, lekin bir vaqtda ko'pi bilan `n` tasi ishlasin. Natijalar asl tartibda qaytsin.
+--- kod
+async function chekla(ishlar, n) {
+
+}
+--- yechim
+async function chekla(ishlar, n) {
+  const natija = [];
+  let keyingi = 0;
+  async function ishchi() {
+    while (keyingi < ishlar.length) {
+      const i = keyingi++;
+      natija[i] = await ishlar[i]();
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(n, ishlar.length) }, ishchi));
+  return natija;
+}
+--- test
+const tish = (h) => [30, 5, 20, 5, 10].map((ms, i) => async () => { h.k = Math.max(h.k, ++h.o); await $kut(ms); h.o--; return i; });
+$teng("Tartib saqlanadi", () => chekla(tish({ o: 0, k: 0 }), 2), [0, 1, 2, 3, 4]);
+$teng("Bir vaqtda 2 tadan oshmaydi", async () => { const h = { o: 0, k: 0 }; await chekla(tish(h), 2); return h.k; }, 2);
+$teng("n katta bo'lsa ham ishlaydi", () => chekla([async () => 1], 10), [1]);
+--- maslahat
+`n` ta "ishchi" oching. Har biri navbatdan keyingi ishni olib, tugaguncha davom etsin.
+:::
+
+:::mashq m5-11-c | "Yana ko'rsatish" | dom
+`#yana` bosilganda keyingi bet yuklansin: `/api/mahsulotlar?bet=N&soni=2`. Mahsulot nomlari `#royxat` ga **qo'shilib** borsin.
+
+- yuklanayotganda tugma `disabled` bo'lsin
+- betda 2 tadan kam kelsa yoki bo'sh kelsa, tugma yashirinsin (`hidden`)
+- birinchi bet o'zi yuklansin
+--- html
+<ul id="royxat"></ul>
+<button id="yana">Yana ko'rsatish</button>
+--- kod
+const royxat = document.querySelector("#royxat");
+const yana = document.querySelector("#yana");
+let bet = 0;
+
+--- yechim
+const royxat = document.querySelector("#royxat");
+const yana = document.querySelector("#yana");
+let bet = 0;
+
+async function yukla() {
+  yana.disabled = true;
+  try {
+    const javob = await fetch(`/api/mahsulotlar?bet=${bet + 1}&soni=2`);
+    if (!javob.ok) throw new Error(javob.status);
+    const r = await javob.json();
+    bet++;
+    royxat.append(...r.map((m) => {
+      const li = document.createElement("li");
+      li.textContent = m.nomi;
+      return li;
+    }));
+    yana.hidden = r.length < 2;
+  } finally {
+    yana.disabled = false;
+  }
+}
+
+yana.addEventListener("click", yukla);
+yukla();
+--- test
+const tn = () => document.querySelectorAll("#royxat li").length;
+const tb = async () => { yana.click(); const d = yana.disabled; await $kut(200); return d; };
+$teng("Birinchi bet o'zi keldi", async () => { await $kut(250); return tn(); }, 2);
+$teng("Bosilganda disabled, keyin 4 ta", async () => [await tb(), tn(), yana.disabled], [true, 4, false]);
+$teng("Yuklanayotganda ikki marta bosish ta'sir qilmaydi", async () => { yana.click(); yana.click(); await $kut(250); return tn(); }, 6);
+$teng("Tugagach tugma yashirinadi", async () => { if (!yana.hidden) await tb(); return [yana.hidden, tn()]; }, [true, 6]);
+--- maslahat
+`finally` da `disabled = false`. Bet raqamini javob muvaffaqiyatli kelgach oshiring.
+:::
+
+:::savol m5-11-s1
+`await` sahifani qotiradimi?
+- [ ] Ha, javob kelguncha
+- [x] Yo'q, faqat o'sha funksiya kutadi
+izoh: Stack bo'shaydi, boshqa hodisalar bemalol ishlaydi.
+:::
+
+:::savol m5-11-s2
+Tarmoq uzilib qolsa, `fetch` nima qiladi?
+- [x] Promise rad etiladi (`TypeError`)
+- [ ] Status 0 li javob beradi
+izoh: `try...catch` shu holatni ushlaydi.
+:::

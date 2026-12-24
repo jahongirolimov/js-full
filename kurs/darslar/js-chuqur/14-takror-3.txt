@@ -1,0 +1,105 @@
+Modul yakuni. Bu masalalar o'rta darajali suhbatlarda uchraydi.
+
+| Savol | Qisqa javob |
+|---|---|
+| `let` hoisting bo'ladimi? | ha, lekin TDZ tufayli ishlatib bo'lmaydi |
+| `this` nimaga bog'liq? | chaqirilish usuliga, arrow'da tashqariga |
+| `class` nima? | prototype ustidagi qulay yozuv |
+| Generator nima uchun? | qiymatlarni so'ralganda berish |
+| `WeakMap` qachon? | object kalitli kesh, xotira to'lmasin |
+
+:::mashq m13-14-a | Array.prototype.map ni o'zingiz yozing
+`meningMap(arr, fn)` `map` kabi ishlasin: `fn` ga element, indeks va array beriladi. `map`, `forEach` va `reduce` ishlatmang.
+--- kod
+function meningMap(arr, fn) {
+
+}
+--- yechim
+function meningMap(arr, fn) {
+  const natija = [];
+  for (let i = 0; i < arr.length; i++) natija.push(fn(arr[i], i, arr));
+  return natija;
+}
+--- test
+$teng("Ikki baravar", () => meningMap([1, 2, 3], (x) => x * 2), [2, 4, 6]);
+$teng("Indeks va array", () => meningMap(["a", "b"], (x, i, a) => x + i + a.length), ["a02", "b12"]);
+$teng("Asl array joyida", () => { const a = [1]; meningMap(a, (x) => x + 1); return a; }, [1]);
+$mansiz("Tayyor methodsiz", /\.(map|forEach|reduce)\(/);
+:::
+
+:::mashq m13-14-b | Yo'l bo'yicha olish
+`ol(obj, yol, standart)` `"user.manzil.shahar"` yoki `"r[0].nomi"` kabi yo'l bo'yicha qiymatni topsin. Topilmasa, `standart`.
+--- kod
+function ol(obj, yol, standart) {
+
+}
+--- yechim
+function ol(obj, yol, standart) {
+  const kalitlar = yol.match(/[^.[\]]+/g) ?? [];
+  let joriy = obj;
+  for (const k of kalitlar) {
+    joriy = joriy?.[k];
+  }
+  return joriy === undefined ? standart : joriy;
+}
+--- test
+const to = { user: { manzil: { shahar: "Buxoro" } }, r: [{ nomi: "Non" }], n: null, nol: 0 };
+$teng("Nuqta bilan", () => ol(to, "user.manzil.shahar"), "Buxoro");
+$teng("Indeks bilan", () => ol(to, "r[0].nomi"), "Non");
+$teng("Yo'q yo'l", () => ol(to, "user.a.b.c", "yo'q"), "yo'q");
+$teng("null ichidan", () => ol(to, "n.x", 5), 5);
+$teng("0 yo'qolmaydi", () => ol(to, "nol", 5), 0);
+--- maslahat
+Yo'lni `match(/[^.[\]]+/g)` bilan bo'laklang, keyin `?.` bilan yuring.
+:::
+
+:::mashq m13-14-c | Promise.all ni o'zingiz yozing
+`hammasi(ishlar)` `Promise.all` kabi ishlasin: tartib saqlanadi, bittasi xato bersa rad etiladi, oddiy qiymat ham bo'lishi mumkin, bo'sh array uchun `[]`.
+--- kod
+function hammasi(ishlar) {
+
+}
+--- yechim
+function hammasi(ishlar) {
+  return new Promise((resolve, reject) => {
+    const natija = [];
+    let qoldi = ishlar.length;
+    if (qoldi === 0) resolve([]);
+    ishlar.forEach((ish, i) => {
+      Promise.resolve(ish).then((q) => {
+        natija[i] = q;
+        if (--qoldi === 0) resolve(natija);
+      }, reject);
+    });
+  });
+}
+--- test
+const tk = (ms, q) => new Promise((r) => setTimeout(() => r(q), ms));
+$teng("Tartib saqlanadi", () => hammasi([tk(40, "a"), tk(5, "b"), "c"]), ["a", "b", "c"]);
+$teng("Xato", () => hammasi([tk(5, 1), Promise.reject(new Error("x"))]).catch((e) => e.message), "x");
+$teng("Bo'sh", () => hammasi([]), []);
+$mansiz("Promise.all siz", /Promise\.all/);
+--- maslahat
+Nechta qolganini sanang. Natijani `push` emas, `natija[i]` bilan qo'ying.
+:::
+
+:::savol m13-14-s1
+`for (var i = 0; i < 3; i++) setTimeout(() => console.log(i))` nima chiqaradi?
+- [ ] `0 1 2`
+- [x] `3 3 3`
+izoh: `var` bitta umumiy `i` yaratadi. `let` yozilsa, har aylanishda yangi `i` bo'ladi va `0 1 2` chiqadi.
+:::
+
+:::savol m13-14-s2
+`Object.create(null)` bilan `{}` farqi?
+- [x] Birinchisining prototype'i yo'q, `toString` ham yo'q
+- [ ] Farqi yo'q
+izoh: Toza lug'at uchun qulay, lekin ko'pincha `Map` yaxshiroq.
+:::
+
+:::savol m13-14-s3
+`typeof null`?
+- [ ] `"null"`
+- [x] `"object"`
+izoh: Tilning eski xatosi, endi o'zgartirib bo'lmaydi.
+:::

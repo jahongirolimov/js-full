@@ -1,4 +1,4 @@
-4-modul yakuni. Bu yerda ma'lumot, ko'rinish va xotira birga ishlaydi. Shoshilmang, avval qadamlarni qog'ozga yozing.
+Modul yakuni. Bu yerda ma'lumot, ko'rinish va xotira birga ishlaydi. Shoshilmang, avval qadamlarni qog'ozga yozing.
 
 | Savol | Eslang |
 |---|---|

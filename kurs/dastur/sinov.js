@@ -114,8 +114,9 @@
   async function qadamla({ kod, asinxron = false }, yubor) {
     const qadamlar = [], loglar = [], stek = [], idlar = new Map();
     let qaytdi = null, toldi = false, oxirgiIzi = "", oxirgiLog = 0;
+    let suratda = false; // getter va Proxy larni ko'rsatish uchun o'qiganda o'quvchi kodi yana ishlaydi, u qadam hisoblanmaydi
     const asl = g.console;
-    const yoz = (daraja) => (...a) => { if (!toldi) loglar.push({ q: qadamlar.length, daraja, matn: a.map((x) => korinish(x)).join(" ") }); };
+    const yoz = (daraja) => (...a) => { if (!toldi && !suratda) loglar.push({ q: qadamlar.length, daraja, matn: a.map((x) => korinish(x)).join(" ") }); };
     g.console = { ...asl, log: yoz("log"), info: yoz("log"), debug: yoz("log"), table: yoz("log"), warn: yoz("warn"), error: yoz("error"), clear() {} };
     const qisqa = (s) => (s.length > 220 ? s.slice(0, 220) + "…" : s);
     const surat = (olish) => {
@@ -125,19 +126,25 @@
         try { v = f(); } catch { continue; } // hali e'lon qilinmagan
         const o = v !== null && typeof v === "object";
         if (o && !idlar.has(v)) idlar.set(v, idlar.size + 1);
-        r.push({ n, v: typeof v === "function" ? "funksiya" : qisqa(korinish(v, true)), id: o ? idlar.get(v) : 0 });
+        let matn;
+        try { matn = typeof v === "function" ? "funksiya" : qisqa(korinish(v, true)); } catch { matn = "(ko'rsatib bo'lmaydi)"; }
+        r.push({ n, v: matn, id: o ? idlar.get(v) : 0 });
       }
       return r;
     };
     const $iz = (qator, olish) => {
+      if (suratda) return;
       if (qadamlar.length >= QADAM_CHEGARA) { toldi = true; throw new Error("$chegara"); }
-      const yangi = { qator, ozg: surat(olish), stek: [...stek], qaytdi }, izi = JSON.stringify(yangi);
+      suratda = true;
+      let ozg;
+      try { ozg = surat(olish); } finally { suratda = false; }
+      const yangi = { qator, ozg, stek: [...stek], qaytdi }, izi = JSON.stringify(yangi);
       qaytdi = null;
       if (izi === oxirgiIzi && loglar.length === oxirgiLog) return; // hech narsa o'zgarmagan qadam ko'rsatilmaydi
       oxirgiIzi = izi; oxirgiLog = loglar.length;
       qadamlar.push(yangi);
     };
-    const $qayt = (qator, v) => { qaytdi = { qator, v: typeof v === "function" ? "funksiya" : qisqa(korinish(v, true)) }; return v; };
+    const $qayt = (qator, v) => { if (suratda) return v; suratda = true; try { qaytdi = { qator, v: typeof v === "function" ? "funksiya" : qisqa(korinish(v, true)) }; } catch { qaytdi = null; } finally { suratda = false; } return v; };
     const muh = { $iz, $qayt, $kir: (n) => stek.push(n), $chiq: () => stek.pop() };
     let xato = null;
     try { await new AsyncFunction(...Object.keys(muh), kod)(...Object.values(muh)); }

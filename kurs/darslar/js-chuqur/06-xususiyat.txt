@@ -1,0 +1,113 @@
+Object'ning har xususiyati ortida sozlamalar bor: o'zgartirsa bo'ladimi, ro'yxatda ko'rinadimi, o'qilganda kod ishlaydimi.
+
+## Getter va setter
+
+Tashqaridan oddiy maydondek, ichida esa funksiya:
+
+```js ishlat
+const user = {
+  ism: "Ali",
+  familiya: "Karimov",
+  get toliq() { return `${this.ism} ${this.familiya}`; },
+  set toliq(qiymat) { [this.ism, this.familiya] = qiymat.split(" "); },
+};
+console.log(user.toliq); // qavssiz
+user.toliq = "Laylo Azimova";
+console.log(user.ism);
+```
+
+Boshqa qiymatdan hisoblanadigan narsani saqlab qo'ymang, getter qiling. Shunda ikkalasi bir-biridan farq qilib qolmaydi.
+
+## Descriptor
+
+```js ishlat
+const o = { a: 1 };
+console.log(Object.getOwnPropertyDescriptor(o, "a"));
+
+Object.defineProperty(o, "id", { value: 7, writable: false, enumerable: false });
+o.id = 100;
+console.log(o.id);           // 7
+console.log(Object.keys(o)); // id ko'rinmaydi
+```
+
+| Bayroq | Ma'nosi |
+|---|---|
+| `writable` | qiymatini o'zgartirsa bo'ladimi |
+| `enumerable` | `Object.keys`, spread va `for...in` da ko'rinadimi |
+| `configurable` | o'chirsa yoki sozlamasini almashtirsa bo'ladimi |
+
+`defineProperty` da yozilmagan bayroqlar `false` bo'ladi.
+
+## Muzlatish
+
+| | Qo'shish | O'chirish | O'zgartirish |
+|---|---|---|---|
+| `Object.preventExtensions` | yo'q | ha | ha |
+| `Object.seal` | yo'q | yo'q | ha |
+| `Object.freeze` | yo'q | yo'q | yo'q |
+
+```js ishlat
+const sozlama = Object.freeze({ til: "uz", rang: { asosiy: "teal" } });
+sozlama.til = "en";
+sozlama.rang.asosiy = "red"; // faqat birinchi qavat muzlaydi!
+console.log(sozlama);
+```
+
+:::mashq m13-06-a | Harorat
+`harorat` object'ida `c` (selsiy) saqlanadi. `f` (farengeyt) getter va setter bo'lsin: `f = c * 9 / 5 + 32`. `f` ga yozilsa, `c` o'zgarsin.
+--- kod
+const harorat = {
+  c: 0,
+};
+--- yechim
+const harorat = {
+  c: 0,
+  get f() {
+    return (this.c * 9) / 5 + 32;
+  },
+  set f(qiymat) {
+    this.c = ((qiymat - 32) * 5) / 9;
+  },
+};
+--- test
+$teng("0 C", () => { harorat.c = 0; return harorat.f; }, 32);
+$teng("100 C", () => { harorat.c = 100; return harorat.f; }, 212);
+$teng("f = 50 bo'lsa", () => { harorat.f = 50; return harorat.c; }, 10);
+--- maslahat
+`get f() { return ... }` va `set f(qiymat) { this.c = ... }`.
+:::
+
+:::mashq m13-06-b | Chuqur muzlatish
+`muzlat(obj)` object'ni hamma ichki qavatlari (array'lar ham) bilan muzlatib, o'zini qaytarsin.
+--- kod
+function muzlat(obj) {
+  return Object.freeze(obj);
+}
+--- yechim
+function muzlat(obj) {
+  for (const qiymat of Object.values(obj)) {
+    if (typeof qiymat === "object" && qiymat !== null) muzlat(qiymat);
+  }
+  return Object.freeze(obj);
+}
+--- test
+$teng("Hamma qavat muzladi", () => { const o = muzlat({ a: { b: { c: 1 } }, r: [{ x: 1 }] }); return [o, o.a, o.a.b, o.r, o.r[0]].every(Object.isFrozen); }, true);
+$teng("null xato bermaydi", () => muzlat({ a: null }), { a: null });
+$teng("O'zini qaytaradi", () => { const o = {}; return muzlat(o) === o; }, true);
+--- maslahat
+Rekursiya: ichidagi har object uchun yana `muzlat`. `typeof null` `"object"` ekanini eslang.
+:::
+
+:::savol m13-06-s1
+`const o = Object.freeze({ a: { b: 1 } }); o.a.b = 2;` dan keyin `o.a.b`?
+- [ ] `1`
+- [x] `2`
+izoh: `freeze` faqat birinchi qavatni muzlatadi.
+:::
+
+:::savol m13-06-s2
+`const user = {}` dan keyin `user.ism = "Ali"` ishlaydimi?
+- [x] Ha, `const` o'zgaruvchini himoyalaydi, object ichini emas
+- [ ] Yo'q
+izoh: Ichini himoyalash uchun `Object.freeze`.
+:::

@@ -1,0 +1,116 @@
+Bu modulda JavaScript'ning ichki tartibini ochamiz. Ish suhbatlarida eng ko'p so'raladigan savollar shu yerdan chiqadi.
+
+## Hoisting
+
+Kod bajarilishidan oldin JavaScript uni bir ko'zdan kechirib, hamma e'lonlarni ro'yxatga oladi. Shuning uchun funksiyani yozilgan joyidan **oldin** chaqirsa bo'ladi:
+
+```js ishlat
+salom(); // ishlaydi
+
+function salom() {
+  console.log("Salom!");
+}
+```
+
+O'zgaruvchilarda esa boshqacha:
+
+```js ishlat
+console.log(a); // undefined: e'lon ma'lum, qiymat hali yo'q
+var a = 5;
+
+try {
+  console.log(b);
+} catch (e) {
+  console.log(e.message);
+}
+let b = 5;
+```
+
+| E'lon | Qatoridan oldin ishlatilsa |
+|---|---|
+| `function f() {}` | to'liq ishlaydi |
+| `var x` | `undefined` |
+| `let`, `const`, `class` | xato: `Cannot access before initialization` |
+| `const f = () => {}` | bu ham xato, chunki `const` |
+
+## TDZ
+
+Blok boshidan `let` qatorigacha bo'lgan oraliq **TDZ** (temporal dead zone, "o'lik hudud") deyiladi. O'zgaruvchi bor, lekin tegib bo'lmaydi. Bu yaxshi narsa: xatoni yashirmaydi, darrov aytadi.
+
+```js ishlat
+const x = "tashqi";
+{
+  try {
+    console.log(x); // "tashqi" emas! Shu blokda o'z x i bor va u hali tayyor emas
+  } catch (e) {
+    console.log(e.name);
+  }
+  const x = "ichki";
+}
+```
+
+## Strict mode
+
+Fayl boshidagi `"use strict"` JavaScript'ni qattiqqo'l qiladi. Modullar va class'lar ichida u doim yoqilgan.
+
+| Kod | Oddiy | Strict |
+|---|---|---|
+| `y = 5` (e'lonsiz) | yashirincha global yaratadi | xato |
+| oddiy chaqirilgan funksiyada `this` | `window` | `undefined` |
+| muzlatilgan object'ni o'zgartirish | jim o'tib ketadi | xato |
+
+:::mashq m13-01-a | Tartibni to'g'rilang
+Kod ishlamaydi. Qatorlarning **o'rnini** almashtirib tuzating, matnini o'zgartirmang. `jami(3)` natijasi `36000` bo'lsin.
+--- kod
+const natija = jami(3);
+const NARX = 12000;
+const jami = (soni) => soni * NARX;
+console.log(natija);
+--- yechim
+const NARX = 12000;
+const jami = (soni) => soni * NARX;
+const natija = jami(3);
+console.log(natija);
+--- test
+$chiqdi("36000 chiqdi", [36000]);
+$manba("const qoldi", /const\s+jami\s*=\s*\(soni\)\s*=>/, "Arrow funksiyani o'zgartirmang, faqat tartibni to'g'rilang");
+--- maslahat
+`const` bilan yozilgan narsa o'z qatoridan keyingina ishlaydi.
+:::
+
+:::mashq m13-01-b | Yashirin global
+`hisobla` tashqarida `yigindi` degan global yaratib yuboryapti. Funksiyani tuzating, natijasi o'zgarmasin.
+--- kod
+function hisobla(arr) {
+  yigindi = 0;
+  for (const x of arr) yigindi += x;
+  return yigindi;
+}
+--- yechim
+function hisobla(arr) {
+  let yigindi = 0;
+  for (const x of arr) yigindi += x;
+  return yigindi;
+}
+--- test
+$teng("Natija to'g'ri", () => hisobla([1, 2, 3]), 6);
+$teng("Global qolmadi", () => { delete globalThis.yigindi; hisobla([1]); return "yigindi" in globalThis; }, false);
+--- maslahat
+E'lon so'zi yozilmagan.
+:::
+
+:::savol m13-01-s1
+`console.log(f()); const f = () => 1;` natijasi?
+- [ ] `1`
+- [ ] `undefined`
+- [x] Xato
+izoh: Arrow funksiya `const` ga yozilgan, demak TDZ amal qiladi. `function f() { return 1; }` bo'lsa, `1` chiqardi.
+:::
+
+:::savol m13-01-s2
+`var` ning qaysi xususiyati xatolarga sabab bo'ladi?
+- [x] `{ }` blokiga bo'ysunmaydi va e'londan oldin `undefined` beradi
+- [ ] Faqat son saqlaydi
+- [ ] Sekin ishlaydi
+izoh: Shuning uchun yangi kodda `const` va `let`.
+:::

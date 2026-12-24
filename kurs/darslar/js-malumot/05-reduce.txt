@@ -1,4 +1,4 @@
-`reduce` butun arrayni bitta qiymatga yig'adi. Boshida qiyin tuyuladi, lekin aslida 1-moduldagi "yig'ib borish" ning o'zi.
+`reduce` butun arrayni bitta qiymatga yig'adi. Boshida qiyin tuyuladi, lekin aslida JavaScript asoslaridagi "yig'ib borish" ning o'zi.
 
 ## reduce
 

@@ -1,0 +1,184 @@
+Class'larni oldingi modulda ko'rgansiz. Endi ularni to'liq ishlatamiz: meros, yashirin maydonlar va qachon kerak emasligi.
+
+## To'liq class
+
+```js ishlat
+class Hisob {
+  #qoldiq = 0;             // yashirin: tashqaridan ko'rinmaydi
+  static soni = 0;         // class'ning o'ziga tegishli
+
+  constructor(egasi) {
+    this.egasi = egasi;
+    Hisob.soni++;
+  }
+  get qoldiq() { return this.#qoldiq; }  // o'qish mumkin
+  kirit(summa) {
+    if (summa <= 0) throw new Error("Summa musbat bo'lsin");
+    this.#qoldiq += summa;
+    return this; // zanjir uchun
+  }
+}
+
+const h = new Hisob("Ali");
+h.kirit(500).kirit(200);
+console.log(h.qoldiq);
+h.qoldiq = 1e9; // setter yo'q, ta'sir qilmaydi
+console.log(h.qoldiq, Hisob.soni);
+```
+
+## Meros: extends va super
+
+```js ishlat
+class Shakl {
+  constructor(nomi) { this.nomi = nomi; }
+  yuza() { return 0; }
+  tavsif() { return `${this.nomi}: ${this.yuza().toFixed(1)}`; }
+}
+class Doira extends Shakl {
+  constructor(r) {
+    super("Doira"); // avval ota konstruktori, this dan oldin
+    this.r = r;
+  }
+  yuza() { return Math.PI * this.r ** 2; }
+}
+class Kvadrat extends Shakl {
+  constructor(a) { super("Kvadrat"); this.a = a; }
+  yuza() { return this.a ** 2; }
+}
+
+for (const s of [new Doira(2), new Kvadrat(3)]) console.log(s.tavsif());
+```
+
+`tavsif` bitta, lekin har shakl o'z `yuza` sini ishlatdi. Bu **polimorfizm**.
+
+## OOP ning to'rt tamoyili
+
+| Tamoyil | Oddiy so'z bilan | Misolda |
+|---|---|---|
+| Inkapsulyatsiya | ichini yashirish, faqat kerakli tugmalarni berish | `#qoldiq`, `kirit()` |
+| Meros | umumiy qismni otadan olish | `extends Shakl` |
+| Polimorfizm | bir xil chaqiruv, har xil bajarilish | `yuza()` |
+| Abstraksiya | murakkablikni oddiy nom ortiga yashirish | `h.kirit(500)` |
+
+## Merosdan ko'ra kompozitsiya
+
+Zanjir chuqurlashsa, o'zgartirish qiyinlashadi. Ko'pincha kichik qobiliyatlarni **yig'ish** osonroq:
+
+```js ishlat
+const uchadi = (x) => ({ uch: () => `${x.ism} uchdi` });
+const suzadi = (x) => ({ suz: () => `${x.ism} suzdi` });
+
+function ordak(ism) {
+  const x = { ism };
+  return { ...x, ...uchadi(x), ...suzadi(x) };
+}
+const d = ordak("Donald");
+console.log(d.uch(), "|", d.suz());
+```
+
+React ham shu yo'lni tanlagan: komponentlar bir-biridan meros olmaydi, bir-birining ichiga joylanadi.
+
+## instanceof va o'z xatolaringiz
+
+```js ishlat
+class TopilmadiXatosi extends Error {
+  constructor(nima) {
+    super(`${nima} topilmadi`);
+    this.name = "TopilmadiXatosi";
+  }
+}
+try {
+  throw new TopilmadiXatosi("Mahsulot");
+} catch (e) {
+  console.log(e instanceof TopilmadiXatosi, e.name, "|", e.message);
+}
+```
+
+:::mashq m13-04-a | Savat class'i
+`Savat` yozing:
+
+- mahsulotlar yashirin `#qatorlar` da
+- `qosh(nomi, narx, soni = 1)`: qo'shadi, bor bo'lsa sonini oshiradi, `this` ni qaytaradi
+- `get jami()`: umumiy summa
+- `get soni()`: jami dona
+--- kod
+class Savat {
+
+}
+--- yechim
+class Savat {
+  #qatorlar = new Map();
+
+  qosh(nomi, narx, soni = 1) {
+    const bor = this.#qatorlar.get(nomi);
+    this.#qatorlar.set(nomi, { narx, soni: (bor?.soni ?? 0) + soni });
+    return this;
+  }
+  get jami() {
+    return [...this.#qatorlar.values()].reduce((j, q) => j + q.narx * q.soni, 0);
+  }
+  get soni() {
+    return [...this.#qatorlar.values()].reduce((j, q) => j + q.soni, 0);
+  }
+}
+--- test
+$teng("Zanjir va jami", () => { const s = new Savat().qosh("Non", 4000, 2).qosh("Sut", 12000); return [s.jami, s.soni]; }, [20000, 3]);
+$teng("Bir xil mahsulot qo'shiladi", () => { const s = new Savat().qosh("Non", 4000).qosh("Non", 4000, 2); return [s.soni, s.jami]; }, [3, 12000]);
+$teng("Ichi ko'rinmaydi", () => Object.keys(new Savat().qosh("Non", 1)), []);
+$teng("Bo'sh savat", () => new Savat().jami, 0);
+--- maslahat
+`#qatorlar = new Map()`. Method oxirida `return this;`.
+:::
+
+:::mashq m13-04-b | Xodimlar
+`Xodim` class'i: `ism`, `maosh`, `yillik()` (maosh * 12). `Menejer` undan meros oladi, yana `bonus` bor va `yillik()` ga bonus qo'shiladi. Ota hisobini takror yozmang, `super` dan foydalaning.
+--- kod
+class Xodim {
+
+}
+
+class Menejer extends Xodim {
+
+}
+--- yechim
+class Xodim {
+  constructor(ism, maosh) {
+    this.ism = ism;
+    this.maosh = maosh;
+  }
+  yillik() {
+    return this.maosh * 12;
+  }
+}
+
+class Menejer extends Xodim {
+  constructor(ism, maosh, bonus) {
+    super(ism, maosh);
+    this.bonus = bonus;
+  }
+  yillik() {
+    return super.yillik() + this.bonus;
+  }
+}
+--- test
+$teng("Xodim", () => new Xodim("Ali", 100).yillik(), 1200);
+$teng("Menejer", () => new Menejer("Laylo", 200, 500).yillik(), 2900);
+$teng("Meros", () => new Menejer("L", 1, 1) instanceof Xodim, true);
+$manba("super.yillik()", /super\.yillik\(\)/, "Ota method'ini super.yillik() bilan chaqiring");
+--- maslahat
+Konstruktorda `super(ism, maosh)` `this` dan oldin turadi.
+:::
+
+:::savol m13-04-s1
+`class B extends A` konstruktorida `this.x = 1` `super()` dan oldin yozilsa?
+- [ ] Ishlaydi
+- [x] Xato beradi
+izoh: Object'ni ota konstruktori yaratadi, undan oldin `this` yo'q.
+:::
+
+:::savol m13-04-s2
+`#maydon` bilan `_maydon` farqi?
+- [x] `#` ni til himoya qiladi, `_` faqat kelishuv
+- [ ] Farqi yo'q
+izoh: `_maydon` ga tashqaridan bemalol tegsa bo'ladi.
+:::

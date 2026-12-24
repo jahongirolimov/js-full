@@ -62,14 +62,14 @@ Guruh kodlarida kam uchraydi, lekin ishda va suhbatda kerak:
 
 | Dastur | Bizga qo'shilgani |
 |---|---|
-| [Meta Front-End Developer](https://www.coursera.org/professional-certificates/meta-front-end-developer), [React Basics](https://www.coursera.org/learn/react-basics), [Advanced React](https://www.coursera.org/learn/advanced-react) | UI/UX, HOC, render props, audio va video, kalkulyator, suhbatda tushuntirish |
-| [IBM Front-End Developer](https://www.coursera.org/specializations/ibm-frontend-developer) | CI/CD, TDD, Agile, SEO, CMS, webpack farqi |
-| [Microsoft Front-End Developer](https://www.coursera.org/professional-certificates/microsoft-front-end-developer) | veb-xavfsizlik moduli, AI yordamchilar bilan ishlash |
-| [Scrimba Frontend](https://www.coursera.org/specializations/frontend) | WCAG, tipografika, rang, o'yin loyihasi |
-| [Michigan universiteti](https://www.coursera.org/specializations/practical-javascript-from-scratch-to-react) | canvas, OAuth, Node.js bilan API |
+| [Meta Front-End Developer](https://www.coursera.org/professional-certificates/meta-front-end-developer), [React Basics](https://www.coursera.org/learn/react-basics), [Advanced React](https://www.coursera.org/learn/advanced-react) | HOC, render props, audio va video, kalkulyator, suhbatda tushuntirish |
+| [IBM Front-End Developer](https://www.coursera.org/specializations/ibm-frontend-developer) | CI/CD, TDD, webpack farqi |
+| [Microsoft Front-End Developer](https://www.coursera.org/professional-certificates/microsoft-front-end-developer) | JavaScript va React xavfsizligi moduli |
+| [Scrimba Frontend](https://www.coursera.org/specializations/frontend) | o'yin loyihasi |
+| [Michigan universiteti](https://www.coursera.org/specializations/practical-javascript-from-scratch-to-react) | canvas, OAuth |
 | [Skillshare Modern Front-End](https://www.coursera.org/specializations/modernfrontendwebdevelopment) | Web Components |
 
-Maqsadga kirmagani uchun qo'shilmadi: C#, Blazor, .NET, Python, Angular, Vue, MongoDB.
+Kurs faqat JavaScript va React haqida, shuning uchun qo'shilmadi: UI/UX dizayn, Agile, CMS, SEO, C#, Blazor, .NET, Python, Angular, Vue, MongoDB.
 
 ## Yangilangan joylar
 

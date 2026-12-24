@@ -98,7 +98,7 @@ izoh: `{ }` funksiya tanasi deb o'qildi. To'g'risi: `() => ({ a: 1 })`.
 :::
 
 :::savol m2-09-s2
-Closure (1-modul) qaysi misolda ishlatilgan?
+Closure qaysi misolda ishlatilgan?
 - [x] `const oshir = () => { let n = 0; return () => ++n; };`
 - [ ] `const kv = (n) => n * n;`
 - [ ] `[1, 2].map(String)`

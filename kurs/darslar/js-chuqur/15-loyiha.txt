@@ -1,0 +1,64 @@
+Loyiha: **Mini React**. 100 qatorga yaqin kod bilan React'ning asosiy g'oyasini o'zingiz yozasiz. Keyin haqiqiy React'da hech narsa "sehr" bo'lib ko'rinmaydi.
+
+## G'oya
+
+Ekran tavsifi oddiy object bo'ladi:
+
+```js
+el("button", { onClick: qosh, class: "asosiy" }, "Bosildi: ", 5)
+// { tur: "button", props: { onClick, class }, bolalar: ["Bosildi: ", 5] }
+```
+
+`chiz` uni haqiqiy DOM'ga aylantiradi. Holat o'zgarsa, tavsif qayta yasaladi va ekran yangilanadi.
+
+## Qadamlar
+
+1. **`el(tur, props, ...bolalar)`**: tavsif object'ini qaytaradi. Ichma-ich array'larni `flat()` qiling.
+2. **`yasa(tavsif)`**: tavsifdan DOM element yaratadi. String va son uchun `document.createTextNode`. `onClick` kabi props'lar `addEventListener` bo'ladi.
+3. **Komponent**: `tur` funksiya bo'lsa, uni `props` bilan chaqirib, natijasini yasang.
+4. **`useState(boshi)`**: qiymatlar tashqi array'da turadi, indeks har chaqiruvda bittaga oshadi. Har chizishdan oldin indeks nolga tushadi.
+5. **`render(Komponent, joy)`**: `setState` chaqirilganda qayta chizadi (`joy.replaceChildren(...)`).
+
+Boshlash uchun kichik namuna:
+
+```html jonli
+<div id="root"></div>
+
+<script>
+  const el = (tur, props, ...bolalar) => ({ tur, props: props ?? {}, bolalar: bolalar.flat() });
+
+  function yasa(t) {
+    if (typeof t !== "object") return document.createTextNode(t);
+    const d = document.createElement(t.tur);
+    for (const [k, q] of Object.entries(t.props)) {
+      if (k.startsWith("on")) d.addEventListener(k.slice(2).toLowerCase(), q);
+      else d.setAttribute(k, q);
+    }
+    d.append(...t.bolalar.map(yasa));
+    return d;
+  }
+
+  document.querySelector("#root").append(
+    yasa(el("div", { style: "color: teal" },
+      el("h2", null, "Mini React"),
+      el("button", { onClick: () => console.log("bosildi") }, "Bosing"))),
+  );
+</script>
+```
+
+## Sinash uchun
+
+Hisoblagich va Todo ro'yxatini shu mini React'da yozing. Input'ga yozayotganda fokus yo'qolib qolishini ko'rasiz, chunki hamma element qaytadan yaratiladi. Haqiqiy React eskisi bilan yangisini **solishtirib**, faqat farqini o'zgartiradi.
+
+## Qiyinroq xohlasangiz
+
+Eski va yangi tavsifni solishtiring: `tur` bir xil bo'lsa, elementni qoldirib, faqat props va bolalarini yangilang. Shu bilan fokus muammosi yo'qoladi.
+
+:::reja m13-15
+- m13-15-1 | `el` va `yasa` ishlaydi, props va hodisalar bilan
+- m13-15-2 | Funksiya komponentlar ishlaydi
+- m13-15-3 | `useState` bilan hisoblagich yangilanadi
+- m13-15-4 | Ikki xil state bir-biriga xalaqit bermaydi
+- m13-15-5 | Todo ro'yxati shu kutubxonada yozildi
+- m13-15-6 | README'da qanday ishlashini o'z so'zim bilan tushuntirdim
+:::

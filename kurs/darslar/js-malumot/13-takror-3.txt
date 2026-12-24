@@ -1,4 +1,4 @@
-2-modul yakuni. Uchala masala ham haqiqiy suhbatlarda beriladiganlarga o'xshaydi. Kod yozishdan oldin qadamlarni oddiy so'z bilan yozib oling.
+Modul yakuni. Uchala masala ham haqiqiy suhbatlarda beriladiganlarga o'xshaydi. Kod yozishdan oldin qadamlarni oddiy so'z bilan yozib oling.
 
 | Savol | Eslang |
 |---|---|

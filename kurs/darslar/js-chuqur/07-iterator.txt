@@ -1,0 +1,147 @@
+`for...of` arrayni ham, matnni ham, `Map` ni ham aylanadi. Ularning umumiy tili bor: **iterator** kelishuvi.
+
+## Symbol
+
+`Symbol` takrorlanmas kalit yaratadi:
+
+```js ishlat
+const a = Symbol("id");
+const b = Symbol("id");
+console.log(a === b); // false: yozuvi bir xil, o'zi boshqa
+
+const user = { ism: "Ali", [a]: 42 };
+console.log(user[a], Object.keys(user)); // oddiy ro'yxatda ko'rinmaydi
+```
+
+JavaScript'ning o'zi tayyor symbol'larni ishlatadi. Eng muhimi `Symbol.iterator`.
+
+## Iterator
+
+Object'ni `for...of` bilan aylanib bo'lishi uchun `[Symbol.iterator]()` kerak. U `next()` methodli object qaytaradi:
+
+```js ishlat
+const oraliq = {
+  dan: 1,
+  gacha: 4,
+  [Symbol.iterator]() {
+    let n = this.dan;
+    const oxiri = this.gacha;
+    return {
+      next: () => (n <= oxiri ? { value: n++, done: false } : { value: undefined, done: true }),
+    };
+  },
+};
+for (const x of oraliq) console.log(x);
+console.log([...oraliq], Math.max(...oraliq)); // spread ham shu kelishuvga tayanadi
+```
+
+## Generator: shuni osonroq yozish
+
+`function*` `yield` da to'xtab turadi va keyingi `next()` da **o'sha joyidan** davom etadi. Shu misolni **Qadamma-qadam** yuring:
+
+```js ishlat
+function* qadamlar() {
+  console.log("boshlandi");
+  yield "birinchi";
+  console.log("davom etdi");
+  yield "ikkinchi";
+}
+const g = qadamlar(); // hali hech narsa ishlamadi
+console.log(g.next().value);
+console.log(g.next().value);
+console.log(g.next().done);
+```
+
+Cheksiz ro'yxat ham muammo emas, faqat so'ralgani hisoblanadi:
+
+```js ishlat
+function* idlar(boshi = 1) {
+  while (true) yield boshi++;
+}
+const id = idlar(100);
+console.log(id.next().value, id.next().value, id.next().value);
+
+console.log(idlar().filter((n) => n % 7 === 0).take(3).toArray()); // iterator methodlari
+```
+
+`filter`, `map`, `take` iteratorlarda ham bor (yangi brauzerlarda). Ular arraydan farqli, keraklisini hisoblab to'xtaydi.
+
+## Asinxron generator
+
+```js
+async function* betlar(manzil) {
+  for (let bet = 1; ; bet++) {
+    const r = await (await fetch(`${manzil}?bet=${bet}`)).json();
+    if (r.length === 0) return;
+    yield r;
+  }
+}
+for await (const bet of betlar("/api/mahsulotlar")) console.log(bet.length);
+```
+
+:::mashq m13-07-a | range
+`range(dan, gacha, qadam = 1)` generatorini yozing. `gacha` kirmaydi.
+
+```
+[...range(0, 10, 3)] // [0, 3, 6, 9]
+```
+--- kod
+function* range(dan, gacha, qadam = 1) {
+
+}
+--- yechim
+function* range(dan, gacha, qadam = 1) {
+  for (let i = dan; i < gacha; i += qadam) yield i;
+}
+--- test
+$teng("Qadam 3", () => [...range(0, 10, 3)], [0, 3, 6, 9]);
+$teng("Standart qadam", () => [...range(2, 5)], [2, 3, 4]);
+$teng("Bo'sh", () => [...range(5, 5)], []);
+$teng("Dangasa: katta oraliqda ham tez", () => range(0, Infinity).next().value, 0);
+--- maslahat
+Oddiy `for` ichida `yield i`.
+:::
+
+:::mashq m13-07-b | Aylanadigan pleylist
+`Pleylist` class'ini `for...of` bilan aylansa bo'ladigan qiling: qo'shiq nomlari tartib bilan chiqsin.
+--- kod
+class Pleylist {
+  #qoshiqlar = [];
+  qosh(nomi) {
+    this.#qoshiqlar.push(nomi);
+    return this;
+  }
+}
+--- yechim
+class Pleylist {
+  #qoshiqlar = [];
+  qosh(nomi) {
+    this.#qoshiqlar.push(nomi);
+    return this;
+  }
+  *[Symbol.iterator]() {
+    yield* this.#qoshiqlar;
+  }
+}
+--- test
+const tp = () => new Pleylist().qosh("Bahor").qosh("Yo'l");
+$teng("Spread", () => [...tp()], ["Bahor", "Yo'l"]);
+$teng("Ikki marta aylansa ham boshidan", () => { const p = tp(); return [[...p].length, [...p].length]; }, [2, 2]);
+$teng("Destructuring", () => { const [b] = tp(); return b; }, "Bahor");
+--- maslahat
+`*[Symbol.iterator]() { yield* this.#qoshiqlar; }`. `yield*` ro'yxatning hammasini uzatadi.
+:::
+
+:::savol m13-07-s1
+Generator chaqirilganda (`const g = gen()`) ichidagi kod qachon boshlanadi?
+- [ ] Shu zahoti
+- [x] Birinchi `next()` da
+izoh: Ungacha faqat iterator yaratiladi.
+:::
+
+:::savol m13-07-s2
+`{ a: 1 }` ni `for...of` bilan aylansa bo'ladimi?
+- [ ] Ha
+- [x] Yo'q, unda `Symbol.iterator` yo'q
+izoh: `Object.entries(obj)` array beradi, uni aylansa bo'ladi.
+:::

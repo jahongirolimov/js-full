@@ -1,0 +1,183 @@
+Brauzer juda ko'p narsani tayyor beradi: audio va video, orqa fonda hisoblash, oflayn ishlash, o'z HTML teglaringiz.
+
+## Audio va video
+
+```html jonli
+<video id="v" width="300" controls muted></video>
+<p><button id="oyna">Qo'yish / to'xtatish</button> <span id="vaqt">0.0 s</span></p>
+
+<script>
+  // Haqiqiy sahifada: <video src="film.mp4" controls></video>
+  // Bu yerda fayl o'rniga canvas'dan jonli tasvir olamiz
+  const canvas = document.createElement("canvas");
+  canvas.width = 300; canvas.height = 150;
+  const c = canvas.getContext("2d");
+  setInterval(() => {
+    c.fillStyle = `hsl(${(Date.now() / 20) % 360} 60% 60%)`;
+    c.fillRect(0, 0, 300, 150);
+  }, 40);
+
+  const v = document.querySelector("#v");
+  v.srcObject = canvas.captureStream(25);
+
+  document.querySelector("#oyna").onclick = () => (v.paused ? v.play() : v.pause());
+  v.addEventListener("timeupdate", () => {
+    document.querySelector("#vaqt").textContent = v.currentTime.toFixed(1) + " s";
+  });
+</script>
+```
+
+| Xususiyat | Vazifasi |
+|---|---|
+| `play()`, `pause()` | boshqarish, `play()` Promise qaytaradi |
+| `currentTime`, `duration` | hozirgi joyi va uzunligi, soniyada |
+| `volume` (0-1), `muted` | ovoz |
+| `ended`, `timeupdate` | hodisalar |
+
+Ovozli media foydalanuvchi sahifada biror narsani bosmaguncha odatda o'zi boshlanmaydi. Brauzer shunday himoya qiladi.
+
+:::sayt Spotify | Pleyer
+Veb-pleyerda surgich qo'shiq bilan birga yuradi, surib qo'ysangiz esa o'sha joyga o'tadi. Bu ikki yo'nalish: `timeupdate` surgichni yangilaydi, surgichning `input` i `currentTime` ni o'zgartiradi.
+:::
+
+## Web Worker: og'ir hisobni chetga olish
+
+```js
+// hisob.js
+onmessage = (e) => {
+  let s = 0;
+  for (let i = 0; i < e.data; i++) s += i;
+  postMessage(s);
+};
+
+// index.js
+const ishchi = new Worker("hisob.js");
+ishchi.onmessage = (e) => console.log("natija:", e.data);
+ishchi.postMessage(1e9); // sahifa qotmaydi
+```
+
+Worker'da `document` yo'q, faqat xabar almashadi. Shu dastur ham kodingizni aynan worker ichida ishga tushiradi: cheksiz sikl yozsangiz ham sahifa qotmaydi.
+
+## Web Components: o'z tegingiz
+
+```html jonli
+<xabar-karta sarlavha="Diqqat">Ertaga dars soat 9 da.</xabar-karta>
+<xabar-karta sarlavha="Yangilik">Yangi modul ochildi.</xabar-karta>
+
+<script>
+  class XabarKarta extends HTMLElement {
+    connectedCallback() {
+      const ildiz = this.attachShadow({ mode: "open" }); // uslubi tashqariga chiqmaydi
+      ildiz.innerHTML = `
+        <style>
+          article { border-left: 4px solid teal; background: #eef8f6; padding: 10px 14px; margin: 8px 0; }
+          h4 { margin: 0 0 4px; }
+        </style>
+        <article><h4></h4><slot></slot></article>`;
+      ildiz.querySelector("h4").textContent = this.getAttribute("sarlavha");
+    }
+  }
+  customElements.define("xabar-karta", XabarKarta); // nomda chiziqcha bo'lishi shart
+</script>
+```
+
+Bu hech qanday kutubxonasiz ishlaydi va React, Vue yoki oddiy HTML ichida bir xil qo'yiladi. Murakkab ilovada React qulayroq, umumiy dizayn tizimida esa shu yo'l uchraydi.
+
+## PWA: o'rnatiladigan sayt
+
+Ikki narsa saytni ilovaga yaqinlashtiradi:
+
+1. **manifest.json**: nomi, ikonkasi, rangi. Brauzer "O'rnatish" ni taklif qila oladi.
+2. **Service worker**: sahifa va tarmoq orasida turadigan skript. Fayllarni saqlab qo'yib, internetsiz ham beradi.
+
+```js
+// index.js
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
+
+// sw.js
+const KESH = "v1";
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(KESH).then((k) => k.addAll(["/", "/style.css", "/index.js"])));
+});
+self.addEventListener("activate", (e) => { // eski versiyalarni tozalash
+  e.waitUntil(caches.keys().then((n) => Promise.all(n.filter((x) => x !== KESH).map((x) => caches.delete(x)))));
+});
+self.addEventListener("fetch", (e) => {
+  e.respondWith(caches.match(e.request).then((j) => j ?? fetch(e.request)));
+});
+```
+
+> Fayl o'zgarsa, `KESH` nomini ham almashtiring (`v2`). Aks holda odamlar eski saytni ko'raveradi. Service worker faqat HTTPS yoki `localhost` da ishlaydi. Vite loyihasida `vite-plugin-pwa` buni o'zi yozib beradi.
+
+:::mashq m13-13-a | Vaqt yozuvi
+`vaqt(sekund)` pleyer yozuvini bersin: `65` uchun `1:05`, `3725` uchun `1:02:05`. Kasr qismi tashlab yuboriladi. `NaN` (uzunligi hali noma'lum) uchun `0:00`.
+--- kod
+function vaqt(sekund) {
+
+}
+--- yechim
+function vaqt(sekund) {
+  if (!Number.isFinite(sekund)) return "0:00";
+  const s = Math.floor(sekund);
+  const ikki = (n) => String(n).padStart(2, "0");
+  const soat = Math.floor(s / 3600);
+  const daqiqa = Math.floor((s % 3600) / 60);
+  return soat ? `${soat}:${ikki(daqiqa)}:${ikki(s % 60)}` : `${daqiqa}:${ikki(s % 60)}`;
+}
+--- test
+$teng("Daqiqa", () => [vaqt(0), vaqt(9.7), vaqt(65), vaqt(600)], ["0:00", "0:09", "1:05", "10:00"]);
+$teng("Soat", () => vaqt(3725), "1:02:05");
+$teng("NaN", () => vaqt(NaN), "0:00");
+--- maslahat
+`String(n).padStart(2, "0")` bir xonali son oldiga 0 qo'yadi.
+:::
+
+:::mashq m13-13-b | O'z elementingiz | dom
+`<sanoq-tugma>` elementini yozing: ichida `<button>` bo'lsin, yozuvi `Bosildi: 0`. `boshi` atributi berilsa, shundan boshlansin. Har nusxa mustaqil sanasin. Shadow DOM ishlatmang, tugmani to'g'ridan-to'g'ri ichiga qo'ying.
+--- html
+<sanoq-tugma></sanoq-tugma>
+<sanoq-tugma boshi="5"></sanoq-tugma>
+--- kod
+class SanoqTugma extends HTMLElement {
+  connectedCallback() {
+
+  }
+}
+customElements.define("sanoq-tugma", SanoqTugma);
+--- yechim
+class SanoqTugma extends HTMLElement {
+  connectedCallback() {
+    let son = Number(this.getAttribute("boshi") ?? 0);
+    const tugma = document.createElement("button");
+    const chiz = () => { tugma.textContent = `Bosildi: ${son}`; };
+    tugma.addEventListener("click", () => {
+      son++;
+      chiz();
+    });
+    chiz();
+    this.replaceChildren(tugma);
+  }
+}
+customElements.define("sanoq-tugma", SanoqTugma);
+--- test
+const tb = () => [...document.querySelectorAll("sanoq-tugma button")];
+$teng("Boshlang'ich qiymatlar", () => tb().map((x) => x.textContent), ["Bosildi: 0", "Bosildi: 5"]);
+$teng("Mustaqil sanaydi", () => { tb()[1].click(); tb()[1].click(); tb()[0].click(); return tb().map((x) => x.textContent); }, ["Bosildi: 1", "Bosildi: 7"]);
+$teng("Keyin qo'shilgani ham ishlaydi", () => { const e = document.createElement("sanoq-tugma"); e.setAttribute("boshi", "9"); document.body.append(e); return e.textContent.trim(); }, "Bosildi: 9");
+--- maslahat
+`this.getAttribute("boshi")` string yoki `null` beradi.
+:::
+
+:::savol m13-13-s1
+Service worker qo'shdingiz, CSS'ni o'zgartirdingiz, lekin odamlar eskisini ko'ryapti. Nega?
+- [x] Fayl keshdan berilyapti, kesh versiyasi yangilanmagan
+- [ ] CSS xato
+izoh: `KESH = "v2"` qilsangiz, yangi fayllar yuklanadi.
+:::
+
+:::savol m13-13-s2
+Web Worker ichida `document.querySelector` ishlaydimi?
+- [ ] Ha
+- [x] Yo'q, u yerda sahifa yo'q
+izoh: Worker natijani `postMessage` bilan yuboradi, sahifani asosiy kod yangilaydi.
+:::

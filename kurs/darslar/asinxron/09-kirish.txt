@@ -1,0 +1,127 @@
+Sayt sizni qanday "taniydi"? Login va parolni bir marta yuborasiz, server esa keyingi so'rovlar uchun **token** beradi. Token kinoteatr chiptasiga o'xshaydi: eshikda pasport emas, chipta ko'rsatiladi.
+
+## Yo'li
+
+1. `POST /kirish` ga login va parol ketadi.
+2. To'g'ri bo'lsa, server token qaytaradi.
+3. Keyingi har so'rovga token qo'shiladi.
+4. Token eskirsa yoki noto'g'ri bo'lsa, server `401` beradi, foydalanuvchi qayta kiradi.
+
+```js ishlat
+const kir = await fetch("/api/kirish", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ login: "ali", parol: "qadam123" }),
+});
+const { token } = await kir.json();
+console.log("token:", token);
+
+const tokensiz = await fetch("/api/profil");
+console.log("tokensiz:", tokensiz.status);
+
+const bilan = await fetch("/api/profil", { headers: { Authorization: `Bearer ${token}` } });
+console.log("token bilan:", await bilan.json());
+```
+
+## Tokenni qayerda saqlash
+
+| Joy | Yaxshi tomoni | Xavfi |
+|---|---|---|
+| `HttpOnly` cookie | JavaScript o'qiy olmaydi, XSS'dan himoyalangan | CSRF'dan himoya kerak, server sozlaydi |
+| xotirada (o'zgaruvchi) | saqlanib qolmaydi | sahifa yangilansa yo'qoladi |
+| `localStorage` | oson | sahifaga kirgan istalgan skript o'g'irlay oladi |
+
+Eng ishonchlisi `HttpOnly` cookie, uni server o'rnatadi. O'quv loyihalarida `localStorage` ko'p uchraydi, farqini bilib ishlating. Batafsil: Veb-xavfsizlik moduli.
+
+## Sahifani himoyalash
+
+```js
+if (!tokenBor()) location.href = "/kirish.html";
+```
+
+> Bu faqat qulaylik. Brauzerdagi kodni istalgan odam o'zgartira oladi. Haqiqiy himoya **serverda**: token noto'g'ri bo'lsa, u ma'lumotni bermaydi.
+
+:::sayt Google | Bir marta kirish
+Gmail'ga kirsangiz, YouTube ham sizni taniydi va ertasi kuni qayta parol so'ramaydi. Lekin "Barcha qurilmalardan chiqish" ni bossangiz, eski kirishlar bekor bo'ladi: qaror doim server tomonida.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Token'ni manzilga yozish (`?token=...`): u tarixda va jurnallarda qoladi. Sarlavhada yuboring.
+- "Login noto'g'ri" va "Parol noto'g'ri" deb alohida aytish: begona odam qaysi login borligini bilib oladi. Bitta xabar: "Login yoki parol noto'g'ri".
+
+:::mashq m5-09-a | Kirish mijozi
+`mijozYarat()` uch methodli object qaytarsin:
+
+- `kir(login, parol)`: `/api/kirish` ga yuboradi, tokenni ichida saqlaydi, `ism` ni qaytaradi. Xato bo'lsa, serverdan kelgan `xato` matni bilan `Error` tashlaydi
+- `profil()`: token bilan `/api/profil` ni oladi. Status `401` bo'lsa, tokenni unutib, `null` qaytaradi
+- `chiq()`: tokenni unutadi
+--- kod
+function mijozYarat() {
+  let token = null;
+
+  return {
+    async kir(login, parol) {
+
+    },
+    async profil() {
+
+    },
+    chiq() {
+
+    },
+  };
+}
+--- yechim
+function mijozYarat() {
+  let token = null;
+
+  return {
+    async kir(login, parol) {
+      const javob = await fetch("/api/kirish", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ login, parol }),
+      });
+      const tana = await javob.json();
+      if (!javob.ok) throw new Error(tana.xato);
+      token = tana.token;
+      return tana.ism;
+    },
+    async profil() {
+      const javob = await fetch("/api/profil", { headers: { Authorization: `Bearer ${token}` } });
+      if (javob.status === 401) {
+        token = null;
+        return null;
+      }
+      return javob.json();
+    },
+    chiq() {
+      token = null;
+    },
+  };
+}
+--- test
+$teng("Kirmasdan profil yo'q", () => mijozYarat().profil(), null);
+$teng("Kirgach profil bor", async () => { const m = mijozYarat(); const ism = await m.kir("ali", "qadam123"); return [ism, (await m.profil()).shahar]; }, ["Ali", "Buxoro"]);
+$teng("Noto'g'ri parol", () => mijozYarat().kir("ali", "1").catch((e) => e.message), "Login yoki parol noto'g'ri");
+$teng("Chiqqach yana yo'q", async () => { const m = mijozYarat(); await m.kir("ali", "qadam123"); m.chiq(); return m.profil(); }, null);
+$teng("Ikki mijoz mustaqil", async () => { const a = mijozYarat(), b = mijozYarat(); await a.kir("ali", "qadam123"); return b.profil(); }, null);
+--- maslahat
+`token` closure ichida, tashqaridan ko'rinmaydi. Sarlavha: `Authorization: \`Bearer ${token}\``.
+:::
+
+:::savol m5-09-s1
+Brauzerda `if (!token) location = "/kirish"` yozdingiz. Ma'lumot himoyalandimi?
+- [ ] Ha
+- [x] Yo'q, server har so'rovda tokenni tekshirishi shart
+izoh: API'ga brauzersiz ham so'rov yuborsa bo'ladi.
+:::
+
+:::savol m5-09-s2
+Token qayerda yuboriladi?
+- [x] `Authorization` sarlavhasida yoki cookie'da
+- [ ] Manzil satrida
+- [ ] Sahifa sarlavhasida (`<title>`)
+izoh: Manzil tarixda va server jurnallarida qolib ketadi.
+:::

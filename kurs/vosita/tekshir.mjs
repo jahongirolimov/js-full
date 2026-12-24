@@ -7,6 +7,7 @@ import { ajrat } from "../dastur/ajrat.js";
 import { belgila } from "../dastur/izla.js";
 const asos = fileURLToPath(new URL("../", import.meta.url));
 for (const f of ["sinov.js", "server.js"]) new Function(fs.readFileSync(asos + "dastur/" + f, "utf8"))();
+process.on("unhandledRejection", () => {}); // ataylab rad etilgan Promise lar tekshiruvni to'xtatmasin
 const log = console.log;
 const rejaYol = asos + "darslar/reja.json";
 const reja = JSON.parse(fs.readFileSync(rejaYol, "utf8"));

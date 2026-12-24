@@ -1,0 +1,130 @@
+So'rov, holatlar va CRUD birga. Haqiqiy ishdagi vazifalar aynan shunday ko'rinadi.
+
+| Tekshiring | |
+|---|---|
+| `if (!j.ok) throw` | bormi |
+| to'rt holat | yuklanmoqda, xato, bo'sh, tayyor |
+| `POST` | method, Content-Type, stringify |
+| `204` | `.json()` chaqirilmaydi |
+
+:::mashq m5-08-a | Buyurtma narxi
+`jami(buyurtma)` `[{ id, soni }]` oladi. Har mahsulot narxini `/api/mahsulotlar/ID` dan **birga** so'rab, umumiy summani qaytarsin. Topilmagan mahsulot hisobga olinmasin.
+--- kod
+async function jami(buyurtma) {
+
+}
+--- yechim
+async function jami(buyurtma) {
+  const narxlar = await Promise.all(buyurtma.map(async ({ id, soni }) => {
+    const javob = await fetch(`/api/mahsulotlar/${id}`);
+    if (!javob.ok) return 0;
+    const { narx } = await javob.json();
+    return narx * soni;
+  }));
+  return narxlar.reduce((j, n) => j + n, 0);
+}
+--- test
+$teng("Ikki mahsulot", () => jami([{ id: 3, soni: 2 }, { id: 5, soni: 1 }]), 89000);
+$teng("Topilmagani hisobga olinmaydi", () => jami([{ id: 3, soni: 1 }, { id: 999, soni: 4 }]), 12000);
+$teng("Bo'sh buyurtma", () => jami([]), 0);
+$rost("So'rovlar birga ketadi", async () => { const t = Date.now(); await jami([1, 2, 3, 4, 5].map((id) => ({ id, soni: 1 }))); return Date.now() - t < 200; }, "Promise.all bilan birga yuboring");
+--- maslahat
+`buyurtma.map(async ({ id, soni }) => ...)` Promise'lar arrayini beradi, uni `Promise.all` kutadi.
+:::
+
+:::mashq m5-08-b | Vazifalar sahifasi | dom
+Server bilan ishlaydigan to'liq ro'yxat:
+
+- ochilganda `/api/vazifalar` dan kelib, `#royxat` ga `li` lar chiqsin, bajarilganida `bajarildi` class'i bo'lsin
+- forma yuborilsa, `POST` ketsin va yangi vazifa ro'yxatda paydo bo'lsin
+- `.ochir` bosilsa, `DELETE` ketsin va qator yo'qolsin
+
+`boshla()` birinchi yuklash tugaganda bajariladigan Promise qaytarsin.
+--- html
+<form id="forma"><input name="matn" aria-label="Vazifa"><button>Qo'shish</button></form>
+<ul id="royxat"></ul>
+--- css
+.bajarildi { text-decoration: line-through; color: #888; }
+--- kod
+const forma = document.querySelector("#forma");
+const royxat = document.querySelector("#royxat");
+let vazifalar = [];
+
+function chiz() {
+
+}
+
+async function boshla() {
+
+}
+
+boshla();
+--- yechim
+const forma = document.querySelector("#forma");
+const royxat = document.querySelector("#royxat");
+let vazifalar = [];
+
+async function sorov(manzil, sozlama) {
+  const javob = await fetch(manzil, sozlama);
+  if (!javob.ok) throw new Error(`Xato: ${javob.status}`);
+  return javob.status === 204 ? null : javob.json();
+}
+
+function chiz() {
+  royxat.replaceChildren(...vazifalar.map((v) => {
+    const li = document.createElement("li");
+    li.dataset.id = v.id;
+    li.classList.toggle("bajarildi", v.bajarildi);
+    const span = document.createElement("span");
+    span.textContent = v.matn;
+    const tugma = document.createElement("button");
+    tugma.className = "ochir";
+    tugma.textContent = "O'chirish";
+    li.append(span, " ", tugma);
+    return li;
+  }));
+}
+
+async function boshla() {
+  vazifalar = await sorov("/api/vazifalar");
+  chiz();
+}
+
+forma.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const matn = forma.elements.matn.value.trim();
+  if (!matn) return;
+  const yangi = await sorov("/api/vazifalar", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ matn, bajarildi: false }),
+  });
+  vazifalar = [...vazifalar, yangi];
+  forma.reset();
+  chiz();
+});
+
+royxat.addEventListener("click", async (e) => {
+  if (!e.target.closest(".ochir")) return;
+  const id = Number(e.target.closest("li").dataset.id);
+  await sorov(`/api/vazifalar/${id}`, { method: "DELETE" });
+  vazifalar = vazifalar.filter((v) => v.id !== id);
+  chiz();
+});
+
+boshla();
+--- test
+const tl = () => [...document.querySelectorAll("#royxat li")];
+$teng("Serverdan 3 ta", async () => { await boshla(); return [tl().length, tl().map((x) => x.classList.contains("bajarildi"))]; }, [3, [false, true, false]]);
+$teng("Qo'shildi va serverda ham bor", async () => { const f = document.querySelector("#forma"); f.elements.matn.value = "Suv"; f.requestSubmit(); await $kut(250); const s = await (await fetch("/api/vazifalar")).json(); return [tl().length, tl().at(-1).textContent.includes("Suv"), s.length]; }, [4, true, 4]);
+$teng("O'chdi va serverda ham yo'q", async () => { tl()[0].querySelector(".ochir").click(); await $kut(250); const s = await (await fetch("/api/vazifalar")).json(); return [tl().length, s.some((x) => x.id === 1)]; }, [3, false]);
+--- maslahat
+DOM modulidagi Todo'ni eslang: o'sha tuzilish, faqat arrayni o'zgartirishdan oldin serverga so'rov ketadi.
+:::
+
+:::savol m5-08-s1
+`DELETE` 204 qaytardi, keyin `javob.json()` xato berdi. Nega?
+- [x] 204 da tana bo'sh, o'qiydigan JSON yo'q
+- [ ] `DELETE` ishlamagan
+izoh: 204 "bajarildi, aytadigan gapim yo'q" degani.
+:::

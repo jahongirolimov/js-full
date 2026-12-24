@@ -1,0 +1,139 @@
+Kod kattalashsa, bitta faylda adashib ketasiz. **Modul** bu alohida fayl: nimani tashqariga berishini o'zi hal qiladi.
+
+## export va import
+
+```js
+// narx.js
+export const QQS = 0.12;
+export function qqsBilan(narx) {
+  return Math.round(narx * (1 + QQS));
+}
+function ichki() {} // export yo'q, tashqaridan ko'rinmaydi
+
+// index.js
+import { qqsBilan, QQS } from "./narx.js";
+console.log(qqsBilan(100000));
+```
+
+```html
+<script type="module" src="index.js"></script>
+```
+
+| Yozuv | Ma'nosi |
+|---|---|
+| `export function f` / `import { f }` | nomli export, bir faylda ko'p bo'ladi |
+| `export default f` / `import f` | faylda bitta, `{ }` siz |
+| `import { f as g }` | nomini almashtirib olish |
+| `import * as narx` | hammasini bitta object qilib |
+| `export { f } from "./a.js"` | boshqa fayldan uzatib berish |
+
+## Modul nimasi bilan farq qiladi
+
+- O'z scope'i bor: ikki fayldagi bir xil nom to'qnashmaydi.
+- Doim strict mode va `defer`: HTML o'qib bo'lingach ishlaydi.
+- Bir marta bajariladi, necha joyda import qilinsa ham.
+- Faqat server orqali ochiladi: **Live Server** kerak, `file://` ishlamaydi.
+- Eng tashqi qismida ham `await` yozsa bo'ladi.
+
+## Kerak bo'lganda yuklash
+
+```js
+tugma.addEventListener("click", async () => {
+  const { chizmaYasa } = await import("./chizma.js"); // shu payt yuklanadi
+  chizmaYasa();
+});
+```
+
+Og'ir qism (grafik, xarita) faqat kerak bo'lganda yuklanadi va sahifa tezroq ochiladi.
+
+## CommonJS
+
+Eski Node.js kodida boshqa yozuv uchraydi. O'qiy olsangiz yetadi, yangi kodda `import` yozing:
+
+```js
+const fs = require("fs");
+module.exports = { qqsBilan };
+```
+
+## Loyihani bo'lish
+
+```matn
+js/
+  api.js        serverga so'rovlar, DOM yo'q
+  mantiq.js     hisob-kitob, DOM ham, so'rov ham yo'q
+  chizish.js    faqat ekranga chiqarish
+  index.js      hodisalar va hammasini ulash
+```
+
+Foydasi: server manzili o'zgarsa, faqat `api.js` ga tegasiz. `mantiq.js` ni esa brauzersiz tekshirsa bo'ladi.
+
+## axios
+
+`fetch` ustiga qurilgan mashhur kutubxonalardan biri. JSON'ni o'zi aylantiradi va 4xx, 5xx da **o'zi xato tashlaydi**:
+
+```js
+import axios from "axios";
+
+const api = axios.create({ baseURL: "https://api.example.com" });
+const { data } = await api.get("/mahsulotlar", { params: { qidir: "non" } });
+await api.post("/mahsulotlar", { nomi: "Non" });
+```
+
+Kichik loyihaga o'zingizning `sorov` funksiyangiz ham yetadi. Umumiy sozlama ko'paysa, axios qulay.
+
+:::sayt Google Maps | Hamma narsa birdaniga emas
+Xaritani ochganda ko'cha ko'rinishi yoki yo'l tuzish qismi hali ishlatilmaydi. Katta ilovalarda bunday qismlar alohida bo'laklarga ajratilib, kerak bo'lganda yuklanadi. O'zingizda buni `import()` bilan qilasiz.
+:::
+
+:::mashq m5-10-a | Kichik axios
+`mijoz(asos)` yozing. U `ol(yol, params)` va `yoz(yol, tana)` methodli object qaytarsin:
+
+- `ol` `GET`, `params` bo'lsa manzilga qo'shiladi
+- `yoz` `POST`, tanani JSON qilib yuboradi
+- ikkalasi ham tayyor ma'lumotni qaytaradi, xato statusda `Error` tashlaydi, uning `status` maydoni bo'lsin
+--- kod
+function mijoz(asos) {
+
+}
+--- yechim
+function mijoz(asos) {
+  async function sorov(yol, sozlama) {
+    const javob = await fetch(asos + yol, sozlama);
+    if (!javob.ok) {
+      const e = new Error(`So'rov bajarilmadi: ${javob.status}`);
+      e.status = javob.status;
+      throw e;
+    }
+    return javob.json();
+  }
+  return {
+    ol: (yol, params) => sorov(params ? `${yol}?${new URLSearchParams(params)}` : yol),
+    yoz: (yol, tana) => sorov(yol, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(tana),
+    }),
+  };
+}
+--- test
+$teng("ol", async () => (await mijoz("/api").ol("/foydalanuvchilar")).length, 3);
+$teng("ol, parametr bilan", async () => (await mijoz("/api").ol("/mahsulotlar", { tur: "kitob" })).map((m) => m.nomi), ["Daftar", "Lug'at"]);
+$teng("yoz", async () => { const r = await mijoz("/api").yoz("/foydalanuvchilar", { ism: "Zara" }); return [r.ism, typeof r.id]; }, ["Zara", "number"]);
+$teng("Xatoda status bor", () => mijoz("/api").ol("/yoq").catch((e) => [e instanceof Error, e.status]), [true, 404]);
+--- maslahat
+Ichkarida umumiy `sorov` yozing. Error object'iga maydon qo'shsa bo'ladi: `e.status = javob.status`.
+:::
+
+:::savol m5-10-s1
+`import { api } from "./api"` brauzerda (Vite'siz) xato berdi. Nega?
+- [x] Fayl kengaytmasi yozilmagan: `"./api.js"`
+- [ ] `{ }` ortiqcha
+izoh: Brauzer kengaytmani o'zi qo'shmaydi. Vite esa qo'shadi.
+:::
+
+:::savol m5-10-s2
+Server manzili o'zgardi. Yaxshi bo'lingan loyihada nechta fayl o'zgaradi?
+- [x] Bitta, `api.js`
+- [ ] Hammasi
+izoh: So'rovlarni bir joyga yig'ishning asosiy foydasi shu.
+:::

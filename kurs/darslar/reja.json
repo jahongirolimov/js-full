@@ -523,9 +523,7 @@
         "SCSS: nesting, mixin, extend",
         "Bootstrap 5",
         "Tailwind CSS v4",
-        "Tipografika va shriftlar",
         "Brauzerlar mosligi va DevTools bilan CSS tuzatish",
-        "SEO: title, meta, Open Graph",
         "Grid bilan murakkab joylashuv",
         "Takrorlash: har 3-4 darsda",
         "Loyiha: landing sahifa"
@@ -765,70 +763,384 @@
     {
       "id": "asinxron",
       "nomi": "Asinxron JavaScript va API",
-      "holat": "reja",
+      "holat": "tayyor",
       "tavsif": "Serverdan ma'lumot olish va yuborish.",
-      "mavzular": [
-        "Sinxron va asinxron, event loop",
-        "Callback va Promise",
-        "async / await",
-        "fetch, status kodlar, xatolar",
-        "Yuklanmoqda, xato va bo'sh holatlar",
-        "JSON Server bilan CRUD",
-        "Login, token va sahifani himoyalash",
-        "ES modullar va CommonJS",
-        "axios va API qatlamini ajratish",
-        "Takrorlash: har 3-4 darsda",
-        "Loyiha 1: namoz vaqtlari",
-        "Loyiha 2: davlatlar ilovasi"
+      "darslar": [
+        {
+          "id": "m5-01",
+          "nomi": "Sinxron, asinxron va event loop",
+          "tur": "dars",
+          "tavsif": "Nega sahifa qotmaydi va kod qaysi tartibda ishlaydi.",
+          "fayl": "asinxron/01-event-loop.txt",
+          "birliklar": [
+            "m5-01-a",
+            "m5-01-b",
+            "m5-01-s1",
+            "m5-01-s2"
+          ]
+        },
+        {
+          "id": "m5-02",
+          "nomi": "Promise",
+          "tur": "dars",
+          "tavsif": "Va'da, zanjir, all va allSettled.",
+          "fayl": "asinxron/02-promise.txt",
+          "birliklar": [
+            "m5-02-a",
+            "m5-02-b",
+            "m5-02-s1",
+            "m5-02-s2"
+          ]
+        },
+        {
+          "id": "m5-03",
+          "nomi": "async / await",
+          "tur": "dars",
+          "tavsif": "Asinxron kodni oddiy koddek yozish.",
+          "fayl": "asinxron/03-async.txt",
+          "birliklar": [
+            "m5-03-a",
+            "m5-03-b",
+            "m5-03-c",
+            "m5-03-s1",
+            "m5-03-s2"
+          ]
+        },
+        {
+          "id": "m5-04",
+          "nomi": "Umumiy mashqlar 1",
+          "tur": "takror",
+          "tavsif": "Navbat, qisman natija va svetofor.",
+          "fayl": "asinxron/04-takror-1.txt",
+          "birliklar": [
+            "m5-04-a",
+            "m5-04-b",
+            "m5-04-c",
+            "m5-04-s1"
+          ]
+        },
+        {
+          "id": "m5-05",
+          "nomi": "fetch va status kodlar",
+          "tur": "dars",
+          "tavsif": "Serverdan ma'lumot so'rash.",
+          "fayl": "asinxron/05-fetch.txt",
+          "birliklar": [
+            "m5-05-a",
+            "m5-05-b",
+            "m5-05-s1",
+            "m5-05-s2"
+          ]
+        },
+        {
+          "id": "m5-06",
+          "nomi": "Yuklanmoqda, xato, bo'sh, tayyor",
+          "tur": "dars",
+          "tavsif": "Har so'rovning to'rt holati va eskirgan javob.",
+          "fayl": "asinxron/06-holatlar.txt",
+          "birliklar": [
+            "m5-06-a",
+            "m5-06-b",
+            "m5-06-s1",
+            "m5-06-s2"
+          ]
+        },
+        {
+          "id": "m5-07",
+          "nomi": "CRUD: ma'lumot yuborish",
+          "tur": "dars",
+          "tavsif": "POST, PATCH, DELETE va optimistik yangilash.",
+          "fayl": "asinxron/07-crud.txt",
+          "birliklar": [
+            "m5-07-a",
+            "m5-07-b",
+            "m5-07-s1",
+            "m5-07-s2"
+          ]
+        },
+        {
+          "id": "m5-08",
+          "nomi": "Umumiy mashqlar 2",
+          "tur": "takror",
+          "tavsif": "Server bilan ishlaydigan ro'yxat.",
+          "fayl": "asinxron/08-takror-2.txt",
+          "birliklar": [
+            "m5-08-a",
+            "m5-08-b",
+            "m5-08-s1"
+          ]
+        },
+        {
+          "id": "m5-09",
+          "nomi": "Login va token",
+          "tur": "dars",
+          "tavsif": "Sayt foydalanuvchini qanday taniydi.",
+          "fayl": "asinxron/09-kirish.txt",
+          "birliklar": [
+            "m5-09-a",
+            "m5-09-s1",
+            "m5-09-s2"
+          ]
+        },
+        {
+          "id": "m5-10",
+          "nomi": "Modullar va API qatlami",
+          "tur": "dars",
+          "tavsif": "import, export, CommonJS va axios.",
+          "fayl": "asinxron/10-modullar.txt",
+          "birliklar": [
+            "m5-10-a",
+            "m5-10-s1",
+            "m5-10-s2"
+          ]
+        },
+        {
+          "id": "m5-11",
+          "nomi": "Umumiy mashqlar 3",
+          "tur": "takror",
+          "tavsif": "Modul yakuni: kesh, navbat, bet.",
+          "fayl": "asinxron/11-takror-3.txt",
+          "birliklar": [
+            "m5-11-a",
+            "m5-11-b",
+            "m5-11-c",
+            "m5-11-s1",
+            "m5-11-s2"
+          ]
+        },
+        {
+          "id": "m5-12",
+          "nomi": "Ob-havo va namoz vaqtlari",
+          "tur": "loyiha",
+          "tavsif": "Haqiqiy ochiq API bilan.",
+          "fayl": "asinxron/12-loyiha-ob-havo.txt",
+          "birliklar": [
+            "m5-12-1",
+            "m5-12-2",
+            "m5-12-3",
+            "m5-12-4",
+            "m5-12-5",
+            "m5-12-6",
+            "m5-12-7"
+          ]
+        },
+        {
+          "id": "m5-13",
+          "nomi": "Xarajatlar daftari",
+          "tur": "loyiha",
+          "tavsif": "JSON Server bilan to'liq CRUD.",
+          "fayl": "asinxron/13-loyiha-crud.txt",
+          "birliklar": [
+            "m5-13-1",
+            "m5-13-2",
+            "m5-13-3",
+            "m5-13-4",
+            "m5-13-5",
+            "m5-13-6",
+            "m5-13-7"
+          ]
+        }
       ]
     },
     {
       "id": "js-chuqur",
       "nomi": "JavaScript chuqurroq",
-      "holat": "reja",
+      "holat": "tayyor",
       "tavsif": "Suhbatda so'raladigan va kutubxonalar ichida ishlatiladigan mavzular.",
-      "mavzular": [
-        "Hoisting, TDZ va strict mode",
-        "call, apply, bind va this qoidalari",
-        "Prototype va meros",
-        "Class: extends, super, static, private",
-        "Getter, setter va property descriptor",
-        "Symbol, iterator va generator",
-        "WeakMap, WeakSet va xotira",
-        "Proxy va Reflect",
-        "RegExp chuqurroq",
-        "Intl: pul, sana va son formati",
-        "Tagged template, optional catch, mantiqiy tayinlash",
-        "Debounce, throttle, memoize'ni o'zi yozish",
-        "Design patternlar: module, observer, factory",
-        "Web Worker va brauzer API'lari",
-        "OOP tamoyillari: inkapsulyatsiya, polimorfizm, kompozitsiya",
-        "Canvas: birinchi o'yin",
-        "Audio va video bilan ishlash",
-        "Web Components",
-        "PWA: service worker va oflayn ishlash",
-        "Takrorlash: har 3-4 darsda",
-        "Loyiha: mini React"
-      ]
-    },
-    {
-      "id": "dizayn",
-      "nomi": "UI/UX dizayn asoslari",
-      "holat": "reja",
-      "tavsif": "Dasturchi ham bilishi kerak bo'lgan dizayn: qulay va chiroyli sahifa nimadan yig'iladi.",
-      "mavzular": [
-        "Yaxshi interfeys belgilari",
-        "Foydalanuvchini tushunish: persona va yo'l xaritasi",
-        "Wireframe va prototip",
-        "Figma asoslari",
-        "Figma'dan kodga o'tkazish",
-        "Rang, kontrast va palitra",
-        "Shrift, o'lcham va oraliqlar",
-        "Tugma, forma va xabar holatlari",
-        "Accessibility: WCAG va klaviatura",
-        "Foydalanuvchi bilan sinash",
-        "Takrorlash: har 3-4 darsda",
-        "Loyiha: ilova dizayni va uni kodlash"
+      "darslar": [
+        {
+          "id": "m13-01",
+          "nomi": "Hoisting, TDZ va strict mode",
+          "tur": "dars",
+          "tavsif": "Kod bajarilishidan oldin nima bo'ladi.",
+          "fayl": "js-chuqur/01-hoisting.txt",
+          "birliklar": [
+            "m13-01-a",
+            "m13-01-b",
+            "m13-01-s1",
+            "m13-01-s2"
+          ]
+        },
+        {
+          "id": "m13-02",
+          "nomi": "this, call, apply, bind",
+          "tur": "dars",
+          "tavsif": "To'rt qoida va yo'qolgan this.",
+          "fayl": "js-chuqur/02-this.txt",
+          "birliklar": [
+            "m13-02-a",
+            "m13-02-b",
+            "m13-02-s1",
+            "m13-02-s2"
+          ]
+        },
+        {
+          "id": "m13-03",
+          "nomi": "Prototype va meros zanjiri",
+          "tur": "dars",
+          "tavsif": "Method'lar qayerdan keladi, new nima qiladi.",
+          "fayl": "js-chuqur/03-prototype.txt",
+          "birliklar": [
+            "m13-03-a",
+            "m13-03-b",
+            "m13-03-s1",
+            "m13-03-s2"
+          ]
+        },
+        {
+          "id": "m13-04",
+          "nomi": "Class chuqurroq va OOP",
+          "tur": "dars",
+          "tavsif": "private, static, extends va kompozitsiya.",
+          "fayl": "js-chuqur/04-oop.txt",
+          "birliklar": [
+            "m13-04-a",
+            "m13-04-b",
+            "m13-04-s1",
+            "m13-04-s2"
+          ]
+        },
+        {
+          "id": "m13-05",
+          "nomi": "Umumiy mashqlar 1",
+          "tur": "takror",
+          "tavsif": "Hodisalar markazi va zanjirli so'rov.",
+          "fayl": "js-chuqur/05-takror-1.txt",
+          "birliklar": [
+            "m13-05-a",
+            "m13-05-b",
+            "m13-05-s1"
+          ]
+        },
+        {
+          "id": "m13-06",
+          "nomi": "Getter, setter va muzlatish",
+          "tur": "dars",
+          "tavsif": "Object xususiyatining yashirin sozlamalari.",
+          "fayl": "js-chuqur/06-xususiyat.txt",
+          "birliklar": [
+            "m13-06-a",
+            "m13-06-b",
+            "m13-06-s1",
+            "m13-06-s2"
+          ]
+        },
+        {
+          "id": "m13-07",
+          "nomi": "Symbol, iterator va generator",
+          "tur": "dars",
+          "tavsif": "for...of qanday ishlaydi.",
+          "fayl": "js-chuqur/07-iterator.txt",
+          "birliklar": [
+            "m13-07-a",
+            "m13-07-b",
+            "m13-07-s1",
+            "m13-07-s2"
+          ]
+        },
+        {
+          "id": "m13-08",
+          "nomi": "WeakMap, xotira va Proxy",
+          "tur": "dars",
+          "tavsif": "Object'ni kuzatish va keshlash.",
+          "fayl": "js-chuqur/08-proxy.txt",
+          "birliklar": [
+            "m13-08-a",
+            "m13-08-b",
+            "m13-08-s1"
+          ]
+        },
+        {
+          "id": "m13-09",
+          "nomi": "Intl va zamonaviy yozuvlar",
+          "tur": "dars",
+          "tavsif": "Pul, sana, saralash, tagged template.",
+          "fayl": "js-chuqur/09-intl.txt",
+          "birliklar": [
+            "m13-09-a",
+            "m13-09-b",
+            "m13-09-s1"
+          ]
+        },
+        {
+          "id": "m13-10",
+          "nomi": "Umumiy mashqlar 2",
+          "tur": "takror",
+          "tavsif": "Memoize va betma-bet generator.",
+          "fayl": "js-chuqur/10-takror-2.txt",
+          "birliklar": [
+            "m13-10-a",
+            "m13-10-b",
+            "m13-10-s1"
+          ]
+        },
+        {
+          "id": "m13-11",
+          "nomi": "Design patternlar",
+          "tur": "dars",
+          "tavsif": "Factory, observer, strategy, middleware.",
+          "fayl": "js-chuqur/11-patternlar.txt",
+          "birliklar": [
+            "m13-11-a",
+            "m13-11-b",
+            "m13-11-s1"
+          ]
+        },
+        {
+          "id": "m13-12",
+          "nomi": "Canvas va birinchi o'yin",
+          "tur": "dars",
+          "tavsif": "Chizish, harakat va to'qnashuv.",
+          "fayl": "js-chuqur/12-canvas.txt",
+          "birliklar": [
+            "m13-12-a",
+            "m13-12-b",
+            "m13-12-s1"
+          ]
+        },
+        {
+          "id": "m13-13",
+          "nomi": "Media, Worker, Web Components, PWA",
+          "tur": "dars",
+          "tavsif": "Brauzerning tayyor imkoniyatlari.",
+          "fayl": "js-chuqur/13-media-pwa.txt",
+          "birliklar": [
+            "m13-13-a",
+            "m13-13-b",
+            "m13-13-s1",
+            "m13-13-s2"
+          ]
+        },
+        {
+          "id": "m13-14",
+          "nomi": "Umumiy mashqlar 3",
+          "tur": "takror",
+          "tavsif": "Modul yakuni: suhbat masalalari.",
+          "fayl": "js-chuqur/14-takror-3.txt",
+          "birliklar": [
+            "m13-14-a",
+            "m13-14-b",
+            "m13-14-c",
+            "m13-14-s1",
+            "m13-14-s2",
+            "m13-14-s3"
+          ]
+        },
+        {
+          "id": "m13-15",
+          "nomi": "Mini React",
+          "tur": "loyiha",
+          "tavsif": "React'ning asosiy g'oyasini o'zingiz yozasiz.",
+          "fayl": "js-chuqur/15-loyiha.txt",
+          "birliklar": [
+            "m13-15-1",
+            "m13-15-2",
+            "m13-15-3",
+            "m13-15-4",
+            "m13-15-5",
+            "m13-15-6"
+          ]
+        }
       ]
     },
     {
@@ -1080,9 +1392,9 @@
     },
     {
       "id": "xavfsizlik",
-      "nomi": "Veb-xavfsizlik",
+      "nomi": "JavaScript va React xavfsizligi",
       "holat": "reja",
-      "tavsif": "Sayt qanday buziladi va frontend dasturchi nimaga javob beradi.",
+      "tavsif": "JavaScript va React kodida nimadan ehtiyot bo'lish kerak.",
       "mavzular": [
         "Xavflar qayerdan keladi",
         "XSS turlari va Content Security Policy",
@@ -1090,7 +1402,6 @@
         "CORS nima va nega xato beradi",
         "Kirish: parol, sessiya, JWT",
         "OAuth: Google bilan kirish",
-        "Kirish ma'lumotini tekshirish va SQL injection",
         "Maxfiy kalitlar, HTTPS va npm paketlari xavfi",
         "Takrorlash",
         "Loyiha: zaif sahifani himoyalash"
@@ -1114,10 +1425,6 @@
         "TDD va BDD",
         "Ma'lumot tuzilmalari va Big O",
         "Psevdokod va suhbatda fikrni tushuntirish",
-        "Agile, Scrum va dastur yaratish bosqichlari",
-        "Sun'iy intellekt yordamchilari bilan ishlash",
-        "CMS nima: WordPress va headless",
-        "Node.js bilan kichik API",
         "Portfolio, README va rezyume",
         "Yakuniy loyiha: musiqa sayti Next.js da"
       ]

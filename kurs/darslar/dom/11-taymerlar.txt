@@ -61,7 +61,7 @@ Qidiruvda har harfga so'rov yuborish isrof. Oxirgi harfdan keyin 400 ms jim turs
 </script>
 ```
 
-`id` ni ichki funksiya eslab qoladi. Bu 1-moduldagi **closure**.
+`id` ni ichki funksiya eslab qoladi. Bu JavaScript asoslaridagi **closure**.
 
 ## Throttle: belgilangan vaqtda bir marta
 

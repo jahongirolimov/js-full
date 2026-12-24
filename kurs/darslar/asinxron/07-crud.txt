@@ -1,0 +1,178 @@
+Deyarli har ilova to'rt amaldan iborat: yaratish, o'qish, yangilash, o'chirish. Inglizcha bosh harflari **CRUD**.
+
+## Usullar
+
+| Amal | Usul | Manzil |
+|---|---|---|
+| ro'yxat | `GET` | `/vazifalar` |
+| bittasi | `GET` | `/vazifalar/3` |
+| yaratish | `POST` | `/vazifalar` |
+| qisman yangilash | `PATCH` | `/vazifalar/3` |
+| to'liq almashtirish | `PUT` | `/vazifalar/3` |
+| o'chirish | `DELETE` | `/vazifalar/3` |
+
+Bunday tuzilgan API **REST** deyiladi: manzil "nima" ekanini, usul "nima qilish" kerakligini aytadi.
+
+## Ma'lumot yuborish
+
+```js ishlat
+const javob = await fetch("/api/vazifalar", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ matn: "Suv ichish", bajarildi: false }),
+});
+console.log(javob.status); // 201: yaratildi
+console.log(await javob.json()); // server id qo'shib qaytardi
+```
+
+Uch narsa kerak: `method`, `Content-Type` sarlavhasi va `JSON.stringify` qilingan `body`.
+
+```js ishlat
+const yangila = await fetch("/api/vazifalar/1", {
+  method: "PATCH",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ bajarildi: true }),
+});
+console.log(await yangila.json()); // matn joyida qoldi
+
+const ochir = await fetch("/api/vazifalar/2", { method: "DELETE" });
+console.log(ochir.status); // 204: tana bo'sh, .json() chaqirilmaydi
+
+console.log((await (await fetch("/api/vazifalar")).json()).length);
+```
+
+## O'z serveringiz: JSON Server
+
+VS Code'da mashq uchun bitta faylli server ochsa bo'ladi. `db.json` yarating:
+
+```json
+{
+  "vazifalar": [{ "id": "1", "matn": "Non olish", "bajarildi": false }]
+}
+```
+
+```terminal
+npx json-server db.json
+```
+
+`http://localhost:3000/vazifalar` manzilida to'liq CRUD tayyor bo'ladi. O'zgarishlar `db.json` ga yoziladi. Bu faqat o'rganish uchun, haqiqiy sayt serveri emas.
+
+## Ekranni yangilashning ikki yo'li
+
+| | Qanday | Qachon |
+|---|---|---|
+| Kutib | javob kelgach, ro'yxatni yangilash | odatda, xavfsiz |
+| Optimistik | darrov ko'rsatish, xato bo'lsa qaytarish | "yoqdi" kabi kichik amallar |
+
+:::sayt Instagram | Yurak darrov qizaradi
+Postga "yoqdi" bossangiz, belgi kutmasdan o'zgaradi, internet sekin bo'lsa ham. Bu optimistik yangilash: so'rov orqada ketadi, xato bo'lsa belgi eski holiga qaytadi.
+:::
+
+:::mashq m5-07-a | API qatlami
+`api` object'ini to'ldiring. Hamma method `/api/vazifalar` bilan ishlasin:
+
+- `hammasi()`: ro'yxat
+- `qosh(matn)`: `{ matn, bajarildi: false }` yaratadi va yangi vazifani qaytaradi
+- `almashtir(v)`: `bajarildi` ni teskarisiga o'zgartirib, yangisini qaytaradi
+- `ochir(id)`: o'chiradi, `true` qaytaradi
+
+Xato statusda `Error` tashlansin.
+--- kod
+async function sorov(manzil, usul = "GET", tana) {
+
+}
+
+const api = {
+  hammasi: () => {},
+  qosh: (matn) => {},
+  almashtir: (v) => {},
+  ochir: async (id) => {},
+};
+--- yechim
+async function sorov(manzil, usul = "GET", tana) {
+  const javob = await fetch("/api" + manzil, {
+    method: usul,
+    headers: tana ? { "Content-Type": "application/json" } : {},
+    body: tana ? JSON.stringify(tana) : undefined,
+  });
+  if (!javob.ok) throw new Error(`Xato: ${javob.status}`);
+  return javob.status === 204 ? null : javob.json();
+}
+
+const api = {
+  hammasi: () => sorov("/vazifalar"),
+  qosh: (matn) => sorov("/vazifalar", "POST", { matn, bajarildi: false }),
+  almashtir: (v) => sorov(`/vazifalar/${v.id}`, "PATCH", { bajarildi: !v.bajarildi }),
+  ochir: async (id) => {
+    await sorov(`/vazifalar/${id}`, "DELETE");
+    return true;
+  },
+};
+--- test
+let tyangi;
+$teng("Boshida 3 ta", async () => (await api.hammasi()).length, 3);
+$teng("Qo'shildi", async () => { tyangi = await api.qosh("Suv ichish"); return [tyangi.matn, tyangi.bajarildi, (await api.hammasi()).length]; }, ["Suv ichish", false, 4]);
+$teng("Almashdi, matn joyida", async () => { const v = await api.almashtir(tyangi); return [v.bajarildi, v.matn]; }, [true, "Suv ichish"]);
+$teng("O'chdi", async () => [await api.ochir(tyangi.id), (await api.hammasi()).length], [true, 3]);
+$teng("Yo'q id: xato", () => api.ochir(999).then(() => "o'tdi", (e) => e instanceof Error), true);
+--- maslahat
+Umumiy `sorov` funksiyasi hamma ishni qiladi. 204 da `javob.json()` chaqirmang.
+:::
+
+:::mashq m5-07-b | Optimistik "yoqdi" | dom
+`bos(yubor)` ishlasin:
+
+- tugma **darrov** `♥` ga o'tsin
+- keyin `yubor()` (Promise) kutilsin
+- u xato bersa, `♡` ga qaytsin va `#xabar` da `Saqlanmadi` chiqsin
+--- html
+<button id="yurak">♡</button>
+<p id="xabar"></p>
+--- kod
+const yurak = document.querySelector("#yurak");
+const xabar = document.querySelector("#xabar");
+
+async function bos(yubor) {
+
+}
+
+yurak.addEventListener("click", () => bos(() => fetch("/api/vazifalar")));
+--- yechim
+const yurak = document.querySelector("#yurak");
+const xabar = document.querySelector("#xabar");
+
+async function bos(yubor) {
+  xabar.textContent = "";
+  yurak.textContent = "♥";
+  try {
+    await yubor();
+  } catch {
+    yurak.textContent = "♡";
+    xabar.textContent = "Saqlanmadi";
+  }
+}
+
+yurak.addEventListener("click", () => bos(() => fetch("/api/vazifalar")));
+--- test
+const th = () => [yurak.textContent.trim(), xabar.textContent.trim()];
+$teng("Javobni kutmasdan o'zgaradi", async () => { const p = bos(() => $kut(40)); const h = th(); await p; return [h, th()]; }, [["♥", ""], ["♥", ""]]);
+$teng("Xato bo'lsa qaytadi", async () => { yurak.textContent = "♡"; const p = bos(async () => { await $kut(20); throw new Error("x"); }); const h = th(); await p; return [h[0], th()]; }, ["♥", ["♡", "Saqlanmadi"]]);
+$teng("Keyingi muvaffaqiyatda xabar o'chadi", async () => { await bos(async () => {}); return th(); }, ["♥", ""]);
+--- maslahat
+`await` dan **oldin** ko'rinishni o'zgartiring, `catch` da orqaga qaytaring.
+:::
+
+:::savol m5-07-s1
+Vazifaning faqat `bajarildi` maydonini o'zgartirish uchun?
+- [ ] `POST`
+- [x] `PATCH`
+- [ ] `GET`
+izoh: `PUT` butun yozuvni almashtiradi, yuborilmagan maydonlar yo'qolishi mumkin.
+:::
+
+:::savol m5-07-s2
+`body: { matn: "a" }` yuborildi, server ma'lumotni tushunmadi. Nega?
+- [x] `JSON.stringify` qilinmagan
+- [ ] `POST` da `body` bo'lmaydi
+izoh: Aks holda `"[object Object]"` ketadi.
+:::
