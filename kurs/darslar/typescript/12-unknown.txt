@@ -1,0 +1,185 @@
+Serverdan, `localStorage` dan yoki faylda kelgan ma'lumotning turini hech kim kafolatlamaydi. Shu chegarada `any` xavfli, `unknown` esa himoya.
+
+## any: tekshiruvni o'chirish
+
+```ts ishlat
+const javob: any = JSON.parse('{"narx": "arzon"}');
+
+const narx: number = javob.narx; // TypeScript indamaydi
+console.log(narx * 2);           // NaN
+```
+
+`any` yuqadi: undan olingan hamma narsa ham `any`. Bitta `any` o'nlab qatordagi tekshiruvni o'chirib qo'yadi.
+
+## unknown: avval tekshir
+
+```ts ishlat
+// Ataylab xato beradi: tekshirilmagan
+const javob: unknown = JSON.parse('{"narx": 5000}');
+
+if (typeof javob === "object" && javob !== null && "narx" in javob && typeof javob.narx === "number") {
+  console.log(javob.narx * 2); // bu yerda aniq number
+}
+
+console.log(javob.narx);
+```
+
+| | `any` | `unknown` |
+|---|---|---|
+| istalgan qiymat sig'adi | ha | ha |
+| tekshirmasdan ishlatish | mumkin | **xato** |
+
+`JSON.parse` va `response.json()` `any` qaytaradi. Darrov `unknown` ga oling.
+
+## Chegarada tekshiruvchi
+
+Tekshiruvni bitta joyda, kirish eshigida qiling. Ichkarida turlar ishonchli bo'ladi:
+
+```ts ishlat
+type Mahsulot = { id: number; nomi: string };
+
+function mahsulotmi(x: unknown): x is Mahsulot {
+  return typeof x === "object" && x !== null
+    && "id" in x && typeof x.id === "number"
+    && "nomi" in x && typeof x.nomi === "string";
+}
+
+async function yukla(id: number): Promise<Mahsulot> {
+  const j = await fetch("/api/mahsulotlar/" + id);
+  const m: unknown = await j.json();
+  if (!mahsulotmi(m)) throw new Error("Javob shakli kutilgandek emas");
+  return m;
+}
+
+yukla(1).then((m) => console.log(m.nomi));
+```
+
+Katta loyihada buni `zod` kabi kutubxona qiladi: sxemani yozasiz, tekshiruv ham, tur ham tayyor. U React + TypeScript modulida bor.
+
+## catch dagi xato ham unknown
+
+```ts ishlat
+function xabar(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}
+
+try {
+  JSON.parse("{buzuq");
+} catch (e) {
+  console.log(xabar(e).length > 0);
+}
+console.log(xabar("oddiy satr"));
+```
+
+JavaScript'da istalgan narsani `throw` qilsa bo'ladi, shuning uchun `e` ning turi noma'lum.
+
+## tsconfig.json
+
+Sozlamalar fayli. Vite uni tayyor beradi, bilish kerak bo'lgan qatorlari:
+
+| Sozlama | Ishi |
+|---|---|
+| `strict` | asosiy qattiq tekshiruvlar. TypeScript 6 dan boshlab o'zi yoqilgan, eskiroq loyihada `true` deb yozing |
+| `noUncheckedIndexedAccess` | `arr[0]` turi `T \| undefined` bo'ladi |
+| `noUnusedLocals` | ishlatilmagan o'zgaruvchi |
+| `target` | qaysi JavaScript'ga aylantirish |
+| `lib` | qaysi tayyor turlar bor: `DOM`, `ES2023` |
+| `jsx` | React uchun `react-jsx` |
+| `paths` | `@/` kabi qisqa import yo'llari |
+| `include` | qaysi fayllar tekshiriladi |
+
+`strict: false` bilan `null` tekshiruvi ham o'chadi, TypeScript'ning yarim foydasi yo'qoladi.
+
+## Xatoni vaqtincha o'tkazib yuborish
+
+`// @ts-expect-error` keyingi qatordagi xatoni kutadi. Xato tuzalib ketsa, o'zi "endi keraksiz" deb aytadi. `// @ts-ignore` esa abadiy jim turadi. Majbur bo'lsangiz, birinchisini sababi bilan yozing.
+
+:::sayt Google Chrome | Eski ma'lumot muammosi
+Saytingiz `localStorage` ga yozgan ma'lumot foydalanuvchi brauzerida oylab turadi. Kod yangilanadi, ma'lumot eski shaklda qoladi. DevTools'ning **Application › Local Storage** bo'limida istalgan saytning shunday yozuvlarini ko'rish mumkin.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `const m = (await j.json()) as Mahsulot`: tekshiruv yo'q, faqat va'da.
+- `{}` turi "bo'sh object" emas, `null` va `undefined` dan boshqa hamma narsa.
+- Xatodan qutulish uchun `any` yozish. O'rniga `unknown` yozib, tekshiring.
+
+:::mashq m7-12-a | Sozlamani o'qish | ts
+`sozlamaOqi(matn)` JSON satrdan `Sozlama` qaytarsin. Matn `null`, buzuq JSON yoki shakli noto'g'ri bo'lsa, `STANDART` qaytsin. `any` va `as` ishlatmang.
+
+`Sozlama`: `mavzu` `"kun"` yoki `"tun"`, `shrift` son.
+--- kod
+type Sozlama = { mavzu: "kun" | "tun"; shrift: number };
+const STANDART: Sozlama = { mavzu: "kun", shrift: 16 };
+
+function sozlamaOqi(matn: string | null): Sozlama {
+  return JSON.parse(matn);
+}
+--- yechim
+type Sozlama = { mavzu: "kun" | "tun"; shrift: number };
+const STANDART: Sozlama = { mavzu: "kun", shrift: 16 };
+
+function sozlamami(x: unknown): x is Sozlama {
+  return typeof x === "object" && x !== null
+    && "mavzu" in x && (x.mavzu === "kun" || x.mavzu === "tun")
+    && "shrift" in x && typeof x.shrift === "number";
+}
+
+function sozlamaOqi(matn: string | null): Sozlama {
+  if (matn === null) return STANDART;
+  try {
+    const x: unknown = JSON.parse(matn);
+    return sozlamami(x) ? x : STANDART;
+  } catch {
+    return STANDART;
+  }
+}
+--- test
+const st = { mavzu: "kun", shrift: 16 };
+$teng("To'g'ri", () => sozlamaOqi('{"mavzu":"tun","shrift":20}'), { mavzu: "tun", shrift: 20 });
+$teng("null va buzuq JSON", () => [sozlamaOqi(null), sozlamaOqi("{a")], [st, st]);
+$teng("Shakli noto'g'ri", () => [sozlamaOqi('{"mavzu":"pushti","shrift":20}'), sozlamaOqi('{"mavzu":"tun","shrift":"20"}'), sozlamaOqi("null"), sozlamaOqi("5")], [st, st, st, st]);
+$mansiz("any va as yo'q", /\bany\b|\bas\b/, "unknown va tekshiruv");
+--- maslahat
+`JSON.parse("null")` xato bermaydi, `null` qaytaradi. `x !== null` shart.
+:::
+
+:::mashq m7-12-b | Xato xabari | ts
+`xabarOl(e)` istalgan xatodan satr olsin:
+
+- `Error` bo'lsa, `message`
+- satr bo'lsa, o'zi
+- `{ message: string }` ko'rinishidagi object bo'lsa, `message`
+- qolganida `"Noma'lum xato"`
+--- kod
+function xabarOl(e: any): string {
+  return e.message;
+}
+--- yechim
+function xabarOl(e: unknown): string {
+  if (typeof e === "string") return e;
+  if (typeof e === "object" && e !== null && "message" in e && typeof e.message === "string") return e.message;
+  return "Noma'lum xato";
+}
+--- test
+$teng("Hamma holat", () => [xabarOl(new Error("a")), xabarOl("b"), xabarOl({ message: "c" }), xabarOl(null), xabarOl({ message: 5 }), xabarOl(undefined)], ["a", "b", "c", "Noma'lum xato", "Noma'lum xato", "Noma'lum xato"]);
+--- turlar
+//: Parametr unknown
+type _1 = $Rost<$Teng<Parameters<typeof xabarOl>[0], unknown>>;
+--- maslahat
+`Error` da ham `message` bor, alohida shart kerak emas.
+:::
+
+:::savol m7-12-s1
+`fetch` javobi uchun qaysi biri xavfsiz?
+- [ ] `const m: Mahsulot = await j.json()`
+- [x] `const m: unknown = await j.json()`, keyin tekshirish
+izoh: Birinchisida `any` indamay `Mahsulot` bo'lib qoladi.
+:::
+
+:::savol m7-12-s2
+`@ts-expect-error` ning `@ts-ignore` dan afzalligi?
+- [x] Xato tuzalsa, keraksizligini o'zi aytadi
+- [ ] Tezroq ishlaydi
+izoh: Shuning uchun u kodda unutilib qolmaydi.
+:::

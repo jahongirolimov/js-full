@@ -1,0 +1,188 @@
+TypeScript bu JavaScript va **turlar**. Turlar xatoni kod ishga tushishidan **oldin**, yozayotgan paytingizda topadi. Hozir ko'p React loyihasi va ish e'loni TypeScript so'raydi.
+
+## Muammo
+
+JavaScript bu kodni indamay bajaradi. Ishga tushiring:
+
+```js ishlat
+function chegirma(narx, foiz) {
+  return narx - (narx * foiz) / 100;
+}
+
+console.log(chegirma(100000, 20));
+console.log(chegirma("100 000", 20)); // forma maydonidan satr keldi
+```
+
+`NaN` chiqdi, lekin xato yo'q. Uni mijoz ko'radi. Endi xuddi shu narsa TypeScript'da:
+
+```ts ishlat
+// Ataylab xato beradi: turlarga qarang
+function chegirma(narx: number, foiz: number) {
+  return narx - (narx * foiz) / 100;
+}
+
+console.log(chegirma(100000, 20));
+console.log(chegirma("100 000", 20));
+```
+
+Xabar aniq: qaysi qator, nima kutilgan, nima berilgan.
+
+## Tur qayerga yoziladi
+
+`nom: tur` ko'rinishida:
+
+```ts ishlat
+let ism: string = "Laylo";
+let yosh: number = 20;
+let talaba: boolean = true;
+
+function salom(kim: string): string {
+  return "Salom, " + kim;
+}
+
+console.log(salom(ism), yosh + 1, talaba);
+```
+
+| Tur | Qiymatlar |
+|---|---|
+| `string` | matn |
+| `number` | butun ham, kasr ham |
+| `boolean` | `true`, `false` |
+| `null`, `undefined` | yo'q qiymat |
+
+Kichik harf bilan yoziladi. `String` boshqa narsa, uni ishlatmang.
+
+## Ko'pini o'zi topadi: inference
+
+```ts ishlat
+// Ataylab xato beradi: narx son ekanini TypeScript o'zi tushundi
+let narx = 5000;
+const shahar = "Buxoro";
+
+console.log(narx + 500, shahar.length);
+narx = "besh ming";
+```
+
+Shuning uchun **hamma joyga** tur yozish shart emas:
+
+- funksiya parametrlariga: yozing, uni topib bo'lmaydi
+- bo'sh boshlanadigan narsaga: yozing, `let natija: number[] = []`
+- boshlang'ich qiymati bor o'zgaruvchiga: yozmang
+
+`const shahar` ning turi `string` emas, aynan `"Buxoro"`: u o'zgarmaydi-ku. `let` bo'lsa `string` bo'lardi.
+
+## Turlar brauzerga bormaydi
+
+TypeScript kodi JavaScript'ga aylantiriladi va turlar **o'chib ketadi**. Demak:
+
+- sayt tezligiga ta'siri yo'q;
+- ishlayotgan dasturda turlar hech narsani tekshirmaydi. Serverdan noto'g'ri ma'lumot kelsa, TypeScript bilmaydi. Buning yechimi keyinroq, `unknown` darsida.
+
+## Bu yerda va VS Code'da
+
+Shu dasturda **Ishga tushirish** avval turlarni tekshiradi, keyin kodni bajaradi. Muharrirda xato tagiga qizil chiziq tortiladi, ustiga borsangiz, xabari chiqadi.
+
+VS Code'da TypeScript'ni o'rganish uchun loyiha:
+
+```terminal
+npm create vite@latest ts-mashq -- --template vanilla-ts --no-interactive
+```
+
+Turlarni tekshirish: `npx tsc --noEmit`. `vite` ning o'zi turlarni tekshirmaydi, faqat o'chirib tashlaydi.
+
+## Xato xabarini o'qish
+
+`Argument of type 'string' is not assignable to parameter of type 'number'.`
+
+"is not assignable to" = "o'rniga qo'yib bo'lmaydi". Birinchisi siz **bergan**, ikkinchisi **kutilgan**. Uzun xabarlarda eng oxirgi qator ko'pincha asl sababni aytadi.
+
+:::sayt VS Code | JavaScript'da ham yordam beradi
+VS Code'da oddiy `.js` faylda `"salom".` deb yozsangiz ham metodlar ro'yxati chiqadi. Bu taklif TypeScript'dan keladi: muharrir satr turini o'zi topadi.
+:::
+
+:::mashq m7-01-a | Birinchi turlar | ts
+Parametr va natijaga tur yozing:
+
+- `tolaIsm(ism, familiya)`: ikkalasi satr, natija satr
+- `balog(yosh)`: son oladi, 18 va undan katta bo'lsa `true`
+
+Keyin `ball` o'zgaruvchisini `number` turi bilan e'lon qiling, qiymat bermang.
+--- kod
+function tolaIsm(ism, familiya) {
+  return ism + " " + familiya;
+}
+
+function balog(yosh) {
+  return yosh >= 18;
+}
+
+--- yechim
+function tolaIsm(ism: string, familiya: string): string {
+  return ism + " " + familiya;
+}
+
+function balog(yosh: number): boolean {
+  return yosh >= 18;
+}
+
+let ball: number;
+--- test
+$teng("Ishlaydi", () => [tolaIsm("Ali", "Valiyev"), balog(18), balog(17)], ["Ali Valiyev", true, false]);
+--- turlar
+//: tolaIsm: (string, string) => string
+type _1 = $Rost<$Teng<typeof tolaIsm, (ism: string, familiya: string) => string>>;
+//: balog: (number) => boolean
+type _2 = $Rost<$Teng<typeof balog, (yosh: number) => boolean>>;
+//: ball: number | let ball: number;
+ball = 5;
+type _3 = $Rost<$Teng<typeof ball, number>>;
+//: ball ga satr berib bo'lmaydi
+// @ts-expect-error
+ball = "besh";
+--- maslahat
+Parametr: `(ism: string)`. Natija turi qavsdan keyin: `): string {`.
+:::
+
+:::mashq m7-01-b | Turlar topgan xato | ts
+Turlar uchta xatoni ko'rsatyapti. Turlarni o'zgartirmasdan, **kodni** tuzating:
+
+- `jami` ikki narx yig'indisi, `28000` bo'lishi kerak
+- `xabar` da `"JAMI: 28000"` chiqsin
+--- kod
+const non: number = 4000;
+const sut: number = "24000";
+
+const jami: number = non + sut;
+const xabar: string = "Jami: " + jami.toFixd(0);
+const katta: string = xabar.toUppercase;
+
+console.log(katta);
+--- yechim
+const non: number = 4000;
+const sut: number = 24000;
+
+const jami: number = non + sut;
+const xabar: string = "Jami: " + jami.toFixed(0);
+const katta: string = xabar.toUpperCase();
+
+console.log(katta);
+--- test
+$teng("jami", () => jami, 28000);
+$teng("katta", () => katta, "JAMI: 28000");
+--- maslahat
+Uchinchisida ikkita narsa bor: harf katta-kichikligi va chaqirish qavslari.
+:::
+
+:::savol m7-01-s1
+`let soni = 0;` ga `: number` yozish shartmi?
+- [ ] Ha, aks holda tur bo'lmaydi
+- [x] Yo'q, TypeScript qiymatdan o'zi tushunadi
+izoh: Buni inference deyishadi. Tur bari bir bor: `soni = "a"` xato beradi.
+:::
+
+:::savol m7-01-s2
+Server `{ narx: "arzon" }` yubordi, turda esa `narx: number`. Ishlayotgan saytda TypeScript xato beradimi?
+- [ ] Ha
+- [x] Yo'q, turlar ishga tushishdan oldin o'chib ketadi
+izoh: Tashqaridan kelgan ma'lumotni o'zingiz tekshirishingiz kerak.
+:::

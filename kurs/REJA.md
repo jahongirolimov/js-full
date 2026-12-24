@@ -30,7 +30,7 @@ Bir kunning ishi erta tugasa, keyingisi boshlanadi.
 - [x] Asinxron JavaScript va API
 - [x] JavaScript chuqurroq
 - [x] Git, npm va Vite
-- [ ] TypeScript
+- [x] TypeScript
 - [x] React'ni VS Code'da o'rnatish va yuritish
 - [ ] React asoslari
 - [ ] React hooklari

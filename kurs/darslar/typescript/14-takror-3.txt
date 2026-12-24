@@ -1,0 +1,112 @@
+Modul yakuni. Turlar ma'lumot shaklini yozadi, chegarada tekshirasiz, ichkarida ishonasiz.
+
+:::mashq m7-14-a | API qatlami | ts
+`sora<T>(manzil, tekshir)` yozing:
+
+- `fetch` qiladi, `ok` bo'lmasa `{ ok: false, xato: "Holat: 404" }`
+- javob `tekshir` dan o'tmasa `{ ok: false, xato: "Shakli noto'g'ri" }`
+- tarmoq xatosida `{ ok: false, xato: "Tarmoq xatosi" }`
+- hammasi joyida bo'lsa `{ ok: true, malumot }`
+--- kod
+type Javob<T> = { ok: boolean };
+
+async function sora(manzil, tekshir) {
+
+}
+--- yechim
+type Javob<T> = { ok: true; malumot: T } | { ok: false; xato: string };
+
+async function sora<T>(manzil: string, tekshir: (x: unknown) => x is T): Promise<Javob<T>> {
+  try {
+    const j = await fetch(manzil);
+    if (!j.ok) return { ok: false, xato: "Holat: " + j.status };
+    const x: unknown = await j.json();
+    return tekshir(x) ? { ok: true, malumot: x } : { ok: false, xato: "Shakli noto'g'ri" };
+  } catch {
+    return { ok: false, xato: "Tarmoq xatosi" };
+  }
+}
+--- test
+const arr = (x) => Array.isArray(x);
+$teng("Yaxshi", async () => { const r = await sora("/api/mahsulotlar", arr); return [r.ok, r.malumot.length > 0]; }, [true, true]);
+$teng("404", () => sora("/api/mahsulotlar/9999", arr), { ok: false, xato: "Holat: 404" });
+$teng("Boshqa shakl", () => sora("/api/mahsulotlar/1", arr), { ok: false, xato: "Shakli noto'g'ri" });
+$teng("Tarmoq", () => sora("/api/uzilgan", arr), { ok: false, xato: "Tarmoq xatosi" });
+--- turlar
+//: malumot turi tekshiruvchidan keladi
+declare const sonlarmi: (x: unknown) => x is number[];
+async function s1() {
+  const r = await sora("/a", sonlarmi);
+  if (r.ok) { const m: number[] = r.malumot; } else { const x: string = r.xato; }
+}
+//: Tekshirmasdan malumot olib bo'lmaydi
+async function s2() {
+  const r = await sora("/a", sonlarmi);
+  // @ts-expect-error
+  r.malumot;
+}
+--- maslahat
+`tekshir: (x: unknown) => x is T` dan T o'zi topiladi.
+:::
+
+:::mashq m7-14-b | Forma holati | ts
+Har qanday forma uchun turlar:
+
+- `Xatolar<T>`: har maydon uchun ixtiyoriy satr
+- `tekshir(qiymatlar, qoidalar)`: `qoidalar` da har maydon uchun `(qiymat) => string | null`. `null` bo'lmaganlari `Xatolar` ga yig'iladi.
+--- kod
+type Xatolar<T> = {};
+
+function tekshir(qiymatlar, qoidalar) {
+
+}
+--- yechim
+type Xatolar<T> = { [K in keyof T]?: string };
+type Qoidalar<T> = { [K in keyof T]: (qiymat: T[K]) => string | null };
+
+function tekshir<T extends object>(qiymatlar: T, qoidalar: Qoidalar<T>): Xatolar<T> {
+  const natija: Xatolar<T> = {};
+  for (const k in qoidalar) {
+    const xato = qoidalar[k](qiymatlar[k]);
+    if (xato !== null) natija[k] = xato;
+  }
+  return natija;
+}
+--- test
+const qoida = { ism: (s) => (s ? null : "Ism kerak"), yosh: (n) => (n >= 18 ? null : "18 dan katta bo'ling") };
+$teng("Xatolar", () => tekshir({ ism: "", yosh: 20 }, qoida), { ism: "Ism kerak" });
+$teng("Toza", () => tekshir({ ism: "a", yosh: 20 }, qoida), {});
+$teng("Ikkalasi", () => Object.keys(tekshir({ ism: "", yosh: 5 }, qoida)), ["ism", "yosh"]);
+--- turlar
+//: Xatolar turi
+type _1 = $Rost<$Teng<Xatolar<{ a: number; b: string }>, { a?: string; b?: string }>>;
+//: Qiymat turi qoidaga yetib boradi
+const x1 = tekshir({ ism: "", yosh: 5 }, { ism: (s) => s.trim() ? null : "x", yosh: (n) => n.toFixed(0) });
+const x2: string | undefined = x1.ism;
+//: Qoida unutilsa xato
+// @ts-expect-error
+tekshir({ ism: "", yosh: 5 }, { ism: () => null });
+--- maslahat
+Ikkalasi ham mapped type: `{ [K in keyof T]?: string }`.
+:::
+
+:::savol m7-14-s1
+Qaysi biri dastur ishlayotganda ham himoya qiladi?
+- [ ] `const m = x as Mahsulot`
+- [x] `if (mahsulotmi(x))`
+izoh: Turlar o'chib ketadi, tekshiruvchi funksiya esa oddiy JavaScript.
+:::
+
+:::savol m7-14-s2
+`noUncheckedIndexedAccess` yoqilsa, `arr[0]` turi qanday?
+- [x] `T | undefined`
+- [ ] `T`
+izoh: Bo'sh array'da birinchi element yo'qligi ham hisobga olinadi.
+:::
+
+:::savol m7-14-s3
+Uchta komponent `Mahsulot` turini ishlatadi. Qayerda yozasiz?
+- [x] Bitta joyda eksport qilib, `import type` bilan olaman
+- [ ] Har faylda qaytadan
+izoh: Bitta joy o'zgarsa, hammasi yangilanadi va mos kelmagan kod darrov ko'rinadi.
+:::

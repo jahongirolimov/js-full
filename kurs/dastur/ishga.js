@@ -53,6 +53,19 @@ async function ogir(kod, tur) {
   return r.outputText;
 }
 
+// Turlar alohida ishchida, haqiqiy kompilyator bilan tekshiriladi (tur-ishchi.js)
+let turIshchi, turRaqam = 0;
+const turKutilgan = new Map();
+function turTekshir(savol) {
+  if (!turIshchi) {
+    const yiqil = (xabar) => { turKutilgan.forEach((ok) => ok({ yiqildi: xabar })); turKutilgan.clear(); turIshchi?.terminate(); turIshchi = null; };
+    try { turIshchi = new Worker(BAZA + "tur-ishchi.js"); } catch (e) { return Promise.resolve({ yiqildi: e.message }); }
+    turIshchi.onmessage = (e) => { turKutilgan.get(e.data.id)?.(e.data); turKutilgan.delete(e.data.id); };
+    turIshchi.onerror = (e) => yiqil(e.message || "Ishchi ishga tushmadi");
+  }
+  return new Promise((ok) => { const id = ++turRaqam; turKutilgan.set(id, ok); turIshchi.postMessage({ ...savol, id }); });
+}
+
 // Har bir natija oynasi alohida to'xtatiladi: bitta darsda bir nechta jonli misol yonma-yon turadi
 const ochiqlar = new Map();
 export function toxtat(kalit) {
@@ -65,7 +78,7 @@ const YOZUV = "Yozilishida xato bor: qavs, qo'shtirnoq yoki vergul tushib qolgan
 // Sahifa ichidagi <script> larga ham sikl qo'riqchisi qo'yiladi
 const skriptlar = (html) => html.replace(/(<script(?![^>]*\bsrc=)[^>]*>)([\s\S]*?)(<\/script>)/gi, (m, a, k, z) => { try { return a + qoriqla(k) + z; } catch { return m; } });
 
-export async function ishgaTushir({ kod, test = "", tur = "js", html = "", css = "", oyna }, yubor) {
+export async function ishgaTushir({ kod, test = "", tur = "js", html = "", css = "", turlar = "", oyna }, yubor) {
   const kalit = oyna || "worker";
   toxtat(kalit);
   let bekor = false;
@@ -73,6 +86,8 @@ export async function ishgaTushir({ kod, test = "", tur = "js", html = "", css =
   if (tur === "html") return ramka({ kod: "", manba: kod, test, tur }, { html: skriptlar(kod), css, oyna }, yubor);
   if (tur === "css") return ramka({ kod: "", manba: kod, test, tur }, { html, css: kod, oyna }, yubor);
   let tayyor = kod;
+  const turli = tur === "ts" || turlar;
+  const turVada = turli && turTekshir({ kod, turlar, tur });
   try {
     if (tur === "dom") tayyor = qoriqla(kod);
     else if (tur !== "js") tayyor = await ogir(kod, tur);
@@ -80,6 +95,21 @@ export async function ishgaTushir({ kod, test = "", tur = "js", html = "", css =
     if (bekor) return;
     yubor({ tur: "xato", nom: e.name, xabar: e.message, qator: e.qator ?? e.loc?.line ?? null, izoh: e.name === "SyntaxError" ? YOZUV : "TypeScript yuklanmadi. Internetni tekshirib, qayta bosing." });
     return yubor({ tur: "tugadi", otdi: 0, jami: 1 });
+  }
+  if (turli) {
+    const r = await turVada;
+    if (bekor) return;
+    if (r.yiqildi) {
+      yubor({ tur: "xato", nom: "Turlar tekshirilmadi", xabar: r.yiqildi, izoh: "Internetni tekshirib, qayta bosing.", qator: null });
+      return yubor({ tur: "tugadi", otdi: 0, jami: 1 });
+    }
+    r.xatolar.forEach((x) => yubor({ tur: "turxato", ...x }));
+    if (test || turlar) {
+      const t = [{ nom: "Turlarda xato yo'q", ok: !r.xatolar.length, xabar: r.xatolar[0] && `${r.xatolar[0].qator}-qator: ${r.xatolar[0].izoh || r.xatolar[0].xabar}` }, ...r.testlar];
+      t.forEach((x) => yubor({ tur: "test", ...x }));
+      const asl = yubor;
+      yubor = (m) => asl(m.tur === "tugadi" ? { ...m, otdi: m.otdi + t.filter((x) => x.ok).length, jami: m.jami + t.length } : m);
+    }
   }
   if (bekor) return;
   const yuk = { kod: tayyor, manba: kod, test, tur };

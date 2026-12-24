@@ -1,0 +1,113 @@
+Oldin yozgan ilovangizni TypeScript'ga o'tkazasiz. Mahsulotlar katalogi yaxshi tanlov: ro'yxat, qidiruv, saralash, savat. O'zingizdagi boshqa loyiha ham bo'ladi.
+
+## Boshlash
+
+```terminal
+npm create vite@latest katalog -- --template vanilla-ts --no-interactive
+cd katalog
+npm install
+npm run dev
+```
+
+## Skelet
+
+```matn
+src/
+  turlar.ts     Mahsulot, SavatQatori, Saralash
+  api.ts        so'rov va javobni tekshirish
+  savat.ts      qo'shish, o'chirish, jami. DOM yo'q
+  ui.ts         ekranga chiqarish
+  main.ts       hammasini ulash
+```
+
+`savat.ts` da DOM bo'lmasin: shunda uni alohida tekshirish oson va keyin React'ga ham o'zgarishsiz ko'chadi.
+
+```ts ishlat
+type Mahsulot = { id: number; nomi: string; narx: number };
+type SavatQatori = Mahsulot & { soni: number };
+
+function qosh(savat: readonly SavatQatori[], m: Mahsulot): SavatQatori[] {
+  const bor = savat.some((q) => q.id === m.id);
+  return bor
+    ? savat.map((q) => (q.id === m.id ? { ...q, soni: q.soni + 1 } : q))
+    : [...savat, { ...m, soni: 1 }];
+}
+
+let savat: SavatQatori[] = [];
+savat = qosh(savat, { id: 1, nomi: "Non", narx: 4000 });
+savat = qosh(savat, { id: 1, nomi: "Non", narx: 4000 });
+console.log(savat);
+```
+
+:::reja m7-15
+- m7-15-1 | `turlar.ts`: asosiy turlar, qolgani ulardan yasalgan
+- m7-15-2 | `api.ts`: javob `unknown`, tekshiruvdan keyin tur
+- m7-15-3 | Yuklanish, xato va tayyor holatlari belgisi bor union bilan
+- m7-15-4 | Qidiruv va saralash, saralash kaliti `keyof Mahsulot` dan
+- m7-15-5 | Savat `localStorage` da, o'qiganda tekshiriladi
+- m7-15-6 | Kodda `any`, `as` va `!` yo'q
+- m7-15-7 | `npm run build` xatosiz (u avval `tsc` ni yurgizadi)
+- m7-15-8 | Commit'lar va README bilan GitHub'da
+:::
+
+:::mashq m7-15-a | Savat mantig'i | ts
+Uchta funksiya, hammasi **yangi** qiymat qaytarsin:
+
+- `ozgartir(savat, id, soni)`: sonini almashtiradi, 0 yoki kichik bo'lsa qatorni o'chiradi
+- `jami(savat)`: umumiy narx
+- `sarala(savat, kalit, tartib)`: `kalit` faqat `"nomi"` yoki `"narx"`, `tartib` `"osish"` yoki `"kamayish"`
+--- kod
+type Qator = { id: number; nomi: string; narx: number; soni: number };
+
+function ozgartir(savat, id, soni) {
+
+}
+
+function jami(savat) {
+
+}
+
+function sarala(savat, kalit, tartib) {
+
+}
+--- yechim
+type Qator = { id: number; nomi: string; narx: number; soni: number };
+
+function ozgartir(savat: readonly Qator[], id: number, soni: number): Qator[] {
+  if (soni <= 0) return savat.filter((q) => q.id !== id);
+  return savat.map((q) => (q.id === id ? { ...q, soni } : q));
+}
+
+function jami(savat: readonly Qator[]): number {
+  return savat.reduce((j, q) => j + q.narx * q.soni, 0);
+}
+
+function sarala(savat: readonly Qator[], kalit: "nomi" | "narx", tartib: "osish" | "kamayish"): Qator[] {
+  const belgi = tartib === "osish" ? 1 : -1;
+  return [...savat].sort((a, b) => (a[kalit] < b[kalit] ? -belgi : a[kalit] > b[kalit] ? belgi : 0));
+}
+--- test
+const sv = [{ id: 1, nomi: "Sut", narx: 12000, soni: 1 }, { id: 2, nomi: "Non", narx: 4000, soni: 3 }];
+$teng("Sonini o'zgartirish", () => ozgartir(sv, 2, 5)[1].soni, 5);
+$teng("0 bo'lsa o'chadi", () => ozgartir(sv, 1, 0).map((q) => q.id), [2]);
+$teng("Jami", () => [jami(sv), jami([])], [24000, 0]);
+$teng("Saralash", () => [sarala(sv, "nomi", "osish").map((q) => q.id), sarala(sv, "narx", "kamayish").map((q) => q.id)], [[2, 1], [1, 2]]);
+$teng("Asl savat joyida", () => sv.map((q) => [q.id, q.soni]), [[1, 1], [2, 3]]);
+--- turlar
+//: kalit cheklangan
+type _1 = $Rost<$Teng<Parameters<typeof sarala>[1], "nomi" | "narx">>;
+//: tartib cheklangan
+type _2 = $Rost<$Teng<Parameters<typeof sarala>[2], "osish" | "kamayish">>;
+//: Natijalar
+type _3 = $Rost<$Teng<ReturnType<typeof ozgartir>, Qator[]>>;
+type _4 = $Rost<$Teng<ReturnType<typeof jami>, number>>;
+--- maslahat
+`sort` asl array'ni o'zgartiradi, avval nusxa oling. `readonly` buni eslatib turadi.
+:::
+
+:::savol m7-15-s1
+Nega `savat.ts` da DOM ishlatmaymiz?
+- [x] Mantiqni alohida tekshirish va React'ga ko'chirish oson bo'ladi
+- [ ] TypeScript DOM bilan sekin ishlaydi
+izoh: Hisob-kitob ekranga bog'liq bo'lmasa, uni istalgan joyda ishlatsa bo'ladi.
+:::

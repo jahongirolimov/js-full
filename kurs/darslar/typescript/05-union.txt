@@ -1,0 +1,228 @@
+Ko'p narsa bir nechta ko'rinishda bo'ladi: buyurtma "yangi" yoki "yo'lda", javob ma'lumot yoki xato. **Union** shuni aynan yozadi va noto'g'ri holatni imkonsiz qiladi.
+
+## Yoki: |
+
+```ts ishlat
+// Ataylab xato beradi: bunday holat yo'q
+type Holat = "yangi" | "yo'lda" | "yetkazildi";
+
+let buyurtma: Holat = "yangi";
+buyurtma = "yo'lda";
+buyurtma = "yolda";
+console.log(buyurtma);
+```
+
+`"yangi"` bu yerda **literal tur**: faqat shu qiymat. `string` o'rniga shuni yozsangiz, muharrir uchta variantni o'zi taklif qiladi va imlo xatosi o'tmaydi.
+
+Har xil turlar ham birlashadi: `string | number`, `Mahsulot | null`.
+
+## Toraytirish: narrowing
+
+Union qiymatda faqat **hammasida bor** narsani ishlatish mumkin. Avval qaysi biri ekanini tekshirasiz, TypeScript buni kuzatadi:
+
+```ts ishlat
+function chiqar(id: string | number) {
+  if (typeof id === "string") {
+    return id.toUpperCase(); // bu yerda faqat string
+  }
+  return id.toFixed(2);      // bu yerda faqat number
+}
+
+console.log(chiqar("ab12"), chiqar(7));
+```
+
+| Tekshiruv | Nimani ajratadi |
+|---|---|
+| `typeof x === "string"` | oddiy turlar |
+| `x === null`, `if (x)` | bo'sh qiymat |
+| `Array.isArray(x)` | array |
+| `"narx" in x` | object'da kalit bormi |
+| `x instanceof Date` | class |
+| `x.tur === "rasm"` | belgisi bor object'lar |
+
+## null xavfi
+
+```ts ishlat
+// Ataylab xato beradi: topilmasligi hisobga olinmagan
+const ismlar = ["Ali", "Vali"];
+const topildi = ismlar.find((i) => i.startsWith("G"));
+
+console.log(topildi?.length ?? "topilmadi"); // to'g'ri
+console.log(topildi.length);                 // dastur yiqiladi
+```
+
+"Cannot read properties of undefined" JavaScript'dagi eng ko'p uchraydigan xato. TypeScript uni ishga tushirmasdan ko'rsatyapti.
+
+`topildi!.length` dagi `!` "ishon, bor" degani. Tekshiruv o'chadi, xavf qoladi. Undan qoching.
+
+## Belgisi bor union
+
+Eng foydali usul. Har variantda bir xil nomli, qiymati har xil kalit bo'ladi:
+
+```ts ishlat
+type Sorov =
+  | { holat: "yuklanmoqda" }
+  | { holat: "xato"; xabar: string }
+  | { holat: "tayyor"; mahsulotlar: string[] };
+
+function korsat(s: Sorov): string {
+  switch (s.holat) {
+    case "yuklanmoqda": return "Kuting...";
+    case "xato": return "Xato: " + s.xabar;
+    case "tayyor": return s.mahsulotlar.length + " ta mahsulot";
+  }
+}
+
+console.log(korsat({ holat: "yuklanmoqda" }));
+console.log(korsat({ holat: "xato", xabar: "internet yo'q" }));
+console.log(korsat({ holat: "tayyor", mahsulotlar: ["Non", "Sut"] }));
+```
+
+`{ yuklanmoqda: boolean; xabar?: string; mahsulotlar?: string[] }` deb yozilsa, "ham yuklanmoqda, ham xato" degan ma'nosiz holat ham mumkin bo'lardi. Union'da bunday holatni yozib bo'lmaydi.
+
+## Hech birini unutmaslik: never
+
+Yangi holat qo'shilsa, TypeScript hamma `switch` ni eslatsin:
+
+```ts ishlat
+// Ataylab xato beradi: "qaytarildi" unutilgan
+type Holat = "yangi" | "yetkazildi" | "qaytarildi";
+
+function rang(h: Holat): string {
+  switch (h) {
+    case "yangi": return "ko'k";
+    case "yetkazildi": return "yashil";
+    default: {
+      const qolgan: never = h;
+      return qolgan;
+    }
+  }
+}
+console.log(rang("yangi"));
+```
+
+`never` "bu yerga hech narsa yetib kelmaydi". Biror variant qolib ketsa, u `never` ga sig'maydi va xato chiqadi.
+
+:::sayt Uzum yoki boshqa do'kon | Buyurtma holati
+Onlayn do'kondagi buyurtma sahifasida har holatda boshqa narsa ko'rinadi: yo'ldagi buyurtmada kuzatish, yetkazilganida baholash tugmasi. O'z dasturingizda har holatga tegishli ma'lumotni belgisi bor union bilan yozsangiz, noto'g'ri tugma chiqmaydi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `let tur = "rasm"` ning turi `string`, literal emas. `const` yoki `: "rasm" | "video"` yozing.
+- `if (soni)`: `0` ham tushib qoladi. Son uchun `soni !== undefined`.
+- `typeof x === "object"` `null` uchun ham `true`.
+
+:::mashq m7-05-a | Shakllar yuzasi | ts
+`Shakl` belgisi bor union bo'lsin (belgi kaliti `tur`):
+
+- `"doira"`: `radius` son
+- `"turtburchak"`: `en`, `boy` son
+
+`yuza(s)` yuzani qaytarsin. Doira uchun `Math.PI * r ** 2`.
+--- kod
+type Shakl = { tur: string; radius?: number; en?: number; boy?: number };
+
+function yuza(s: Shakl): number {
+  return 0;
+}
+--- yechim
+type Shakl =
+  | { tur: "doira"; radius: number }
+  | { tur: "turtburchak"; en: number; boy: number };
+
+function yuza(s: Shakl): number {
+  if (s.tur === "doira") return Math.PI * s.radius ** 2;
+  return s.en * s.boy;
+}
+--- test
+$teng("To'rtburchak", () => yuza({ tur: "turtburchak", en: 3, boy: 4 }), 12);
+$teng("Doira", () => yuza({ tur: "doira", radius: 1 }).toFixed(2), "3.14");
+--- turlar
+//: Faqat ikki tur
+type _1 = $Rost<$Teng<Shakl["tur"], "doira" | "turtburchak">>;
+//: Radiussiz doira bo'lmaydi
+// @ts-expect-error
+yuza({ tur: "doira" });
+//: Doirada en bo'lmaydi
+// @ts-expect-error
+yuza({ tur: "doira", radius: 1, en: 5 });
+--- maslahat
+Har variantni alohida object qilib, `|` bilan ulang.
+:::
+
+:::mashq m7-05-b | Turlicha kirish | ts
+`uzunlik(x)` quyidagilarni qabul qilsin: satr (belgilar soni), satrlar array'i (elementlar soni), `null` (0).
+--- kod
+function uzunlik(x) {
+
+}
+--- yechim
+function uzunlik(x: string | string[] | null): number {
+  if (x === null) return 0;
+  return x.length;
+}
+--- test
+$teng("Uchala holat", () => [uzunlik("salom"), uzunlik(["a", "b"]), uzunlik(null)], [5, 2, 0]);
+--- turlar
+//: Parametr turi
+type _1 = $Rost<$Teng<Parameters<typeof uzunlik>[0], string | string[] | null>>;
+//: Son berilsa xato
+// @ts-expect-error
+uzunlik(5);
+--- maslahat
+`null` ni ajratgandan keyin qolgan ikkalasida ham `length` bor.
+:::
+
+:::mashq m7-05-c | Hamma holat | ts
+`xabar(t)` `Tolov` ning hamma holatini qamrasin. `default` da `never` tekshiruvi bo'lsin:
+
+- `kutilmoqda` → `"To'lov kutilmoqda"`
+- `tolandi` → `"Chek: "` va `chek`
+- `rad` → `"Rad etildi: "` va `sabab`
+--- kod
+type Tolov =
+  | { holat: "kutilmoqda" }
+  | { holat: "tolandi"; chek: string }
+  | { holat: "rad"; sabab: string };
+
+function xabar(t: Tolov): string {
+
+}
+--- yechim
+type Tolov =
+  | { holat: "kutilmoqda" }
+  | { holat: "tolandi"; chek: string }
+  | { holat: "rad"; sabab: string };
+
+function xabar(t: Tolov): string {
+  switch (t.holat) {
+    case "kutilmoqda": return "To'lov kutilmoqda";
+    case "tolandi": return "Chek: " + t.chek;
+    case "rad": return "Rad etildi: " + t.sabab;
+    default: {
+      const qolgan: never = t;
+      return qolgan;
+    }
+  }
+}
+--- test
+$teng("Uch holat", () => [xabar({ holat: "kutilmoqda" }), xabar({ holat: "tolandi", chek: "A1" }), xabar({ holat: "rad", sabab: "mablag' yo'q" })], ["To'lov kutilmoqda", "Chek: A1", "Rad etildi: mablag' yo'q"]);
+$manba("never tekshiruvi", /:\s*never\b/, "default ichida: const qolgan: never = t;");
+--- maslahat
+`switch (t.holat)`.
+:::
+
+:::savol m7-05-s1
+`x: string | number`. `x.toUpperCase()` nega xato?
+- [x] `x` son bo'lishi ham mumkin, sonda bu metod yo'q
+- [ ] Union'da metod chaqirib bo'lmaydi
+izoh: Avval `typeof x === "string"` bilan toraytiring.
+:::
+
+:::savol m7-05-s2
+"Yuklanmoqda, xato, tayyor" holatlarini qanday yozgan yaxshi?
+- [ ] Uchta ixtiyoriy kalitli bitta object
+- [x] Belgisi bor union
+izoh: Union'da bir vaqtda ham xato, ham tayyor degan holatni yozib bo'lmaydi.
+:::

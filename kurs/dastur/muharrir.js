@@ -9,11 +9,22 @@ function yukla() {
     window.require.config({ paths: { vs: VS } });
     await new Promise((ok, yoq) => window.require(["vs/editor/editor.main"], ok, yoq));
     const t = monaco.languages.typescript;
-    t.typescriptDefaults.setCompilerOptions({ target: t.ScriptTarget.ESNext, module: t.ModuleKind.ESNext, moduleResolution: t.ModuleResolutionKind.NodeJs, strict: true, jsx: t.JsxEmit.ReactJSX, allowNonTsExtensions: true });
+    t.typescriptDefaults.setCompilerOptions({ target: t.ScriptTarget.ESNext, module: t.ModuleKind.ESNext, moduleResolution: t.ModuleResolutionKind.NodeJs, strict: true, jsx: t.JsxEmit.ReactJSX, allowNonTsExtensions: true, moduleDetection: 3 });
+    t.javascriptDefaults.setCompilerOptions({ target: t.ScriptTarget.ESNext, module: t.ModuleKind.ESNext, moduleResolution: t.ModuleResolutionKind.NodeJs, allowJs: true, jsx: t.JsxEmit.ReactJSX, allowNonTsExtensions: true });
     // React turlari yuklanmagan, "modul topilmadi" degan yolg'on xatolar yashiriladi
     t.typescriptDefaults.setDiagnosticsOptions({ diagnosticCodesToIgnore: [2307, 2875, 7016, 7026, 1378, 2792] });
     return monaco;
   })());
+}
+// React turlari: muharrir komponent, hook va atribut nomlarini taklif qiladi
+let turVada;
+function reactTur(t) {
+  turVada ??= Promise.all([["@types/react/index", "@types/react@19.3.4/index"], ["@types/react/global", "@types/react@19.3.4/global"], ["@types/react/jsx-runtime", "@types/react@19.3.4/jsx-runtime"], ["csstype/index", "csstype@3.2.4/index"]].map(async ([n, m]) => {
+    const j = await fetch(`https://cdn.jsdelivr.net/npm/${m}.d.ts`);
+    if (!j.ok) return;
+    const matn = await j.text();
+    for (const d of [t.typescriptDefaults, t.javascriptDefaults]) d.addExtraLib(matn, `file:///node_modules/${n}.d.ts`);
+  })).catch(() => { turVada = null; });
 }
 const telefon = () => matchMedia("(pointer: coarse) and (max-width: 900px)").matches;
 
@@ -31,7 +42,7 @@ export function abzas(e) {
   m.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
-export function muharrir(joy, { kod, tur, ozgardi, tekshir }) {
+export function muharrir(joy, { kod, tur, turli, ozgardi, tekshir }) {
   const m = document.createElement("textarea");
   m.className = "oddiy-muharrir";
   m.value = kod;
@@ -50,8 +61,9 @@ export function muharrir(joy, { kod, tur, ozgardi, tekshir }) {
     yukla().then((mo) => {
       if (yopildi) return;
       const fokus = document.activeElement === m;
-      const til = { ts: "typescript", react: "typescript", html: "html", css: "css" }[tur] || "javascript";
-      const model = mo.editor.createModel(m.value, til, mo.Uri.parse(`file:///${Date.now()}/index.${{ react: "tsx", ts: "ts", html: "html", css: "css" }[tur] || "js"}`));
+      const til = { ts: "typescript", react: turli ? "typescript" : "javascript", html: "html", css: "css" }[tur] || "javascript";
+      const model = mo.editor.createModel(m.value, til, mo.Uri.parse(`file:///${Date.now()}/index.${{ react: turli ? "tsx" : "jsx", ts: "ts", html: "html", css: "css" }[tur] || "js"}`));
+      if (tur === "react") reactTur(mo.languages.typescript);
       joy.replaceChildren();
       ed = mo.editor.create(joy, { model, theme: "vs-dark", automaticLayout: true, minimap: { enabled: false }, fontSize: 15, tabSize: 2, scrollBeyondLastLine: false, wordWrap: "on", padding: { top: 12 }, fixedOverflowWidgets: true });
       ed.onDidChangeModelContent(() => ozgardi(ed.getValue()));

@@ -1,0 +1,165 @@
+Array va object eng ko'p ishlatiladigan ma'lumot. Ularning turini yozsangiz, muharrir har kalitni o'zi taklif qiladi va yozuv xatosini darrov ko'rsatadi.
+
+## Array
+
+```ts ishlat
+// Ataylab xato beradi: ro'yxatga begona tur tushdi
+const narxlar: number[] = [4000, 12000];
+const ismlar: string[] = [];
+
+ismlar.push("Aziza");
+narxlar.push("besh ming");
+console.log(narxlar.length, ismlar);
+```
+
+`number[]` "sonlar array'i". `Array<number>` ham xuddi shu, shunchaki boshqa yozuv.
+
+Bo'sh array'ga tur yozing. `const x = []` da TypeScript ichiga nima tushishini oldindan bilmaydi.
+
+`map`, `filter`, `find` turlarni o'zi hisoblaydi:
+
+```ts ishlat
+const narxlar = [4000, 12000, 7000];
+
+const yozuvlar = narxlar.map((n) => n + " so'm");   // string[]
+const qimmat = narxlar.filter((n) => n > 5000);      // number[]
+const topildi = narxlar.find((n) => n > 50000);      // number | undefined
+
+console.log(yozuvlar, qimmat, topildi);
+```
+
+`n` ga tur yozmadik: `map` array ichida son borligini biladi. `find` esa topmasligi mumkin, shuning uchun turida `undefined` ham bor.
+
+## Object
+
+```ts ishlat
+// Ataylab xato beradi: nomida xato bor
+const kitob: { nomi: string; bet: number; muallif?: string } = {
+  nomi: "O'tkan kunlar",
+  bet: 400,
+};
+
+console.log(kitob.nomi);
+console.log(kitob.muallif);
+console.log(kitob.nom);
+```
+
+`muallif?` savol belgisi "bo'lmasligi ham mumkin" degani. Turi `string | undefined` bo'ladi.
+
+## Ichma-ich
+
+Object'lar array'i: `{ nomi: string; narx: number }[]`. Uzun chiqsa, unga nom beramiz, bu keyingi darsda.
+
+## Tuple: uzunligi va o'rni aniq array
+
+```ts ishlat
+const nuqta: [number, number] = [41.3, 69.2];
+const juft: [nomi: string, narx: number] = ["Non", 4000];
+
+const [nomi, narx] = juft;
+console.log(nuqta[0], nomi.toUpperCase(), narx * 2);
+```
+
+React'dagi `useState` aynan tuple qaytaradi: birinchisi qiymat, ikkinchisi funksiya.
+
+## O'zgartirib bo'lmaydigan
+
+```ts ishlat
+// Ataylab xato beradi: readonly
+function jami(narxlar: readonly number[]) {
+  narxlar.push(0);
+  return narxlar.reduce((a, b) => a + b, 0);
+}
+
+const sozlama: { readonly til: string } = { til: "uz" };
+sozlama.til = "ru";
+console.log(jami([1, 2]), sozlama.til);
+```
+
+`readonly` faqat tekshiruv: JavaScript'da baribir o'zgaradi, natijaga qarang. Lekin kim chaqirsa ham, ro'yxati buzilmasligiga turda va'da beriladi.
+
+## Kaliti noma'lum object
+
+Kalitlar oldindan ma'lum bo'lmasa, `Record` yoziladi:
+
+```ts ishlat
+const soni: Record<string, number> = {};
+
+for (const harf of "banan") soni[harf] = (soni[harf] ?? 0) + 1;
+console.log(soni);
+```
+
+:::sayt GitHub | API javobini turga aylantirish
+[api.github.com/users/octocat](https://api.github.com/users/octocat) ni oching: `login` satr, `id` son, `site_admin` mantiqiy. Tur yozish shundan boshlanadi: javobga qarab, kerakli kalitlarning turini yozasiz.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `[number]` va `number[]`. Birinchisi bitta elementli tuple.
+- `arr[10].nomi`: TypeScript array chegarasini odatda tekshirmaydi, element yo'q bo'lsa dastur yiqiladi. Qattiqroq tekshiruv `noUncheckedIndexedAccess` sozlamasida.
+- Object turida `,` yoki `;` farqi yo'q, ikkalasi ham bo'ladi.
+
+:::mashq m7-02-a | Savat turi | ts
+`Savat` ga mos tur yozing: `savatJami` object'lar array'ini oladi. Har birida `nomi` (satr), `narx` (son), `soni` (son) va **ixtiyoriy** `chegirma` (son, foizda). Natija son.
+--- kod
+function savatJami(savat) {
+  return savat.reduce((j, m) => j + m.narx * m.soni * (1 - (m.chegirma ?? 0) / 100), 0);
+}
+--- yechim
+function savatJami(savat: { nomi: string; narx: number; soni: number; chegirma?: number }[]): number {
+  return savat.reduce((j, m) => j + m.narx * m.soni * (1 - (m.chegirma ?? 0) / 100), 0);
+}
+--- test
+$teng("Hisob", () => savatJami([{ nomi: "Non", narx: 4000, soni: 2 }, { nomi: "Sut", narx: 10000, soni: 1, chegirma: 50 }]), 13000);
+$teng("Bo'sh savat", () => savatJami([]), 0);
+--- turlar
+//: Chegirmasiz mahsulot ham bo'ladi
+const j1: number = savatJami([{ nomi: "Non", narx: 4000, soni: 2 }]);
+//: Narx satr bo'lsa xato
+// @ts-expect-error
+savatJami([{ nomi: "Non", narx: "4000", soni: 2 }]);
+//: soni majburiy
+// @ts-expect-error
+savatJami([{ nomi: "Non", narx: 4000 }]);
+//: Natija number
+type _1 = $Rost<$Teng<ReturnType<typeof savatJami>, number>>;
+--- maslahat
+`(savat: { nomi: string; ... }[])`. Oxiridagi `[]` ni unutmang.
+:::
+
+:::mashq m7-02-b | Tuple qaytarish | ts
+`engKattaKichik(sonlar)` `[eng kichik, eng katta]` tuple qaytarsin. Kirish array'i o'zgarmasin va buni turda ham ko'rsating (`readonly`).
+--- kod
+function engKattaKichik(sonlar: number[]) {
+  return sonlar.sort((a, b) => a - b);
+}
+--- yechim
+function engKattaKichik(sonlar: readonly number[]): [number, number] {
+  return [Math.min(...sonlar), Math.max(...sonlar)];
+}
+--- test
+$teng("Natija", () => engKattaKichik([5, 1, 9]), [1, 9]);
+$teng("Asl array o'zgarmadi", () => { const a = [3, 1, 2]; engKattaKichik(a); return a; }, [3, 1, 2]);
+--- turlar
+//: Natija [number, number]
+type _1 = $Rost<$Teng<ReturnType<typeof engKattaKichik>, [number, number]>>;
+//: readonly array ham beriladi
+const rm: readonly number[] = [1, 2];
+engKattaKichik(rm);
+--- maslahat
+`Math.min(...sonlar)` saralashsiz topadi.
+:::
+
+:::savol m7-02-s1
+`const topildi = [1, 2].find((x) => x > 5)` turi?
+- [ ] `number`
+- [x] `number | undefined`
+izoh: `find` hech narsa topmasligi mumkin va tur buni eslatib turadi.
+:::
+
+:::savol m7-02-s2
+`muallif?: string` nimani bildiradi?
+- [x] Kalit bo'lmasligi mumkin
+- [ ] Kalit `null` bo'ladi
+izoh: O'qiganda turi `string | undefined`.
+:::

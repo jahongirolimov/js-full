@@ -1,0 +1,201 @@
+`birinchi(arr)` funksiyasi satrlar uchun ham, mahsulotlar uchun ham bir xil ishlaydi. Turini qanday yozamiz? **Generic** "turni chaqirganda bilamiz" degani: tur uchun parametr.
+
+## Muammo va yechim
+
+```ts ishlat
+function birinchi<T>(arr: T[]): T | undefined {
+  return arr[0];
+}
+
+const son = birinchi([10, 20]);        // number | undefined
+const soz = birinchi(["olma", "nok"]); // string | undefined
+
+console.log(son?.toFixed(1), soz?.toUpperCase());
+```
+
+`<T>` ni shunday o'qing: "bu funksiya qandaydir T turi bilan ishlaydi. T larning array'ini oladi va T qaytaradi". T ni o'zingiz yozmaysiz, TypeScript argumentdan topadi.
+
+`any` yozilsa ham ishlardi, lekin natija ham `any` bo'lib, keyingi tekshiruvlar o'chib ketardi. Generic turni **saqlab** o'tkazadi.
+
+## Bir nechta parametr
+
+```ts ishlat
+function juftla<K, Q>(kalitlar: K[], qiymatlar: Q[]): [K, Q][] {
+  return kalitlar.map((k, i) => [k, qiymatlar[i]]);
+}
+console.log(juftla(["non", "sut"], [4000, 12000]));
+```
+
+`T` oddiy an'ana. Ma'noli nom ham mumkin: `<Element>`.
+
+## Shart qo'yish: extends
+
+```ts ishlat
+// Ataylab xato beradi: sonda length yo'q
+function engUzun<T extends { length: number }>(a: T, b: T): T {
+  return a.length >= b.length ? a : b;
+}
+
+console.log(engUzun("olma", "anjir"));
+console.log(engUzun([1, 2, 3], [4]));
+console.log(engUzun(5, 10));
+```
+
+`T extends { length: number }`: "istalgan tur, faqat `length` i bo'lsin".
+
+## Kalit bilan: keyof
+
+```ts ishlat
+// Ataylab xato beradi: bunday kalit yo'q
+function ustun<T, K extends keyof T>(royxat: T[], kalit: K): T[K][] {
+  return royxat.map((x) => x[kalit]);
+}
+
+const kitoblar = [{ nomi: "Atom odatlar", bet: 320 }, { nomi: "Alkimyogar", bet: 200 }];
+
+console.log(ustun(kitoblar, "nomi")); // string[]
+console.log(ustun(kitoblar, "bet"));  // number[]
+console.log(ustun(kitoblar, "narx"));
+```
+
+- `keyof T`: T ning kalitlari, bu yerda `"nomi" | "bet"`.
+- `T[K]`: shu kalitdagi qiymatning turi.
+
+## Generic tur
+
+```ts ishlat
+type Javob<T> = { ok: true; malumot: T } | { ok: false; xato: string };
+
+function korsat(j: Javob<number[]>): string {
+  return j.ok ? j.malumot.length + " ta" : j.xato;
+}
+console.log(korsat({ ok: true, malumot: [1, 2] }));
+console.log(korsat({ ok: false, xato: "topilmadi" }));
+```
+
+Siz generic'larni allaqachon ishlatgansiz: `Array<string>`, `Promise<Mahsulot>`, `Record<string, number>`, `Map<string, number>`. React'da `useState<Mahsulot | null>(null)`.
+
+Bo'sh `Map` yoki `Set` da turni o'zingiz aytasiz: `new Map<string, number>()`.
+
+## Qachon kerak emas
+
+T faqat **bir marta** uchrasa, foydasi yo'q: `function f<T>(x: T): void` o'rniga `unknown` yetadi. Generic ikki joyni bog'laydi: kirish va chiqishni, yoki ikki parametrni.
+
+:::sayt npm | useQuery ham generic
+Ma'lumot yuklaydigan kutubxonalar (masalan TanStack Query) siz bergan funksiyaning natijasidan `data` turini o'zi topadi. Buning ortida shu darsdagi `<T>` turadi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `.tsx` faylda `<T>(x: T) => x` JSX teg deb o'qiladi. `<T,>(x: T) => x` yoki `function` yozing.
+- `<T>` yozib, ichida `x.nomi` ishlatish. T da `nomi` borligi noma'lum: `T extends { nomi: string }`.
+- Hamma narsani generic qilish. Avval aniq tur bilan yozing, ikkinchi tur kerak bo'lganda umumlashtiring.
+
+:::mashq m7-08-a | Guruhlash | ts
+`guruhla(royxat, kalitTop)` elementlarni `kalitTop(x)` qaytargan satr bo'yicha guruhlasin. Istalgan turdagi ro'yxat bilan ishlasin va turini saqlasin.
+
+`guruhla([1, 2, 3], (n) => n % 2 ? "toq" : "juft")` → `{ toq: [1, 3], juft: [2] }`
+--- kod
+function guruhla(royxat: any[], kalitTop: any): any {
+
+}
+--- yechim
+function guruhla<T>(royxat: T[], kalitTop: (x: T) => string): Record<string, T[]> {
+  const natija: Record<string, T[]> = {};
+  for (const x of royxat) (natija[kalitTop(x)] ??= []).push(x);
+  return natija;
+}
+--- test
+$teng("Sonlar", () => guruhla([1, 2, 3], (n) => (n % 2 ? "toq" : "juft")), { toq: [1, 3], juft: [2] });
+$teng("Object'lar", () => guruhla([{ s: "a", n: 1 }, { s: "b", n: 2 }, { s: "a", n: 3 }], (x) => x.s), { a: [{ s: "a", n: 1 }, { s: "a", n: 3 }], b: [{ s: "b", n: 2 }] });
+$mansiz("any yo'q", /\bany\b/, "O'rniga <T>");
+--- turlar
+//: Turi saqlanadi
+const g1 = guruhla([{ nomi: "a", narx: 1 }], (x) => x.nomi);
+type _1 = $Rost<$Teng<typeof g1, Record<string, { nomi: string; narx: number }[]>>>;
+//: Callback parametri turi o'zi topiladi
+guruhla([1, 2], (n) => n.toFixed(1));
+//: Yo'q kalit xato
+// @ts-expect-error
+guruhla([{ nomi: "a" }], (x) => x.narx);
+--- maslahat
+`<T>(royxat: T[], kalitTop: (x: T) => string): Record<string, T[]>`
+:::
+
+:::mashq m7-08-b | Kalit bo'yicha saralash | ts
+`saralash(royxat, kalit)` **yangi** array qaytarsin, `kalit` dagi qiymat bo'yicha o'sish tartibida. `kalit` faqat shu object'da bor kalit bo'lsin.
+--- kod
+function saralash(royxat, kalit) {
+
+}
+--- yechim
+function saralash<T, K extends keyof T>(royxat: T[], kalit: K): T[] {
+  return [...royxat].sort((a, b) => (a[kalit] < b[kalit] ? -1 : a[kalit] > b[kalit] ? 1 : 0));
+}
+--- test
+const kt = [{ n: "b", y: 1 }, { n: "a", y: 3 }, { n: "c", y: 2 }];
+$teng("Satr bo'yicha", () => saralash(kt, "n").map((x) => x.n), ["a", "b", "c"]);
+$teng("Son bo'yicha", () => saralash(kt, "y").map((x) => x.y), [1, 2, 3]);
+$teng("Asl array joyida", () => kt.map((x) => x.n), ["b", "a", "c"]);
+--- turlar
+//: Element turi saqlanadi
+const s1 = saralash([{ n: "b", y: 1 }], "y");
+type _1 = $Rost<$Teng<typeof s1, { n: string; y: number }[]>>;
+//: Yo'q kalit xato
+// @ts-expect-error
+saralash([{ n: "b" }], "z");
+--- maslahat
+`<T, K extends keyof T>` yoki `kalit: keyof T`.
+:::
+
+:::mashq m7-08-c | Turli saqlagich | ts
+`omborYasa<T>(kalit, boshlangich)` object qaytarsin: `ol()` `T` qaytaradi, `saqla(q)` `T` oladi. Ma'lumot berilgan `Map` ichida JSON satr bo'lib tursin. Kalit yo'q bo'lsa, `boshlangich` qaytsin.
+--- kod
+const xotira = new Map<string, string>();
+
+function omborYasa(kalit: string, boshlangich: any) {
+
+}
+--- yechim
+const xotira = new Map<string, string>();
+
+function omborYasa<T>(kalit: string, boshlangich: T) {
+  return {
+    ol(): T {
+      const s = xotira.get(kalit);
+      return s === undefined ? boshlangich : JSON.parse(s);
+    },
+    saqla(q: T): void {
+      xotira.set(kalit, JSON.stringify(q));
+    },
+  };
+}
+--- test
+$teng("Saqlaydi", () => { const o = omborYasa("ism", "mehmon"); const a = o.ol(); o.saqla("Ali"); return [a, o.ol(), xotira.get("ism")]; }, ["mehmon", "Ali", '"Ali"']);
+$teng("Object", () => { const o = omborYasa("s", { til: "uz" }); o.saqla({ til: "ru" }); return o.ol(); }, { til: "ru" });
+$teng("null ham saqlanadi", () => { const o = omborYasa("n", 5); o.saqla(null); return o.ol(); }, null);
+--- turlar
+//: ol() turi
+const om = omborYasa("a", { til: "uz" });
+type _1 = $Rost<$Teng<ReturnType<typeof om.ol>, { til: string }>>;
+//: Boshqa turni saqlab bo'lmaydi
+// @ts-expect-error
+om.saqla(5);
+--- maslahat
+`JSON.parse` `any` qaytaradi, `ol(): T` deb yozilgani uchun tur tashqarida aniq bo'ladi.
+:::
+
+:::savol m7-08-s1
+`function f<T>(x: T): T` da `f(5)` natijasi qaysi turda?
+- [x] Son
+- [ ] `any`
+- [ ] `unknown`
+izoh: T argumentdan topiladi va natijaga ham o'tadi.
+:::
+
+:::savol m7-08-s2
+`K extends keyof T` nimani ta'minlaydi?
+- [x] K faqat T da bor kalit bo'ladi
+- [ ] K yangi kalit yaratadi
+izoh: Imlo xatosi bo'lsa, chaqirgan joyda ko'rinadi.
+:::

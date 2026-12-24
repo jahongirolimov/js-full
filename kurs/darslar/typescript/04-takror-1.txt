@@ -1,0 +1,87 @@
+Turlar bilan tanishdik. Eslab oling:
+
+| Kerak | Yozuv |
+|---|---|
+| parametr va natija | `(a: number): string` |
+| ro'yxat | `Mahsulot[]` |
+| bo'lmasligi mumkin | `rasm?: string` |
+| o'rni aniq juftlik | `[string, number]` |
+| kaliti noma'lum | `Record<string, number>` |
+| nom berish | `type Mahsulot = { ... }` |
+
+:::mashq m7-04-a | JS dan TS ga | ts
+Kod ishlaydi, faqat turlari yo'q. `Baho` turini yozing va hamma parametrga tur bering. Mantiqni o'zgartirmang.
+--- kod
+function ortacha(baholar) {
+  if (baholar.length === 0) return 0;
+  return baholar.reduce((j, b) => j + b.ball, 0) / baholar.length;
+}
+
+function fanlar(baholar) {
+  const natija = {};
+  for (const b of baholar) natija[b.fan] = b.ball;
+  return natija;
+}
+--- yechim
+type Baho = { fan: string; ball: number };
+
+function ortacha(baholar: Baho[]): number {
+  if (baholar.length === 0) return 0;
+  return baholar.reduce((j, b) => j + b.ball, 0) / baholar.length;
+}
+
+function fanlar(baholar: Baho[]): Record<string, number> {
+  const natija: Record<string, number> = {};
+  for (const b of baholar) natija[b.fan] = b.ball;
+  return natija;
+}
+--- test
+const bh = [{ fan: "Fizika", ball: 80 }, { fan: "Ona tili", ball: 90 }];
+$teng("ortacha", () => [ortacha(bh), ortacha([])], [85, 0]);
+$teng("fanlar", () => fanlar(bh), { Fizika: 80, "Ona tili": 90 });
+--- turlar
+//: Baho turi
+type _1 = $Rost<$Teng<Baho, { fan: string; ball: number }>>;
+//: Parametrlar
+type _2 = $Rost<$Teng<Parameters<typeof ortacha>[0], Baho[]>>;
+//: fanlar natijasi Record<string, number>
+type _3 = $Rost<$Teng<ReturnType<typeof fanlar>, Record<string, number>>>;
+--- maslahat
+`const natija = {}` ga kalit qo'shib bo'lmaydi, unga ham tur kerak.
+:::
+
+:::mashq m7-04-b | Guruhlash | ts
+`guruhla(xarajatlar)` turkum bo'yicha yig'indini **tuple'lar array'i** qilib, ko'pidan boshlab qaytarsin: `[["ovqat", 50000], ["yo'l", 10000]]`. `Xarajat` turi: `turkum` satr, `summa` son.
+--- kod
+type Xarajat = {};
+
+function guruhla(xarajatlar: Xarajat[]) {
+
+}
+--- yechim
+type Xarajat = { turkum: string; summa: number };
+
+function guruhla(xarajatlar: Xarajat[]): [string, number][] {
+  const jami: Record<string, number> = {};
+  for (const x of xarajatlar) jami[x.turkum] = (jami[x.turkum] ?? 0) + x.summa;
+  return Object.entries(jami).sort((a, b) => b[1] - a[1]);
+}
+--- test
+$teng("Guruhlaydi", () => guruhla([{ turkum: "yo'l", summa: 10000 }, { turkum: "ovqat", summa: 30000 }, { turkum: "ovqat", summa: 20000 }]), [["ovqat", 50000], ["yo'l", 10000]]);
+$teng("Bo'sh", () => guruhla([]), []);
+--- turlar
+//: Xarajat turi
+type _1 = $Rost<$Teng<Xarajat, { turkum: string; summa: number }>>;
+//: Natija [string, number][]
+type _2 = $Rost<$Teng<ReturnType<typeof guruhla>, [string, number][]>>;
+--- maslahat
+`Object.entries(Record<string, number>)` aynan `[string, number][]` qaytaradi.
+:::
+
+:::savol m7-04-s1
+Qaysi yozuv sonlar ro'yxati?
+- [ ] `[number]`
+- [x] `number[]`
+- [ ] `{ number }`
+izoh: `[number]` aynan bitta elementli tuple.
+:::

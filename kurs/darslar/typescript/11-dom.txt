@@ -1,0 +1,174 @@
+`querySelector` nima topishini TypeScript bilmaydi: HTML boshqa faylda. Shuning uchun DOM bilan ishlaganda unga ozgina yordam beramiz.
+
+## Topish
+
+```ts
+const tugma = document.querySelector("button");      // HTMLButtonElement | null
+const maydon = document.querySelector("#ism");       // Element | null
+const aniq = document.querySelector<HTMLInputElement>("#ism"); // HTMLInputElement | null
+```
+
+- Teg nomi berilsa, turini o'zi biladi.
+- `#id` yoki `.class` da umumiy `Element` bo'ladi, unda `value` yo'q. `<HTMLInputElement>` bilan aytasiz.
+- `null` doim bor: element topilmasligi mumkin.
+
+`null` ni bir marta, tepada hal qiling:
+
+```ts
+const forma = document.querySelector<HTMLFormElement>("#forma");
+if (!forma) throw new Error("#forma topilmadi");
+
+forma.reset(); // bu yerdan boshlab aniq bor
+```
+
+Topilmasa, xabar aniq bo'ladi. `?.` bilan yashirsangiz, tugma indamay ishlamaydi.
+
+## Ko'p ishlatiladigan turlar
+
+| Element | Tur |
+|---|---|
+| `<input>` | `HTMLInputElement` |
+| `<button>` | `HTMLButtonElement` |
+| `<form>` | `HTMLFormElement` |
+| `<select>` | `HTMLSelectElement` |
+| `<textarea>` | `HTMLTextAreaElement` |
+| `<div>` | `HTMLDivElement` |
+| istalgan HTML | `HTMLElement` |
+
+Nomini eslay olmasangiz, brauzer konsolida `document.querySelector("#x").constructor.name` deb yozing.
+
+## Hodisalar
+
+`addEventListener` ichida `e` turi nomdan topiladi:
+
+```ts
+tugma.addEventListener("click", (e) => e.clientX);  // MouseEvent
+document.addEventListener("keydown", (e) => e.key); // KeyboardEvent
+```
+
+Funksiya alohida yozilsa, turini o'zingiz aytasiz: `function bosildi(e: MouseEvent) { ... }`.
+
+`e.target` turi keng (`EventTarget | null`), chunki hodisa ichki elementdan chiqishi mumkin. Ikki yo'l:
+
+```ts
+maydon.addEventListener("input", (e) => {
+  console.log(maydon.value); // 1. eng sodda: o'zgaruvchining o'zi
+});
+
+royxat.addEventListener("click", (e) => {
+  if (!(e.target instanceof Element)) return; // 2. delegation: tekshirib toraytirish
+  const tugma = e.target.closest<HTMLButtonElement>("button[data-id]");
+  if (tugma) ochir(Number(tugma.dataset.id));
+});
+```
+
+## Forma
+
+```ts
+const d = new FormData(forma);
+const ism = d.get("ism"); // FormDataEntryValue | null, ya'ni string | File | null
+const toza = String(d.get("ism") ?? "");
+```
+
+## as: majburlash
+
+`el as HTMLInputElement` "men aniq bilaman" degani. TypeScript ishonadi va **tekshirmaydi**. Xato aytsangiz, dastur ishlayotganda yiqiladi. `instanceof` esa haqiqatan tekshiradi:
+
+```ts
+if (el instanceof HTMLInputElement) el.value = "";
+```
+
+:::sayt GitHub | Ro'yxat filtri
+GitHub'da fayl qidirish oynasida (`t` tugmasi) yozgan sari ro'yxat qisqaradi. Buni o'zingiz yozsangiz, uch tur kerak bo'ladi: `HTMLInputElement`, `KeyboardEvent` va natija elementi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `(e.target as HTMLInputElement).value` ni hamma joyda takrorlash. O'zgaruvchining o'zidan oling.
+- `querySelector("#x")!`: element nomi o'zgarsa, xato uzoqda chiqadi.
+- `dataset.id` satr yoki `undefined`. Son kerak bo'lsa, `Number(...)`.
+
+:::mashq m7-11-a | Element topuvchi | ts
+Har safar `null` tekshirmaslik uchun `top(selector, Sinf)` yozing: element shu sinfdan bo'lsa qaytarsin, bo'lmasa `Error("#x topilmadi")` tashlasin.
+
+Bu yerda haqiqiy sahifa yo'q, shuning uchun `ildiz` parametri ham bor: undan `querySelector` chaqiriladi.
+--- kod
+type Ildiz = { querySelector(s: string): unknown };
+
+function top_(ildiz: Ildiz, selector: string, Sinf: any): any {
+
+}
+--- yechim
+type Ildiz = { querySelector(s: string): unknown };
+
+function top_<T>(ildiz: Ildiz, selector: string, Sinf: new () => T): T {
+  const el = ildiz.querySelector(selector);
+  if (el instanceof Sinf) return el;
+  throw new Error(selector + " topilmadi");
+}
+--- test
+class Tugma { nomi = "tugma"; }
+class Maydon { value = "a"; }
+const ild = { querySelector: (s) => ({ "#t": new Tugma(), "#m": new Maydon() })[s] ?? null };
+$teng("Topadi", () => [top_(ild, "#t", Tugma).nomi, top_(ild, "#m", Maydon).value], ["tugma", "a"]);
+$teng("Yo'q bo'lsa xato", () => { try { top_(ild, "#x", Tugma); } catch (e) { return e.message; } }, "#x topilmadi");
+$teng("Boshqa sinf bo'lsa ham xato", () => { try { top_(ild, "#t", Maydon); } catch (e) { return e.message; } }, "#t topilmadi");
+$mansiz("any yo'q", /\bany\b/, "Sinf: new () => T");
+--- turlar
+//: HTMLInputElement qaytadi
+const mi = top_(document, "#ism", HTMLInputElement);
+type _1 = $Rost<$Teng<typeof mi, HTMLInputElement>>;
+//: value ishlaydi, null emas
+const vl: string = top_(document, "#ism", HTMLInputElement).value;
+//: button da href yo'q
+// @ts-expect-error
+top_(document, "#t", HTMLButtonElement).href;
+--- maslahat
+`Sinf: new () => T` "T yaratadigan class". `instanceof` turni o'zi toraytiradi.
+:::
+
+:::mashq m7-11-b | Hodisa funksiyalari | ts
+Faqat turlarni yozing (parametr va natija):
+
+- `tugmaBosildi(e)`: klaviatura hodisasi, `Escape` bo'lsa `true`
+- `qiymatOl(maydon)`: `input` yoki `textarea` elementi, bo'shliqlarsiz qiymati
+--- kod
+function tugmaBosildi(e) {
+  return e.key === "Escape";
+}
+
+function qiymatOl(maydon) {
+  return maydon.value.trim();
+}
+--- yechim
+function tugmaBosildi(e: KeyboardEvent): boolean {
+  return e.key === "Escape";
+}
+
+function qiymatOl(maydon: HTMLInputElement | HTMLTextAreaElement): string {
+  return maydon.value.trim();
+}
+--- test
+$teng("Ishlaydi", () => [tugmaBosildi({ key: "Escape" }), qiymatOl({ value: " a " })], [true, "a"]);
+--- turlar
+//: KeyboardEvent
+type _1 = $Rost<$Teng<typeof tugmaBosildi, (e: KeyboardEvent) => boolean>>;
+//: Ikkala element ham beriladi
+type _2 = $Rost<$Teng<Parameters<typeof qiymatOl>[0], HTMLInputElement | HTMLTextAreaElement>>;
+--- maslahat
+Jadvaldan elementlarning turlarini toping, `|` bilan ulang.
+:::
+
+:::savol m7-11-s1
+`document.querySelector("#ism").value` nega ikki xato beradi?
+- [x] `null` bo'lishi mumkin va umumiy `Element` da `value` yo'q
+- [ ] TypeScript DOM bilan ishlamaydi
+izoh: `querySelector<HTMLInputElement>("#ism")` va `null` tekshiruvi kerak.
+:::
+
+:::savol m7-11-s2
+`el as HTMLInputElement` nima qiladi?
+- [ ] Elementni input'ga aylantiradi
+- [x] Faqat TypeScript'ga aytadi, tekshirmaydi
+izoh: Haqiqiy tekshiruv uchun `instanceof`.
+:::

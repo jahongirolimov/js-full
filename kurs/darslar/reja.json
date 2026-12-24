@@ -1522,21 +1522,211 @@
     {
       "id": "typescript",
       "nomi": "TypeScript",
-      "holat": "reja",
-      "tavsif": "Xatolarni kod ishga tushishidan oldin topish.",
-      "mavzular": [
-        "Nega TypeScript: inference va asosiy turlar",
-        "Array, tuple va object turlari",
-        "type va interface",
-        "Union, literal turlar va narrowing",
-        "Funksiya turlari",
-        "Enum va as const",
-        "Generics",
-        "Utility types: Partial, Pick, Omit, Record",
-        "DOM element va hodisa turlari",
-        "any, unknown va tsconfig strict",
-        "Takrorlash: har 3-4 darsda",
-        "Loyiha: katalogni TS ga o'tkazish"
+      "holat": "tayyor",
+      "tavsif": "Xatoni kod ishga tushmasdan oldin topish.",
+      "darslar": [
+        {
+          "id": "m7-01",
+          "nomi": "Nega TypeScript va asosiy turlar",
+          "tur": "dars",
+          "tavsif": "string, number, boolean va o'zi topiladigan turlar.",
+          "fayl": "typescript/01-nega.txt",
+          "birliklar": [
+            "m7-01-a",
+            "m7-01-b",
+            "m7-01-s1",
+            "m7-01-s2"
+          ]
+        },
+        {
+          "id": "m7-02",
+          "nomi": "Array, object va tuple turlari",
+          "tur": "dars",
+          "tavsif": "Ro'yxat, ixtiyoriy kalit, readonly, Record.",
+          "fayl": "typescript/02-array.txt",
+          "birliklar": [
+            "m7-02-a",
+            "m7-02-b",
+            "m7-02-s1",
+            "m7-02-s2"
+          ]
+        },
+        {
+          "id": "m7-03",
+          "nomi": "type va interface",
+          "tur": "dars",
+          "tavsif": "Turga nom berish va kengaytirish.",
+          "fayl": "typescript/03-type.txt",
+          "birliklar": [
+            "m7-03-a",
+            "m7-03-b",
+            "m7-03-s1",
+            "m7-03-s2"
+          ]
+        },
+        {
+          "id": "m7-04",
+          "nomi": "Umumiy mashqlar 1",
+          "tur": "takror",
+          "tavsif": "JavaScript kodiga tur qo'shish.",
+          "fayl": "typescript/04-takror-1.txt",
+          "birliklar": [
+            "m7-04-a",
+            "m7-04-b",
+            "m7-04-s1"
+          ]
+        },
+        {
+          "id": "m7-05",
+          "nomi": "Union va narrowing",
+          "tur": "dars",
+          "tavsif": "Bir nechta variant, null xavfi, never.",
+          "fayl": "typescript/05-union.txt",
+          "birliklar": [
+            "m7-05-a",
+            "m7-05-b",
+            "m7-05-c",
+            "m7-05-s1",
+            "m7-05-s2"
+          ]
+        },
+        {
+          "id": "m7-06",
+          "nomi": "Funksiya turlari",
+          "tur": "dars",
+          "tavsif": "Callback, void, async, type guard.",
+          "fayl": "typescript/06-funksiya.txt",
+          "birliklar": [
+            "m7-06-a",
+            "m7-06-b",
+            "m7-06-s1",
+            "m7-06-s2"
+          ]
+        },
+        {
+          "id": "m7-07",
+          "nomi": "as const, enum va satisfies",
+          "tur": "dars",
+          "tavsif": "Oldindan ma'lum ro'yxatlar.",
+          "fayl": "typescript/07-enum.txt",
+          "birliklar": [
+            "m7-07-a",
+            "m7-07-b",
+            "m7-07-s1",
+            "m7-07-s2"
+          ]
+        },
+        {
+          "id": "m7-08",
+          "nomi": "Generics",
+          "tur": "dars",
+          "tavsif": "Istalgan tur bilan ishlaydigan funksiya.",
+          "fayl": "typescript/08-generics.txt",
+          "birliklar": [
+            "m7-08-a",
+            "m7-08-b",
+            "m7-08-c",
+            "m7-08-s1",
+            "m7-08-s2"
+          ]
+        },
+        {
+          "id": "m7-09",
+          "nomi": "Umumiy mashqlar 2",
+          "tur": "takror",
+          "tavsif": "Hodisalar markazi va reducer.",
+          "fayl": "typescript/09-takror-2.txt",
+          "birliklar": [
+            "m7-09-a",
+            "m7-09-b",
+            "m7-09-s1"
+          ]
+        },
+        {
+          "id": "m7-10",
+          "nomi": "Utility types",
+          "tur": "dars",
+          "tavsif": "Partial, Pick, Omit va mapped type.",
+          "fayl": "typescript/10-utility.txt",
+          "birliklar": [
+            "m7-10-a",
+            "m7-10-b",
+            "m7-10-s1",
+            "m7-10-s2"
+          ]
+        },
+        {
+          "id": "m7-11",
+          "nomi": "DOM va hodisa turlari",
+          "tur": "dars",
+          "tavsif": "querySelector, forma, klaviatura.",
+          "fayl": "typescript/11-dom.txt",
+          "birliklar": [
+            "m7-11-a",
+            "m7-11-b",
+            "m7-11-s1",
+            "m7-11-s2"
+          ]
+        },
+        {
+          "id": "m7-12",
+          "nomi": "unknown, any va tsconfig",
+          "tur": "dars",
+          "tavsif": "Tashqaridan kelgan ma'lumotni tekshirish.",
+          "fayl": "typescript/12-unknown.txt",
+          "birliklar": [
+            "m7-12-a",
+            "m7-12-b",
+            "m7-12-s1",
+            "m7-12-s2"
+          ]
+        },
+        {
+          "id": "m7-13",
+          "nomi": "Loyihada turlar: import type va @types",
+          "tur": "dars",
+          "tavsif": ".d.ts, class, JavaScript'dan o'tish.",
+          "fayl": "typescript/13-modul.txt",
+          "birliklar": [
+            "m7-13-a",
+            "m7-13-b",
+            "m7-13-s1",
+            "m7-13-s2"
+          ]
+        },
+        {
+          "id": "m7-14",
+          "nomi": "Umumiy mashqlar 3",
+          "tur": "takror",
+          "tavsif": "API qatlami va forma turlari.",
+          "fayl": "typescript/14-takror-3.txt",
+          "birliklar": [
+            "m7-14-a",
+            "m7-14-b",
+            "m7-14-s1",
+            "m7-14-s2",
+            "m7-14-s3"
+          ]
+        },
+        {
+          "id": "m7-15",
+          "nomi": "Loyiha: katalogni TypeScript'ga o'tkazish",
+          "tur": "loyiha",
+          "tavsif": "Turli ma'lumot, savat, saqlash.",
+          "fayl": "typescript/15-loyiha.txt",
+          "birliklar": [
+            "m7-15-a",
+            "m7-15-s1",
+            "m7-15-1",
+            "m7-15-2",
+            "m7-15-3",
+            "m7-15-4",
+            "m7-15-5",
+            "m7-15-6",
+            "m7-15-7",
+            "m7-15-8"
+          ]
+        }
       ]
     },
     {

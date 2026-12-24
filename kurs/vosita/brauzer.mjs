@@ -55,12 +55,19 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       const x = r.find((y) => y.tur === "xato");
       if (x && !/xato beradi/i.test(kod)) yomon(d.id, "jonli misol:", x.xabar, "|", kod.slice(0, 80));
     }
+    for (const [, kod] of dars.nazariya.matchAll(/```ts ishlat\n([\s\S]*?)```/g)) {
+      misol++;
+      const r = await yur({ kod, tur: "ts", kutish: /setTimeout|fetch|await/.test(kod) ? 300 : 0 });
+      const t = r.find((y) => y.tur === "turxato"), x = r.find((y) => y.tur === "xato");
+      if (process.argv.includes("--misol")) console.log(`[${d.id}]`, JSON.stringify(r.filter((y) => y.tur === "log" || y.tur === "turxato").map((y) => (y.tur === "log" ? y.matn : `TUR ${y.qator} (${y.kod}): ${y.xabar}`))), x?.xabar || "");
+      if (!!(t || x) !== /xato beradi/i.test(kod)) yomon(d.id, "ts misol:", t ? `${t.qator}-qator: ${t.xabar}` : x?.xabar || "xato berishi kerak edi", "|", kod.slice(0, 80));
+    }
     for (const x of dars.mashqlar) {
       if (x.tur === "js") continue;
       mashq++;
-      const asl = { tur: x.tur, html: x.html, css: x.css, test: x.test };
+      const asl = { tur: x.tur, html: x.html, css: x.css, test: x.test, turlar: x.turlar };
       const y = await yur({ ...asl, kod: x.yechim }), t = y.at(-1);
-      const xx = y.find((z) => z.tur === "xato");
+      const xx = y.find((z) => z.tur === "xato" || z.tur === "turxato");
       if (!t.jami || t.otdi !== t.jami || xx) yomon(x.id, "yechim o'tmadi:", xx?.xabar || "", JSON.stringify(y.filter((z) => z.tur === "test" && !z.ok)));
       const b = (await yur({ ...asl, kod: x.kod })).at(-1);
       if (b.jami && b.otdi === b.jami) yomon(x.id, "boshlang'ich kod testdan o'tib ketdi");

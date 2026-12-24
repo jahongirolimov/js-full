@@ -23,6 +23,7 @@ Oddiy markdown va shu maxsus bloklar:
 | Blok | Nima chiqadi |
 |---|---|
 | ` ```js ishlat ` | "Ishga tushirish" va "Qadamma-qadam" tugmalari |
+| ` ```ts ishlat ` | turlari haqiqiy kompilyator bilan tekshiriladi, keyin ishga tushadi |
 | ` ```html jonli ` | o'zgartirsa bo'ladigan sahifa, natijasi yonida (`<style>` va `<script>` ham ishlaydi) |
 | ` ```jsx jonli ` | o'zgartirsa bo'ladigan React komponenti (`export default`) |
 | ` ```terminal ` | terminal buyrug'i, nusxa olish tugmasi bilan |
@@ -42,6 +43,12 @@ boshlang'ich kod
 to'liq yechim
 --- test
 tekshiruvlar
+--- turlar    (faqat ts va react: tur tekshiruvlari)
+//: Tekshiruv nomi | maslahat
+type _1 = $Rost<$Teng<typeof narx, number>>;
+//: Satr berilsa xato
+// @ts-expect-error
+narxQoy("5");
 --- maslahat  (ixtiyoriy)
 :::
 
@@ -57,7 +64,7 @@ izoh: nega shunday
 :::
 ```
 
-Turlari: `js` (standart), `ts`, `html` (o'quvchi HTML yozadi), `css` (HTML `--- html` da tayyor turadi), `dom` (`index.html` qismi `--- html` da), `react` (TSX, `export default` komponent chiqariladi).
+Turlari: `js` (standart), `ts`, `html` (o'quvchi HTML yozadi), `css` (HTML `--- html` da tayyor turadi), `dom` (`index.html` qismi `--- html` da), `react` (`export default` komponent chiqariladi; `--- turlar` bo'lsa TSX, bo'lmasa JSX).
 
 ## Test funksiyalari
 

@@ -1,0 +1,189 @@
+Rollar, holatlar, yo'nalishlar: oldindan ma'lum ro'yxatni uch xil yozish mumkin. Tayyor loyihalarda uchalasini ham ko'rasiz.
+
+## 1. Literal union: eng sodda
+
+```ts ishlat
+type Rol = "mehmon" | "mijoz" | "admin";
+
+function kiraOladi(rol: Rol): boolean {
+  return rol !== "mehmon";
+}
+console.log(kiraOladi("admin"), kiraOladi("mehmon"));
+```
+
+Ishlayotgan dasturda bu oddiy satr. Ko'pincha shu yetadi.
+
+## 2. as const: qiymatlar ham, turi ham
+
+Union'ning o'zidan `<select>` uchun ro'yxat chiqarib bo'lmaydi: turlar ishga tushganda yo'q. Shunda qiymatni yozamiz va turni **undan** olamiz:
+
+```ts ishlat
+const ROLLAR = ["mehmon", "mijoz", "admin"] as const;
+type Rol = (typeof ROLLAR)[number]; // "mehmon" | "mijoz" | "admin"
+
+const tanlangan: Rol = "mijoz";
+console.log(ROLLAR.map((r) => (r === tanlangan ? "* " : "  ") + r));
+```
+
+- `as const`: "bu o'zgarmaydi, aynan shu qiymatlar deb bil". Busiz turi `string[]` bo'lardi.
+- `typeof ROLLAR`: qiymatdan tur olish.
+- `[number]`: istalgan elementining turi.
+
+Yangi rol qo'shsangiz, bitta joyga yozasiz.
+
+Object bilan ham shunday:
+
+```ts ishlat
+const HOLAT = {
+  yangi: "Yangi",
+  yolda: "Yo'lda",
+  yetdi: "Yetkazildi",
+} as const;
+
+type Holat = keyof typeof HOLAT; // "yangi" | "yolda" | "yetdi"
+
+function yorliq(h: Holat) {
+  return HOLAT[h];
+}
+console.log(yorliq("yolda"));
+```
+
+## 3. enum
+
+```ts ishlat
+enum Yonalish {
+  Tepa = "TEPA",
+  Past = "PAST",
+}
+
+function yur(y: Yonalish) {
+  return y === Yonalish.Tepa ? -1 : 1;
+}
+console.log(yur(Yonalish.Tepa), Yonalish.Past);
+```
+
+`enum` tur emas, **haqiqiy kod** qoldiradi, shuning uchun u TypeScript'ning boshqa qismlaridan farq qiladi. Ikki nozik joyi bor:
+
+```ts ishlat
+enum Kun { Dush, Sesh, Chor } // qiymatsiz: 0, 1, 2
+console.log(Kun.Sesh);
+console.log(Object.keys(Kun).length); // 3 emas, 6: teskarisi ham yoziladi
+```
+
+- Qiymatsiz `enum` sonlar beradi, orasiga yangisi qo'shilsa, qolganlari suriladi.
+- `erasableSyntaxOnly` yoqilgan loyihada `enum` yozib bo'lmaydi. Vite'ning yangi TypeScript shablonida bu sozlama yoqilgan.
+
+## Qaysi biri
+
+| Kerak | Tanlov |
+|---|---|
+| shunchaki bir nechta variant | literal union |
+| variantlar ustidan yurish ham kerak | `as const` |
+| tayyor loyihada `enum` bor | o'sha uslubda davom eting |
+
+## satisfies: tekshir, lekin turni kengaytirma
+
+```ts ishlat
+// Ataylab xato beradi: "sariq" ro'yxatda yo'q
+type Rang = "yashil" | "qizil";
+
+const ranglar = {
+  ok: "yashil",
+  xato: "qizil",
+  ogoh: "sariq",
+} satisfies Record<string, Rang>;
+
+console.log(ranglar.ok);
+```
+
+`: Record<string, Rang>` yozilsa, `ranglar.nimadir` ham o'tib ketardi. `satisfies` qiymatni tekshiradi, lekin aynan qaysi kalitlar borligini eslab qoladi.
+
+:::sayt GitHub | Issue holati
+GitHub API'da issue'ning `state` maydoni `"open"` yoki `"closed"` bo'ladi. Buni `string` emas, `"open" | "closed"` deb yozsangiz, `if (issue.state === "close")` dagi xato darrov ko'rinadi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `as const` ni unutib, `(typeof X)[number]` dan `string` olish.
+- `let` bilan e'lon qilingan object'dagi satrni literal kutgan funksiyaga berish: turi `string` ga kengayib ketgan. `as const` yoki tur yozing.
+- `as Rol` bilan majburlash: `"xoja" as string as Rol` ham o'tadi. Tekshiruv yo'qoladi.
+
+:::mashq m7-07-a | Bitta manba | ts
+- `TILLAR` o'zgarmas array: `"uz"`, `"ru"`, `"en"`
+- `Til` turi shu array'dan **olinsin** (qo'lda yozilmasin)
+- `tilmi(x)` satr shu ro'yxatda bo'lsa `true`, turi `x is Til`
+--- kod
+const TILLAR = ["uz", "ru", "en"];
+type Til = string;
+
+function tilmi(x: string) {
+
+}
+--- yechim
+const TILLAR = ["uz", "ru", "en"] as const;
+type Til = (typeof TILLAR)[number];
+
+function tilmi(x: string): x is Til {
+  return TILLAR.some((t) => t === x);
+}
+--- test
+$teng("Tekshiradi", () => [tilmi("uz"), tilmi("fr")], [true, false]);
+$teng("Ro'yxat", () => [...TILLAR], ["uz", "ru", "en"]);
+$manba("typeof TILLAR dan olingan", /typeof\s+TILLAR/, "type Til = (typeof TILLAR)[number]");
+--- turlar
+//: Til turi
+type _1 = $Rost<$Teng<Til, "uz" | "ru" | "en">>;
+//: TILLAR ga qo'shib bo'lmaydi | as const yozing
+// @ts-expect-error
+TILLAR.push("fr");
+//: tilmi toraytiradi
+declare const nt: string;
+if (tilmi(nt)) { const t: Til = nt; }
+--- maslahat
+`TILLAR.includes(x)` xato beradi, chunki `x` har qanday satr. `some` bilan solishtiring.
+:::
+
+:::mashq m7-07-b | Narx jadvali | ts
+`TARIF` object'i `as const` bilan: `oddiy: 0`, `premium: 50000`, `oila: 80000`. `Tarif` turi uning kalitlaridan olinsin. `yillik(t, oy = 12)` narxni oyga ko'paytirsin.
+--- kod
+const TARIF = {};
+type Tarif = string;
+
+function yillik(t: Tarif, oy = 12): number {
+  return 0;
+}
+--- yechim
+const TARIF = { oddiy: 0, premium: 50000, oila: 80000 } as const;
+type Tarif = keyof typeof TARIF;
+
+function yillik(t: Tarif, oy = 12): number {
+  return TARIF[t] * oy;
+}
+--- test
+$teng("Hisob", () => [yillik("premium"), yillik("oila", 1), yillik("oddiy")], [600000, 80000, 0]);
+--- turlar
+//: Tarif kalitlardan
+type _1 = $Rost<$Teng<Tarif, "oddiy" | "premium" | "oila">>;
+//: Narxlar o'zgarmas | as const yozing
+type _2 = $Rost<$Teng<(typeof TARIF)["premium"], 50000>>;
+//: Yo'q tarif xato
+// @ts-expect-error
+yillik("oltin");
+--- maslahat
+`keyof typeof TARIF`: avval qiymatdan tur, keyin uning kalitlari.
+:::
+
+:::savol m7-07-s1
+Turlardan qaysi biri ishlayotgan dasturda ham qoladi?
+- [ ] `type`
+- [ ] `interface`
+- [x] `enum`
+izoh: `enum` JavaScript object'iga aylanadi. Qolganlari o'chib ketadi.
+:::
+
+:::savol m7-07-s2
+`const X = ["a", "b"]` (as const siz) da `(typeof X)[number]` nima?
+- [x] `string`
+- [ ] `"a" | "b"`
+izoh: Array o'zgarishi mumkin, shuning uchun TypeScript umumiy turni oladi.
+:::

@@ -1,0 +1,204 @@
+Tahrirlash formasida hamma maydon ixtiyoriy, ro'yxatda faqat nomi kerak, yangi yozuvda `id` yo'q. Har biriga alohida tur yozmaymiz: bittadan **yasaymiz**. Asosiysi o'zgarsa, qolgani o'zi yangilanadi.
+
+## Tayyor yordamchilar
+
+```ts ishlat
+type Mahsulot = { id: number; nomi: string; narx: number; izoh?: string };
+
+type Yangi = Omit<Mahsulot, "id">;             // id siz
+type Ozgarish = Partial<Mahsulot>;             // hammasi ixtiyoriy
+type Qisqa = Pick<Mahsulot, "id" | "nomi">;    // faqat ikkitasi
+type Toliq = Required<Mahsulot>;               // izoh ham majburiy
+type Qotgan = Readonly<Mahsulot>;              // o'zgarmaydi
+
+function yangila(m: Mahsulot, o: Partial<Mahsulot>): Mahsulot {
+  return { ...m, ...o };
+}
+
+const m: Mahsulot = { id: 1, nomi: "Non", narx: 4000 };
+console.log(yangila(m, { narx: 4500 }));
+```
+
+| Yozuv | Natija |
+|---|---|
+| `Partial<T>` | hamma kalit ixtiyoriy |
+| `Required<T>` | hammasi majburiy |
+| `Readonly<T>` | o'zgartirib bo'lmaydi |
+| `Pick<T, K>` | faqat shu kalitlar |
+| `Omit<T, K>` | shulardan tashqari |
+| `Record<K, V>` | K kalitlar, V qiymatlar |
+| `Exclude<U, X>` | union'dan olib tashlash |
+| `NonNullable<T>` | `null` va `undefined` siz |
+| `ReturnType<F>` | funksiya natijasi |
+| `Parameters<F>` | parametrlari, tuple |
+| `Awaited<P>` | `Promise` ichidagi |
+
+## Record: hech biri unutilmasin
+
+```ts ishlat
+// Ataylab xato beradi: "rad" uchun rang yo'q
+type Holat = "yangi" | "tolandi" | "rad";
+
+const rang: Record<Holat, string> = {
+  yangi: "blue",
+  tolandi: "green",
+};
+console.log(rang.yangi);
+```
+
+Holatga yangi variant qo'shsangiz, TypeScript hamma shunday jadvalni ko'rsatib beradi.
+
+## Funksiyadan tur olish
+
+```ts ishlat
+async function profil() {
+  return { ism: "Laylo", rollar: ["admin"] };
+}
+
+type Profil = Awaited<ReturnType<typeof profil>>; // { ism: string; rollar: string[] }
+
+const p: Profil = { ism: "Bek", rollar: [] };
+console.log(p);
+```
+
+Funksiya qaytaradigan narsa o'zgarsa, `Profil` ham o'zgaradi.
+
+## O'zi qanday yozilgan: mapped type
+
+`Partial` sehr emas, bir qatorli tur:
+
+```ts ishlat
+type Ixtiyoriy<T> = { [K in keyof T]?: T[K] };
+type Tekshiruv<T> = { [K in keyof T]: boolean };
+
+type Forma = { ism: string; yosh: number };
+const togri: Tekshiruv<Forma> = { ism: true, yosh: false };
+const yarim: Ixtiyoriy<Forma> = { ism: "Ali" };
+console.log(togri, yarim);
+```
+
+`[K in keyof T]`: "T ning har kaliti uchun". Xuddi `map` kabi, faqat turlar ustida.
+
+Shartli tur ham bor: `T extends string ? A : B`. O'qiy olsangiz yetadi, kutubxonalarda uchraydi:
+
+```ts ishlat
+type Ichi<T> = T extends (infer E)[] ? E : T;
+
+const son: Ichi<number[]> = 5;
+const satr: Ichi<string> = "a";
+console.log(son, satr);
+```
+
+`infer E` "shu joyda turgan turni E deb ushlab ol" degani.
+
+:::sayt VS Code | Turning ichini ko'rish
+Tur nomi ustiga sichqonchani olib borsangiz, `Omit<Mahsulot, "id">` o'rniga ochilgan shakli chiqadi: `{ nomi: string; narx: number; ... }`. Yasagan turingiz to'g'riligini shunday tekshiring.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `Omit<Mahsulot, "idd">`: imlo xatosiga TypeScript indamaydi, `id` qolaveradi. `Pick` esa tekshiradi.
+- `Partial` ni hamma joyda ishlatish: keyin har kalitni `undefined` ga tekshirasiz.
+- Uch qavat ichma-ich yordamchi. O'qib bo'lmasa, oddiy tur yozing.
+
+:::mashq m7-10-a | Forma turlari | ts
+`Foydalanuvchi` dan **yasab** yozing:
+
+- `Yangi`: `id` va `yaratilgan` siz
+- `Ozgarish`: `id` majburiy, `yaratilgan` yo'q, qolgani ixtiyoriy
+- `Karta`: faqat `id` va `ism`
+
+`qoy(f, o)` o'zgarishni qo'llab, **yangi** object qaytarsin.
+--- kod
+type Foydalanuvchi = { id: number; ism: string; email: string; yaratilgan: string };
+
+type Yangi = Foydalanuvchi;
+type Ozgarish = Foydalanuvchi;
+type Karta = Foydalanuvchi;
+
+function qoy(f: Foydalanuvchi, o: Ozgarish): Foydalanuvchi {
+  return f;
+}
+--- yechim
+type Foydalanuvchi = { id: number; ism: string; email: string; yaratilgan: string };
+
+type Yangi = Omit<Foydalanuvchi, "id" | "yaratilgan">;
+type Ozgarish = Pick<Foydalanuvchi, "id"> & Partial<Yangi>;
+type Karta = Pick<Foydalanuvchi, "id" | "ism">;
+
+function qoy(f: Foydalanuvchi, o: Ozgarish): Foydalanuvchi {
+  return { ...f, ...o };
+}
+--- test
+const fy = { id: 1, ism: "Ali", email: "a@b.uz", yaratilgan: "bugun" };
+$teng("Qo'llaydi", () => qoy(fy, { id: 1, ism: "Vali" }), { id: 1, ism: "Vali", email: "a@b.uz", yaratilgan: "bugun" });
+$teng("Asl object joyida", () => fy.ism, "Ali");
+--- turlar
+//: Yangi
+type _1 = $Rost<$Teng<keyof Yangi, "ism" | "email">>;
+//: Karta
+type _2 = $Rost<$Teng<keyof Karta, "id" | "ism">>;
+//: Ozgarish: faqat id yetadi
+const oz: Ozgarish = { id: 1 };
+//: Ozgarish: id majburiy
+// @ts-expect-error
+const oz2: Ozgarish = { ism: "a" };
+//: Ozgarish: yaratilgan yo'q
+// @ts-expect-error
+const oz3: Ozgarish = { id: 1, yaratilgan: "x" };
+--- maslahat
+`Ozgarish` ni ikki bo'lakdan yig'ing: `Pick<...> & Partial<...>`.
+:::
+
+:::mashq m7-10-b | Tarjimalar | ts
+`Til` = `"uz" | "ru"`, `Kalit` = `"salom" | "xayr"`. `tarjima` object'ining turi: har til uchun **hamma** kalit bo'lishi shart. `t(til, kalit)` yozuvni qaytarsin.
+--- kod
+type Til = "uz" | "ru";
+type Kalit = "salom" | "xayr";
+
+const tarjima = {
+  uz: { salom: "Salom", xayr: "Xayr" },
+  ru: { salom: "Привет" },
+};
+
+function t(til: string, kalit: string) {
+  return "";
+}
+--- yechim
+type Til = "uz" | "ru";
+type Kalit = "salom" | "xayr";
+
+const tarjima: Record<Til, Record<Kalit, string>> = {
+  uz: { salom: "Salom", xayr: "Xayr" },
+  ru: { salom: "Привет", xayr: "Пока" },
+};
+
+function t(til: Til, kalit: Kalit): string {
+  return tarjima[til][kalit];
+}
+--- test
+$teng("Tarjima", () => [t("uz", "xayr"), t("ru", "salom")], ["Xayr", "Привет"]);
+$rost("ru da xayr bor", () => t("ru", "xayr")?.length > 0, "Yetishmagan tarjimani qo'shing");
+--- turlar
+//: tarjima turi | Record<Til, Record<Kalit, string>>
+type _1 = $Rost<$Teng<typeof tarjima, Record<Til, Record<Kalit, string>>>>;
+//: Yo'q kalit xato
+// @ts-expect-error
+t("uz", "rahmat");
+--- maslahat
+Ichma-ich `Record`: `Record<Til, Record<Kalit, string>>`.
+:::
+
+:::savol m7-10-s1
+Yangi mahsulot formasi uchun `id` siz tur?
+- [x] `Omit<Mahsulot, "id">`
+- [ ] `Partial<Mahsulot>`
+izoh: `Partial` da `nomi` ham ixtiyoriy bo'lib qoladi.
+:::
+
+:::savol m7-10-s2
+`Record<"a" | "b", number>` ga `{ a: 1 }` berilsa?
+- [ ] Mumkin
+- [x] Xato, `b` yetishmaydi
+izoh: Aniq kalitlar berilsa, `Record` hammasini talab qiladi.
+:::
