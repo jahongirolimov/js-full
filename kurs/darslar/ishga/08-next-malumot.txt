@@ -1,0 +1,172 @@
+Next.js 16 da har so'rov uchun bitta savol berasiz: **bu hammaga bir xilmi yoki har odamga alohidami?** Javobga qarab keshlaysiz yoki oqim bilan yuborasiz.
+
+## Hammaga bir xil: "use cache"
+
+```tsx
+// src/lib/qoshiqlar.ts
+import { cacheLife, cacheTag } from "next/cache";
+
+export async function hammasi() {
+  "use cache";
+  cacheLife("hours");        // bir soat atrofida yangilanadi
+  cacheTag("qoshiqlar");     // keyin nomi bilan eskirtirish uchun
+  const j = await fetch("https://api.misol.uz/qoshiqlar");
+  if (!j.ok) throw new Error("API: " + j.status);
+  return j.json();
+}
+```
+
+Argumentlar kesh kalitiga o'zi qo'shiladi: `bitta("bahor")` va `bitta("yomgir")` alohida saqlanadi. TanStack Query'dagi `queryKey` ni eslang, bu yerda uni o'zi yasaydi.
+
+`cacheLife` tayyor nomlari: `seconds`, `minutes`, `hours`, `days`, `weeks`, `max`.
+
+## Har odamga alohida: Suspense
+
+Cookie, qidiruv so'zi kabi narsani oldindan bilib bo'lmaydi. Uni alohida komponentga olib, `Suspense` ga o'raymiz:
+
+```tsx
+// src/app/sevimlilar/page.tsx
+import { Suspense } from "react";
+import { cookies } from "next/headers";
+
+async function Royxat() {
+  const s = (await cookies()).get("sevimli")?.value ?? "";
+  // ...
+}
+export default function Sahifa() {
+  return (
+    <>
+      <h1>Sevimlilar</h1>
+      <Suspense fallback={<p>Yuklanmoqda...</p>}><Royxat /></Suspense>
+    </>
+  );
+}
+```
+
+Sarlavha darrov (tayyor HTML), ro'yxat esa tayyor bo'lgach **shu so'rovning o'zida** keladi. Bu **Partial Prerendering**: sahifaning bir qismi statik, bir qismi jonli.
+
+`Suspense` ham, `"use cache"` ham bo'lmasa, Next ogohlantiradi: sahifa butunlay kutib qolar edi.
+
+```tsx
+async function Natija({ searchParams }: Pick<PageProps<"/qidiruv">, "searchParams">) {
+  const { q = "" } = await searchParams; // ?q=...
+```
+
+`npm run build` jadvalidagi belgilar: `○` to'liq statik, `◐` qisman statik.
+
+## O'zgartirish: server action
+
+```tsx
+// src/lib/amallar.ts
+"use server";
+
+import { cookies } from "next/headers";
+import { updateTag } from "next/cache";
+
+export async function sevimliAlmash(id: string) {
+  if (!(await bitta(id))) throw new Error("Bunday qo'shiq yo'q"); // tekshiruv shart
+  const r = await sevimlilar();
+  const yangi = r.includes(id) ? r.filter((x) => x !== id) : [...r, id];
+  (await cookies()).set("sevimli", yangi.join(","), { httpOnly: true, sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
+}
+
+export async function qoshiqQosh(malumot: FormData) {
+  await adminTekshir();                        // kim ekanini tekshirish
+  const q = Sxema.parse(Object.fromEntries(malumot)); // zod
+  await baza.qosh(q);
+  updateTag("qoshiqlar");                      // kesh eskirdi, darrov yangisi
+}
+```
+
+Client komponent uni oddiy funksiyadek chaqiradi, orqada Next POST so'rov yuboradi:
+
+```tsx
+"use client";
+import { useOptimistic, useTransition } from "react";
+import { sevimliAlmash } from "@/lib/amallar";
+
+export function Yurak({ id, boshi }: { id: string; boshi: boolean }) {
+  const [yoqdi, taxmin] = useOptimistic(boshi);
+  const [, boshla] = useTransition();
+  return (
+    <button aria-pressed={yoqdi} onClick={() => boshla(async () => { taxmin(!yoqdi); await sevimliAlmash(id); })}>
+      {yoqdi ? "♥" : "♡"} Sevimli
+    </button>
+  );
+}
+```
+
+Formada yanada qisqa: `<form action={qoshiqQosh}>`. "React 19" darsidagi `useActionState` ham shu yerda ishlaydi.
+
+> **Server action ochiq eshik.** Uni tugmasiz ham, istalgan ma'lumot bilan chaqirish mumkin. Har birida: kim ekanini tekshiring, kelgan ma'lumotni tekshiring.
+
+| Kesh yangilash | Qachon |
+|---|---|
+| `updateTag("x")` | odam o'z o'zgarishini darrov ko'rsin (faqat action ichida) |
+| `revalidateTag("x", "max")` | biroz kechiksa ham mayli |
+
+## Route handler
+
+Tashqi xizmat (to'lov tizimi, mobil ilova) uchun oddiy manzil kerak bo'lsa: `app/api/xabar/route.ts` da `export async function POST(sorov: Request) { return Response.json({ ok: true }); }`. O'z sahifangiz uchun ko'pincha kerak emas.
+
+:::sayt Vercel, Next.js demo | Qaysi qism keyin keladi
+Next.js'da qurilgan do'konni `Slow 4G` da oching: sarlavha, menyu, rasm joylari darrov chiqadi, narx yoki tavsiyalar keyinroq to'ladi. Birinchisi tayyor HTML, ikkinchisi oqim bilan kelgan.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `"use cache"` ichida `cookies()`: bitta odamning ma'lumoti hammaga ketishi mumkin, Next bunga yo'l qo'ymaydi. Qiymatni tashqarida o'qib, argument qilib bering.
+- `"use client"` va `"use server"` ni juft deb o'ylash. Server komponentga `"use server"` yozilmaydi: u faqat action uchun.
+- O'zgartirgach `updateTag` ni unutish: ro'yxat eskiligicha turadi.
+
+:::mashq m12-08-a | Teglangan kesh
+`keshYasa()` kichik `use cache` bo'lsin: `{ kesh, eskirtir }`.
+
+- `kesh(fn, { teglar = [], umr = Infinity })`: argumentlariga qarab (JSON) natijani eslaydigan **async** funksiya qaytaradi
+- `umr` ms dan keyin qayta hisoblaydi
+- `eskirtir(teg)`: shu tegli hamma yozuvni o'chiradi
+- har `kesh(...)` ning xotirasi alohida
+--- kod
+function keshYasa() {
+  return { kesh: (fn) => fn, eskirtir() {} };
+}
+--- yechim
+function keshYasa() {
+  const hammasi = [];
+  return {
+    kesh(fn, { teglar = [], umr = Infinity } = {}) {
+      const xotira = new Map();
+      hammasi.push({ teglar, xotira });
+      return async (...a) => {
+        const k = JSON.stringify(a), bor = xotira.get(k);
+        if (bor && Date.now() - bor.vaqt < umr) return bor.natija;
+        const natija = await fn(...a);
+        xotira.set(k, { natija, vaqt: Date.now() });
+        return natija;
+      };
+    },
+    eskirtir(teg) { hammasi.filter((x) => x.teglar.includes(teg)).forEach((x) => x.xotira.clear()); },
+  };
+}
+--- test
+$teng("Eslaydi", async () => { let n = 0; const { kesh } = keshYasa(), f = kesh(async (x) => { n++; return x * 2; }); return [await f(2), await f(2), await f(3), n]; }, [4, 4, 6, 2]);
+$teng("Teg", async () => { let a = 0, b = 0; const { kesh, eskirtir } = keshYasa(), f = kesh(async () => ++a, { teglar: ["x"] }), g = kesh(async () => ++b, { teglar: ["y"] }); await f(); await g(); eskirtir("x"); return [await f(), await g()]; }, [2, 1]);
+$teng("Umr", async () => { let n = 0; const { kesh } = keshYasa(), f = kesh(async () => ++n, { umr: 40 }); await f(); await f(); await new Promise((r) => setTimeout(r, 60)); return f(); }, 2);
+$teng("undefined ham eslanadi", async () => { let n = 0; const { kesh } = keshYasa(), f = kesh(async () => { n++; }); await f(); await f(); return n; }, 1);
+--- maslahat
+Yozuvni `{ natija, vaqt }` qilib saqlang: natija `undefined` bo'lsa ham "bor" ekani bilinadi.
+:::
+
+:::savol m12-08-s1
+Mahsulot narxi hammaga bir xil, kuniga bir marta o'zgaradi. Nima yozasiz?
+- [x] `"use cache"` va `cacheLife("days")`, o'zgarganda teg bilan yangilash
+- [ ] Har so'rovda yangidan olish
+izoh: Hammaga bir xil ma'lumotni keshlash sahifani tezlashtiradi va API'ni yengillashtiradi.
+:::
+
+:::savol m12-08-s2
+Admin sahifasida turgan server action'da rolni tekshirish kerakmi?
+- [x] Ha, action'ni sahifasiz ham chaqirish mumkin
+- [ ] Yo'q, sahifa himoyalangan
+izoh: Har action alohida ochiq eshik deb qaraladi.
+:::

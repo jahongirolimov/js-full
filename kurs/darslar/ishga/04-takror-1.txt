@@ -1,0 +1,71 @@
+Testlash bo'yicha takrorlash.
+
+| Savol | Javob |
+|---|---|
+| Hisob to'g'rimi | funksiya testi |
+| Bosilsa nima chiqadi | komponent testi |
+| Mijoz buyurtma bera oladimi | e2e |
+
+:::mashq m12-04-a | Qidiruvga test yozing | react
+`Qidiruv` tayyor. Testlar: boshida hamma nomlar, yozilsa faqat mosi (harf katta-kichikligi farqsiz), topilmasa `Topilmadi`. Uchta buzilgan nusxa bilan sinaladi.
+--- kod
+import { useState } from "react";
+import { expect, test } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+let Qidiruv = ({ nomlar }) => {
+  const [s, setS] = useState("");
+  const r = nomlar.filter((n) => n.toLowerCase().includes(s.toLowerCase()));
+  return <><label>Qidirish <input value={s} onChange={(e) => setS(e.target.value)} /></label>{r.length ? <ul>{r.map((n) => <li key={n}>{n}</li>)}</ul> : <p>Topilmadi</p>}</>;
+};
+
+const nomlar = ["Olma", "Anor", "Nok"];
+--- yechim
+import { useState } from "react";
+import { expect, test } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+let Qidiruv = ({ nomlar }) => {
+  const [s, setS] = useState("");
+  const r = nomlar.filter((n) => n.toLowerCase().includes(s.toLowerCase()));
+  return <><label>Qidirish <input value={s} onChange={(e) => setS(e.target.value)} /></label>{r.length ? <ul>{r.map((n) => <li key={n}>{n}</li>)}</ul> : <p>Topilmadi</p>}</>;
+};
+
+const nomlar = ["Olma", "Anor", "Nok"];
+
+test("boshida hammasi", () => {
+  render(<Qidiruv nomlar={nomlar} />);
+  expect(screen.getAllByRole("listitem")).toHaveLength(3);
+});
+test("harf katta-kichikligi farqsiz", async () => {
+  render(<Qidiruv nomlar={nomlar} />);
+  await userEvent.type(screen.getByLabelText("Qidirish"), "AN");
+  expect(screen.getAllByRole("listitem").map((l) => l.textContent)).toEqual(["Anor"]);
+});
+test("topilmasa yozuv chiqadi", async () => {
+  render(<Qidiruv nomlar={nomlar} />);
+  await userEvent.type(screen.getByLabelText("Qidirish"), "uzum");
+  expect(screen.getByText("Topilmadi")).toBeInTheDocument();
+  expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
+});
+--- test
+const V4 = require("vitest"), R4 = require("react"), asl4 = Qidiruv, c4 = R4.createElement;
+const bilan4 = async (K) => { Qidiruv = K; const r = await V4.$yurgiz(); Qidiruv = asl4; return r; };
+const nus4 = (moslik, bosh) => ({ nomlar }) => { const [s, q] = R4.useState(""); const r = nomlar.filter((n) => moslik(n, s)); return c4("div", null, c4("label", null, "Qidirish ", c4("input", { value: s, onChange: (e) => q(e.target.value) })), r.length || !bosh ? c4("ul", null, r.map((n) => c4("li", { key: n }, n))) : c4("p", null, "Topilmadi")); };
+const kichik = (n, s) => n.toLowerCase().includes(s.toLowerCase());
+$teng("To'g'ri kodda o'tadi", async () => { const r = await bilan4(asl4); return [r.length >= 3, r.filter((t) => !t.ok).map((t) => t.nom + ": " + t.xabar)]; }, [true, []]);
+$teng("Filtrlamasligini tutadi", async () => (await bilan4(nus4(() => true, true))).some((t) => !t.ok), true);
+$teng("Harfga sezgirligini tutadi", async () => (await bilan4(nus4((n, s) => n.includes(s), true))).some((t) => !t.ok), true);
+$teng("Bo'sh holat yo'qligini tutadi", async () => (await bilan4(nus4(kichik, false))).some((t) => !t.ok), true);
+--- maslahat
+`screen.getAllByRole("listitem")` array beradi, uzunligi `toHaveLength`.
+:::
+
+:::savol m12-04-s1
+Hamma test yashil, lekin saytda tugma ishlamaydi. Qanday bo'lishi mumkin?
+- [x] Shu tugmani tekshiradigan test yo'q yoki soxta narsa tekshirilgan
+- [ ] Bunday bo'lmaydi
+izoh: Testlar faqat o'zi tekshirgan narsani kafolatlaydi.
+:::

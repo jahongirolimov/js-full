@@ -1,0 +1,146 @@
+To'g'ri tuzilma tanlansa, kod qisqaradi va tezlashadi. Bu darsda frontend ishida va suhbatda uchraydigan beshtasi: stack, queue, linked list, daraxt, graf.
+
+## Stack: oxirgi kirgan birinchi chiqadi
+
+Array'ning `push` va `pop` i. Brauzer tarixi, "ortga qaytarish", qavslarni tekshirish.
+
+```js ishlat
+function qavslar(s) {
+  const juft = { ")": "(", "]": "[", "}": "{" }, stack = [];
+  for (const c of s) {
+    if ("([{".includes(c)) stack.push(c);
+    else if (c in juft && stack.pop() !== juft[c]) return false;
+  }
+  return stack.length === 0;
+}
+console.log(qavslar("f(a[0], {b: 1})"), qavslar("(]"), qavslar("(("));
+```
+
+## Queue: birinchi kirgan birinchi chiqadi
+
+Navbat: so'rovlar, bildirishnomalar. `push` va `shift`. Juda uzun navbatda `shift` sekin bo'lishi mumkin, shunda boshini ko'rsatadigan indeks yuritiladi.
+
+## Linked list
+
+Har tugun keyingisini biladi: `{ qiymat, keyingi }`. Array'dan farqi:
+
+| | Array | Linked list |
+|---|---|---|
+| `[i]` bo'yicha olish | O(1) | O(n) |
+| boshiga qo'shish | O(n) | O(1) |
+
+```js ishlat
+const list = { qiymat: 1, keyingi: { qiymat: 2, keyingi: { qiymat: 3, keyingi: null } } };
+for (let t = list; t; t = t.keyingi) console.log(t.qiymat);
+```
+
+Kundalik ishda kam, suhbatda ko'p. React'ning ichida ham hook'lar shunday bog'langan: tartib nega muhimligini endi tushunasiz.
+
+## Daraxt
+
+DOM, komponentlar, papkalar, izohga javoblar: hammasi daraxt. Yurishning ikki yo'li:
+
+```js ishlat
+const d = { nom: "src", bola: [{ nom: "ui", bola: [{ nom: "Button.tsx" }] }, { nom: "App.tsx" }] };
+
+function chuqur(t, daraja = 0) {              // DFS: shoxning oxirigacha
+  console.log("  ".repeat(daraja) + t.nom);
+  t.bola?.forEach((b) => chuqur(b, daraja + 1));
+}
+chuqur(d);
+
+function keng(t) {                            // BFS: qavatma-qavat, queue bilan
+  const navbat = [t], r = [];
+  while (navbat.length) { const x = navbat.shift(); r.push(x.nom); navbat.push(...(x.bola ?? [])); }
+  return r;
+}
+console.log(keng(d));
+```
+
+## Graf
+
+Tugunlar va ular orasidagi yo'llar: metro xaritasi, do'stlar. Daraxtdan farqi: aylana bo'lishi mumkin, shuning uchun **ko'rilganlar** `Set` i shart. Eng qisqa yo'l (bir xil uzunlikdagi qadamlarda) BFS bilan topiladi.
+
+## Tanlash
+
+| Kerak | Tuzilma |
+|---|---|
+| nom bo'yicha topish | `Map`, object |
+| "bormi" | `Set` |
+| tartib va indeks | array |
+| oxirgisini qaytarish | stack |
+| navbat | queue |
+| ichma-ich | daraxt |
+
+:::sayt VS Code | Papkalar daraxti
+Chapdagi fayllar paneli daraxt: papkani ochsangiz, faqat o'sha shox chiziladi. `Ctrl+Z` esa stack. Bitta dasturda ikkalasini har kuni ishlatasiz.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Grafda ko'rilganlarni belgilamaslik: cheksiz aylana.
+- Rekursiyada to'xtash shartini unutish.
+- BFS'da `pop` ishlatish: u DFS bo'lib qoladi.
+
+:::mashq m12-13-a | Izohlar daraxti
+Bazadan tekis ro'yxat keladi: `[{ id, ota, matn }]` (`ota` `null` yoki boshqa id). `daraxt(r)` ichma-ich `{ id, matn, javoblar: [...] }` array'ini qaytarsin. Tartib saqlansin, javob otasidan **oldin** kelishi ham mumkin. O(n) bo'lsin.
+--- kod
+function daraxt(r) {
+  return [];
+}
+--- yechim
+function daraxt(r) {
+  const lugat = new Map(r.map(({ id, matn }) => [id, { id, matn, javoblar: [] }]));
+  const ildiz = [];
+  for (const { id, ota } of r) (lugat.get(ota)?.javoblar ?? ildiz).push(lugat.get(id));
+  return ildiz;
+}
+--- test
+$teng("Daraxt", () => daraxt([{ id: 1, ota: null, matn: "a" }, { id: 2, ota: 1, matn: "b" }, { id: 3, ota: 2, matn: "c" }, { id: 4, ota: null, matn: "d" }]), [{ id: 1, matn: "a", javoblar: [{ id: 2, matn: "b", javoblar: [{ id: 3, matn: "c", javoblar: [] }] }] }, { id: 4, matn: "d", javoblar: [] }]);
+$teng("Javob oldin kelgan", () => daraxt([{ id: 2, ota: 1, matn: "b" }, { id: 1, ota: null, matn: "a" }]), [{ id: 1, matn: "a", javoblar: [{ id: 2, matn: "b", javoblar: [] }] }]);
+$teng("Tezligi", () => { const r = Array.from({ length: 50000 }, (_, i) => ({ id: i, ota: i % 10 ? i - 1 : null, matn: "" })), t = performance.now(); return [daraxt(r).length, performance.now() - t < 500]; }, [5000, true]);
+--- maslahat
+Avval `Map`: id → tugun. Keyin har birini otasining `javoblar` iga qo'shing.
+:::
+
+:::mashq m12-13-b | Eng qisqa yo'l
+`yol(graf, qayerdan, qayerga)` BFS bilan eng qisqa yo'lni (tugunlar array'i) qaytarsin, yo'l bo'lmasa `null`. `graf`: `{ A: ["B", "C"], ... }`.
+--- kod
+function yol(graf, qayerdan, qayerga) {
+  return null;
+}
+--- yechim
+function yol(graf, qayerdan, qayerga) {
+  const oldingi = new Map([[qayerdan, null]]), navbat = [qayerdan];
+  for (const t of navbat) {
+    if (t === qayerga) {
+      const r = [];
+      for (let x = t; x !== null; x = oldingi.get(x)) r.unshift(x);
+      return r;
+    }
+    for (const q of graf[t] ?? []) if (!oldingi.has(q)) { oldingi.set(q, t); navbat.push(q); }
+  }
+  return null;
+}
+--- test
+const M13 = { Chilonzor: ["Mirzo"], Mirzo: ["Chilonzor", "Paxtakor"], Paxtakor: ["Mirzo", "Alisher", "Xalqlar"], Alisher: ["Paxtakor", "Yunus"], Xalqlar: ["Paxtakor", "Yunus"], Yunus: ["Alisher", "Xalqlar"], Orol: [] };
+$teng("Qisqa yo'l", () => yol(M13, "Chilonzor", "Yunus"), ["Chilonzor", "Mirzo", "Paxtakor", "Alisher", "Yunus"]);
+$teng("Uzun yo'l aldamaydi", () => yol({ A: ["B", "D"], B: ["C"], C: ["D"], D: [] }, "A", "D"), ["A", "D"]);
+$teng("O'zi va yo'l yo'q", () => [yol(M13, "Mirzo", "Mirzo"), yol(M13, "Mirzo", "Orol")], [["Mirzo"], null]);
+--- maslahat
+Har tugun uchun "qayerdan keldim" ni `Map` da saqlang, oxirida orqaga yuring. `for...of` siklida array'ga qo'shilgan element ham ko'riladi.
+:::
+
+:::savol m12-13-s1
+"Ortga qaytarish" (Ctrl+Z) qaysi tuzilma?
+- [x] Stack
+- [ ] Queue
+izoh: Oxirgi amal birinchi bekor qilinadi.
+:::
+
+:::savol m12-13-s2
+Grafda yurganda `Set` nimaga kerak?
+- [x] Bir tugunga qayta kirib, cheksiz aylanmaslik uchun
+- [ ] Tartiblash uchun
+izoh: Daraxtda aylana yo'q, grafda bor.
+:::

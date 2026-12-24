@@ -25,6 +25,26 @@ import * as chai from "chai";
 import { JestExtend, JestChaiExpect, JestAsymmetricMatchers, GLOBAL_EXPECT, setState } from "@vitest/expect";
 import { fn, spyOn } from "@vitest/spy";
 import { cleanup } from "@testing-library/react";
+// Chrome bosilmagan sandbox iframe'da el.focus() ni e'tiborsiz qoldiradi, user-event esa faol elementga yozadi. Shuning uchun fokusni o'zimiz yuritamiz
+let faol = null;
+const aslFokus = HTMLElement.prototype.focus, aslBlur = HTMLElement.prototype.blur;
+const aslFaol = Object.getOwnPropertyDescriptor(Document.prototype, "activeElement").get;
+const xabar = (el, tur, boshqa) => el?.isConnected && el.dispatchEvent(new FocusEvent(tur, { bubbles: tur.length > 5, relatedTarget: boshqa }));
+const joriy = () => (faol?.isConnected ? faol : aslFaol.call(document));
+Object.defineProperty(document, "activeElement", { configurable: true, get: joriy });
+HTMLElement.prototype.focus = function (o) {
+  const eski = joriy();
+  if (eski === this || this.disabled || !this.matches("a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]")) return;
+  aslFokus.call(this, o);
+  if (aslFaol.call(document) === this) { faol = null; return; }
+  if (faol) { xabar(eski, "blur", this); xabar(eski, "focusout", this); }
+  faol = this;
+  xabar(this, "focus", eski); xabar(this, "focusin", eski);
+};
+HTMLElement.prototype.blur = function () {
+  if (faol !== this) return aslBlur.call(this);
+  faol = null; xabar(this, "blur"); xabar(this, "focusout");
+};
 chai.use(JestExtend); chai.use(JestChaiExpect); chai.use(JestAsymmetricMatchers);
 const expect = (q, m) => chai.expect(q, m);
 Object.assign(expect, chai.expect);

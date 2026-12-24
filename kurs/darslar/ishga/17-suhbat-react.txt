@@ -1,0 +1,181 @@
+React bo'yicha eng ko'p so'raladigan savollar, qisqa javobi va "ishda qayerda uchradi" bilan.
+
+## Asoslar
+
+**React nima beradi, oddiy DOM'dan farqi?** Ekran holatdan (state) hisoblanadi: `UI = f(state)`. Siz natijani yozasiz, DOM'ni React o'zgartiradi.
+
+**Virtual DOM?** Komponent natijasi oddiy object'lar daraxti. React eskisi bilan solishtirib (reconciliation), faqat farqini DOM'ga yozadi.
+
+**`key` nimaga kerak?** Ro'yxat o'zgarganda qaysi element qaysi ekanini bilish uchun. Indeks xavfli: o'chirish yoki saralashda input ichidagi matn boshqa qatorga o'tib qoladi.
+
+**State va props?** Props otadan keladi, o'zgartirib bo'lmaydi. State komponentning o'ziniki.
+
+**Nega state to'g'ridan-to'g'ri o'zgartirilmaydi?** React havola o'zgarganini tekshiradi. `push` da havola o'sha.
+
+**Nega `setSon(son + 1)` ikki marta yozilsa ham 1 ga oshadi?** Ikkalasi ham shu chizishdagi `son` ni ko'radi. `setSon((s) => s + 1)`.
+
+## Hook'lar
+
+**`useEffect` qachon?** Tashqi tizim bilan bog'lanishda: taymer, obuna, so'rov. Hisob uchun emas, bosish uchun emas.
+
+**Tozalash funksiyasi qachon ishlaydi?** Effect qayta ishlashidan oldin va komponent ketganda.
+
+**Nega dev'da effect ikki marta?** `StrictMode` tozalash unutilganini topish uchun.
+
+**`useMemo` va `useCallback`?** Biri qiymatni, biri funksiyani eslaydi. Faqat o'lchangan muammo yoki `memo` li bola uchun. React Compiler bo'lsa, ko'pincha kerak emas.
+
+**`useRef` va `useState`?** Ref o'zgarsa, qayta chizilmaydi.
+
+**Hook'lar nega shart ichida chaqirilmaydi?** React ularni tartibi bilan taniydi.
+
+## Tuzilish
+
+**Controlled va uncontrolled?** Qiymat state'da yoki DOM'da. React Hook Form ikkinchisi, shuning uchun katta formada tez.
+
+**Prop drilling, yechimi?** Avval `children` bilan tuzilishni o'zgartirish, keyin context, keyin Zustand yoki Redux.
+
+**Context kamchiligi?** Qiymat o'zgarsa, o'qigan hamma chiziladi.
+
+**Server holatini qayerda saqlaysiz?** TanStack Query yoki RTK Query, chunki kesh, qayta urinish, eskirish kerak. `useState` da emas.
+
+**Error boundary nimani ushlamaydi?** Hodisa funksiyasi va asinxron koddagi xatoni.
+
+**Server komponent?** Kodi faqat serverda ishlaydi, brauzerga natijasi keladi. State va hodisa yo'q, `async` bo'lishi mumkin.
+
+## "Bu kodda nima xato?"
+
+Suhbatda kod beriladi. Oldin o'zingiz toping:
+
+```jsx
+function Profil({ id }) {
+  const [u, setU] = useState();
+  useEffect(async () => {
+    const j = await fetch("/api/user/" + id);
+    setU(await j.json());
+  }, []);
+  return <h1>{u.ism}</h1>;
+}
+```
+
+1. Effect `async`: Promise qaytaradi, tozalash funksiyasi emas.
+2. Bog'liqlikda `id` yo'q.
+3. `u` boshida `undefined`: `u.ism` yiqiladi.
+4. `j.ok` tekshirilmagan, xato holati yo'q.
+5. Eskirgan javob yangisini bosib ketishi mumkin.
+
+## Loyihangiz haqida
+
+Eng ko'p vaqt shu yerga ketadi. Uch narsani tayyorlang: **eng qiyin muammo** va qanday yechganingiz, **nega** shu kutubxonani tanlaganingiz, hozir boshqacha qilgan bo'lar edingizmi.
+
+:::sayt react.dev | Challenge'lar
+[react.dev/learn](https://react.dev/learn) da har bob oxirida "Try out some challenges" bor: buzuq komponentni tuzatasiz. Suhbatdagi "nima xato" savollariga eng yaqin mashq.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- "Redux ishlataman, chunki hamma ishlatadi". Sababini ayting.
+- Kursdagi loyihani o'zgartirmasdan ko'rsatish. O'zingizniki bo'lsin.
+
+:::mashq m12-17-a | Beshta xatoni tuzating | react
+Yuqoridagi `Profil` ni tuzating. `yukla(id)` props'i Promise beradi.
+
+- kutishda `<p>Yuklanmoqda</p>`, xatoda `role="alert"`, tayyor bo'lsa `<h1>`
+- `id` o'zgarsa qayta yuklanadi, eskirgan javob e'tiborga olinmaydi
+--- kod
+import { useEffect, useState } from "react";
+
+export default function Profil({ id = 1, yukla = async (id) => ({ ism: "Ali " + id }) }) {
+  const [u, setU] = useState();
+  useEffect(async () => {
+    setU(await yukla(id));
+  }, []);
+  return <h1>{u?.ism}</h1>;
+}
+--- yechim
+import { useEffect, useState } from "react";
+
+export default function Profil({ id = 1, yukla = async (id) => ({ ism: "Ali " + id }) }) {
+  const [h, setH] = useState({ tur: "kutish" });
+
+  useEffect(() => {
+    let kerak = true;
+    setH({ tur: "kutish" });
+    yukla(id).then(
+      (u) => kerak && setH({ tur: "tayyor", u }),
+      (e) => kerak && setH({ tur: "xato", xabar: e.message }),
+    );
+    return () => { kerak = false; };
+  }, [id, yukla]);
+
+  if (h.tur === "kutish") return <p>Yuklanmoqda</p>;
+  if (h.tur === "xato") return <p role="alert">{h.xabar}</p>;
+  return <h1>{h.u.ism}</h1>;
+}
+--- test
+const y17 = (kech) => async (id) => { await $kut(kech[id] ?? 20); if (id === 9) throw new Error("Topilmadi"); return { ism: "U" + id }; };
+$teng("Holatlar", async () => { const e = await $chiz(Profil, { id: 1, yukla: y17({ 1: 70 }) }); const a = e.textContent; await $kut(80); const r = [a, e.querySelector("h1")?.textContent]; e.ochir(); return r; }, ["Yuklanmoqda", "U1"]);
+$teng("Xato", async () => { const e = await $chiz(Profil, { id: 9, yukla: y17({}) }); await $kut(50); const r = e.querySelector("[role=alert]")?.textContent; e.ochir(); return r; }, "Topilmadi");
+$teng("Poyga", async () => { const yukla = y17({ 1: 200, 2: 30 }); const e = await $chiz(Profil, { id: 1, yukla }); await e.qayta({ id: 2, yukla }); await $kut(250); const r = e.querySelector("h1")?.textContent; e.ochir(); return r; }, "U2");
+--- maslahat
+"Ma'lumot yuklash" darsidagi qolip.
+:::
+
+:::mashq m12-17-b | Jonli kodlash: taxtadagi klassika | react
+Ko'p beriladigan vazifa: tic-tac-toe. 9 ta `<button>`, navbat bilan `X` va `O`. `#holat` da `Navbat: X`, `G'olib: O` yoki `Durang`. Band katak va o'yin tugagach bosish ta'sir qilmaydi. `#yangi` boshidan boshlaydi.
+--- kod
+import { useState } from "react";
+
+export default function Oyin() {
+  return (
+    <>
+      <p id="holat">Navbat: X</p>
+      <div id="taxta"></div>
+      <button id="yangi">Yangi o'yin</button>
+    </>
+  );
+}
+--- yechim
+import { useState } from "react";
+
+const QATOR = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+
+export default function Oyin() {
+  const [t, setT] = useState(Array(9).fill(null));
+  const qator = QATOR.find(([a, b, c]) => t[a] && t[a] === t[b] && t[a] === t[c]);
+  const navbat = t.filter(Boolean).length % 2 ? "O" : "X";
+  const holat = qator ? "G'olib: " + t[qator[0]] : t.every(Boolean) ? "Durang" : "Navbat: " + navbat;
+
+  return (
+    <>
+      <p id="holat">{holat}</p>
+      <div id="taxta" style={{ display: "grid", gridTemplateColumns: "repeat(3, 60px)", gap: 4 }}>
+        {t.map((x, i) => <button key={i} style={{ height: 60 }} aria-label={`${i + 1}-katak ${x ?? "bo'sh"}`} onClick={() => { if (!x && !qator) setT(t.with(i, navbat)); }}>{x}</button>)}
+      </div>
+      <button id="yangi" onClick={() => setT(Array(9).fill(null))}>Yangi o'yin</button>
+    </>
+  );
+}
+--- test
+const o17 = async (...k) => { await $bos("#yangi"); for (const i of k) await $bos(document.querySelectorAll("#taxta button")[i]); return document.querySelector("#holat").textContent; };
+const t17 = () => [...document.querySelectorAll("#taxta button")].map((b) => b.textContent || "-").join("");
+$teng("Navbat va band katak", async () => [await o17(0, 0), t17()], ["Navbat: O", "X--------"]);
+$teng("G'olib", async () => [await o17(0, 3, 1, 4, 2), await o17(0, 2, 1, 4, 8, 6)], ["G'olib: X", "G'olib: O"]);
+$teng("Tugagach bosilmaydi", async () => { await o17(0, 3, 1, 4, 2, 8); return t17(); }, "XXXOO----");
+$teng("Durang", () => o17(0, 1, 2, 4, 3, 5, 7, 6, 8), "Durang");
+--- maslahat
+Bitta state yetadi: 9 ta katak. Navbat, g'olib, durang undan hisoblanadi. `t.with(i, x)` nusxa qaytaradi.
+:::
+
+:::savol m12-17-s1
+Tic-tac-toe'da `golib` uchun alohida `useState` kerakmi?
+- [ ] Ha
+- [x] Yo'q, taxtadan hisoblanadi
+izoh: Hisoblasa bo'ladigan narsa state'da turmaydi. Suhbatda shunga alohida qarashadi.
+:::
+
+:::savol m12-17-s2
+"Nega Redux emas, Zustand tanladingiz?" Yaxshi javob?
+- [x] "Global holat faqat savat edi, server ma'lumoti Query'da. Redux'ning tartibi bu hajmda ortiqcha edi"
+- [ ] "Zustand zamonaviyroq"
+izoh: Tanlov vaziyatga bog'langan bo'lsa, tushunganingiz ko'rinadi.
+:::

@@ -1,0 +1,122 @@
+Havolani Telegram'ga tashlaganingizda chiqadigan rasm va sarlavha, Google'dagi matn, brauzer varag'i nomi: hammasi `<head>` dagi **metadata**. Next.js'da u oddiy object.
+
+## Doimiy
+
+```tsx
+// src/app/layout.tsx
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://musiqa.uz"),
+  title: { default: "Musiqa", template: "%s | Musiqa" },
+  description: "O'zbek qo'shiqlari to'plami",
+};
+```
+
+Ichki sahifada `title: "Sevimlilar"` desangiz, natija `Sevimlilar | Musiqa`.
+
+## Sahifaga qarab
+
+```tsx
+// src/app/qoshiq/[id]/page.tsx
+export async function generateMetadata({ params }: PageProps<"/qoshiq/[id]">): Promise<Metadata> {
+  const q = await bitta((await params).id);
+  if (!q) return { title: "Topilmadi" };
+  return {
+    title: q.nomi,
+    description: `${q.ijrochi}: ${q.nomi}`,
+    openGraph: { images: [`/muqova/${q.id}.jpg`] },
+  };
+}
+```
+
+`bitta()` ikki marta chaqirildi (sahifada ham), lekin `"use cache"` tufayli ish bir marta bajariladi.
+
+Oddiy React ilovasida ham `<title>` va `<meta>` ni komponent ichida yozish mumkin, React 19 uni `<head>` ga ko'chiradi. Farqi: u yerda JavaScript ishlagandan keyin paydo bo'ladi, Telegram boti esa JavaScript'ni kutmaydi.
+
+## Maxsus fayllar
+
+| Fayl | Nima beradi |
+|---|---|
+| `app/favicon.ico`, `icon.png` | varaq belgisi |
+| `app/opengraph-image.png` (yoki `.tsx`) | havola rasmi, 1200×630 |
+| `app/sitemap.ts` | `/sitemap.xml` |
+| `app/robots.ts` | `/robots.txt` |
+
+```ts
+// src/app/sitemap.ts
+import type { MetadataRoute } from "next";
+import { hammasi } from "@/lib/qoshiqlar";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  return [
+    { url: "https://musiqa.uz" },
+    ...(await hammasi()).map((q) => ({ url: `https://musiqa.uz/qoshiq/${q.id}` })),
+  ];
+}
+```
+
+## Rasm va shrift
+
+```tsx
+import Image from "next/image";
+<Image src="/muqova/bahor.jpg" alt="Bahor albomi muqovasi" width={600} height={600} sizes="(max-width: 600px) 100vw, 600px" />
+```
+
+`Image` "Tezlik" darsidagi ishlarni o'zi qiladi: kerakli o'lcham, WebP, `lazy`, joyni oldindan ajratish. Sahifaning eng tepasidagi asosiy rasmga `preload`. Boshqa saytdagi rasm uchun manzilni `next.config.ts` dagi `images.remotePatterns` ga yozing.
+
+```tsx
+import { Inter } from "next/font/google";
+const inter = Inter({ subsets: ["latin"] });
+<body className={inter.className}>
+```
+
+Shrift yig'ishda yuklab olinadi va o'z serveringizdan beriladi: sakrash ham, Google'ga so'rov ham yo'q.
+
+:::sayt Telegram | Havola ko'rinishini tekshirish
+Telegram'da `@WebpageBot` ga saytingiz havolasini yuboring: u eskirgan ko'rinishni yangilab, hozirgi sarlavha va rasmni chiqaradi. Do'stlarga yuborishdan oldin shunday tekshiring.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `metadata` ni `"use client"` faylda eksport qilish: ishlamaydi. Server sahifada yozing.
+- `metadataBase` yo'q: havola rasmi `localhost` manzili bilan chiqadi.
+- Hamma sahifada bir xil `description`.
+
+:::mashq m12-09-a | Sarlavhani yig'ish
+Next'dagi kabi `meta(qobiq, sahifa)` yakuniy `{ title, description, rasm }` ni qaytarsin:
+
+- `sahifa.title` bor va `qobiq.title.template` bor: `%s` o'rniga qo'yiladi
+- `sahifa.title` yo'q: `qobiq.title.default`
+- `sahifa.title` `{ absolute }` bo'lsa: shablonsiz o'zi
+- `description`: sahifaniki, bo'lmasa qobiqniki
+- `rasm`: nisbiy bo'lsa `qobiq.asos` ga qarab to'liq manzil, yo'q bo'lsa `null`
+--- kod
+function meta(qobiq, sahifa = {}) {
+  return sahifa;
+}
+--- yechim
+function meta(qobiq, sahifa = {}) {
+  const t = sahifa.title;
+  return {
+    title: t?.absolute ?? (t ? qobiq.title.template?.replace("%s", () => t) ?? t : qobiq.title.default),
+    description: sahifa.description ?? qobiq.description,
+    rasm: sahifa.rasm ? new URL(sahifa.rasm, qobiq.asos).href : null,
+  };
+}
+--- test
+const Q9 = { asos: "https://musiqa.uz", title: { default: "Musiqa", template: "%s | Musiqa" }, description: "To'plam" };
+$teng("Shablon", () => meta(Q9, { title: "Bahor", rasm: "/m/bahor.jpg" }), { title: "Bahor | Musiqa", description: "To'plam", rasm: "https://musiqa.uz/m/bahor.jpg" });
+$teng("Standart", () => meta(Q9), { title: "Musiqa", description: "To'plam", rasm: null });
+$teng("absolute va tashqi rasm", () => meta(Q9, { title: { absolute: "Biz" }, description: "x", rasm: "https://cdn.uz/a.png" }), { title: "Biz", description: "x", rasm: "https://cdn.uz/a.png" });
+$teng("Maxsus belgi", () => meta(Q9, { title: "$& narx" }).title, "$& narx | Musiqa");
+--- maslahat
+`replace` ning ikkinchi argumentidagi `$&` maxsus ma'noga ega. Funksiya bersangiz, matn o'zicha qoladi: `replace("%s", () => t)`.
+:::
+
+:::savol m12-09-s1
+Vite ilovangiz havolasi Telegram'da rasmsiz chiqadi, `<meta>` ni React komponentida yozgansiz. Nega?
+- [x] Bot JavaScript'ni ishlatmaydi, `index.html` da meta yo'q
+- [ ] Telegram React'ni bilmaydi
+izoh: Bitta umumiy meta yetsa, `index.html` ga yozing. Har sahifaga alohida kerak bo'lsa, serverda chizish (Next.js) kerak.
+:::

@@ -1,0 +1,128 @@
+10 ta mahsulotda ishlagan kod 100 000 tasida qotib qolishi mumkin. **Big O** ma'lumot ko'paysa, ish qancha ko'payishini aytadi. Suhbatda "murakkabligi qanday?" deb deyarli doim so'raladi.
+
+## O'z ko'zingiz bilan
+
+```js ishlat
+const olch = (nom, f) => { const t = performance.now(); f(); console.log(nom, (performance.now() - t).toFixed(1) + " ms"); };
+
+for (const n of [1000, 10_000, 20_000]) {
+  const a = Array.from({ length: n }, (_, i) => i), b = a.map((x) => x + n / 2);
+  const s = new Set(b);
+  olch(`${n}: includes`, () => a.filter((x) => b.includes(x)));
+  olch(`${n}: Set     `, () => a.filter((x) => s.has(x)));
+}
+```
+
+Natija bir xil, lekin ma'lumot 2 barobar oshganda birinchisi taxminan 4 barobar sekinlashadi.
+
+## Asosiy darajalar
+
+| Belgi | Nomi | Misol | n = 1 000 000 bo'lsa |
+|---|---|---|---|
+| O(1) | doimiy | `a[5]`, `map.get(k)`, `push` | 1 |
+| O(log n) | logarifmik | ikkilik qidiruv | 20 |
+| O(n) | chiziqli | `find`, `includes`, `map`, bitta sikl | 1 000 000 |
+| O(n log n) | | `sort` | 20 000 000 |
+| O(n²) | kvadrat | sikl ichida sikl | 1 000 000 000 000 |
+| O(2ⁿ) | eksponensial | hamma birikmalarni sinash | hech qachon tugamaydi |
+
+Hisoblash qoidalari:
+
+- Ketma-ket ishlar qo'shiladi, kattasi qoladi: O(n) + O(n²) = O(n²).
+- Ichma-ich ko'payadi: `n` marta `includes` = O(n · n).
+- Doimiy sonlar tashlanadi: O(3n) = O(n).
+
+## Yashirin sikllar
+
+```js
+a.filter((x) => b.includes(x))              // O(n²): includes ham sikl
+r.reduce((j, x) => [...j, x * 2], [])       // O(n²): har qadamda nusxa
+while (a.length) a.shift();                 // shift hamma elementni surishi mumkin
+```
+
+`Set` va `Map` ko'pincha O(n²) ni O(n) ga tushiradi: avval bir marta yurib, "lug'at" yasaysiz, keyin undan so'raysiz.
+
+```js ishlat
+const buyurtma = [{ mijoz: 2 }, { mijoz: 1 }, { mijoz: 2 }], mijozlar = [{ id: 1, ism: "Ali" }, { id: 2, ism: "Laylo" }];
+const lugat = new Map(mijozlar.map((m) => [m.id, m]));               // O(n)
+console.log(buyurtma.map((b) => lugat.get(b.mijoz).ism));            // O(m)
+```
+
+## Xotira ham hisoblanadi
+
+`Set` yasash O(n) qo'shimcha xotira oladi: vaqtni xotiraga almashtirdik. Suhbatda ikkalasini ayting: "vaqt O(n), xotira O(n)".
+
+## Haqiqiy hayotda
+
+20 ta elementda O(n²) ham bir zumda. Avval tushunarli yozing, ro'yxat **chindan** kattalashsa yoki Profiler ko'rsatsa, tezlating.
+
+:::sayt Telefon kontaktlari | Ikkilik qidiruv
+Qog'oz lug'atdan "nok" ni qidirsangiz, birinchi betdan boshlamaysiz: o'rtasini ochasiz, qaysi yarmida ekanini bilasiz. Million so'zda 20 marta ochish yetadi. Saralangan ma'lumotning kuchi shunda.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- "Bitta qator, demak O(1)". `includes`, `slice`, `[...a]` ichida sikl bor.
+- Har chizishda `find` ni `map` ichida ishlatish: 1000 qator × 1000 mijoz.
+- `sort` ni sikl ichida chaqirish.
+
+:::mashq m12-12-a | Ikkilik qidiruv
+Saralangan array'da `qidir(a, x)` indeksni, yo'q bo'lsa `-1` ni qaytarsin. O(log n) bo'lsin: tekshirgich nechta elementga tegilganini sanaydi.
+--- kod
+function qidir(a, x) {
+  return a.indexOf(x);
+}
+--- yechim
+function qidir(a, x) {
+  let l = 0, r = a.length - 1;
+  while (l <= r) {
+    const m = (l + r) >> 1, v = a[m];
+    if (v === x) return m;
+    if (v < x) l = m + 1;
+    else r = m - 1;
+  }
+  return -1;
+}
+--- test
+const A12 = [1, 3, 5, 7, 9, 11];
+$teng("Topadi", () => A12.map((x) => qidir(A12, x)), [0, 1, 2, 3, 4, 5]);
+$teng("Yo'q", () => [0, 4, 12].map((x) => qidir(A12, x)).concat(qidir([], 1)), [-1, -1, -1, -1]);
+$teng("Kam tegadi", () => { let n = 0; const p = new Proxy(Array.from({ length: 1000 }, (_, i) => i * 2), { get: (o, k) => { if (typeof k === "string" && /^\d+$/.test(k)) n++; return Reflect.get(o, k); }, has: (o, k) => { n++; return k in o; } }); const i = qidir(p, 1500); return [i, n <= 40]; }, [750, true]);
+--- maslahat
+`l` va `r` chegaralar, `m` o'rtasi. `m` da topilmasa, uni ham tashlab yuboring: `m + 1` yoki `m - 1`.
+:::
+
+:::mashq m12-12-b | O(n²) dan O(n) ga
+`takrorlar(a)` bir martadan ko'p uchragan qiymatlarni, **ikkinchi marta uchrash tartibida**, bittadan qaytarsin. 200 000 elementda ham tez ishlasin.
+--- kod
+function takrorlar(a) {
+  return a.filter((x, i) => a.indexOf(x) !== i).filter((x, i, b) => b.indexOf(x) === i);
+}
+--- yechim
+function takrorlar(a) {
+  const korilgan = new Set(), takror = new Set();
+  for (const x of a) korilgan.has(x) ? takror.add(x) : korilgan.add(x);
+  return [...takror];
+}
+--- test
+$teng("Takrorlar", () => takrorlar([1, 2, 3, 2, 1, 2]), [2, 1]);
+$teng("Yo'q", () => [takrorlar([1, 2]), takrorlar([])], [[], []]);
+$teng("Turlar aralashmaydi", () => takrorlar([1, "1", "1"]), ["1"]);
+$teng("200 000 element 400 ms dan tez", () => { const a = Array.from({ length: 200000 }, (_, i) => i % 150000), t = performance.now(), n = takrorlar(a).length; return [n, performance.now() - t < 400]; }, [50000, true]);
+--- maslahat
+Ikki `Set`: ko'rilganlar va takrorlanganlar. `Set` qo'shilish tartibini saqlaydi.
+:::
+
+:::savol m12-12-s1
+`users.map((u) => orders.filter((o) => o.userId === u.id))` murakkabligi?
+- [x] O(n · m)
+- [ ] O(n)
+izoh: Har foydalanuvchi uchun hamma buyurtma ko'riladi. `Map.groupBy` bilan bir marta guruhlash O(n + m).
+:::
+
+:::savol m12-12-s2
+O(n) va O(1) xotira nima farqi bor?
+- [x] Birinchisida qo'shimcha xotira ma'lumot bilan birga oshadi
+- [ ] Farqi yo'q
+izoh: Masalan, `Set` yasash O(n), ikki o'zgaruvchi bilan yurish O(1).
+:::

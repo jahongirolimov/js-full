@@ -2801,23 +2801,273 @@
     {
       "id": "ishga",
       "nomi": "Test, Next.js va ishga tayyorgarlik",
-      "holat": "reja",
+      "holat": "tayyor",
       "tavsif": "Portfolio, suhbat va birinchi ish.",
-      "mavzular": [
-        "Vitest va Testing Library",
-        "Playwright asoslari",
-        "Tezlik: bundle, lazy, Lighthouse",
-        "Accessibility",
-        "Next.js: App Router va server components",
-        "Next.js: SEO, metadata, server actions",
-        "Deploy va muhit o'zgaruvchilari",
-        "Algoritm masalalari",
-        "JavaScript va React suhbat savollari",
-        "TDD va BDD",
-        "Ma'lumot tuzilmalari va Big O",
-        "Psevdokod va suhbatda fikrni tushuntirish",
-        "Portfolio, README va rezyume",
-        "Yakuniy loyiha: musiqa sayti Next.js da"
+      "darslar": [
+        {
+          "id": "m12-01",
+          "nomi": "Vitest va Testing Library",
+          "tur": "dars",
+          "tavsif": "Kodni o'zi tekshiradigan kod.",
+          "fayl": "ishga/01-vitest.txt",
+          "birliklar": [
+            "m12-01-a",
+            "m12-01-b",
+            "m12-01-s1",
+            "m12-01-s2"
+          ]
+        },
+        {
+          "id": "m12-02",
+          "nomi": "TDD va BDD",
+          "tur": "dars",
+          "tavsif": "Avval test, keyin kod.",
+          "fayl": "ishga/02-tdd.txt",
+          "birliklar": [
+            "m12-02-a",
+            "m12-02-b",
+            "m12-02-s1",
+            "m12-02-s2"
+          ]
+        },
+        {
+          "id": "m12-03",
+          "nomi": "Playwright: haqiqiy brauzerda",
+          "tur": "dars",
+          "tavsif": "Foydalanuvchi yo'lini boshidan oxirigacha.",
+          "fayl": "ishga/03-playwright.txt",
+          "birliklar": [
+            "m12-03-a",
+            "m12-03-s1",
+            "m12-03-s2"
+          ]
+        },
+        {
+          "id": "m12-04",
+          "nomi": "Umumiy mashqlar 1",
+          "tur": "takror",
+          "tavsif": "Tayyor komponentga test yozasiz.",
+          "fayl": "ishga/04-takror-1.txt",
+          "birliklar": [
+            "m12-04-a",
+            "m12-04-s1"
+          ]
+        },
+        {
+          "id": "m12-05",
+          "nomi": "Tezlik: bundle, rasm, Lighthouse",
+          "tur": "dars",
+          "tavsif": "LCP, INP, CLS va ularni tuzatish.",
+          "fayl": "ishga/05-tezlik.txt",
+          "birliklar": [
+            "m12-05-a",
+            "m12-05-b",
+            "m12-05-s1",
+            "m12-05-s2"
+          ]
+        },
+        {
+          "id": "m12-06",
+          "nomi": "Accessibility",
+          "tur": "dars",
+          "tavsif": "Klaviatura va ekran o'quvchi uchun.",
+          "fayl": "ishga/06-a11y.txt",
+          "birliklar": [
+            "m12-06-a",
+            "m12-06-b",
+            "m12-06-s1",
+            "m12-06-s2"
+          ]
+        },
+        {
+          "id": "m12-07",
+          "nomi": "Next.js: App Router",
+          "tur": "dars",
+          "tavsif": "Server va client komponentlar.",
+          "fayl": "ishga/07-next.txt",
+          "birliklar": [
+            "m12-07-a",
+            "m12-07-s1",
+            "m12-07-s2"
+          ]
+        },
+        {
+          "id": "m12-08",
+          "nomi": "Next.js: ma'lumot va server action",
+          "tur": "dars",
+          "tavsif": "use cache, Suspense, o'zgartirish.",
+          "fayl": "ishga/08-next-malumot.txt",
+          "birliklar": [
+            "m12-08-a",
+            "m12-08-s1",
+            "m12-08-s2"
+          ]
+        },
+        {
+          "id": "m12-09",
+          "nomi": "Next.js: metadata, rasm, shrift",
+          "tur": "dars",
+          "tavsif": "Havola ko'rinishi va sitemap.",
+          "fayl": "ishga/09-next-meta.txt",
+          "birliklar": [
+            "m12-09-a",
+            "m12-09-s1"
+          ]
+        },
+        {
+          "id": "m12-10",
+          "nomi": "Deploy va muhit o'zgaruvchilari",
+          "tur": "dars",
+          "tavsif": "Loyihani internetga chiqarish.",
+          "fayl": "ishga/10-deploy.txt",
+          "birliklar": [
+            "m12-10-a",
+            "m12-10-s1",
+            "m12-10-s2"
+          ]
+        },
+        {
+          "id": "m12-11",
+          "nomi": "Umumiy mashqlar 2",
+          "tur": "takror",
+          "tavsif": "Next.js, tezlik va deploy.",
+          "fayl": "ishga/11-takror-2.txt",
+          "birliklar": [
+            "m12-11-a",
+            "m12-11-s1",
+            "m12-11-s2",
+            "m12-11-s3"
+          ]
+        },
+        {
+          "id": "m12-12",
+          "nomi": "Big O: kod qanchalik tez",
+          "tur": "dars",
+          "tavsif": "Murakkablikni baholash.",
+          "fayl": "ishga/12-bigo.txt",
+          "birliklar": [
+            "m12-12-a",
+            "m12-12-b",
+            "m12-12-s1",
+            "m12-12-s2"
+          ]
+        },
+        {
+          "id": "m12-13",
+          "nomi": "Ma'lumot tuzilmalari",
+          "tur": "dars",
+          "tavsif": "Stack, queue, daraxt, graf.",
+          "fayl": "ishga/13-tuzilma.txt",
+          "birliklar": [
+            "m12-13-a",
+            "m12-13-b",
+            "m12-13-s1",
+            "m12-13-s2"
+          ]
+        },
+        {
+          "id": "m12-14",
+          "nomi": "Algoritm naqshlari",
+          "tur": "dars",
+          "tavsif": "Lug'at, oyna, ikki ko'rsatkich.",
+          "fayl": "ishga/14-algoritm.txt",
+          "birliklar": [
+            "m12-14-a",
+            "m12-14-b",
+            "m12-14-c",
+            "m12-14-s1"
+          ]
+        },
+        {
+          "id": "m12-15",
+          "nomi": "Psevdokod va fikrni tushuntirish",
+          "tur": "dars",
+          "tavsif": "Suhbatda ovoz chiqarib o'ylash.",
+          "fayl": "ishga/15-fikr.txt",
+          "birliklar": [
+            "m12-15-a",
+            "m12-15-b",
+            "m12-15-s1"
+          ]
+        },
+        {
+          "id": "m12-16",
+          "nomi": "JavaScript suhbat savollari",
+          "tur": "dars",
+          "tavsif": "Eng ko'p so'raladiganlari.",
+          "fayl": "ishga/16-suhbat-js.txt",
+          "birliklar": [
+            "m12-16-a",
+            "m12-16-b",
+            "m12-16-s1",
+            "m12-16-s2"
+          ]
+        },
+        {
+          "id": "m12-17",
+          "nomi": "React suhbat savollari",
+          "tur": "dars",
+          "tavsif": "Savollar va jonli kodlash.",
+          "fayl": "ishga/17-suhbat-react.txt",
+          "birliklar": [
+            "m12-17-a",
+            "m12-17-b",
+            "m12-17-s1",
+            "m12-17-s2"
+          ]
+        },
+        {
+          "id": "m12-18",
+          "nomi": "Umumiy mashqlar 3",
+          "tur": "takror",
+          "tavsif": "Suhbatdagidek uch masala.",
+          "fayl": "ishga/18-takror-3.txt",
+          "birliklar": [
+            "m12-18-a",
+            "m12-18-b",
+            "m12-18-c",
+            "m12-18-s1"
+          ]
+        },
+        {
+          "id": "m12-19",
+          "nomi": "Portfolio, README va rezyume",
+          "tur": "dars",
+          "tavsif": "Birinchi ishga yo'l.",
+          "fayl": "ishga/19-portfolio.txt",
+          "birliklar": [
+            "m12-19-a",
+            "m12-19-s1",
+            "m12-19-1",
+            "m12-19-2",
+            "m12-19-3",
+            "m12-19-4",
+            "m12-19-5",
+            "m12-19-6",
+            "m12-19-7"
+          ]
+        },
+        {
+          "id": "m12-20",
+          "nomi": "Yakuniy loyiha: Next.js musiqa sayti",
+          "tur": "loyiha",
+          "tavsif": "Hamma bilim bitta ishda.",
+          "fayl": "ishga/20-loyiha.txt",
+          "birliklar": [
+            "m12-20-a",
+            "m12-20-s1",
+            "m12-20-s2",
+            "m12-20-1",
+            "m12-20-2",
+            "m12-20-3",
+            "m12-20-4",
+            "m12-20-5",
+            "m12-20-6",
+            "m12-20-7",
+            "m12-20-8",
+            "m12-20-9"
+          ]
+        }
       ]
     }
   ]

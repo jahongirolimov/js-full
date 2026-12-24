@@ -1,0 +1,203 @@
+**Accessibility** (qisqacha a11y): saytdan ko'rmaydigan, sichqoncha ishlata olmaydigan, qo'li band odam ham foydalana olsin. Bu React kodida bir necha odat, qo'shimcha loyiha emas. Testlaringiz ham osonlashadi: `getByRole` topa oladi.
+
+## Birinchi qoida: to'g'ri element
+
+```jsx jonli
+import { useState } from "react";
+
+export default function App() {
+  const [n, setN] = useState(0);
+  return (
+    <>
+      <div onClick={() => setN(n + 1)} style={{ display: "inline-block", padding: 8, background: "#ddd" }}>div tugma</div>{" "}
+      <button onClick={() => setN(n + 1)}>haqiqiy tugma</button>
+      <p>{n}</p>
+    </>
+  );
+}
+```
+
+Sichqonchani qo'ying, `Tab` va `Enter` bilan bosib ko'ring: `div` ga umuman yetib bo'lmaydi. `<button>` fokus, `Enter`, bo'shliq va "tugma" degan e'lonni bepul beradi.
+
+| Kerak | Element |
+|---|---|
+| amal | `<button>` |
+| boshqa sahifa | `<a href>` yoki `<Link>` |
+| ro'yxat, menyu | `<ul>`, `<nav>` |
+| oyna | `<dialog>` |
+
+ARIA atributlari HTML yetmaganda kerak. Noto'g'ri ARIA yo'g'idan yomon.
+
+## Besh odat
+
+1. **Har maydonning yorlig'i bor**: `<label>`. `placeholder` yorliq emas.
+2. **Faqat ikonkali tugmaga nom**: `<button aria-label="O'chirish">🗑</button>`.
+3. **Rasmga alt**: ma'nosi bo'lsa yozing, bezak bo'lsa `alt=""`.
+4. **Fokus ko'rinadi**: `outline: none` yozmang, o'rniga `:focus-visible` ga chiroyli ramka.
+5. **Rang yagona belgi emas**: xato faqat qizil ramka bilan emas, matn bilan ham. Matn va fon kontrasti kamida 4.5:1.
+
+## Dinamik o'zgarishlar
+
+React sahifani jimgina o'zgartiradi, ekran o'quvchi buni sezmaydi. `aria-live` aytadi:
+
+```jsx jonli
+import { useId, useState } from "react";
+
+export default function App() {
+  const [savat, setSavat] = useState(0);
+  const [ochiq, setOchiq] = useState(false);
+  const id = useId();
+  return (
+    <>
+      <button onClick={() => setSavat(savat + 1)}>Savatga</button>
+      <p role="status">{savat > 0 && `Savatda ${savat} ta mahsulot`}</p>
+      <button aria-expanded={ochiq} aria-controls={id} onClick={() => setOchiq(!ochiq)}>Yetkazish haqida</button>
+      <div id={id} hidden={!ochiq}>Toshkent bo'ylab 1 kun</div>
+    </>
+  );
+}
+```
+
+- `role="status"`: muloyim xabar. `role="alert"`: shoshilinch (xato).
+- `aria-expanded`: ochiq yoki yopiq.
+- SPA'da sahifa almashsa, fokusni yangi `<h1>` ga o'tkazing (`tabIndex={-1}` va `ref.focus()`), `<title>` ni ham yangilang.
+- Animatsiya: `@media (prefers-reduced-motion: reduce)` da o'chiring.
+
+## Tekshirish
+
+1. Sichqonchasiz: butun yo'lni faqat `Tab`, `Shift+Tab`, `Enter`, `Esc` bilan o'ting.
+2. Ekran o'quvchi: Mac'da VoiceOver (`Cmd+F5`), Windows'da Narrator (`Win+Ctrl+Enter`) yoki bepul NVDA.
+3. Lighthouse › Accessibility yoki **axe DevTools** kengaytmasi. Ular muammolarning faqat bir qismini topadi.
+4. 200% kattalashtirib ko'ring (`Ctrl` va `+`).
+
+:::sayt GitHub yoki Wikipedia | Birinchi Tab
+Saytni ochib, darrov `Tab` bosing: "Skip to content" havolasi chiqadi. U klaviaturada ishlaydigan odamni uzun menyudan qutqaradi. O'zingiznikiga ham qo'shing: `<a href="#asosiy">` va `<main id="asosiy">`.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `<div onClick>`. Bu eng ko'p uchraydigani.
+- `<button><a href>...</a></button>`: ikki bosiladigan narsa ichma-ich.
+- `tabIndex={5}`: tartibni buzadi. Faqat `0` va `-1`.
+- Hamma narsaga `aria-label`: ko'rinadigan matn bor bo'lsa, kerak emas.
+
+:::mashq m12-06-a | Akkordeon | react
+Savol-javob komponentini klaviatura va ekran o'quvchi uchun to'g'ri qiling:
+
+- har savol `<h3>` ichida `<button>`, `aria-expanded` va `aria-controls` bilan
+- javob o'sha `id` li elementda, yopiqda `hidden`
+- bir vaqtda faqat bittasi ochiq, yana bosilsa yopiladi
+--- kod
+import { useId, useState } from "react";
+
+const S = [{ savol: "Yetkazish bormi?", javob: "Ha" }, { savol: "Qaytarish?", javob: "14 kun" }];
+
+export default function Akkordeon({ savollar = S }) {
+  const [ochiq, setOchiq] = useState(null);
+  return savollar.map((s, i) => (
+    <div key={s.savol}>
+      <div onClick={() => setOchiq(i)}>{s.savol}</div>
+      {ochiq === i && <p>{s.javob}</p>}
+    </div>
+  ));
+}
+--- yechim
+import { useId, useState } from "react";
+
+const S = [{ savol: "Yetkazish bormi?", javob: "Ha" }, { savol: "Qaytarish?", javob: "14 kun" }];
+
+export default function Akkordeon({ savollar = S }) {
+  const [ochiq, setOchiq] = useState(null);
+  const id = useId();
+  return savollar.map((s, i) => (
+    <div key={s.savol}>
+      <h3><button aria-expanded={ochiq === i} aria-controls={`${id}-${i}`} onClick={() => setOchiq(ochiq === i ? null : i)}>{s.savol}</button></h3>
+      <div id={`${id}-${i}`} hidden={ochiq !== i}>{s.javob}</div>
+    </div>
+  ));
+}
+--- test
+const b6 = () => [...document.querySelectorAll("#root h3 > button")], j6 = () => b6().map((b) => !document.getElementById(b.getAttribute("aria-controls")).hidden);
+$teng("Boshida yopiq", () => [b6().map((b) => b.getAttribute("aria-expanded")), j6()], [["false", "false"], [false, false]]);
+$teng("Bittasi ochiladi", async () => { await $bos(b6()[0]); await $bos(b6()[1]); return [b6().map((b) => b.getAttribute("aria-expanded")), j6()]; }, [["false", "true"], [false, true]]);
+$teng("Yana bosilsa yopiladi", async () => { await $bos(b6()[1]); return j6(); }, [false, false]);
+$teng("id takrorlanmaydi", async () => { const e = await $chiz(Akkordeon, {}); const r = [...document.querySelectorAll("[aria-controls]")].map((b) => b.getAttribute("aria-controls")); e.ochir(); return new Set(r).size; }, 4);
+--- maslahat
+`useId()` bir marta, oxiriga indeks qo'shing.
+:::
+
+:::mashq m12-06-b | Klaviaturali varaqlar | react
+`role="tablist"` ichida `role="tab"` tugmalar. Qoidasi:
+
+- tanlanganida `aria-selected="true"` va `tabIndex` 0, boshqalarida `false` va -1
+- `ArrowRight` / `ArrowLeft` keyingisi / oldingisini tanlaydi (aylanib) va **fokus ham** o'tadi
+- matn `role="tabpanel"` da
+--- kod
+import { useRef, useState } from "react";
+
+const V = [{ nom: "Tavsif", matn: "Simsiz" }, { nom: "Fikrlar", matn: "Zo'r" }, { nom: "Yetkazish", matn: "1 kun" }];
+
+export default function Varaqlar({ varaqlar = V }) {
+  const [t, setT] = useState(0);
+  return (
+    <>
+      <div>{varaqlar.map((v, i) => <button key={v.nom} onClick={() => setT(i)}>{v.nom}</button>)}</div>
+      <div>{varaqlar[t].matn}</div>
+    </>
+  );
+}
+--- yechim
+import { useRef, useState } from "react";
+
+const V = [{ nom: "Tavsif", matn: "Simsiz" }, { nom: "Fikrlar", matn: "Zo'r" }, { nom: "Yetkazish", matn: "1 kun" }];
+
+export default function Varaqlar({ varaqlar = V }) {
+  const [t, setT] = useState(0);
+  const tugmalar = useRef([]);
+
+  function bosildi(e) {
+    const surish = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!surish) return;
+    e.preventDefault();
+    const yangi = (t + surish + varaqlar.length) % varaqlar.length;
+    setT(yangi);
+    tugmalar.current[yangi].focus();
+  }
+  return (
+    <>
+      <div role="tablist" onKeyDown={bosildi}>
+        {varaqlar.map((v, i) => (
+          <button key={v.nom} role="tab" aria-selected={i === t} tabIndex={i === t ? 0 : -1} ref={(el) => { tugmalar.current[i] = el; }} onClick={() => setT(i)}>{v.nom}</button>
+        ))}
+      </div>
+      <div role="tabpanel">{varaqlar[t].matn}</div>
+    </>
+  );
+}
+--- test
+let fokus6 = null;
+const aslF6 = HTMLElement.prototype.focus;
+HTMLElement.prototype.focus = function (...a) { fokus6 = this.textContent; return aslF6.apply(this, a); };
+const v6 = () => [...document.querySelectorAll("#root [role=tablist] > [role=tab]")], h6 = () => [v6().findIndex((b) => b.getAttribute("aria-selected") === "true"), v6().map((b) => b.tabIndex), document.querySelector("#root [role=tabpanel]").textContent];
+const k6 = async (key) => { v6().find((b) => b.tabIndex === 0).dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })); await $kut(20); };
+$teng("Boshida", () => h6(), [0, [0, -1, -1], "Simsiz"]);
+$teng("O'ngga", async () => { await k6("ArrowRight"); return [h6(), fokus6]; }, [[1, [-1, 0, -1], "Zo'r"], "Fikrlar"]);
+$teng("Chapga aylanib", async () => { await k6("ArrowLeft"); await k6("ArrowLeft"); return [h6()[0], fokus6]; }, [2, "Yetkazish"]);
+$teng("Bosish ham ishlaydi", async () => { await $bos(v6()[1]); return h6()[0]; }, 1);
+--- maslahat
+`(t + surish + n) % n` manfiyga tushmaydi. Fokus: `tugmalar.current[yangi].focus()`.
+:::
+
+:::savol m12-06-s1
+Faqat savat ikonkasi bor tugma. Ekran o'quvchi nima deydi?
+- [x] `aria-label` bo'lmasa, shunchaki "tugma"
+- [ ] "Savat"
+izoh: `<button aria-label="Savat">`.
+:::
+
+:::savol m12-06-s2
+`<div role="button" onClick>` yetarlimi?
+- [ ] Ha
+- [x] Yo'q, fokus va klaviatura ishlamaydi, `<button>` oling
+izoh: `role` faqat e'lonni o'zgartiradi, xatti-harakat bermaydi.
+:::
