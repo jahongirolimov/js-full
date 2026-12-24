@@ -2086,24 +2086,218 @@
     {
       "id": "react-hook",
       "nomi": "React hooklari",
-      "holat": "reja",
+      "holat": "tayyor",
       "tavsif": "Effektlar, umumiy holat va o'z hooklaringiz.",
-      "mavzular": [
-        "useEffect va cleanup",
-        "Ma'lumot yuklash va race condition",
-        "useRef",
-        "useContext: tema va til",
-        "useReducer",
-        "Custom hooklar",
-        "memo, useMemo, useCallback",
-        "Portal, lazy va Suspense",
-        "Error boundary",
-        "Hook qoidalari",
-        "usePrevious va boshqa foydali hooklar",
-        "Compound component: Radio guruhi",
-        "Higher-order component va render props",
-        "Takrorlash: har 3-4 darsda",
-        "Loyiha: musiqa pleyeri"
+      "darslar": [
+        {
+          "id": "m9-01",
+          "nomi": "useEffect va tozalash",
+          "tur": "dars",
+          "tavsif": "Tashqi narsaga ulanish, bog'liqliklar.",
+          "fayl": "react-hook/01-effect.txt",
+          "birliklar": [
+            "m9-01-a",
+            "m9-01-b",
+            "m9-01-s1",
+            "m9-01-s2"
+          ]
+        },
+        {
+          "id": "m9-02",
+          "nomi": "Ma'lumot yuklash",
+          "tur": "dars",
+          "tavsif": "Yuklanish, xato, eskirgan javob.",
+          "fayl": "react-hook/02-yuklash.txt",
+          "birliklar": [
+            "m9-02-a",
+            "m9-02-b",
+            "m9-02-s1",
+            "m9-02-s2"
+          ]
+        },
+        {
+          "id": "m9-03",
+          "nomi": "useRef",
+          "tur": "dars",
+          "tavsif": "DOM elementi va chizmaydigan xotira.",
+          "fayl": "react-hook/03-ref.txt",
+          "birliklar": [
+            "m9-03-a",
+            "m9-03-b",
+            "m9-03-s1",
+            "m9-03-s2"
+          ]
+        },
+        {
+          "id": "m9-04",
+          "nomi": "Umumiy mashqlar 1",
+          "tur": "takror",
+          "tavsif": "Orqaga hisob va tashqariga bosish.",
+          "fayl": "react-hook/04-takror-1.txt",
+          "birliklar": [
+            "m9-04-a",
+            "m9-04-b",
+            "m9-04-s1"
+          ]
+        },
+        {
+          "id": "m9-05",
+          "nomi": "useContext",
+          "tur": "dars",
+          "tavsif": "Mavzu, til va savatni uzatmasdan ulashish.",
+          "fayl": "react-hook/05-context.txt",
+          "birliklar": [
+            "m9-05-a",
+            "m9-05-s1",
+            "m9-05-s2"
+          ]
+        },
+        {
+          "id": "m9-06",
+          "nomi": "useReducer",
+          "tur": "dars",
+          "tavsif": "Murakkab o'zgarishlarni bir joyga yig'ish.",
+          "fayl": "react-hook/06-reducer.txt",
+          "birliklar": [
+            "m9-06-a",
+            "m9-06-b",
+            "m9-06-s1",
+            "m9-06-s2"
+          ]
+        },
+        {
+          "id": "m9-07",
+          "nomi": "Custom hook va hook qoidalari",
+          "tur": "dars",
+          "tavsif": "Mantiqni qayta ishlatish.",
+          "fayl": "react-hook/07-custom.txt",
+          "birliklar": [
+            "m9-07-a",
+            "m9-07-b",
+            "m9-07-s1",
+            "m9-07-s2"
+          ]
+        },
+        {
+          "id": "m9-08",
+          "nomi": "Foydali hooklar to'plami",
+          "tur": "dars",
+          "tavsif": "useDebounce, usePrevious, useMediaQuery.",
+          "fayl": "react-hook/08-foydali.txt",
+          "birliklar": [
+            "m9-08-a",
+            "m9-08-b",
+            "m9-08-s1"
+          ]
+        },
+        {
+          "id": "m9-09",
+          "nomi": "Umumiy mashqlar 2",
+          "tur": "takror",
+          "tavsif": "Bildirishnomalar va useForma.",
+          "fayl": "react-hook/09-takror-2.txt",
+          "birliklar": [
+            "m9-09-a",
+            "m9-09-b",
+            "m9-09-s1"
+          ]
+        },
+        {
+          "id": "m9-10",
+          "nomi": "Tezlik: memo, useMemo, useCallback",
+          "tur": "dars",
+          "tavsif": "Qayta chizishni tushunish va o'lchash.",
+          "fayl": "react-hook/10-memo.txt",
+          "birliklar": [
+            "m9-10-a",
+            "m9-10-s1",
+            "m9-10-s2"
+          ]
+        },
+        {
+          "id": "m9-11",
+          "nomi": "Portal, lazy va Suspense",
+          "tur": "dars",
+          "tavsif": "Modal va kerak bo'lganda yuklash.",
+          "fayl": "react-hook/11-portal.txt",
+          "birliklar": [
+            "m9-11-a",
+            "m9-11-b",
+            "m9-11-s1",
+            "m9-11-s2"
+          ]
+        },
+        {
+          "id": "m9-12",
+          "nomi": "Error boundary va class komponentlar",
+          "tur": "dars",
+          "tavsif": "Bitta xato butun saytni yiqitmasin.",
+          "fayl": "react-hook/12-xato.txt",
+          "birliklar": [
+            "m9-12-a",
+            "m9-12-s1",
+            "m9-12-s2"
+          ]
+        },
+        {
+          "id": "m9-13",
+          "nomi": "React 19: kutish va formalar",
+          "tur": "dars",
+          "tavsif": "useTransition, useActionState, useOptimistic, use.",
+          "fayl": "react-hook/13-react19.txt",
+          "birliklar": [
+            "m9-13-a",
+            "m9-13-b",
+            "m9-13-s1",
+            "m9-13-s2"
+          ]
+        },
+        {
+          "id": "m9-14",
+          "nomi": "Komponent naqshlari",
+          "tur": "dars",
+          "tavsif": "Compound component, render props, HOC.",
+          "fayl": "react-hook/14-naqsh.txt",
+          "birliklar": [
+            "m9-14-a",
+            "m9-14-b",
+            "m9-14-s1",
+            "m9-14-s2"
+          ]
+        },
+        {
+          "id": "m9-15",
+          "nomi": "Umumiy mashqlar 3",
+          "tur": "takror",
+          "tavsif": "Cheksiz ro'yxat va xatolarni tuzatish.",
+          "fayl": "react-hook/15-takror-3.txt",
+          "birliklar": [
+            "m9-15-a",
+            "m9-15-b",
+            "m9-15-s1",
+            "m9-15-s2"
+          ]
+        },
+        {
+          "id": "m9-16",
+          "nomi": "Loyiha: musiqa pleyeri",
+          "tur": "loyiha",
+          "tavsif": "Hamma hook bir ilovada.",
+          "fayl": "react-hook/16-loyiha.txt",
+          "birliklar": [
+            "m9-16-a",
+            "m9-16-s1",
+            "m9-16-1",
+            "m9-16-2",
+            "m9-16-3",
+            "m9-16-4",
+            "m9-16-5",
+            "m9-16-6",
+            "m9-16-7",
+            "m9-16-8",
+            "m9-16-9"
+          ]
+        }
       ]
     },
     {

@@ -33,7 +33,7 @@ Bir kunning ishi erta tugasa, keyingisi boshlanadi.
 - [x] TypeScript
 - [x] React'ni VS Code'da o'rnatish va yuritish
 - [x] React asoslari
-- [ ] React hooklari
+- [x] React hooklari
 - [ ] React + TypeScript
 - [ ] Router, formalar va holat boshqaruvi
 - [ ] JavaScript va React xavfsizligi

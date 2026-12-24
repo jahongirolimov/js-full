@@ -1,0 +1,205 @@
+Bir state'ni o'n xil tugma o'zgartirsa, mantiq komponent bo'ylab sochilib ketadi. `useReducer` hammasini bitta funksiyaga yig'adi: **nima bo'ldi** deysiz, **qanday o'zgarishini** reducer biladi.
+
+## Uch qism
+
+```jsx jonli
+import { useReducer } from "react";
+
+function reducer(holat, amal) {
+  switch (amal.tur) {
+    case "qosh":
+      return holat.some((q) => q.nomi === amal.nomi)
+        ? holat.map((q) => (q.nomi === amal.nomi ? { ...q, soni: q.soni + 1 } : q))
+        : [...holat, { nomi: amal.nomi, soni: 1 }];
+    case "kamaytir":
+      return holat.map((q) => (q.nomi === amal.nomi ? { ...q, soni: q.soni - 1 } : q)).filter((q) => q.soni > 0);
+    case "tozala":
+      return [];
+    default:
+      throw new Error("Noma'lum amal: " + amal.tur);
+  }
+}
+
+export default function App() {
+  const [savat, dispatch] = useReducer(reducer, []);
+
+  return (
+    <>
+      {["Non", "Sut"].map((n) => <button key={n} onClick={() => dispatch({ tur: "qosh", nomi: n })}>{n} +</button>)}
+      <button onClick={() => dispatch({ tur: "tozala" })}>Tozalash</button>
+      <ul>{savat.map((q) => <li key={q.nomi}>{q.nomi} x{q.soni} <button onClick={() => dispatch({ tur: "kamaytir", nomi: q.nomi })}>-</button></li>)}</ul>
+    </>
+  );
+}
+```
+
+- **reducer(holat, amal)**: yangi holat qaytaradi.
+- **dispatch(amal)**: "shunday bo'ldi" degan xabar yuboradi.
+- **amal**: object, `tur` i va kerakli ma'lumoti bor. Ingliz tilidagi loyihalarda `type` va `payload` deb yoziladi.
+
+## Reducer qoidalari
+
+1. Eski holatni o'zgartirmaydi, yangisini yaratadi.
+2. Faqat hisoblaydi: `fetch`, `localStorage`, `Math.random()`, `Date.now()` yo'q. StrictMode uni ikki marta chaqirib, shuni tekshiradi.
+3. Noma'lum amalda `throw`: imlo xatosi darrov ko'rinadi.
+
+`id` kerak bo'lsa, uni `dispatch` dan oldin yarating: `dispatch({ tur: "qosh", id: crypto.randomUUID() })`.
+
+## useState yoki useReducer
+
+| Belgi | Tanlov |
+|---|---|
+| bitta son, matn, ha/yo'q | `useState` |
+| bir amal bir nechta maydonni o'zgartiradi | `useReducer` |
+| o'zgarish yo'li ko'p, xato qidirish qiyin | `useReducer` |
+| mantiqni alohida tekshirmoqchisiz | `useReducer` |
+
+## Context bilan birga
+
+Kichik "global holat": `dispatch` ni context'ga qo'ysangiz, istalgan bola amal yubora oladi:
+
+```jsx jonli
+import { createContext, useContext, useReducer } from "react";
+
+const HolatC = createContext(null), DispatchC = createContext(null);
+const reducer = (s, a) => (a.tur === "oshir" ? { ...s, son: s.son + 1 } : a.tur === "nol" ? { ...s, son: 0 } : s);
+
+function Korsat() { return <p>Son: {useContext(HolatC).son}</p>; }
+function Tugmalar() {
+  const d = useContext(DispatchC);
+  return <><button onClick={() => d({ tur: "oshir" })}>+1</button><button onClick={() => d({ tur: "nol" })}>Nol</button></>;
+}
+
+export default function App() {
+  const [h, d] = useReducer(reducer, { son: 0 });
+  return <HolatC value={h}><DispatchC value={d}><Korsat /><Tugmalar /></DispatchC></HolatC>;
+}
+```
+
+Ikki context: `dispatch` hech qachon o'zgarmaydi, shuning uchun faqat amal yuboradigan komponentlar bekorga qayta chizilmaydi. Redux ham shu g'oyadan o'sgan: holat, amal, reducer.
+
+:::sayt Google Docs | Amallar tarixi
+Hujjatda **File › Version history** har o'zgarishni ketma-ket ko'rsatadi. Reducer'da ham har o'zgarish nomlangan amal, ularni ro'yxatga yozib borsangiz, "nima bo'lgani" ni qayta ko'rish mumkin.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `case` da `return` yoki `break` unutilgan: keyingisiga o'tib ketadi.
+- `return { son: holat.son + 1 }`: qolgan maydonlar yo'qoldi. `{ ...holat, son: ... }`.
+- `dispatch` dan keyin darrov `holat` ni o'qish. U ham keyingi chizishda yangilanadi.
+
+:::mashq m9-06-a | Ortga qaytarish
+React'siz reducer. Holat: `{ otgan: [], hozir: 0, keyingi: [] }`. Amallar:
+
+- `{ tur: "yoz", qiymat }`: `hozir` `otgan` ga tushadi, `keyingi` tozalanadi
+- `{ tur: "orqaga" }`: oxirgi `otgan` qaytadi, `hozir` `keyingi` boshiga tushadi
+- `{ tur: "oldinga" }`: teskarisi
+- yo'l bo'lmasa, **o'sha** holat qaytadi. Noma'lum amalda `throw`
+--- kod
+function reducer(h, amal) {
+  return h;
+}
+--- yechim
+function reducer(h, amal) {
+  switch (amal.tur) {
+    case "yoz":
+      return { otgan: [...h.otgan, h.hozir], hozir: amal.qiymat, keyingi: [] };
+    case "orqaga":
+      if (!h.otgan.length) return h;
+      return { otgan: h.otgan.slice(0, -1), hozir: h.otgan.at(-1), keyingi: [h.hozir, ...h.keyingi] };
+    case "oldinga":
+      if (!h.keyingi.length) return h;
+      return { otgan: [...h.otgan, h.hozir], hozir: h.keyingi[0], keyingi: h.keyingi.slice(1) };
+    default:
+      throw new Error("Noma'lum amal: " + amal.tur);
+  }
+}
+--- test
+const B6 = { otgan: [], hozir: 0, keyingi: [] };
+const yur6 = (...a) => a.reduce(reducer, B6);
+const Y = (qiymat) => ({ tur: "yoz", qiymat }), O = { tur: "orqaga" }, L = { tur: "oldinga" };
+$teng("Yozish", () => yur6(Y(1), Y(2)), { otgan: [0, 1], hozir: 2, keyingi: [] });
+$teng("Orqaga ikki marta", () => yur6(Y(1), Y(2), O, O), { otgan: [], hozir: 0, keyingi: [1, 2] });
+$teng("Oldinga", () => yur6(Y(1), Y(2), O, O, L), { otgan: [0], hozir: 1, keyingi: [2] });
+$teng("Yangi yozuv oldingani o'chiradi", () => yur6(Y(1), O, Y(5)), { otgan: [0], hozir: 5, keyingi: [] });
+$teng("Yo'l yo'q bo'lsa o'sha holat", () => reducer(B6, O) === B6 && reducer(B6, L) === B6, true);
+$teng("Noma'lum amal", () => { try { reducer(B6, { tur: "x" }); return "xato yo'q"; } catch { return "xato"; } }, "xato");
+--- maslahat
+`otgan.at(-1)` va `slice(0, -1)`.
+:::
+
+:::mashq m9-06-b | Test savollari | react
+`useReducer` bilan test o'yini. Holat: qaysi savol, nechta to'g'ri.
+
+- savol matni `<h2>` da, variantlar tugma
+- variant bosilsa, keyingi savolga o'tadi, to'g'ri bo'lsa ball oshadi
+- oxirida `<p id="natija">` da `2 / 3` va `Qaytadan` tugmasi
+--- kod
+import { useReducer } from "react";
+
+const savollar = [
+  { matn: "2 + 2", variant: [3, 4], togri: 4 },
+  { matn: "3 * 3", variant: [9, 6], togri: 9 },
+  { matn: "10 - 7", variant: [3, 2], togri: 3 },
+];
+
+export default function Test() {
+  return null;
+}
+--- yechim
+import { useReducer } from "react";
+
+const savollar = [
+  { matn: "2 + 2", variant: [3, 4], togri: 4 },
+  { matn: "3 * 3", variant: [9, 6], togri: 9 },
+  { matn: "10 - 7", variant: [3, 2], togri: 3 },
+];
+const BOSH = { i: 0, ball: 0 };
+
+function reducer(h, a) {
+  switch (a.tur) {
+    case "javob": return { i: h.i + 1, ball: h.ball + (a.javob === savollar[h.i].togri ? 1 : 0) };
+    case "qaytadan": return BOSH;
+    default: throw new Error(a.tur);
+  }
+}
+
+export default function Test() {
+  const [h, dispatch] = useReducer(reducer, BOSH);
+  const s = savollar[h.i];
+  if (!s) return (
+    <>
+      <p id="natija">{h.ball} / {savollar.length}</p>
+      <button onClick={() => dispatch({ tur: "qaytadan" })}>Qaytadan</button>
+    </>
+  );
+  return (
+    <>
+      <h2>{s.matn}</h2>
+      {s.variant.map((v) => <button key={v} onClick={() => dispatch({ tur: "javob", javob: v })}>{v}</button>)}
+    </>
+  );
+}
+--- test
+const bs = (m) => $bos([...document.querySelectorAll("#root button")].find((b) => b.textContent === String(m)));
+$teng("Savollar ketma-ket", async () => { const a = document.querySelector("#root h2").textContent; await bs(4); return [a, document.querySelector("#root h2").textContent]; }, ["2 + 2", "3 * 3"]);
+$teng("Natija", async () => { await bs(6); await bs(3); return document.querySelector("#natija").textContent; }, "2 / 3");
+$teng("Qaytadan", async () => { await bs("Qaytadan"); return document.querySelector("#root h2").textContent; }, "2 + 2");
+$manba("useReducer", /useReducer\s*\(/, "useReducer ishlating");
+--- maslahat
+`savollar[h.i]` `undefined` bo'lsa, savollar tugagan.
+:::
+
+:::savol m9-06-s1
+Reducer ichida nima qilsa bo'lmaydi?
+- [x] `fetch` yuborish
+- [ ] Yangi array yaratish
+izoh: Reducer faqat hisoblaydi. So'rov hodisa funksiyasida yoki effect'da.
+:::
+
+:::savol m9-06-s2
+Uchta mustaqil ha/yo'q sozlama bor. Nima qulay?
+- [x] Uchta `useState`
+- [ ] Bitta `useReducer`
+izoh: Oddiy va bir-biriga bog'liq bo'lmagan qiymatlar uchun `useState` qisqaroq.
+:::

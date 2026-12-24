@@ -1,0 +1,88 @@
+Effect va ref'ni birga ishlatamiz. Oldin uch savol: tashqi narsami? Tozalash kerakmi? Bog'liqliklar to'liqmi?
+
+:::mashq m9-04-a | Orqaga hisob | react
+`Hisob` `soniya` va `onTugadi` oladi:
+
+- `#q` da qolgan soniya, har `qadam` ms da 1 ga kamayadi (props, standart 1000)
+- 0 ga yetsa to'xtaydi va `onTugadi` **bir marta** chaqiriladi
+- manfiyga tushmaydi
+--- kod
+import { useEffect, useState } from "react";
+
+export default function Hisob({ soniya = 3, qadam = 1000, onTugadi = () => {} }) {
+  return <b id="q">{soniya}</b>;
+}
+--- yechim
+import { useEffect, useState } from "react";
+
+export default function Hisob({ soniya = 3, qadam = 1000, onTugadi = () => {} }) {
+  const [qoldi, setQoldi] = useState(soniya);
+
+  useEffect(() => {
+    if (qoldi === 0) return;
+    const id = setTimeout(() => {
+      setQoldi(qoldi - 1);
+      if (qoldi === 1) onTugadi();
+    }, qadam);
+    return () => clearTimeout(id);
+  }, [qoldi, qadam, onTugadi]);
+
+  return <b id="q">{qoldi}</b>;
+}
+--- test
+$teng("Sanaydi va to'xtaydi", async () => { let n = 0; const onTugadi = () => n++; const e = await $chiz(Hisob, { soniya: 3, qadam: 50, onTugadi }); const a = e.textContent; await $kut(400); const r = [a, e.textContent, n]; e.ochir(); return r; }, ["3", "0", 1]);
+$teng("Ketgan komponent chaqirmaydi", async () => { let n = 0; const onTugadi = () => n++; const e = await $chiz(Hisob, { soniya: 2, qadam: 50, onTugadi }); e.ochir(); await $kut(200); return n; }, 0);
+--- maslahat
+`setInterval` o'rniga har qadamda `setTimeout`: `qoldi` o'zgarsa effect qayta ishlaydi.
+:::
+
+:::mashq m9-04-b | Tashqariga bosish | react
+`Menyu` ochiq bo'lganda uning **tashqarisiga** bosilsa yopilsin, ichiga bosilsa yo'q. Tinglovchi faqat menyu ochiq paytda ulangan bo'lsin.
+--- kod
+import { useEffect, useRef, useState } from "react";
+
+export default function Menyu() {
+  const [ochiq, setOchiq] = useState(false);
+  return (
+    <div id="menyu">
+      <button id="tugma" onClick={() => setOchiq((o) => !o)}>Menyu</button>
+      {ochiq && <ul><li id="band">Profil</li></ul>}
+    </div>
+  );
+}
+--- yechim
+import { useEffect, useRef, useState } from "react";
+
+export default function Menyu() {
+  const [ochiq, setOchiq] = useState(false);
+  const quti = useRef(null);
+
+  useEffect(() => {
+    if (!ochiq) return;
+    const bosildi = (e) => { if (!quti.current.contains(e.target)) setOchiq(false); };
+    document.addEventListener("click", bosildi);
+    return () => document.removeEventListener("click", bosildi);
+  }, [ochiq]);
+
+  return (
+    <div id="menyu" ref={quti}>
+      <button id="tugma" onClick={() => setOchiq((o) => !o)}>Menyu</button>
+      {ochiq && <ul><li id="band">Profil</li></ul>}
+    </div>
+  );
+}
+--- test
+const bor4 = () => !!document.querySelector("#band");
+$teng("Ochiladi, ichiga bosilsa turadi", async () => { await $bos("#tugma"); const a = bor4(); await $bos("#band"); return [a, bor4()]; }, [true, true]);
+$teng("Tashqariga bosilsa yopiladi", async () => { await $bos(document.body); return bor4(); }, false);
+$teng("Yopiq paytda tinglovchi yo'q", async () => { const asl = document.addEventListener; let n = 0; document.addEventListener = function (t, ...a) { if (t === "click" || t === "pointerdown" || t === "mousedown") n++; return asl.call(this, t, ...a); }; const e = await $chiz(Menyu, {}); const r = n; e.ochir(); document.addEventListener = asl; return r; }, 0);
+--- maslahat
+`quti.current.contains(e.target)` ichida bosilganini aytadi.
+:::
+
+:::savol m9-04-s1
+Effect ichida `soz` ishlatilgan, bog'liqlik `[]`. Nima bo'ladi?
+- [x] Effect birinchi `soz` ni ko'raveradi
+- [ ] React o'zi qo'shib oladi
+izoh: Bog'liqliklarga har ishlatilgan props va state yoziladi, `react-hooks` lint qoidasi buni eslatadi.
+:::

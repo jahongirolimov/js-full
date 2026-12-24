@@ -1,0 +1,209 @@
+Komponent ochilganda serverdan ma'lumot olish ko'p uchraydi. Uning to'rtta tuzog'i bor: yuklanish, xato, eskirgan javob va ekrandan ketgan komponent.
+
+## To'liq qolip
+
+```jsx jonli
+import { useEffect, useState } from "react";
+
+function useMahsulotlar(soz) {
+  const [h, setH] = useState({ holat: "yuklanmoqda" });
+
+  useEffect(() => {
+    const c = new AbortController();
+    setH({ holat: "yuklanmoqda" });
+
+    async function yukla() {
+      try {
+        const j = await fetch(`/api/mahsulotlar?qidir=${encodeURIComponent(soz)}&kut=400`, { signal: c.signal });
+        if (!j.ok) throw new Error("Server javobi: " + j.status);
+        setH({ holat: "tayyor", r: await j.json() });
+      } catch (e) {
+        if (e.name !== "AbortError") setH({ holat: "xato", xabar: e.message });
+      }
+    }
+    yukla();
+    return () => c.abort();
+  }, [soz]);
+
+  return h;
+}
+
+export default function App() {
+  const [soz, setSoz] = useState("");
+  const h = useMahsulotlar(soz);
+
+  return (
+    <>
+      <input value={soz} onChange={(e) => setSoz(e.target.value)} placeholder="Qidirish" />
+      {h.holat === "yuklanmoqda" && <p>Yuklanmoqda...</p>}
+      {h.holat === "xato" && <p role="alert">{h.xabar}</p>}
+      {h.holat === "tayyor" && h.r.length === 0 && <p>Topilmadi</p>}
+      {h.holat === "tayyor" && <ul>{h.r.map((m) => <li key={m.id}>{m.nomi}</li>)}</ul>}
+    </>
+  );
+}
+```
+
+`/api/...` shu dasturning ichidagi o'quv serveri, `kut=400` javobni ataylab sekinlashtiradi.
+
+## Bitta holat object'i
+
+`yuklanmoqda`, `xato`, `malumot` uchun uch alohida state yozilsa, "ham xato, ham yuklanmoqda" degan holat paydo bo'lishi mumkin. Bitta `holat` maydoni buni imkonsiz qiladi.
+
+## Eskirgan javob: race condition
+
+"a" deb yozdingiz, so'rov ketdi. Darrov "ab" qildingiz, ikkinchi so'rov ketdi. Ikkinchisi tez keldi va ko'rsatildi, keyin **birinchisi** kech kelib, uning ustiga yozib yubordi. Ekranda "ab" uchun "a" ning natijasi.
+
+Yuqoridagi `c.abort()` buni hal qiladi: `soz` o'zgarsa, tozalash oldingi so'rovni bekor qiladi. Bekor qilib bo'lmaydigan ishda bayroq ishlatiladi:
+
+```jsx
+useEffect(() => {
+  let kerak = true;
+  hisobla(soz).then((n) => { if (kerak) setNatija(n); });
+  return () => { kerak = false; };
+}, [soz]);
+```
+
+## fetch 404 da xato bermaydi
+
+`fetch` faqat tarmoq uzilsa rad etiladi. `404` yoki `500` da `j.ok` `false` bo'ladi, tekshirish sizda.
+
+## Tugma bosilganda
+
+Yuborish, o'chirish, saqlash effect emas, hodisa:
+
+```jsx
+async function saqla() {
+  setBand(true);
+  try { await yubor(f); } catch (e) { setXato(e.message); } finally { setBand(false); }
+}
+```
+
+## Haqiqiy loyihada
+
+Keshlash, qayta urinish, sahifaga qaytganda yangilash: bularni qo'lda yozish qiyin. Shuning uchun ko'pchilik **TanStack Query** yoki Next.js'ning o'z yuklash usulini ishlatadi. Uni keyingi modulda o'rganasiz. Ichida nima bo'layotganini tushunish uchun esa bir marta qo'lda yozish shart.
+
+:::sayt GitHub | Sekin internetda ko'ring
+DevTools'ning **Network** bo'limida **Slow 4G** ni tanlab, istalgan saytni yangilang. Qaysi joyda kulrang qolip, qaysi joyda aylana chiqadi, xatoda nima yoziladi? O'z ilovangizni ham doim shunday tekshiring.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Bog'liqlikda yo'q `soz`: yangi so'z yozilsa ham eski natija turadi.
+- `catch` da `AbortError` ni ham xato deb ko'rsatish.
+- Har harfda so'rov. Yozish tugashini kutish (debounce) keyingi darslarda.
+
+:::mashq m9-02-a | Mahsulot sahifasi | react
+`Mahsulot` `id` oladi va `/api/mahsulotlar/:id` dan yuklaydi:
+
+- yuklanayotganda `<p>Yuklanmoqda...</p>`
+- tayyor bo'lsa `<h2>` da nomi
+- `404` yoki boshqa xato: `role="alert"` da `Topilmadi`
+- `id` o'zgarsa qayta yuklaydi, eskirgan javob ko'rinmaydi
+--- kod
+import { useEffect, useState } from "react";
+
+export default function Mahsulot({ id = 1 }) {
+  return <p>Yuklanmoqda...</p>;
+}
+--- yechim
+import { useEffect, useState } from "react";
+
+export default function Mahsulot({ id = 1 }) {
+  const [h, setH] = useState({ holat: "yuklanmoqda" });
+
+  useEffect(() => {
+    let kerak = true;
+    setH({ holat: "yuklanmoqda" });
+    fetch("/api/mahsulotlar/" + id)
+      .then((j) => { if (!j.ok) throw new Error(j.status); return j.json(); })
+      .then((m) => { if (kerak) setH({ holat: "tayyor", m }); })
+      .catch(() => { if (kerak) setH({ holat: "xato" }); });
+    return () => { kerak = false; };
+  }, [id]);
+
+  if (h.holat === "yuklanmoqda") return <p>Yuklanmoqda...</p>;
+  if (h.holat === "xato") return <p role="alert">Topilmadi</p>;
+  return <h2>{h.m.nomi}</h2>;
+}
+--- test
+const aslF = window.fetch;
+const soxta = (kechikish) => { window.fetch = async (u) => { const id = Number(String(u).split("/").pop()); await $kut(kechikish[id] ?? 20); return id > 90 ? new Response("{}", { status: 404 }) : new Response(JSON.stringify({ id, nomi: "M" + id })); }; };
+const kutX = async (e, s) => { for (let i = 0; i < 40 && !e.querySelector(s); i++) await $kut(20); return e.querySelector(s)?.textContent; };
+$teng("Yuklanish, keyin nomi", async () => { soxta({ 1: 60 }); const e = await $chiz(Mahsulot, { id: 1 }); const a = e.textContent, b = await kutX(e, "h2"); e.ochir(); return [a, b]; }, ["Yuklanmoqda...", "M1"]);
+$teng("404", async () => { soxta({}); const e = await $chiz(Mahsulot, { id: 99 }); const r = await kutX(e, "[role=alert]"); e.ochir(); return r; }, "Topilmadi");
+$teng("Eskirgan javob ustiga yozmaydi", async () => { soxta({ 1: 200, 2: 40 }); const e = await $chiz(Mahsulot, { id: 1 }); await e.qayta({ id: 2 }); await $kut(260); const r = e.querySelector("h2")?.textContent; e.ochir(); window.fetch = aslF; return r; }, "M2");
+--- maslahat
+Bayroq (`let kerak = true`) yoki `AbortController`. Ikkalasi ham tozalashda ishlatiladi.
+:::
+
+:::mashq m9-02-b | Qayta urinish | react
+`/api/vazifalar` dan ro'yxat yuklang (`yukla` funksiyasi props bo'lib keladi va Promise qaytaradi):
+
+- xato bo'lsa xabar va `Qayta urinish` tugmasi
+- tugma bosilsa yana yuklanadi (avval `Yuklanmoqda...`)
+- tayyor bo'lsa `<li>` larda satrlar
+
+Maslahat: `urinish` degan son state'i effect bog'liqligida bo'lsin.
+--- kod
+import { useEffect, useState } from "react";
+
+const standart = async () => ["Dars", "Mashq"];
+
+export default function Royxat({ yukla = standart }) {
+  return null;
+}
+--- yechim
+import { useEffect, useState } from "react";
+
+const standart = async () => ["Dars", "Mashq"];
+
+export default function Royxat({ yukla = standart }) {
+  const [urinish, setUrinish] = useState(0);
+  const [h, setH] = useState({ holat: "yuklanmoqda" });
+
+  useEffect(() => {
+    let kerak = true;
+    setH({ holat: "yuklanmoqda" });
+    yukla().then(
+      (r) => kerak && setH({ holat: "tayyor", r }),
+      (e) => kerak && setH({ holat: "xato", xabar: e.message }),
+    );
+    return () => { kerak = false; };
+  }, [yukla, urinish]);
+
+  if (h.holat === "yuklanmoqda") return <p>Yuklanmoqda...</p>;
+  if (h.holat === "xato") return (
+    <div role="alert">{h.xabar} <button onClick={() => setUrinish((u) => u + 1)}>Qayta urinish</button></div>
+  );
+  return <ul>{h.r.map((x) => <li key={x}>{x}</li>)}</ul>;
+}
+--- test
+$teng("Xato, keyin muvaffaqiyat", async () => {
+  let n = 0;
+  const yukla = async () => { await $kut(30); if (n++ === 0) throw new Error("Uzildi"); return ["a", "b"]; };
+  const e = await $chiz(Royxat, { yukla });
+  await $kut(60);
+  const bir = [!!e.querySelector("[role=alert]"), e.textContent.includes("Uzildi")];
+  e.querySelector("button").click(); await $kut(5);
+  const ikki = e.textContent; await $kut(80);
+  const uch = [...e.querySelectorAll("li")].map((l) => l.textContent); e.ochir();
+  return [bir, ikki, uch, n];
+}, [[true, true], "Yuklanmoqda...", ["a", "b"], 2]);
+--- maslahat
+Tugma effect'ni to'g'ridan-to'g'ri chaqirmaydi: `urinish` ni oshiradi, effect o'zi qayta ishlaydi.
+:::
+
+:::savol m9-02-s1
+Tez-tez yozganda eski so'zning natijasi chiqib qolyapti. Sabab?
+- [x] Birinchi so'rov ikkinchisidan kech qaytdi
+- [ ] `useState` sekin ishlaydi
+izoh: Tozalashda oldingi so'rovni bekor qiling yoki natijasini tashlab yuboring.
+:::
+
+:::savol m9-02-s2
+Server `500` qaytardi. `fetch` nima qiladi?
+- [ ] `catch` ga tushadi
+- [x] Oddiy javob qaytaradi, `ok` esa `false`
+izoh: Shuning uchun `if (!j.ok) throw ...` yoziladi.
+:::

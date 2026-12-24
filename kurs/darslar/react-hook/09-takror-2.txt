@@ -1,0 +1,152 @@
+Context, reducer va custom hook'larni birlashtiramiz.
+
+| Kerak | Vosita |
+|---|---|
+| uzoqdagi komponentga | context |
+| murakkab o'zgarishlar | `useReducer` |
+| takrorlangan mantiq | custom hook |
+| chizmaydigan xotira | `useRef` |
+
+:::mashq m9-09-a | Bildirishnomalar | react
+Istalgan joydan `useXabar()` bilan xabar chiqarsa bo'lsin:
+
+- `xabarBer(matn)` xabarni `role="status"` li elementda ko'rsatadi
+- `ms` (Provider props'i) dan keyin o'zi yo'qoladi
+- bir nechta xabar birga turishi mumkin, har biri o'z vaqtida ketadi
+--- kod
+import { createContext, useContext, useState } from "react";
+
+function XabarProvider({ children, ms = 120 }) {
+  return children;
+}
+function useXabar() {
+  return () => {};
+}
+
+function Tugma() {
+  const xabarBer = useXabar();
+  return <button onClick={() => xabarBer("Saqlandi")}>Saqlash</button>;
+}
+export default function App() {
+  return <XabarProvider><main><Tugma /></main></XabarProvider>;
+}
+--- yechim
+import { createContext, useContext, useState } from "react";
+
+const XabarContext = createContext(null);
+let raqam = 0;
+
+function XabarProvider({ children, ms = 120 }) {
+  const [xabarlar, setXabarlar] = useState([]);
+  function xabarBer(matn) {
+    const id = ++raqam;
+    setXabarlar((x) => [...x, { id, matn }]);
+    setTimeout(() => setXabarlar((x) => x.filter((y) => y.id !== id)), ms);
+  }
+  return (
+    <XabarContext value={xabarBer}>
+      {children}
+      {xabarlar.map((x) => <p key={x.id} role="status">{x.matn}</p>)}
+    </XabarContext>
+  );
+}
+function useXabar() {
+  return useContext(XabarContext);
+}
+
+function Tugma() {
+  const xabarBer = useXabar();
+  return <button onClick={() => xabarBer("Saqlandi")}>Saqlash</button>;
+}
+export default function App() {
+  return <XabarProvider><main><Tugma /></main></XabarProvider>;
+}
+--- test
+const x9 = () => [...document.querySelectorAll("#root [role=status]")].map((e) => e.textContent);
+$teng("Chiqadi va yo'qoladi", async () => { await $bos("#root button"); const a = x9(); await $kut(160); return [a, x9()]; }, [["Saqlandi"], []]);
+$teng("Bir nechta, har biri o'z vaqtida", async () => { await $bos("#root button"); await $kut(60); await $bos("#root button"); const a = x9().length; await $kut(60); const b = x9().length; await $kut(100); return [a, b, x9().length]; }, [2, 1, 0]);
+--- maslahat
+`filter` da `id` bo'yicha olib tashlang, matn bir xil bo'lishi mumkin.
+:::
+
+:::mashq m9-09-b | useForma | react
+`useForma(boshi, tekshir)` qaytarsin: `maydon(nom)` (`name`, `value`, `onChange`, `onBlur`), `xato(nom)` (faqat tegilgan maydon uchun), `yubor(ish)` (`onSubmit` uchun funksiya).
+
+`yubor(ish)`: hammasini tegilgan qiladi, xato bo'lmasa `ish(qiymatlar)`.
+--- kod
+import { useState } from "react";
+
+function useForma(boshi, tekshir) {
+  return { maydon: (nom) => ({ name: nom }), xato: () => "", yubor: (ish) => (e) => e.preventDefault() };
+}
+
+const tekshir = (q) => ({
+  ...(!q.ism.trim() && { ism: "Ism kerak" }),
+  ...(!q.email.includes("@") && { email: "Email xato" }),
+});
+
+export default function App() {
+  const f = useForma({ ism: "", email: "" }, tekshir);
+  return (
+    <form noValidate onSubmit={f.yubor((q) => console.log(q.ism, q.email))}>
+      <input {...f.maydon("ism")} /><small id="x-ism">{f.xato("ism")}</small>
+      <input {...f.maydon("email")} /><small id="x-email">{f.xato("email")}</small>
+      <button>Yuborish</button>
+    </form>
+  );
+}
+--- yechim
+import { useState } from "react";
+
+function useForma(boshi, tekshir) {
+  const [q, setQ] = useState(boshi);
+  const [tegildi, setTegildi] = useState({});
+  const xatolar = tekshir(q);
+  return {
+    maydon: (nom) => ({
+      name: nom,
+      value: q[nom],
+      onChange: (e) => { const v = e.target.value; setQ((x) => ({ ...x, [nom]: v })); },
+      onBlur: () => setTegildi((t) => ({ ...t, [nom]: true })),
+    }),
+    xato: (nom) => (tegildi[nom] ? xatolar[nom] ?? "" : ""),
+    yubor: (ish) => (e) => {
+      e.preventDefault();
+      setTegildi(Object.fromEntries(Object.keys(boshi).map((k) => [k, true])));
+      if (Object.keys(xatolar).length === 0) ish(q);
+    },
+  };
+}
+
+const tekshir = (q) => ({
+  ...(!q.ism.trim() && { ism: "Ism kerak" }),
+  ...(!q.email.includes("@") && { email: "Email xato" }),
+});
+
+export default function App() {
+  const f = useForma({ ism: "", email: "" }, tekshir);
+  return (
+    <form noValidate onSubmit={f.yubor((q) => console.log(q.ism, q.email))}>
+      <input {...f.maydon("ism")} /><small id="x-ism">{f.xato("ism")}</small>
+      <input {...f.maydon("email")} /><small id="x-email">{f.xato("email")}</small>
+      <button>Yuborish</button>
+    </form>
+  );
+}
+--- test
+const xt = () => [document.querySelector("#x-ism").textContent, document.querySelector("#x-email").textContent];
+$teng("Boshida xato ko'rinmaydi", () => xt(), ["", ""]);
+$teng("Maydondan chiqilsa ko'rinadi", async () => { document.querySelector("[name=ism]").dispatchEvent(new FocusEvent("focusout", { bubbles: true })); await $kut(20); return xt(); }, ["Ism kerak", ""]);
+$logda("Xato bilan yuborilmaydi", () => $bos("#root button"), []);
+$teng("Yuborishda hammasi ko'rinadi", () => xt(), ["Ism kerak", "Email xato"]);
+$logda("To'g'ri bo'lsa yuboriladi", async () => { await $yoz("[name=ism]", "Ali"); await $yoz("[name=email]", "a@b.uz"); await $bos("#root button"); }, ["Ali a@b.uz"]);
+--- maslahat
+Xatolar har chizishda `tekshir(q)` dan hisoblanadi.
+:::
+
+:::savol m9-09-s1
+Bildirishnoma, mavzu va til uchun nechta context?
+- [x] Uchta alohida
+- [ ] Bitta umumiy
+izoh: Bitta bo'lsa, xabar chiqqanda mavzuni o'qigan hamma komponent ham qayta chiziladi.
+:::
