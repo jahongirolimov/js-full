@@ -57,6 +57,8 @@ npm install -D vite
 
 `package-lock.json` shu oraliqdan aynan qaysi biri tushganini yozib qo'yadi. Shuning uchun hamkasbingizda ham bir xil versiya bo'ladi.
 
+> npm 12 dan boshlab paketlarning o'rnatish skriptlari (`postinstall`) o'zi ishlamaydi. Ogohlantirish chiqsa va paketga ishonsangiz: `npm approve-scripts paket-nomi`.
+
 ## Kerakli buyruqlar
 
 | Buyruq | Ishi |

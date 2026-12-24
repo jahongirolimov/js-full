@@ -1,0 +1,166 @@
+Uchta oddiy ko'rinadigan narsa eng qimmatga tushadi: GitHub'ga tushib qolgan kalit, shifrlanmagan ulanish, tekshirmasdan o'rnatilgan paket.
+
+## Frontend'da sir bo'lmaydi
+
+`VITE_` (Next.js'da `NEXT_PUBLIC_`) bilan boshlangan qiymat yig'ish paytida JavaScript ichiga **matn bo'lib yoziladi**. Uni har kim DevTools'da topadi.
+
+| Brauzerda bo'lishi mumkin | Faqat serverda |
+|---|---|
+| Firebase `apiKey`, Supabase `anon`/publishable kalit | Supabase `service_role`/secret kalit |
+| Google Maps kaliti (domen bilan cheklangan) | to'lov tizimi maxfiy kaliti |
+| API manzili | AI xizmatlari kaliti, baza paroli |
+
+Birinchi ustundagilar **shunday ishlashga mo'ljallangan**: himoya kalitda emas, serverdagi qoidalarda. Lekin domen cheklovini va qoidalarni sozlash sizning ishingiz.
+
+Maxfiy kalit kerak bo'lsa, o'rtaga kichik server qo'yiladi:
+
+```matn
+React  ─►  sizning /api/ob-havo  ─►  tashqi API (kalit shu yerda qo'shiladi)
+```
+
+## Kalit GitHub'ga tushib qolsa
+
+Tartib muhim:
+
+1. **Kalitni almashtiring**: xizmat sahifasida eskisini o'chirib, yangisini oling. Birinchi navbatda shu.
+2. `.env` ni `.gitignore` ga qo'shing va `git rm --cached .env`.
+3. Keyin xohlasangiz tarixni tozalang.
+
+Faqat o'chirib commit qilish yetmaydi: kalit eski commit'da turibdi. Ommaviy repo'larni kalit qidiradigan botlar uzluksiz tekshiradi. GitHub'ning **push protection** i ko'p turdagi kalitlarni `git push` paytida to'xtatadi, "baribir o'tkazish" ni bosmang.
+
+## HTTPS
+
+HTTP'da ma'lumot yo'lda ochiq ketadi: umumiy Wi-Fi'da o'qish va o'zgartirish mumkin. Vercel, Netlify, GitHub Pages HTTPS'ni o'zi beradi. Sizga qolgani:
+
+- Sahifada `http://` manzil ishlatmang: brauzer to'sadi yoki ogohlantiradi (**mixed content**).
+- `Strict-Transport-Security` sarlavhasi: "menga doim HTTPS bilan kel".
+- Kamera, joylashuv, clipboard, service worker faqat HTTPS'da ishlaydi (`localhost` istisno).
+
+## npm paketlari
+
+Bitta `npm i` yuzlab begona paketni olib keladi. Oxirgi yillarda mashhur paketlarga ham zararli kod qo'shilgan hollar bo'ldi: muallif hisobi o'g'irlangan, yangi versiya chiqarilgan.
+
+Himoya odatlari:
+
+| Odat | Nega |
+|---|---|
+| `package-lock.json` ni commit qilish, CI'da `npm ci` | hamma joyda aynan bir xil versiya |
+| nomini diqqat bilan yozish | `react-dom` o'rniga `raect-dom` degan soxta paketlar bor |
+| [npmjs.com](https://www.npmjs.com) da ko'rish: yuklanishlar, oxirgi yangilanish, repo | tashlab ketilgan yoki shubhali paket |
+| kichik ish uchun paket qo'shmaslik | har paket yangi eshik |
+| `npm audit` | ma'lum zaifliklar ro'yxati |
+| yangi versiyani darrov olmaslik | zararli versiya odatda tez topiladi |
+
+Oxirgisi uchun sozlama bor. `.npmrc` faylida:
+
+```matn
+min-release-age=7
+```
+
+Endi npm chiqqaniga 7 kun bo'lmagan versiyani olmaydi.
+
+**npm 12** dan boshlab paketlarning o'rnatish skriptlari (`postinstall`) o'zi **ishlamaydi**. Kerakli paket shu sababli ishlamasa:
+
+```terminal
+npm approve-scripts --allow-scripts-pending
+npm approve-scripts paket-nomi
+```
+
+Birinchisi kim skript ishlatmoqchi ekanini ko'rsatadi, ikkinchisi faqat ishonganingizga ruxsat beradi.
+
+`npm audit` da 10 ta ogohlantirish chiqsa, vahima qilmang: ko'pi faqat ishlab chiqish vositalarida. Avval `npm audit --omit=dev`. `npm audit fix --force` ni o'ylamasdan bosmang, u katta versiyalarni almashtirib, loyihani buzishi mumkin.
+
+## Tashqi skriptlar
+
+`<script src="https://begona.com/x.js">` sahifangizda **to'liq huquq** bilan ishlaydi. CDN'dan olsangiz, xeshini yozing:
+
+```html
+<script src="https://cdn.misol.com/lib@1.2.3/lib.js" integrity="sha384-..." crossorigin="anonymous"></script>
+```
+
+Fayl bitta baytga o'zgarsa ham, brauzer uni ishlatmaydi. Bu **SRI** (Subresource Integrity).
+
+:::sayt npmjs.com | Paket sahifasini o'qish
+[npmjs.com/package/zod](https://www.npmjs.com/package/zod) ni oching: haftalik yuklanishlar, bog'liqliklar soni, oxirgi versiya sanasi va **Provenance** belgisi. Oxirgisi paket aynan ko'rsatilgan GitHub repo'dan yig'ilganini tasdiqlaydi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- "`.env` da turibdi, demak yashirin". `VITE_` bo'lsa, yashirin emas.
+- Kalitni almashtirmasdan, faqat commit'ni o'chirish.
+- Internetdan topilgan `curl ... | bash` yoki noma'lum paketni o'qimasdan ishlatish.
+
+:::mashq m15-08-a | Kalit qidiruvchi
+Commit'dan oldin ishlaydigan `sirQidir(matn)` topilgan qatorlarni `{ qator, tur }` array'ida qaytarsin (qator 1 dan):
+
+- `ghp_` + 36 ta harf-raqam → `"github"`
+- `AKIA` + 16 ta katta harf-raqam → `"aws"`
+- `-----BEGIN` va `PRIVATE KEY-----` → `"kalit"`
+- `parol`, `password` yoki `secret` nomli o'zgaruvchiga kamida 8 belgili satr: `password = "..."` yoki `secret: '...'` → `"parol"`. `process.env` dan olingani hisobga olinmaydi
+--- kod
+function sirQidir(matn) {
+  return [];
+}
+--- yechim
+function sirQidir(matn) {
+  const qoida = [
+    ["github", /ghp_[A-Za-z0-9]{36}/],
+    ["aws", /AKIA[A-Z0-9]{16}/],
+    ["kalit", /-----BEGIN .*PRIVATE KEY-----/],
+    ["parol", /(parol|password|secret)\w*["']?\s*[:=]\s*["'`][^"'`]{8,}["'`]/i],
+  ];
+  return matn.split("\n").flatMap((q, i) => qoida.filter(([, r]) => r.test(q)).map(([tur]) => ({ qator: i + 1, tur })));
+}
+--- test
+const a36 = "a1B2".repeat(9);
+$teng("Topadi", () => sirQidir(`const a = 1;\nconst t = "ghp_${a36}";\nAKIAABCDEFGHIJKLMNOP\n-----BEGIN RSA PRIVATE KEY-----`), [{ qator: 2, tur: "github" }, { qator: 3, tur: "aws" }, { qator: 4, tur: "kalit" }]);
+$teng("Parol", () => sirQidir(`const dbPassword = "juda-maxfiy-1";\n{ "clientSecret": 'abcdefgh' }`), [{ qator: 1, tur: "parol" }, { qator: 2, tur: "parol" }]);
+$teng("Toza", () => sirQidir(`const password = process.env.DB_PASSWORD;\n<input type="password" />\nconst parol = "";`), []);
+--- maslahat
+Har qatorda har qoidani sinang: `split("\n")` va `flatMap`.
+:::
+
+:::mashq m15-08-b | Paketni baholash
+`baho({ yuklanish, oxirgiKun, repo, skript, bogliqlik })` ogohlantirishlar array'ini qaytarsin (tartib shunday):
+
+- `yuklanish` haftasiga 1000 dan kam → `"kam ishlatiladi"`
+- `oxirgiKun` 730 dan ko'p → `"tashlab ketilgan"`; 7 dan kam → `"juda yangi versiya"`
+- `repo` yo'q → `"manbasi yo'q"`
+- `skript` → `"o'rnatishda kod ishlatadi"`
+- `bogliqlik` 50 dan ko'p → `"ko'p bog'liqlik"`
+--- kod
+function baho(p) {
+  return [];
+}
+--- yechim
+function baho({ yuklanish, oxirgiKun, repo, skript, bogliqlik }) {
+  return [
+    yuklanish < 1000 && "kam ishlatiladi",
+    oxirgiKun > 730 && "tashlab ketilgan",
+    oxirgiKun < 7 && "juda yangi versiya",
+    !repo && "manbasi yo'q",
+    skript && "o'rnatishda kod ishlatadi",
+    bogliqlik > 50 && "ko'p bog'liqlik",
+  ].filter(Boolean);
+}
+--- test
+$teng("Yaxshi paket", () => baho({ yuklanish: 5e7, oxirgiKun: 30, repo: "x", skript: false, bogliqlik: 0 }), []);
+$teng("Shubhali", () => baho({ yuklanish: 12, oxirgiKun: 1, repo: null, skript: true, bogliqlik: 2 }), ["kam ishlatiladi", "juda yangi versiya", "manbasi yo'q", "o'rnatishda kod ishlatadi"]);
+$teng("Eski", () => baho({ yuklanish: 9000, oxirgiKun: 900, repo: "x", skript: false, bogliqlik: 80 }), ["tashlab ketilgan", "ko'p bog'liqlik"]);
+--- maslahat
+Shartlarni array'ga yozib, `filter(Boolean)`.
+:::
+
+:::savol m15-08-s1
+AI xizmati kalitini React ilovasida `VITE_AI_KEY` ga yozdim. Nima bo'ladi?
+- [x] Har kim topib, sizning hisobingizdan ishlatishi mumkin
+- [ ] Yashirin turadi
+izoh: Bunday kalit o'z serveringizda turadi, frontend serverga murojaat qiladi.
+:::
+
+:::savol m15-08-s2
+Kalit ommaviy repo'ga tushdi. Birinchi ish?
+- [x] Kalitni bekor qilib, yangisini olish
+- [ ] Commit'ni o'chirish
+izoh: O'chirguningizcha botlar uni ko'chirib olgan bo'lishi mumkin.
+:::

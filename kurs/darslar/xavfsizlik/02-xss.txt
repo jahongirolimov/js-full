@@ -1,0 +1,157 @@
+"XSS" bilan DOM modulida tanishgansiz: begona matn HTML bo'lib o'qilsa, begona kod ishlaydi. Endi turlarini, React'dagi ochiq qolgan eshiklarni va ikkinchi qatlam himoyani ko'ramiz.
+
+## Uch turi
+
+| Tur | Kod qayerdan keladi |
+|---|---|
+| **Saqlangan** | bazadagi izoh, ism: sahifani ochgan hammaga ishlaydi |
+| **Qaytarilgan** | havoladagi parametr: server uni sahifaga qo'shib qaytaradi |
+| **DOM** | havoladagi parametrni sahifadagi JavaScript o'zi `innerHTML` ga qo'yadi |
+
+## React nimani himoya qiladi
+
+```jsx jonli
+const izoh = `<img src="yoq" onerror="alert('ishladi')">`;
+export default () => <p>{izoh}</p>; // matn bo'lib ko'rinadi
+```
+
+`{...}` ichidagi satr doim matn. Lekin uchta eshik ochiq:
+
+1. `dangerouslySetInnerHTML`
+2. `href` va `src` ga begona manzil: `javascript:...`
+3. `ref.current.innerHTML = ...`: React'ni chetlab o'tish
+
+## Begona havola
+
+```js ishlat
+function xavfsizHavola(h) {
+  try {
+    const u = new URL(h, "https://qadam.uz");
+    return ["http:", "https:", "mailto:"].includes(u.protocol) ? u.href : "#";
+  } catch { return "#"; }
+}
+console.log(xavfsizHavola("https://misol.uz"));
+console.log(xavfsizHavola(" JaVaScRiPt:alert(1)"));
+console.log(xavfsizHavola("/profil"));
+```
+
+`startsWith("javascript:")` bilan tekshirmang: bo'shliq, katta harf, tab bilan chetlab o'tiladi. `URL` hammasini o'zi tozalaydi. React 19 `javascript:` manzillarni o'zi ham to'sadi, lekin `data:` va oddiy DOM kodi sizning zimmangizda.
+
+## HTML chindan kerak bo'lsa
+
+Maqola muharriri, markdown izohlar HTML beradi. Ularni **DOMPurify** tozalaydi:
+
+```terminal
+npm i dompurify
+```
+
+```jsx
+import DOMPurify from "dompurify";
+
+function Maqola({ html }) {
+  const toza = useMemo(() => DOMPurify.sanitize(html), [html]);
+  return <article dangerouslySetInnerHTML={{ __html: toza }} />;
+}
+```
+
+Qoida: tozalash **ko'rsatishdan oldingi oxirgi qadam**. Tozalab, keyin yana satr qo'shmang. O'zingiz regex bilan tozalagich yozmang: chetlab o'tish yo'llari juda ko'p.
+
+## Ikkinchi qatlam: CSP
+
+**Content Security Policy** serverdan keladigan sarlavha: "bu sahifada faqat mana shu joydan kelgan skript ishlasin". Bir joyda xato qilsangiz ham, begona kod ishlamaydi.
+
+```matn
+Content-Security-Policy:
+  default-src 'self';
+  script-src 'self';
+  img-src 'self' data: https://rasm.misol.uz;
+  connect-src 'self' https://api.misol.uz;
+  object-src 'none';
+  base-uri 'none';
+  frame-ancestors 'none'
+```
+
+- `'self'`: o'z manzilimiz.
+- `script-src` da `'unsafe-inline'` yo'q: `onerror="..."` va sahifa ichidagi `<script>` ishlamaydi. Bu himoyaning asosi.
+- `connect-src`: o'g'irlangan ma'lumotni boshqa joyga yuborish ham qiyinlashadi.
+- `frame-ancestors 'none'`: saytingizni begona sahifa ramkaga olib, aldab bostira olmaydi (clickjacking).
+
+Vercel'da `vercel.json` dagi `headers`, Netlify'da `_headers` fayliga yoziladi. Avval `Content-Security-Policy-Report-Only` bilan boshlang: hech narsani to'smaydi, faqat nima to'silishini konsolga yozadi.
+
+:::sayt GitHub | CSP'ni ko'rish
+github.com da DevTools › Network'da birinchi so'rovni (hujjatning o'zini) tanlab, **Response Headers** dan `content-security-policy` ni toping. Juda uzun: har tur uchun ruxsat etilgan manzillar yozilgan.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- "Ma'lumot o'z serverimizdan keladi, xavfsiz." Serverga uni foydalanuvchi yozgan.
+- Izohni saqlashda tozalab, chiqarishda emas. Eski yozuvlar tozalanmagan bo'lib qoladi.
+- CSP bor deb, `innerHTML` ga bemalol yozish. U zaxira, asosiy himoya emas.
+
+:::mashq m15-02-a | Izoh matni | react
+Izohda oddiy matn va havolalar bor. `Izoh` ni `dangerouslySetInnerHTML` siz yozing:
+
+- `https://...` va `http://...` bo'laklari `<a>` bo'lsin, `rel="noopener nofollow"` va `target="_blank"` bilan
+- qolgani oddiy matn, HTML ishlamasin
+--- kod
+export default function Izoh({ matn = "Qarang: https://react.dev zo'r!" }) {
+  const html = matn.replace(/https?:\/\/\S+/g, (h) => `<a href="${h}">${h}</a>`);
+  return <p dangerouslySetInnerHTML={{ __html: html }} />;
+}
+--- yechim
+export default function Izoh({ matn = "Qarang: https://react.dev zo'r!" }) {
+  return (
+    <p>
+      {matn.split(/(https?:\/\/[^\s<>"]+)/).map((b, i) =>
+        i % 2 ? <a key={i} href={b} target="_blank" rel="noopener nofollow">{b}</a> : b,
+      )}
+    </p>
+  );
+}
+--- test
+const i2 = async (matn) => { const e = await $chiz(Izoh, { matn }); const p = e.querySelector("p"), r = [p.textContent, [...p.children].map((c) => c.tagName), [...p.querySelectorAll("a")].map((a) => [a.getAttribute("href"), a.rel, a.target])]; e.ochir(); return r; };
+$teng("Havola", () => i2("a https://react.dev b"), ["a https://react.dev b", ["A"], [["https://react.dev", "noopener nofollow", "_blank"]]]);
+$teng("HTML ishlamaydi", () => i2("<img src=x onerror=1><b>q</b>"), ["<img src=x onerror=1><b>q</b>", [], []]);
+$teng("javascript: havola bo'lmaydi", () => i2("javascript:alert(1)"), ["javascript:alert(1)", [], []]);
+$teng("Ikki havola", async () => (await i2("http://a.uz va https://b.uz/x"))[2].map((x) => x[0]), ["http://a.uz", "https://b.uz/x"]);
+--- maslahat
+Guruhli regex bilan `split` qilsangiz, toq indekslarda havolalar turadi.
+:::
+
+:::mashq m15-02-b | Xavfsiz rasm manzili
+`rasmManzili(m)`: faqat `https:` manzil yoki o'z saytimizdagi yo'l (`/rasm/a.png`) o'tadi, qolganiga `"/rasm/yoq.png"`. `http:`, `data:`, `javascript:`, `//begona.uz/x.png`, bo'sh qiymat o'tmaydi.
+--- kod
+function rasmManzili(m) {
+  return m;
+}
+--- yechim
+function rasmManzili(m) {
+  try {
+    const s = String(m ?? "").trim();
+    if (/^\/(?![/\\])/.test(s)) return s;
+    const u = new URL(s);
+    return u.protocol === "https:" ? u.href : "/rasm/yoq.png";
+  } catch {
+    return "/rasm/yoq.png";
+  }
+}
+--- test
+$teng("Ruxsat", () => [rasmManzili("https://a.uz/x.png"), rasmManzili("/rasm/a.png")], ["https://a.uz/x.png", "/rasm/a.png"]);
+$teng("Taqiq", () => ["http://a.uz/x.png", "data:image/svg+xml,<svg/>", " JavaScript:alert(1)", "//begona.uz/x.png", "/\\begona.uz", "", null].map(rasmManzili), Array(7).fill("/rasm/yoq.png"));
+--- maslahat
+`//begona.uz` o'z yo'lingizga o'xshaydi, lekin boshqa sayt. `new URL(s)` nisbiy manzilda xato tashlaydi.
+:::
+
+:::savol m15-02-s1
+React'da `<p>{izoh}</p>` xavflimi?
+- [x] Yo'q, satr matn bo'lib chiqadi
+- [ ] Ha
+izoh: Xavf `dangerouslySetInnerHTML`, begona `href` va `ref` orqali `innerHTML` da.
+:::
+
+:::savol m15-02-s2
+CSP nima qiladi?
+- [x] Ruxsat etilmagan joydan kelgan skriptni ishlatmaydi
+- [ ] HTML'ni tozalaydi
+izoh: Tozalash DOMPurify ishi. CSP xato o'tib ketganda ikkinchi to'siq.
+:::

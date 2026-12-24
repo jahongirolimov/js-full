@@ -2659,18 +2659,143 @@
     {
       "id": "xavfsizlik",
       "nomi": "JavaScript va React xavfsizligi",
-      "holat": "reja",
+      "holat": "tayyor",
       "tavsif": "JavaScript va React kodida nimadan ehtiyot bo'lish kerak.",
-      "mavzular": [
-        "Xavflar qayerdan keladi",
-        "XSS turlari va Content Security Policy",
-        "CSRF va SameSite cookie",
-        "CORS nima va nega xato beradi",
-        "Kirish: parol, sessiya, JWT",
-        "OAuth: Google bilan kirish",
-        "Maxfiy kalitlar, HTTPS va npm paketlari xavfi",
-        "Takrorlash",
-        "Loyiha: zaif sahifani himoyalash"
+      "darslar": [
+        {
+          "id": "m15-01",
+          "nomi": "Xavflar qayerdan keladi",
+          "tur": "dars",
+          "tavsif": "Brauzerga ishonib bo'lmaydi.",
+          "fayl": "xavfsizlik/01-xavflar.txt",
+          "birliklar": [
+            "m15-01-a",
+            "m15-01-b",
+            "m15-01-s1",
+            "m15-01-s2"
+          ]
+        },
+        {
+          "id": "m15-02",
+          "nomi": "XSS turlari va CSP",
+          "tur": "dars",
+          "tavsif": "Begona matn kodga aylanmasin.",
+          "fayl": "xavfsizlik/02-xss.txt",
+          "birliklar": [
+            "m15-02-a",
+            "m15-02-b",
+            "m15-02-s1",
+            "m15-02-s2"
+          ]
+        },
+        {
+          "id": "m15-03",
+          "nomi": "CSRF va SameSite cookie",
+          "tur": "dars",
+          "tavsif": "Begona sayt sizning nomingizdan yubormasin.",
+          "fayl": "xavfsizlik/03-csrf.txt",
+          "birliklar": [
+            "m15-03-a",
+            "m15-03-b",
+            "m15-03-s1",
+            "m15-03-s2"
+          ]
+        },
+        {
+          "id": "m15-04",
+          "nomi": "CORS nima va nega xato beradi",
+          "tur": "dars",
+          "tavsif": "Eng ko'p uchraydigan qizil xato.",
+          "fayl": "xavfsizlik/04-cors.txt",
+          "birliklar": [
+            "m15-04-a",
+            "m15-04-b",
+            "m15-04-s1",
+            "m15-04-s2"
+          ]
+        },
+        {
+          "id": "m15-05",
+          "nomi": "Parol, sessiya, JWT",
+          "tur": "dars",
+          "tavsif": "Kirish tizimi ichida nima bor.",
+          "fayl": "xavfsizlik/05-kirish.txt",
+          "birliklar": [
+            "m15-05-a",
+            "m15-05-b",
+            "m15-05-s1",
+            "m15-05-s2"
+          ]
+        },
+        {
+          "id": "m15-06",
+          "nomi": "Umumiy mashqlar 1",
+          "tur": "takror",
+          "tavsif": "Xavfli qatorlarni topish.",
+          "fayl": "xavfsizlik/06-takror-1.txt",
+          "birliklar": [
+            "m15-06-a",
+            "m15-06-s1",
+            "m15-06-s2"
+          ]
+        },
+        {
+          "id": "m15-07",
+          "nomi": "OAuth: Google bilan kirish",
+          "tur": "dars",
+          "tavsif": "state, PKCE va qaytish manzili.",
+          "fayl": "xavfsizlik/07-oauth.txt",
+          "birliklar": [
+            "m15-07-a",
+            "m15-07-s1",
+            "m15-07-s2"
+          ]
+        },
+        {
+          "id": "m15-08",
+          "nomi": "Maxfiy kalitlar, HTTPS va npm xavfi",
+          "tur": "dars",
+          "tavsif": "Eng qimmatga tushadigan xatolar.",
+          "fayl": "xavfsizlik/08-kalit.txt",
+          "birliklar": [
+            "m15-08-a",
+            "m15-08-b",
+            "m15-08-s1",
+            "m15-08-s2"
+          ]
+        },
+        {
+          "id": "m15-09",
+          "nomi": "Umumiy mashqlar 2",
+          "tur": "takror",
+          "tavsif": "Sozlama va kalitlarni ajratish.",
+          "fayl": "xavfsizlik/09-takror-2.txt",
+          "birliklar": [
+            "m15-09-a",
+            "m15-09-s1",
+            "m15-09-s2"
+          ]
+        },
+        {
+          "id": "m15-10",
+          "nomi": "Loyiha: zaif sahifani himoyalash",
+          "tur": "loyiha",
+          "tavsif": "Beshta teshikni topib tuzatasiz.",
+          "fayl": "xavfsizlik/10-loyiha.txt",
+          "birliklar": [
+            "m15-10-a",
+            "m15-10-s1",
+            "m15-10-1",
+            "m15-10-2",
+            "m15-10-3",
+            "m15-10-4",
+            "m15-10-5",
+            "m15-10-6",
+            "m15-10-7",
+            "m15-10-8",
+            "m15-10-9"
+          ]
+        }
       ]
     },
     {

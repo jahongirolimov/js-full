@@ -1,0 +1,116 @@
+"Google bilan kirish" tugmasida Google sizning saytingizga foydalanuvchining **parolini bermaydi**. U "ha, bu Ali, emaili shunday" deb tasdiqlaydi. Bu yo'l **OAuth 2.0**, kirish uchun ustidagi qatlami **OpenID Connect** deyiladi.
+
+## Qadamlar
+
+```matn
+1. Tugma bosildi        ─► brauzer accounts.google.com ga o'tadi
+                            (client_id, redirect_uri, scope, state, code_challenge)
+2. Ali Google'da kiradi va "ruxsat beraman" deydi
+3. Google qaytaradi     ─► sizning-sayt.uz/qaytish?code=ABC&state=XYZ
+4. state solishtiriladi
+5. code + code_verifier ─► token'ga almashtiriladi (serverda)
+6. Server o'z sessiyasini ochadi, cookie beradi
+```
+
+| Nom | Nima |
+|---|---|
+| `client_id` | ilovangiz raqami, ochiq |
+| `client_secret` | ilovangiz paroli, **faqat serverda** |
+| `redirect_uri` | qaytish manzili, Google'da oldindan yozilgan bo'lishi shart |
+| `scope` | nimaga ruxsat: `openid email profile` |
+| `state` | tasodifiy satr: javob o'zimiz boshlagan so'rovniki ekanini isbotlaydi |
+| `code` | bir martalik, bir necha daqiqa yashaydi |
+
+## PKCE
+
+Kod yo'lda birovning qo'liga tushsa ham, foydasi bo'lmasin. Shuning uchun **PKCE**: boshida tasodifiy `verifier` yasaymiz, Google'ga uning xeshini beramiz, almashtirishda esa o'zini.
+
+```js ishlat
+const b64url = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const tasodif = () => b64url(crypto.getRandomValues(new Uint8Array(32)));
+
+const verifier = tasodif(), state = tasodif();
+const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+
+const u = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+u.search = new URLSearchParams({
+  client_id: "SIZNING_ID", redirect_uri: "https://sayt.uz/qaytish", response_type: "code",
+  scope: "openid email profile", state, code_challenge: challenge, code_challenge_method: "S256",
+});
+console.log(verifier.length, challenge.length);
+console.log([...u.searchParams.keys()].join(", "));
+```
+
+`verifier` va `state` sessionStorage'da (yoki server cookie'sida) turadi, qaytganda solishtiriladi.
+
+## Loyihada
+
+Buni qo'lda yozish shart emas. Better Auth, Auth.js, Clerk, Supabase yoki Firebase'da bir necha qator:
+
+```tsx
+// Supabase misoli
+await supabase.auth.signInWithOAuth({ provider: "google" });
+```
+
+Sizdan talab qilinadigani:
+
+1. [Google Cloud Console](https://console.cloud.google.com/) da loyiha oching, OAuth client yarating.
+2. Qaytish manzillarini yozing: ham `http://localhost:5173/...`, ham haqiqiy sayt.
+3. `client_secret` ni xizmat yoki server sozlamasiga qo'ying, React kodiga emas.
+4. Faqat kerakli `scope` ni so'rang. Kalendar kerak bo'lmasa, so'ramang.
+
+:::sayt Google hisobi | Kimga ruxsat bergansiz
+Google hisobingizning **Security** (Xavfsizlik) bo'limida uchinchi tomon ilovalari ro'yxati bor: qaysi saytga qanday ruxsat bergansiz. Keraksizini shu yerdan uzib qo'yishingiz mumkin.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `state` ni tekshirmaslik: begona odam sizni **o'z hisobiga** kiritib qo'yishi mumkin.
+- Eski `response_type=token` (implicit) yo'li: token manzil qatorida keladi. Endi tavsiya etilmaydi, `code` + PKCE ishlating.
+- `redirect_uri_mismatch` xatosi: manzil Google'dagi yozuvga **aynan** teng emas (`/` yoki `http` farqi).
+- Email'ga qarab ishonish: `email_verified` ni ham tekshiring, foydalanuvchini esa `sub` (o'zgarmas raqam) bilan tanib oling.
+
+:::mashq m15-07-a | Qaytish manzilini tekshirish
+Google shunga o'xshash manzilga qaytaradi: `https://sayt.uz/qaytish?code=ABC&state=XYZ`. `qaytishOqi(manzil, kutilganState)`:
+
+- `error` parametri bo'lsa: `{ ok: false, xabar: "Kirish bekor qilindi" }`
+- `state` yo'q yoki mos emas: `{ ok: false, xabar: "Xavfsizlik tekshiruvidan o'tmadi" }`
+- `code` yo'q: `{ ok: false, xabar: "Kod kelmadi" }`
+- aks holda `{ ok: true, code }`
+
+`kutilganState` bo'sh bo'lsa ham o'tkazilmaydi.
+--- kod
+function qaytishOqi(manzil, kutilganState) {
+  return { ok: true, code: "" };
+}
+--- yechim
+function qaytishOqi(manzil, kutilganState) {
+  const p = new URL(manzil).searchParams, xato = (xabar) => ({ ok: false, xabar });
+  if (p.has("error")) return xato("Kirish bekor qilindi");
+  if (!kutilganState || p.get("state") !== kutilganState) return xato("Xavfsizlik tekshiruvidan o'tmadi");
+  const code = p.get("code");
+  return code ? { ok: true, code } : xato("Kod kelmadi");
+}
+--- test
+const M7 = "https://sayt.uz/qaytish?";
+$teng("To'g'ri", () => qaytishOqi(M7 + "code=ABC&state=x1", "x1"), { ok: true, code: "ABC" });
+$teng("state", () => [qaytishOqi(M7 + "code=ABC&state=x2", "x1").ok, qaytishOqi(M7 + "code=ABC", "x1").ok, qaytishOqi(M7 + "code=ABC", null).ok, qaytishOqi(M7 + "code=ABC&state=", "").ok], [false, false, false, false]);
+$teng("Bekor", () => qaytishOqi(M7 + "error=access_denied&state=x1", "x1").xabar, "Kirish bekor qilindi");
+$teng("Kodsiz", () => qaytishOqi(M7 + "state=x1", "x1").xabar, "Kod kelmadi");
+--- maslahat
+`null !== null` `false` beradi: kutilgan state bo'sh bo'lishini alohida tekshiring.
+:::
+
+:::savol m15-07-s1
+`client_secret` qayerda turadi?
+- [x] Faqat serverda
+- [ ] `.env` dagi `VITE_CLIENT_SECRET` da
+izoh: `VITE_` bilan boshlangan qiymat tayyor JavaScript'ga yoziladi va hammaga ko'rinadi.
+:::
+
+:::savol m15-07-s2
+"Google bilan kirish" da saytimiz Google parolini oladimi?
+- [x] Yo'q, faqat tasdiq va ruxsat berilgan ma'lumotni
+- [ ] Ha, xeshini
+izoh: Parol faqat Google sahifasida kiritiladi.
+:::

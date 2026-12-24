@@ -36,7 +36,7 @@ Bir kunning ishi erta tugasa, keyingisi boshlanadi.
 - [x] React hooklari
 - [x] React + TypeScript
 - [x] Router, formalar va holat boshqaruvi
-- [ ] JavaScript va React xavfsizligi
+- [x] JavaScript va React xavfsizligi
 - [ ] Test, Next.js va ishga tayyorgarlik
 
 Dars id larining boshi: `m0` boshlash, `m3` HTML/CSS, `m4` DOM, `m5` asinxron, `m6` asboblar, `m7` TypeScript, `rq` React qo'llanma, `m8` React asoslari, `m9` hooklar, `m10` React + TS, `m11` ekotizim, `m12` ishga, `m13` JS chuqurroq, `m15` xavfsizlik.
