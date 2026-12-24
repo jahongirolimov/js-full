@@ -1,0 +1,183 @@
+Slider va pagination bir xil g'oyaga tayanadi: bitta son (`joriy`) bor, ko'rinish shundan hisoblanadi.
+
+## Slider
+
+```html jonli
+<style>
+  .slider { overflow: hidden; border-radius: 12px; }
+  .lenta { display: flex; transition: transform .3s; }
+  .lenta > div { flex: 0 0 100%; height: 130px; display: grid; place-items: center; font-size: 28px; color: white; }
+</style>
+
+<div class="slider">
+  <div class="lenta">
+    <div style="background: teal">1</div>
+    <div style="background: tomato">2</div>
+    <div style="background: slateblue">3</div>
+  </div>
+</div>
+<button id="oldin">Oldingi</button>
+<button id="keyin">Keyingi</button>
+
+<script>
+  const lenta = document.querySelector(".lenta");
+  const soni = lenta.children.length;
+  let joriy = 0;
+
+  function bor(n) {
+    joriy = (n + soni) % soni; // oxiridan boshiga, boshidan oxiriga aylanadi
+    lenta.style.transform = `translateX(-${joriy * 100}%)`;
+  }
+  document.querySelector("#keyin").onclick = () => bor(joriy + 1);
+  document.querySelector("#oldin").onclick = () => bor(joriy - 1);
+</script>
+```
+
+`(n + soni) % soni` ni sinab ko'ring: 3 ta rasm bo'lsa, `joriy = 2` dan keyingisi `(3 + 3) % 3 = 0`, 0 dan oldingisi `(-1 + 3) % 3 = 2`.
+
+O'zi yuradigan slider kerak bo'lsa, `setInterval` qo'shing, lekin ustiga borilganda to'xtating. O'qib ulgurmagan odam uchun bu muhim.
+
+## JavaScript'siz slider
+
+Faqat surish kerak bo'lsa, CSS yetadi. Telefonda barmoq bilan ham suriladi:
+
+```html jonli
+<style>
+  .lenta { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .lenta > div { flex: 0 0 70%; height: 120px; border-radius: 12px; scroll-snap-align: start; }
+</style>
+<div class="lenta">
+  <div style="background: teal"></div>
+  <div style="background: tomato"></div>
+  <div style="background: slateblue"></div>
+</div>
+```
+
+## Pagination
+
+100 ta mahsulotni birdaniga chiqarish sekin va o'qish qiyin. Kerakli bo'lagini `slice` bilan olamiz:
+
+```js ishlat
+const mahsulotlar = Array.from({ length: 23 }, (_, i) => "Mahsulot " + (i + 1));
+const HAR_BET = 10;
+
+function bet(n) {
+  const bosh = (n - 1) * HAR_BET;
+  return mahsulotlar.slice(bosh, bosh + HAR_BET);
+}
+
+console.log(bet(1)[0], "...", bet(1).length);
+console.log(bet(3)); // oxirgi bet to'liq emas
+console.log("Betlar:", Math.ceil(mahsulotlar.length / HAR_BET));
+```
+
+| Kerak | Formula |
+|---|---|
+| betning boshi | `(n - 1) * harBet` |
+| betlar soni | `Math.ceil(jami / harBet)` |
+
+:::sayt Google | Bet raqami manzilda
+Qidiruvda ikkinchi betga o'tsangiz, manzil satri ham o'zgaradi. Shuning uchun havolani do'stingizga yuborsangiz, u ham aynan shu betni ko'radi. O'z saytingizda buni `URLSearchParams` va `history.pushState` bilan qilasiz.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Qidiruv yozilganda bet 1 ga qaytarilmaydi: odam 5-betda turib qidirsa, bo'sh sahifa ko'radi.
+- Birinchi betda "Oldingi" tugmasi yoniq qoladi. `disabled` qiling.
+
+:::mashq m4-14-a | Slider mantiqi | dom
+`bor(n)` ni yozing. Rasmlar 4 ta:
+
+- `joriy` to'g'ri chegarada aylansin
+- faqat `joriy` tartibli `.rasm` da `faol` class'i bo'lsin
+- `#hisob` da `1 / 4` ko'rinishida chiqsin
+
+Tugmalarni ham ulang.
+--- html
+<div class="rasm faol">Tog'</div>
+<div class="rasm">Dengiz</div>
+<div class="rasm">O'rmon</div>
+<div class="rasm">Cho'l</div>
+<button id="oldin">Oldingi</button>
+<span id="hisob">1 / 4</span>
+<button id="keyin">Keyingi</button>
+--- css
+.rasm { display: none; padding: 40px; background: #dff3ef; border-radius: 12px; margin-bottom: 10px; }
+.rasm.faol { display: block; }
+--- kod
+const rasmlar = document.querySelectorAll(".rasm");
+let joriy = 0;
+
+function bor(n) {
+
+}
+
+--- yechim
+const rasmlar = document.querySelectorAll(".rasm");
+let joriy = 0;
+
+function bor(n) {
+  joriy = (n + rasmlar.length) % rasmlar.length;
+  rasmlar.forEach((r, i) => r.classList.toggle("faol", i === joriy));
+  document.querySelector("#hisob").textContent = `${joriy + 1} / ${rasmlar.length}`;
+}
+
+document.querySelector("#oldin").addEventListener("click", () => bor(joriy - 1));
+document.querySelector("#keyin").addEventListener("click", () => bor(joriy + 1));
+--- test
+const th = () => [[...document.querySelectorAll(".rasm")].map((r) => +r.classList.contains("faol")).join(""), document.querySelector("#hisob").textContent];
+const tb = (s) => { document.querySelector(s).click(); return th(); };
+$teng("Keyingi", () => tb("#keyin"), ["0100", "2 / 4"]);
+$teng("Orqaga", () => tb("#oldin"), ["1000", "1 / 4"]);
+$teng("Birinchidan orqaga: oxirgisi", () => tb("#oldin"), ["0001", "4 / 4"]);
+$teng("Oxirgidan oldinga: birinchisi", () => tb("#keyin"), ["1000", "1 / 4"]);
+--- maslahat
+`(n + soni) % soni` ikkala chegarani ham hal qiladi.
+:::
+
+:::mashq m4-14-b | Betlarga bo'lish
+`betla(arr, bet, harBet)` shunday object qaytarsin:
+
+`{ qatorlar, jamiBet, oldingi, keyingi }`
+
+- `qatorlar`: shu betdagi elementlar
+- `jamiBet`: betlar soni, bo'sh array uchun `1`
+- `oldingi`, `keyingi`: shunday bet bormi, `true` / `false`
+--- kod
+function betla(arr, bet, harBet) {
+
+}
+--- yechim
+function betla(arr, bet, harBet) {
+  const jamiBet = Math.max(1, Math.ceil(arr.length / harBet));
+  const bosh = (bet - 1) * harBet;
+  return {
+    qatorlar: arr.slice(bosh, bosh + harBet),
+    jamiBet,
+    oldingi: bet > 1,
+    keyingi: bet < jamiBet,
+  };
+}
+--- test
+const t7 = [1, 2, 3, 4, 5, 6, 7];
+$teng("Birinchi bet", () => betla(t7, 1, 3), { qatorlar: [1, 2, 3], jamiBet: 3, oldingi: false, keyingi: true });
+$teng("Oxirgi bet to'liq emas", () => betla(t7, 3, 3), { qatorlar: [7], jamiBet: 3, oldingi: true, keyingi: false });
+$teng("Aniq bo'linadi", () => betla([1, 2, 3, 4], 2, 2), { qatorlar: [3, 4], jamiBet: 2, oldingi: true, keyingi: false });
+$teng("Bo'sh ro'yxat", () => betla([], 1, 10), { qatorlar: [], jamiBet: 1, oldingi: false, keyingi: false });
+--- maslahat
+`Math.ceil(0 / 10)` 0 beradi, shuning uchun `Math.max(1, ...)`.
+:::
+
+:::savol m4-14-s1
+45 ta mahsulot, har betda 20 ta. Nechta bet?
+- [ ] 2
+- [x] 3
+izoh: `Math.ceil(45 / 20)` = 3. Oxirgi betda 5 ta qoladi.
+:::
+
+:::savol m4-14-s2
+Foydalanuvchi 4-betda turib qidiruvga yozdi. Nima qilish kerak?
+- [x] Betni 1 ga qaytarish
+- [ ] 4-betda qoldirish
+izoh: Natija kam bo'lsa, 4-bet bo'sh chiqadi va odam "topilmadi" deb o'ylaydi.
+:::

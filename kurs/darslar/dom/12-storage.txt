@@ -1,0 +1,182 @@
+Sahifa yangilansa, o'zgaruvchilar yo'qoladi. Tungi rejim, savat yoki yozib tugatilmagan matn qolishi uchun brauzer xotirasi kerak.
+
+## localStorage
+
+```html jonli
+<button id="saqla">Saqlash</button>
+<button id="oqi">O'qish</button>
+<button id="ochir">O'chirish</button>
+
+<script>
+  const user = { ism: "Ali", rejim: "tungi" };
+
+  document.querySelector("#saqla").onclick = () => {
+    localStorage.setItem("user", JSON.stringify(user)); // object, matnga aylantiriladi
+    console.log("saqlandi");
+  };
+  document.querySelector("#oqi").onclick = () => {
+    const matn = localStorage.getItem("user"); // yo'q bo'lsa null
+    console.log(matn === null ? "bo'sh" : JSON.parse(matn).ism);
+  };
+  document.querySelector("#ochir").onclick = () => localStorage.removeItem("user");
+</script>
+```
+
+Faqat **string** saqlanadi. Object yoki array uchun `JSON.stringify` va `JSON.parse` kerak.
+
+> Shu dasturdagi misollarda xotira har ishga tushirishda bo'sh boshlanadi. VS Code'dagi sahifangizda esa brauzer yopilsa ham qoladi.
+
+## Xavfsiz o'qish
+
+Birinchi kirishda hech narsa yo'q, ba'zan esa ma'lumot buzilgan bo'ladi. Har ikkisini hisobga oling:
+
+```js
+function oqi(kalit, standart) {
+  try {
+    return JSON.parse(localStorage.getItem(kalit)) ?? standart;
+  } catch {
+    return standart;
+  }
+}
+
+const savat = oqi("savat", []);
+```
+
+## Qaysi biri?
+
+| | Qancha turadi | Nima uchun |
+|---|---|---|
+| `localStorage` | o'chirilguncha | tema, til, savat |
+| `sessionStorage` | shu varaq yopilguncha | bir martalik forma qadamlari |
+| cookie | belgilangan muddatgacha, serverga ham boradi | kirish sessiyasi (server o'rnatadi) |
+| IndexedDB | o'chirilguncha, katta hajm | oflayn ilovalar |
+
+`localStorage` odatda sayt uchun 5 MB atrofida va unga sahifadagi **istalgan skript** kira oladi. Parol, karta raqami yoki maxfiy narsani saqlamang.
+
+:::sayt Wikipedia | Ko'rinish sozlamasi
+Kirmasdan turib ham matn o'lchami va rang rejimini tanlasangiz, keyingi sahifada o'sha holat saqlanib turadi. Tanlov brauzeringizda eslab qolinadi, boshqa kompyuterda esa boshidan tanlaysiz.
+:::
+
+## Boshqa varaqqa xabar
+
+Bir varaqda savat o'zgarsa, ikkinchisi ham bilishi mumkin:
+
+```js
+addEventListener("storage", (e) => {
+  if (e.key === "savat") chiz();
+});
+```
+
+Bu hodisa faqat **boshqa** varaqlarda keladi, o'zgartirgan varaqning o'zida emas.
+
+:::mashq m4-12-a | Saqlash yordamchilari | dom
+Ikki funksiya yozing:
+
+- `saqla(kalit, qiymat)`: istalgan qiymatni saqlaydi
+- `oqi(kalit, standart)`: qiymatni qaytaradi. Kalit yo'q bo'lsa yoki JSON buzilgan bo'lsa, `standart` ni qaytaradi
+--- html
+<p>Natijani konsolda ko'ring.</p>
+--- kod
+function saqla(kalit, qiymat) {
+
+}
+
+function oqi(kalit, standart) {
+
+}
+
+--- yechim
+function saqla(kalit, qiymat) {
+  localStorage.setItem(kalit, JSON.stringify(qiymat));
+}
+
+function oqi(kalit, standart) {
+  try {
+    return JSON.parse(localStorage.getItem(kalit)) ?? standart;
+  } catch {
+    return standart;
+  }
+}
+--- test
+$teng("Object saqlanib, qaytadi", () => { saqla("a", { x: [1, 2] }); return oqi("a", null); }, { x: [1, 2] });
+$teng("Yo'q kalit", () => oqi("yoq", []), []);
+$teng("Buzilgan ma'lumot", () => { localStorage.setItem("b", "{buzuq"); return oqi("b", 7); }, 7);
+$teng("0 va false yo'qolmaydi", () => { saqla("n", 0); saqla("f", false); return [oqi("n", 5), oqi("f", true)]; }, [0, false]);
+--- maslahat
+`JSON.parse(null)` xato bermaydi, `null` qaytaradi. `||` emas, `??` yozing, aks holda `0` va `false` yo'qoladi.
+:::
+
+:::mashq m4-12-b | Eslab qoladigan savat | dom
+`ochil()` ilovani boshlaydi: `savat` ni xotiradan o'qib, chizadi. `qosh(nom)` savatga qo'shadi, xotiraga yozadi va chizadi. `ochil()` ikkinchi marta chaqirilsa (sahifa yangilangandek), savat joyida bo'lsin.
+--- html
+<ul id="savat"></ul>
+--- kod
+const KALIT = "savat";
+let savat = [];
+
+function chiz() {
+  document.querySelector("#savat").replaceChildren(...savat.map((nom) => {
+    const li = document.createElement("li");
+    li.textContent = nom;
+    return li;
+  }));
+}
+
+function ochil() {
+
+}
+
+function qosh(nom) {
+
+}
+
+ochil();
+--- yechim
+const KALIT = "savat";
+let savat = [];
+
+function chiz() {
+  document.querySelector("#savat").replaceChildren(...savat.map((nom) => {
+    const li = document.createElement("li");
+    li.textContent = nom;
+    return li;
+  }));
+}
+
+function ochil() {
+  savat = JSON.parse(localStorage.getItem(KALIT)) ?? [];
+  chiz();
+}
+
+function qosh(nom) {
+  savat = [...savat, nom];
+  localStorage.setItem(KALIT, JSON.stringify(savat));
+  chiz();
+}
+
+ochil();
+--- test
+const tl = () => [...document.querySelectorAll("#savat li")].map((x) => x.textContent);
+$teng("Birinchi ochilishda bo'sh", () => tl(), []);
+$teng("Qo'shilganda ko'rinadi", () => { qosh("Non"); qosh("Sut"); return tl(); }, ["Non", "Sut"]);
+$teng("Sahifa yangilangandan keyin ham bor", () => { savat = []; ochil(); return tl(); }, ["Non", "Sut"]);
+$teng("Yangilangach davom etadi", () => { qosh("Tuxum"); savat = []; ochil(); return tl(); }, ["Non", "Sut", "Tuxum"]);
+--- maslahat
+Uch qadam bir joyda: arrayni yangilash, `setItem`, `chiz()`. O'qishda `?? []`.
+:::
+
+:::savol m4-12-s1
+`localStorage.setItem("u", { ism: "Ali" })` dan keyin `getItem("u")` nima beradi?
+- [ ] `{ ism: "Ali" }`
+- [x] `"[object Object]"`
+- [ ] `null`
+izoh: Object matnga majburan aylanadi va ichi yo'qoladi. `JSON.stringify` kerak.
+:::
+
+:::savol m4-12-s2
+Qaysi birini `localStorage` da saqlash mumkin?
+- [ ] Foydalanuvchi paroli
+- [x] Tanlangan til
+- [ ] Bank kartasi raqami
+izoh: Sahifaga kirib qolgan har qanday skript (XSS) `localStorage` ni o'qiy oladi.
+:::

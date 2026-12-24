@@ -1,0 +1,198 @@
+Modal, tab va accordion deyarli har saytda bor. Ularni tayyor kutubxonasiz yasashni bilsangiz, kutubxona nima qilayotganini ham tushunasiz.
+
+## Modal: dialog elementi
+
+Brauzerda tayyor modal bor. `Escape` bilan yopilishi va orqadagi sahifa bosilmasligi ham o'zidan:
+
+```html jonli
+<style>
+  dialog { border: 0; border-radius: 12px; padding: 24px; max-width: 320px; }
+  dialog::backdrop { background: rgb(0 0 0 / 50%); }
+</style>
+
+<button id="och">Hisobni o'chirish</button>
+
+<dialog id="oyna">
+  <h3>Ishonchingiz komilmi?</h3>
+  <p>Bu amalni qaytarib bo'lmaydi.</p>
+  <button id="yoq">Bekor qilish</button>
+  <button id="ha">O'chirish</button>
+</dialog>
+
+<script>
+  const oyna = document.querySelector("#oyna");
+  document.querySelector("#och").onclick = () => oyna.showModal();
+  document.querySelector("#yoq").onclick = () => oyna.close("bekor");
+  document.querySelector("#ha").onclick = () => oyna.close("ochirildi");
+
+  oyna.addEventListener("click", (e) => {
+    if (e.target === oyna) oyna.close("bekor"); // qora fon bosildi
+  });
+  oyna.addEventListener("close", () => console.log(oyna.returnValue || "Escape"));
+</script>
+```
+
+## Accordion: details elementi
+
+JavaScript'siz ishlaydi. Bir xil `name` berilsa, bittasi ochilganda boshqasi yopiladi:
+
+```html jonli
+<details name="savol">
+  <summary>Yetkazib berish qancha turadi?</summary>
+  <p>200 000 so'mdan yuqori buyurtmaga bepul.</p>
+</details>
+<details name="savol">
+  <summary>Qaytarsa bo'ladimi?</summary>
+  <p>Ha, 10 kun ichida.</p>
+</details>
+```
+
+## Tab
+
+Bu yerda JavaScript kerak. Qoida bitta: **qaysi tab ochiq** ekani bitta qiymat, ko'rinish undan kelib chiqadi:
+
+```html jonli
+<style>
+  [role=tab] { padding: 8px 14px; border: 0; background: none; border-bottom: 3px solid transparent; }
+  [role=tab][aria-selected=true] { border-color: teal; font-weight: bold; }
+</style>
+
+<div id="tablar">
+  <div role="tablist">
+    <button role="tab" data-tab="tavsif">Tavsif</button>
+    <button role="tab" data-tab="izoh">Izohlar</button>
+  </div>
+  <div data-panel="tavsif">Yengil va mustahkam velosiped.</div>
+  <div data-panel="izoh">Hali izoh yo'q.</div>
+</div>
+
+<script>
+  const tablar = document.querySelector("#tablar");
+
+  function och(nom) {
+    tablar.querySelectorAll("[data-tab]").forEach((t) => t.setAttribute("aria-selected", t.dataset.tab === nom));
+    tablar.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== nom; });
+  }
+
+  tablar.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-tab]");
+    if (t) och(t.dataset.tab);
+  });
+  och("tavsif");
+</script>
+```
+
+`hidden` elementni yashiradi. CSS'da shu elementga `display: flex` yozgan bo'lsangiz, u `hidden` ni yengib ketadi. Shunda `[hidden] { display: none !important; }` qo'shing.
+
+:::sayt GitHub | Repo sahifasi
+Repo tepasida **Code**, **Issues**, **Pull requests** bo'limlari turadi va ochig'i chiziq bilan ajralib turadi. Yuqoridagi misolda ham shu: bitta "faol" qiymat, qolgan hammasi undan kelib chiqadi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `<div class="tugma">` yasash: klaviatura bilan bosib bo'lmaydi. Bosiladigan narsa `<button>` bo'lsin.
+- `dialog.show()`: orqa fon yopilmaydi. Modal uchun `showModal()`.
+
+:::mashq m4-13-a | Tab | dom
+`och(nom)` ni yozing va tugmalarga ulang:
+
+- shu `data-tab` li tugma `faol` class'ini olsin, boshqalardan ketsin
+- faqat mos `data-panel` ko'rinsin, qolganlari `hidden` bo'lsin
+- boshida `kun` ochiq tursin
+--- html
+<nav id="tugmalar">
+  <button data-tab="kun">Kun</button>
+  <button data-tab="hafta">Hafta</button>
+  <button data-tab="oy">Oy</button>
+</nav>
+<section data-panel="kun">Bugun 3 ta dars</section>
+<section data-panel="hafta">Bu hafta 12 ta dars</section>
+<section data-panel="oy">Bu oy 40 ta dars</section>
+--- css
+.faol { background: teal; color: white; }
+--- kod
+function och(nom) {
+
+}
+
+--- yechim
+function och(nom) {
+  document.querySelectorAll("[data-tab]").forEach((t) => {
+    t.classList.toggle("faol", t.dataset.tab === nom);
+  });
+  document.querySelectorAll("[data-panel]").forEach((p) => {
+    p.hidden = p.dataset.panel !== nom;
+  });
+}
+
+document.querySelector("#tugmalar").addEventListener("click", (e) => {
+  const tugma = e.target.closest("[data-tab]");
+  if (tugma) och(tugma.dataset.tab);
+});
+
+och("kun");
+--- test
+const th = () => [[...document.querySelectorAll(".faol")].map((x) => x.dataset.tab), [...document.querySelectorAll("[data-panel]")].filter((x) => !x.hidden).map((x) => x.dataset.panel)];
+$teng("Boshida kun ochiq", () => th(), [["kun"], ["kun"]]);
+$teng("Hafta bosildi", () => { document.querySelector('[data-tab="hafta"]').click(); return th(); }, [["hafta"], ["hafta"]]);
+$teng("Oy bosildi", () => { document.querySelector('[data-tab="oy"]').click(); return th(); }, [["oy"], ["oy"]]);
+--- maslahat
+Ikkita `forEach`: birida `classList.toggle("faol", shart)`, ikkinchisida `p.hidden = shart`.
+:::
+
+:::mashq m4-13-b | Tasdiqlash oynasi | dom
+`#ochir` bosilganda `dialog` modal bo'lib ochilsin. Unda:
+
+- `#yoq` yoki qora fon bosilsa, faqat yopilsin
+- `#ha` bosilsa, `#fayl` o'chsin va oyna yopilsin
+--- html
+<div id="fayl">hisobot.pdf <button id="ochir">O'chirish</button></div>
+<dialog id="oyna">
+  <p>Fayl o'chirilsinmi?</p>
+  <button id="yoq">Yo'q</button>
+  <button id="ha">Ha</button>
+</dialog>
+--- css
+dialog { border: 0; border-radius: 12px; padding: 20px; }
+dialog::backdrop { background: rgb(0 0 0 / 50%); }
+--- kod
+const oyna = document.querySelector("#oyna");
+
+--- yechim
+const oyna = document.querySelector("#oyna");
+
+document.querySelector("#ochir").addEventListener("click", () => oyna.showModal());
+document.querySelector("#yoq").addEventListener("click", () => oyna.close());
+document.querySelector("#ha").addEventListener("click", () => {
+  document.querySelector("#fayl").remove();
+  oyna.close();
+});
+oyna.addEventListener("click", (e) => {
+  if (e.target === oyna) oyna.close();
+});
+--- test
+const tb = (s) => document.querySelector(s).click();
+$teng("Modal ochildi", () => { tb("#ochir"); return oyna.matches(":modal"); }, true);
+$teng("Yo'q: yopildi, fayl joyida", () => { tb("#yoq"); return [oyna.open, !!document.querySelector("#fayl")]; }, [false, true]);
+$teng("Fon bosildi: yopildi", () => { tb("#ochir"); oyna.click(); return oyna.open; }, false);
+$teng("Oyna ichi bosilsa, yopilmaydi", () => { tb("#ochir"); tb("#oyna p"); return oyna.open; }, true);
+$teng("Ha: fayl o'chdi", () => { tb("#ha"); return [oyna.open, document.querySelector("#fayl")]; }, [false, null]);
+--- maslahat
+Qora fon ham `dialog` ning o'ziga tegishli: `e.target === oyna` bo'lsa, fon bosilgan.
+:::
+
+:::savol m4-13-s1
+Nega bosiladigan narsa uchun `<div>` emas, `<button>` yoziladi?
+- [ ] `<div>` da `click` ishlamaydi
+- [x] `<button>` ga klaviatura bilan ham yetib borsa va bossa bo'ladi
+- [ ] Rangi chiroyli
+izoh: `Tab` bilan boriladi, `Enter` va `Space` bilan bosiladi, ekran o'qigich ham uni "tugma" deb aytadi.
+:::
+
+:::savol m4-13-s2
+Modal uchun qaysi method?
+- [ ] `dialog.show()`
+- [x] `dialog.showModal()`
+- [ ] `dialog.open()`
+izoh: `showModal` orqa fonni yopadi va `Escape` ni ishlatadi.
+:::

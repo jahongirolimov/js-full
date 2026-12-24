@@ -530,23 +530,232 @@
     {
       "id": "dom",
       "nomi": "DOM va hodisalar",
-      "holat": "reja",
+      "holat": "tayyor",
       "tavsif": "JavaScript bilan jonli sahifa qilish.",
-      "mavzular": [
-        "DOM daraxti va selectorlar",
-        "classList, style, atributlar",
-        "createElement, template, fragment",
-        "innerHTML va textContent: XSS",
-        "Hodisalar va event object",
-        "Event delegation, closest, dataset",
-        "Formalar va RegExp bilan tekshirish",
-        "setTimeout, setInterval, debounce",
-        "localStorage va ma'lumotni saqlash",
-        "Modal, tab, accordion",
-        "Slider",
-        "Pagination",
-        "Takrorlash: har 3-4 darsda",
-        "Loyiha: filmlar ilovasi (qidiruv, janr, saralash, bookmark)"
+      "darslar": [
+        {
+          "id": "m4-01",
+          "nomi": "DOM daraxti va elementni topish",
+          "tur": "dars",
+          "tavsif": "querySelector, querySelectorAll va qarindoshlar.",
+          "fayl": "dom/01-topish.txt",
+          "birliklar": [
+            "m4-01-a",
+            "m4-01-b",
+            "m4-01-s1",
+            "m4-01-s2"
+          ]
+        },
+        {
+          "id": "m4-02",
+          "nomi": "Matn, class, style va atribut",
+          "tur": "dars",
+          "tavsif": "Elementning ko'rinishini o'zgartirish.",
+          "fayl": "dom/02-ozgartirish.txt",
+          "birliklar": [
+            "m4-02-a",
+            "m4-02-b",
+            "m4-02-s1",
+            "m4-02-s2"
+          ]
+        },
+        {
+          "id": "m4-03",
+          "nomi": "Element yaratish va o'chirish",
+          "tur": "dars",
+          "tavsif": "createElement, template va qayta chizish.",
+          "fayl": "dom/03-yaratish.txt",
+          "birliklar": [
+            "m4-03-a",
+            "m4-03-b",
+            "m4-03-s1",
+            "m4-03-s2"
+          ]
+        },
+        {
+          "id": "m4-04",
+          "nomi": "Umumiy mashqlar 1",
+          "tur": "takror",
+          "tavsif": "Yulduzlar va mahsulot kartalari.",
+          "fayl": "dom/04-takror-1.txt",
+          "birliklar": [
+            "m4-04-a",
+            "m4-04-b",
+            "m4-04-s1"
+          ]
+        },
+        {
+          "id": "m4-05",
+          "nomi": "innerHTML va xavfsizlik",
+          "tur": "dars",
+          "tavsif": "XSS nima va undan qanday saqlanish.",
+          "fayl": "dom/05-xss.txt",
+          "birliklar": [
+            "m4-05-a",
+            "m4-05-s1",
+            "m4-05-s2"
+          ]
+        },
+        {
+          "id": "m4-06",
+          "nomi": "Hodisalar va event object",
+          "tur": "dars",
+          "tavsif": "click, input, klaviatura va bubbling.",
+          "fayl": "dom/06-hodisalar.txt",
+          "birliklar": [
+            "m4-06-a",
+            "m4-06-b",
+            "m4-06-s1",
+            "m4-06-s2"
+          ]
+        },
+        {
+          "id": "m4-07",
+          "nomi": "Event delegation",
+          "tur": "dars",
+          "tavsif": "Bitta tinglovchi, minglab element.",
+          "fayl": "dom/07-delegation.txt",
+          "birliklar": [
+            "m4-07-a",
+            "m4-07-b",
+            "m4-07-s1",
+            "m4-07-s2"
+          ]
+        },
+        {
+          "id": "m4-08",
+          "nomi": "Formalar",
+          "tur": "dars",
+          "tavsif": "submit, FormData va xatolarni ko'rsatish.",
+          "fayl": "dom/08-formalar.txt",
+          "birliklar": [
+            "m4-08-a",
+            "m4-08-b",
+            "m4-08-s1",
+            "m4-08-s2"
+          ]
+        },
+        {
+          "id": "m4-09",
+          "nomi": "RegExp bilan tekshirish",
+          "tur": "dars",
+          "tavsif": "Telefon, raqam va matn qoliplari.",
+          "fayl": "dom/09-regexp.txt",
+          "birliklar": [
+            "m4-09-a",
+            "m4-09-b",
+            "m4-09-s1",
+            "m4-09-s2"
+          ]
+        },
+        {
+          "id": "m4-10",
+          "nomi": "Umumiy mashqlar 2",
+          "tur": "takror",
+          "tavsif": "Todo ilovasi va jonli qidiruv.",
+          "fayl": "dom/10-takror-2.txt",
+          "birliklar": [
+            "m4-10-a",
+            "m4-10-b",
+            "m4-10-s1"
+          ]
+        },
+        {
+          "id": "m4-11",
+          "nomi": "Taymerlar, debounce, throttle",
+          "tur": "dars",
+          "tavsif": "Keyinroq va qayta-qayta bajarish.",
+          "fayl": "dom/11-taymerlar.txt",
+          "birliklar": [
+            "m4-11-a",
+            "m4-11-b",
+            "m4-11-s1",
+            "m4-11-s2"
+          ]
+        },
+        {
+          "id": "m4-12",
+          "nomi": "localStorage",
+          "tur": "dars",
+          "tavsif": "Sahifa yangilansa ham ma'lumot qoladi.",
+          "fayl": "dom/12-storage.txt",
+          "birliklar": [
+            "m4-12-a",
+            "m4-12-b",
+            "m4-12-s1",
+            "m4-12-s2"
+          ]
+        },
+        {
+          "id": "m4-13",
+          "nomi": "Modal, tab, accordion",
+          "tur": "dars",
+          "tavsif": "dialog, details va o'z tablaringiz.",
+          "fayl": "dom/13-komponentlar.txt",
+          "birliklar": [
+            "m4-13-a",
+            "m4-13-b",
+            "m4-13-s1",
+            "m4-13-s2"
+          ]
+        },
+        {
+          "id": "m4-14",
+          "nomi": "Slider va pagination",
+          "tur": "dars",
+          "tavsif": "Bitta son, butun ko'rinish.",
+          "fayl": "dom/14-slider.txt",
+          "birliklar": [
+            "m4-14-a",
+            "m4-14-b",
+            "m4-14-s1",
+            "m4-14-s2"
+          ]
+        },
+        {
+          "id": "m4-15",
+          "nomi": "Scroll va IntersectionObserver",
+          "tur": "dars",
+          "tavsif": "Dangasa yuklash va cheksiz lenta.",
+          "fayl": "dom/15-kuzatish.txt",
+          "birliklar": [
+            "m4-15-a",
+            "m4-15-s1",
+            "m4-15-s2"
+          ]
+        },
+        {
+          "id": "m4-16",
+          "nomi": "Umumiy mashqlar 3",
+          "tur": "takror",
+          "tavsif": "Modul yakuni: katalog va sevimlilar.",
+          "fayl": "dom/16-takror-3.txt",
+          "birliklar": [
+            "m4-16-a",
+            "m4-16-b",
+            "m4-16-s1",
+            "m4-16-s2",
+            "m4-16-s3"
+          ]
+        },
+        {
+          "id": "m4-17",
+          "nomi": "Filmlar ilovasi",
+          "tur": "loyiha",
+          "tavsif": "Qidiruv, saralash, sevimlilar va modal.",
+          "fayl": "dom/17-loyiha.txt",
+          "birliklar": [
+            "m4-17-1",
+            "m4-17-2",
+            "m4-17-3",
+            "m4-17-4",
+            "m4-17-5",
+            "m4-17-6",
+            "m4-17-7",
+            "m4-17-8",
+            "m4-17-9"
+          ]
+        }
       ]
     },
     {

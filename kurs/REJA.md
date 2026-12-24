@@ -24,7 +24,7 @@ Bir kunning ishi erta tugasa, keyingisi boshlanadi.
 - [x] JavaScript asoslari
 - [x] Array, object va funksiyalar
 - [ ] HTML va CSS
-- [ ] DOM va hodisalar
+- [x] DOM va hodisalar
 - [ ] Asinxron JavaScript va API
 - [ ] JavaScript chuqurroq
 - [ ] Git, npm va Vite

@@ -1,0 +1,173 @@
+4-modul yakuni. Bu yerda ma'lumot, ko'rinish va xotira birga ishlaydi. Shoshilmang, avval qadamlarni qog'ozga yozing.
+
+| Savol | Eslang |
+|---|---|
+| Nima o'zgaradi? | shu qiymatlar o'zgaruvchida turadi (holat) |
+| Ekran qayerdan chiqadi? | `chiz()` holatga qarab chizadi |
+| Hodisa nima qiladi? | holatni o'zgartiradi, keyin `chiz()` |
+
+:::mashq m4-16-a | Film katalogi | dom
+Ikki boshqaruv bor: `#qidiruv` va `#janr`. Ikkalasi **birga** ishlasin va natija `#royxat` ga chiqsin:
+
+- har film `li`: `Interstellar (2014)`
+- `janr` `hammasi` bo'lsa, janr bo'yicha ajratilmaydi
+- yangi filmlar tepada (yil bo'yicha kamayish)
+- `#soni` da topilganlar soni
+--- html
+<input id="qidiruv" placeholder="Film nomi" aria-label="Film nomi">
+<select id="janr" aria-label="Janr">
+  <option value="hammasi">Hammasi</option>
+  <option value="fantastika">Fantastika</option>
+  <option value="drama">Drama</option>
+</select>
+<p>Topildi: <b id="soni"></b></p>
+<ul id="royxat"></ul>
+--- kod
+const filmlar = [
+  { nomi: "Interstellar", yil: 2014, janr: "fantastika" },
+  { nomi: "Forrest Gump", yil: 1994, janr: "drama" },
+  { nomi: "Inception", yil: 2010, janr: "fantastika" },
+  { nomi: "The Matrix", yil: 1999, janr: "fantastika" },
+  { nomi: "The Green Mile", yil: 1999, janr: "drama" },
+];
+
+function chiz() {
+
+}
+
+--- yechim
+const filmlar = [
+  { nomi: "Interstellar", yil: 2014, janr: "fantastika" },
+  { nomi: "Forrest Gump", yil: 1994, janr: "drama" },
+  { nomi: "Inception", yil: 2010, janr: "fantastika" },
+  { nomi: "The Matrix", yil: 1999, janr: "fantastika" },
+  { nomi: "The Green Mile", yil: 1999, janr: "drama" },
+];
+const qidiruv = document.querySelector("#qidiruv");
+const janr = document.querySelector("#janr");
+
+function chiz() {
+  const soz = qidiruv.value.trim().toLowerCase();
+  const topildi = filmlar
+    .filter((f) => f.nomi.toLowerCase().includes(soz))
+    .filter((f) => janr.value === "hammasi" || f.janr === janr.value)
+    .toSorted((a, b) => b.yil - a.yil);
+  document.querySelector("#soni").textContent = topildi.length;
+  document.querySelector("#royxat").replaceChildren(...topildi.map((f) => {
+    const li = document.createElement("li");
+    li.textContent = `${f.nomi} (${f.yil})`;
+    return li;
+  }));
+}
+
+qidiruv.addEventListener("input", chiz);
+janr.addEventListener("change", chiz);
+chiz();
+--- test
+const ty = (s, j) => { const q = document.querySelector("#qidiruv"), g = document.querySelector("#janr"); q.value = s; q.dispatchEvent(new Event("input", { bubbles: true })); g.value = j; g.dispatchEvent(new Event("input", { bubbles: true })); g.dispatchEvent(new Event("change", { bubbles: true })); return [...document.querySelectorAll("#royxat li")].map((x) => x.textContent); };
+$teng("Boshida hammasi, yangisi tepada", () => { const l = document.querySelectorAll("#royxat li"); return [l.length, l[0]?.textContent]; }, [5, "Interstellar (2014)"]);
+$teng("Faqat janr", () => ty("", "drama"), ["The Green Mile (1999)", "Forrest Gump (1994)"]);
+$teng("Qidiruv va janr birga", () => [ty("the", "fantastika"), document.querySelector("#soni").textContent], [["The Matrix (1999)"], "1"]);
+$teng("Topilmasa", () => [ty("zzz", "hammasi"), document.querySelector("#soni").textContent], [[], "0"]);
+$teng("Asl array o'zgarmadi", () => filmlar[1].nomi, "Forrest Gump");
+--- maslahat
+Zanjir: `filter` (nom), `filter` (janr), `toSorted` (yil). Ikki boshqaruv ham bitta `chiz` ni chaqirsin.
+:::
+
+:::mashq m4-16-b | Sevimlilar | dom
+Har qo'shiq yonida `.yurak` tugmasi bor. Bosilganda:
+
+- qo'shiq `id` si `sevimli` to'plamiga (`Set`) qo'shilsin yoki undan olinsin
+- tugmada `♥` yoki `♡` ko'rinsin
+- tanlov `localStorage` da `sevimli` kalitida array bo'lib saqlansin
+
+`ochil()` xotiradan o'qib chizadi.
+--- html
+<ul id="royxat"></ul>
+--- kod
+const qoshiqlar = [
+  { id: 1, nomi: "Bahor" },
+  { id: 2, nomi: "Yomg'ir" },
+  { id: 3, nomi: "Yo'l" },
+];
+const royxat = document.querySelector("#royxat");
+let sevimli = new Set();
+
+function chiz() {
+
+}
+
+function ochil() {
+
+}
+
+ochil();
+--- yechim
+const qoshiqlar = [
+  { id: 1, nomi: "Bahor" },
+  { id: 2, nomi: "Yomg'ir" },
+  { id: 3, nomi: "Yo'l" },
+];
+const royxat = document.querySelector("#royxat");
+let sevimli = new Set();
+
+function chiz() {
+  royxat.replaceChildren(...qoshiqlar.map((q) => {
+    const li = document.createElement("li");
+    const tugma = document.createElement("button");
+    tugma.className = "yurak";
+    tugma.dataset.id = q.id;
+    tugma.textContent = sevimli.has(q.id) ? "♥" : "♡";
+    li.append(q.nomi, " ", tugma);
+    return li;
+  }));
+}
+
+function ochil() {
+  sevimli = new Set(JSON.parse(localStorage.getItem("sevimli")) ?? []);
+  chiz();
+}
+
+royxat.addEventListener("click", (e) => {
+  const tugma = e.target.closest(".yurak");
+  if (!tugma) return;
+  const id = Number(tugma.dataset.id);
+  if (!sevimli.delete(id)) sevimli.add(id);
+  localStorage.setItem("sevimli", JSON.stringify([...sevimli]));
+  chiz();
+});
+
+ochil();
+--- test
+const ty = () => [...document.querySelectorAll(".yurak")].map((x) => x.textContent.trim()).join("");
+const tb = (i) => document.querySelectorAll(".yurak")[i].click();
+$teng("Boshida bo'sh", () => ty(), "♡♡♡");
+$teng("Ikkitasi tanlandi", () => { tb(0); tb(2); return ty(); }, "♥♡♥");
+$teng("Qayta bosilsa, olinadi", () => { tb(0); return ty(); }, "♡♡♥");
+$teng("Xotirada array", () => JSON.parse(localStorage.getItem("sevimli")), [3]);
+$teng("Yangilangandan keyin ham bor", () => { sevimli = new Set(); ochil(); return ty(); }, "♡♡♥");
+--- maslahat
+`dataset.id` string, `Set` da esa son. `Number(...)` qilmasangiz, `has` topolmaydi. `JSON.stringify(new Set())` `{}` beradi, avval `[...sevimli]`.
+:::
+
+:::savol m4-16-s1
+Yangi `li` qo'shildi, lekin uning tugmasi ishlamayapti. Eng ehtimoliy sabab?
+- [x] Tinglovchi faqat oldin bor tugmalarga ulangan
+- [ ] `li` noto'g'ri yaratilgan
+- [ ] CSS xato
+izoh: Yechim: event delegation.
+:::
+
+:::savol m4-16-s2
+`JSON.stringify(new Set([1, 2]))` natijasi?
+- [ ] `"[1,2]"`
+- [x] `"{}"`
+izoh: Set va Map JSON'ga o'zi aylanmaydi. Avval array qiling.
+:::
+
+:::savol m4-16-s3
+Sahifadagi matnni kim yozganini bilmaysiz. Uni qanday chiqarasiz?
+- [x] `textContent`
+- [ ] `innerHTML`
+izoh: Shubha bo'lsa, doim `textContent`.
+:::

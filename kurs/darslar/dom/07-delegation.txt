@@ -1,0 +1,161 @@
+Lentada 1000 ta post bo'lsa, 1000 ta tugmaga alohida tinglovchi ulash kerakmi? Yo'q. Bitta tinglovchi **otasiga** ulanadi, bubbling qolganini qiladi. Bu **event delegation**.
+
+## Muammo
+
+Keyin qo'shilgan elementda tinglovchi yo'q. "Qo'shish" ni bosib, yangi qatorning ✕ tugmasini sinab ko'ring:
+
+```html jonli
+<button id="qosh">Qo'shish</button>
+<ul id="royxat">
+  <li>Birinchi <button class="ochir">✕</button></li>
+</ul>
+
+<script>
+  const royxat = document.querySelector("#royxat");
+
+  // faqat hozir bor tugmalarga ulanadi
+  document.querySelectorAll(".ochir").forEach((b) => {
+    b.addEventListener("click", () => b.parentElement.remove());
+  });
+
+  document.querySelector("#qosh").addEventListener("click", () => {
+    const li = document.createElement("li");
+    li.innerHTML = 'Yangi <button class="ochir">✕</button>';
+    royxat.append(li);
+  });
+</script>
+```
+
+## Yechim
+
+```html jonli
+<button id="qosh">Qo'shish</button>
+<ul id="royxat">
+  <li>Birinchi <button class="ochir">✕</button></li>
+</ul>
+
+<script>
+  const royxat = document.querySelector("#royxat");
+
+  royxat.addEventListener("click", (e) => {
+    const tugma = e.target.closest(".ochir"); // bosilgan joydan yuqoriga qidiradi
+    if (!tugma) return;                       // boshqa joy bosilgan
+    tugma.closest("li").remove();
+  });
+
+  document.querySelector("#qosh").addEventListener("click", () => {
+    const li = document.createElement("li");
+    li.innerHTML = 'Yangi <button class="ochir">✕</button>';
+    royxat.append(li);
+  });
+</script>
+```
+
+Nega `e.target.matches` emas, `closest`? Tugma ichida ikonka bo'lsa, `e.target` ikonkaning o'zi bo'ladi. `closest` yuqoriga chiqib, tugmani topadi.
+
+## data- atributlari
+
+Qaysi element bosilganini bilish uchun HTML'da `id` saqlab qo'yamiz:
+
+```html jonli
+<div id="menyu">
+  <button data-id="7" data-amal="like">Yoqdi</button>
+  <button data-id="7" data-amal="ulash">Ulashish</button>
+</div>
+
+<script>
+  document.querySelector("#menyu").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-amal]");
+    if (!b) return;
+    const { id, amal } = b.dataset;
+    console.log(amal, id, typeof id); // dataset qiymati doim string
+  });
+</script>
+```
+
+`data-mahsulot-id` JavaScript'da `dataset.mahsulotId` bo'ladi.
+
+:::sayt Instagram | Lenta
+Pastga tushgan sari yangi postlar qo'shiladi va ularning "yoqdi" tugmalari darrov ishlaydi. Delegation shunday holat uchun: element keyin qo'shilsa ham, hodisa baribir otasiga ko'tariladi. React ham ichkarida hodisalarni bitta joyda, ildizda tinglaydi.
+:::
+
+:::mashq m4-07-a | Vazifalar ro'yxati | dom
+`#royxat` ga **bitta** tinglovchi ulang:
+
+- `.ochir` bosilsa, o'sha `li` o'chsin
+- `.matn` bosilsa, o'sha `li` da `bajarildi` class'i almashsin
+
+Keyin qo'shilgan qatorlarda ham ishlashi kerak.
+--- html
+<ul id="royxat">
+  <li><span class="matn">Non olish</span> <button class="ochir"><i>✕</i></button></li>
+  <li><span class="matn">Kitob o'qish</span> <button class="ochir"><i>✕</i></button></li>
+</ul>
+--- css
+.bajarildi .matn { text-decoration: line-through; color: #888; }
+--- kod
+const royxat = document.querySelector("#royxat");
+
+--- yechim
+const royxat = document.querySelector("#royxat");
+
+royxat.addEventListener("click", (e) => {
+  const li = e.target.closest("li");
+  if (!li) return;
+  if (e.target.closest(".ochir")) li.remove();
+  else if (e.target.closest(".matn")) li.classList.toggle("bajarildi");
+});
+--- test
+const tq = (m) => { const li = document.createElement("li"); li.innerHTML = '<span class="matn"></span> <button class="ochir"><i>✕</i></button>'; li.firstChild.textContent = m; document.querySelector("#royxat").append(li); return li; };
+$teng("Matn bosilganda belgilanadi", () => { const s = document.querySelector("#royxat .matn"); s.click(); const a = s.closest("li").classList.contains("bajarildi"); s.click(); return [a, s.closest("li").classList.contains("bajarildi")]; }, [true, false]);
+$teng("Keyin qo'shilgani ham ishlaydi", () => { const li = tq("Yangi"); li.querySelector(".matn").click(); return li.classList.contains("bajarildi"); }, true);
+$teng("Tugma ichidagi ikonka bosilsa ham o'chadi", () => { const li = tq("Yana"); li.querySelector("i").click(); return li.isConnected; }, false);
+$mansiz("querySelectorAll siz", /querySelectorAll/, "Bitta tinglovchi otasiga ulansin");
+--- maslahat
+Avval `e.target.closest("li")`, keyin qaysi qismi bosilganini `closest(".ochir")` bilan aniqlang.
+:::
+
+:::mashq m4-07-b | Savatga qo'shish | dom
+Har mahsulot tugmasida `data-id` bor. `#dokon` ga bitta tinglovchi ulang. Bosilganda `savat` object'ida shu id ning soni oshsin (`{ 1: 2, 3: 1 }`) va `#jami` da umumiy son chiqsin.
+--- html
+<div id="dokon">
+  <article>Non <button data-id="1">Savatga</button></article>
+  <article>Sut <button data-id="2">Savatga</button></article>
+  <article>Tuxum <button data-id="3">Savatga</button></article>
+</div>
+<p>Savatda: <b id="jami">0</b></p>
+--- kod
+const savat = {};
+
+--- yechim
+const savat = {};
+
+document.querySelector("#dokon").addEventListener("click", (e) => {
+  const tugma = e.target.closest("[data-id]");
+  if (!tugma) return;
+  const { id } = tugma.dataset;
+  savat[id] = (savat[id] ?? 0) + 1;
+  document.querySelector("#jami").textContent = Object.values(savat).reduce((j, n) => j + n, 0);
+});
+--- test
+const tb = (id) => document.querySelector(`[data-id="${id}"]`).click();
+$teng("Ikki xil mahsulot", () => { tb(1); tb(1); tb(3); return [savat, document.querySelector("#jami").textContent]; }, [{ 1: 2, 3: 1 }, "3"]);
+$teng("Bo'sh joy bosilsa, o'zgarmaydi", () => { document.querySelector("#dokon article").click(); return document.querySelector("#jami").textContent; }, "3");
+--- maslahat
+`savat[id] = (savat[id] ?? 0) + 1`, jami esa `Object.values(savat)` yig'indisi.
+:::
+
+:::savol m4-07-s1
+Event delegation nimaga tayanadi?
+- [x] Hodisa ichkaridan tashqariga ko'tarilishiga (bubbling)
+- [ ] `setTimeout` ga
+- [ ] Har elementga alohida tinglovchiga
+izoh: Shuning uchun keyin qo'shilgan elementlar ham ishlaydi.
+:::
+
+:::savol m4-07-s2
+`<button data-id="5">` da `b.dataset.id === 5` natijasi?
+- [ ] `true`
+- [x] `false`
+izoh: `dataset` doim string beradi. `Number(b.dataset.id)` qiling.
+:::

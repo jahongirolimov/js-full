@@ -1,0 +1,147 @@
+Rasm ekranga yaqinlashganda yuklansin, pastga yetganda yangi postlar chiqsin. Bularni har `scroll` da hisoblash sekin. Brauzerda tayyor kuzatuvchi bor.
+
+## IntersectionObserver
+
+Element ekranga kirsa yoki chiqsa, xabar beradi. Oq maydonni pastga aylantiring:
+
+```html jonli
+<style>
+  .blok { height: 140px; margin: 16px 0; border-radius: 12px; background: #e3e8ef; opacity: .2; transition: .5s; }
+  .blok.korindi { opacity: 1; background: #b9ead9; }
+</style>
+
+<div class="blok"></div>
+<div class="blok"></div>
+<div class="blok"></div>
+<div class="blok"></div>
+<div class="blok"></div>
+
+<script>
+  const kuzatuvchi = new IntersectionObserver((yozuvlar) => {
+    for (const y of yozuvlar) {
+      if (!y.isIntersecting) continue;
+      y.target.classList.add("korindi");
+      kuzatuvchi.unobserve(y.target); // bir marta yetadi
+    }
+  }, { threshold: 0.5 }); // yarmi ko'ringanda
+
+  document.querySelectorAll(".blok").forEach((b) => kuzatuvchi.observe(b));
+</script>
+```
+
+| Sozlama | Ma'nosi |
+|---|---|
+| `threshold: 0.5` | elementning yarmi ko'ringanda |
+| `rootMargin: "300px"` | ekranga 300px qolganda, oldindan |
+
+## Cheksiz lenta
+
+Ro'yxat oxiriga ko'rinmas "qorovul" element qo'yiladi. U ko'rinsa, keyingi qism yuklanadi:
+
+```html jonli
+<style> li { padding: 14px; border-bottom: 1px solid #ddd; } </style>
+<ul id="lenta"></ul>
+<p id="qorovul">Yuklanmoqda...</p>
+
+<script>
+  const lenta = document.querySelector("#lenta");
+  const qorovul = document.querySelector("#qorovul");
+  let son = 0;
+
+  function yukla() {
+    for (let i = 0; i < 10; i++) {
+      const li = document.createElement("li");
+      li.textContent = "Post " + ++son;
+      lenta.append(li);
+    }
+    if (son >= 40) { kuzatuvchi.disconnect(); qorovul.textContent = "Hammasi shu"; }
+  }
+
+  const kuzatuvchi = new IntersectionObserver(([y]) => {
+    if (y.isIntersecting) yukla();
+  }, { rootMargin: "100px" });
+  kuzatuvchi.observe(qorovul);
+</script>
+```
+
+:::sayt Instagram | Cheksiz lenta
+Pastga tushgan sari postlar tugamaydi. Buning teskari tomoni ham bor: sahifa pastiga (footer'ga) yetib bo'lmaydi. Shuning uchun do'konlarda ko'pincha "Yana ko'rsatish" tugmasi yoki betlar ma'qulroq.
+:::
+
+## Rasmlar uchun tayyor yo'l
+
+Oddiy holatda kuzatuvchi ham shart emas: `<img loading="lazy" width="600" height="400">`. `width` va `height` yozilsa, rasm yuklanganda sahifa sakramaydi.
+
+## O'lcham va joylashuv
+
+| Yozuv | Nima |
+|---|---|
+| `el.getBoundingClientRect()` | ekrandagi joyi va o'lchami |
+| `el.offsetWidth` / `el.clientWidth` | chegara bilan / chegarasiz kengligi |
+| `el.scrollTop` | ichida qancha aylantirilgan |
+| `innerWidth`, `innerHeight` | oyna o'lchami |
+| `el.scrollIntoView({ behavior: "smooth" })` | shu joyga olib borish |
+
+## Boshqa foydali brauzer imkoniyatlari
+
+```js
+await navigator.clipboard.writeText("nusxa");     // nusxa olish, tugma bosilganda
+navigator.onLine;                                  // internet bormi
+document.addEventListener("visibilitychange", () => { // varaq yashirildi yoki qaytdi
+  if (document.hidden) video.pause();
+});
+matchMedia("(prefers-color-scheme: dark)").matches; // tizimda tungi rejim yoqilganmi
+```
+
+:::mashq m4-15-a | Ko'ringanda yuklash | dom
+Rasmlarning haqiqiy manzili `data-manzil` da. `yuklovchi` kuzatuvchisini yarating: element ekranga kirganda
+
+- `data-manzil` qiymati `src` ga o'tsin
+- `yuklandi` class'i qo'shilsin
+- shu element boshqa kuzatilmasin
+--- html
+<img class="rasm" alt="Birinchi" data-manzil="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E">
+<div style="height: 3000px">Uzoq matn...</div>
+<img class="rasm" alt="Pastdagi" data-manzil="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' id='b'/%3E">
+--- css
+.rasm { display: block; width: 200px; height: 100px; background: #ddd; }
+.yuklandi { outline: 3px solid teal; }
+--- kod
+const rasmlar = document.querySelectorAll(".rasm");
+
+--- yechim
+const rasmlar = document.querySelectorAll(".rasm");
+
+const yuklovchi = new IntersectionObserver((yozuvlar) => {
+  for (const { isIntersecting, target } of yozuvlar) {
+    if (!isIntersecting) continue;
+    target.src = target.dataset.manzil;
+    target.classList.add("yuklandi");
+    yuklovchi.unobserve(target);
+  }
+});
+
+rasmlar.forEach((r) => yuklovchi.observe(r));
+--- test
+const tr = () => [...document.querySelectorAll(".rasm")].map((r) => [r.classList.contains("yuklandi"), r.hasAttribute("src")]);
+$teng("Faqat ko'ringani yuklandi", async () => { await $kut(200); return tr(); }, [[true, true], [false, false]]);
+$teng("Pastga tushganda ikkinchisi ham", async () => { document.querySelectorAll(".rasm")[1].scrollIntoView(); await $kut(250); return tr()[1]; }, [true, true]);
+$manba("unobserve bor", /unobserve\(/, "Yuklangan rasmni kuzatishni to'xtating");
+--- maslahat
+`target.dataset.manzil` ni `target.src` ga bering. `isIntersecting` `false` bo'lsa, hech narsa qilmang.
+:::
+
+:::savol m4-15-s1
+Kuzatuvchi `rootMargin: "300px"` bilan nima yutadi?
+- [x] Element ekranga chiqmasidan oldin yuklana boshlaydi
+- [ ] Element 300px ga kattalashadi
+- [ ] 300 ms kutadi
+izoh: Foydalanuvchi yetib borganda rasm tayyor turadi.
+:::
+
+:::savol m4-15-s2
+`<img>` ga `width` va `height` nima uchun yoziladi?
+- [ ] Rasm tezroq yuklanadi
+- [x] Joyi oldindan ajratiladi va sahifa sakramaydi
+izoh: CSS bilan keyin o'lchamini o'zgartirsangiz ham, nisbati saqlanadi.
+:::

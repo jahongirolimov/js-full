@@ -181,8 +181,10 @@ const chiqaruvchi = (ch, boshHam) => (m) => {
 function jonliUla(j) {
   const m = j.querySelector("textarea"), oyna = j.querySelector(".oyna"), ch = j.querySelector(".chiqish"), asl = m.value;
   let soat;
+  const boyla = () => { m.style.minHeight = Math.min(m.scrollHeight, 720) + "px"; }; // uzun qatorlar bo'linsa ham kod to'liq ko'rinsin
+  boyla();
   const yur = () => { ch.hidden = true; ch.textContent = ""; ishgaTushir({ kod: m.value, tur: j.dataset.tur, oyna }, chiqaruvchi(ch)); };
-  m.oninput = () => { clearTimeout(soat); soat = setTimeout(yur, 600); };
+  m.oninput = () => { boyla(); clearTimeout(soat); soat = setTimeout(yur, 600); };
   m.onkeydown = abzas;
   j.querySelector("[data-tikla-jonli]").onclick = () => { m.value = asl; yur(); };
   new IntersectionObserver((x, k) => { if (x.some((y) => y.isIntersecting)) { k.disconnect(); yur(); } }, { rootMargin: "200px" }).observe(j);
@@ -235,6 +237,7 @@ function mashqQur(joy, m, { bajarildi, yangidan = false, maydon = false }) {
     ed.xato(null);
     const natija = [];
     let xato = false;
+    if (tekshir && /IntersectionObserver/.test(m.yechim)) $(".oyna", joy)?.scrollIntoView({ block: "nearest" }); // kuzatuvchi faqat ekranda turgan oynada ishlaydi
     if (testlar && tekshir) { testlar.hidden = false; testlar.innerHTML = "<li>Tekshirilmoqda…</li>"; }
     ishgaTushir({ kod: ed.ol(), test: tekshir ? m.test : "", tur: m.tur, html: m.html, css: m.css, oyna: $(".oyna", joy) }, (x) => {
       if (x.tur === "log") yoz("log " + x.daraja, x.matn);

@@ -1,0 +1,106 @@
+Topish, o'zgartirish va yaratishni birga ishlatamiz. Avval `index.html` varag'ini oching va elementlar nomini ko'rib oling.
+
+| Kerak | Yozuv |
+|---|---|
+| bittasini topish | `document.querySelector("#id")` |
+| hammasini topish | `document.querySelectorAll(".class")` |
+| element ichidan topish | `karta.querySelector("p")` |
+| yaratish | `document.createElement("li")` |
+| tozalab, qayta to'ldirish | `joy.replaceChildren(...yangilar)` |
+
+:::mashq m4-04-a | Reyting yulduzlari | dom
+`yulduzQoy(n)` birinchi `n` ta yulduzga `yoniq` class'ini bersin, qolganlaridan olib tashlasin. `#baho` da `n / 5` chiqsin.
+--- html
+<div class="yulduzlar">
+  <span class="yulduz">★</span><span class="yulduz">★</span><span class="yulduz">★</span><span class="yulduz">★</span><span class="yulduz">★</span>
+</div>
+<p id="baho"></p>
+--- css
+.yulduz { font-size: 32px; color: #ccc; }
+.yulduz.yoniq { color: orange; }
+--- kod
+function yulduzQoy(n) {
+
+}
+
+yulduzQoy(4);
+--- yechim
+function yulduzQoy(n) {
+  document.querySelectorAll(".yulduz").forEach((y, i) => {
+    y.classList.toggle("yoniq", i < n);
+  });
+  document.querySelector("#baho").textContent = `${n} / 5`;
+}
+
+yulduzQoy(4);
+--- test
+const ty = () => [...document.querySelectorAll(".yulduz")].map((y) => y.classList.contains("yoniq"));
+$teng("3 yulduz", () => { yulduzQoy(3); return ty(); }, [true, true, true, false, false]);
+$teng("5 dan 1 ga tushdi", () => { yulduzQoy(5); yulduzQoy(1); return ty(); }, [true, false, false, false, false]);
+$teng("Yozuv", () => { yulduzQoy(2); return document.querySelector("#baho").textContent; }, "2 / 5");
+--- maslahat
+`forEach((y, i) => ...)` dagi `i` 0 dan boshlanadi. Demak shart: `i < n`.
+:::
+
+:::mashq m4-04-b | Mahsulot kartalari | dom
+`kartaYasa(m)` shunday element **qaytarsin**:
+
+```html
+<article class="karta">
+  <h3>Quloqchin</h3>
+  <p>320000 so'm</p>
+</article>
+```
+
+`m.bor` `false` bo'lsa, kartaga `tugagan` class'i ham qo'shilsin. Keyin hamma mahsulotni `#dokon` ga chiqaring.
+--- html
+<div id="dokon"></div>
+--- css
+.karta { border: 1px solid #ddd; border-radius: 10px; padding: 8px 14px; margin-bottom: 8px; }
+.tugagan { opacity: 0.45; }
+--- kod
+const mahsulotlar = [
+  { nomi: "Quloqchin", narx: 320000, bor: true },
+  { nomi: "Sichqoncha", narx: 180000, bor: false },
+];
+
+function kartaYasa(m) {
+
+}
+
+--- yechim
+const mahsulotlar = [
+  { nomi: "Quloqchin", narx: 320000, bor: true },
+  { nomi: "Sichqoncha", narx: 180000, bor: false },
+];
+
+function kartaYasa(m) {
+  const karta = document.createElement("article");
+  karta.classList.add("karta");
+  karta.classList.toggle("tugagan", !m.bor);
+  const h3 = document.createElement("h3");
+  h3.textContent = m.nomi;
+  const p = document.createElement("p");
+  p.textContent = `${m.narx} so'm`;
+  karta.append(h3, p);
+  return karta;
+}
+
+document.querySelector("#dokon").append(...mahsulotlar.map(kartaYasa));
+--- test
+const tk = () => [...document.querySelectorAll("#dokon > article.karta")];
+$teng("Ikkita karta", () => tk().length, 2);
+$teng("Nomi va narxi", () => tk().map((k) => [k.querySelector("h3").textContent, k.querySelector("p").textContent]), [["Quloqchin", "320000 so'm"], ["Sichqoncha", "180000 so'm"]]);
+$teng("Faqat yo'q mahsulot tugagan", () => tk().map((k) => k.classList.contains("tugagan")), [false, true]);
+$rost("Funksiya elementni qaytaradi", () => kartaYasa({ nomi: "X", narx: 1, bor: true }) instanceof HTMLElement, "return karta; yozing");
+--- maslahat
+`append` bir nechta element oladi: `karta.append(h3, p)`.
+:::
+
+:::savol m4-04-s1
+`ota.replaceChildren()` qavs ichi bo'sh chaqirilsa?
+- [x] Ichidagi hamma narsa o'chadi
+- [ ] Xato beradi
+- [ ] Hech narsa bo'lmaydi
+izoh: Elementni tozalashning qisqa yo'li.
+:::

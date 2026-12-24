@@ -1,0 +1,163 @@
+Elementni topdik, endi uning matni, ko'rinishi va xususiyatlarini o'zgartiramiz.
+
+## Matn
+
+```html jonli
+<p id="holat">Buyurtma qabul qilindi</p>
+
+<script>
+  const holat = document.querySelector("#holat");
+  console.log(holat.textContent); // o'qish
+  holat.textContent = "Yo'lda";   // yozish
+</script>
+```
+
+## classList: ko'rinishni o'zgartirishning asosiy yo'li
+
+Ko'rinish CSS'da turadi, JavaScript faqat class'ni almashtiradi. Tugmani bir necha marta bosing:
+
+```html jonli
+<style>
+  .karta { padding: 16px; border: 1px solid #ccc; border-radius: 10px; }
+  .karta.tanlangan { border-color: green; background: #eafbea; }
+</style>
+
+<div class="karta">Oylik tarif</div>
+<button>Tanlash</button>
+
+<script>
+  const karta = document.querySelector(".karta");
+  document.querySelector("button").onclick = () => {
+    karta.classList.toggle("tanlangan");
+    console.log(karta.classList.contains("tanlangan"));
+  };
+</script>
+```
+
+| Method | Vazifasi |
+|---|---|
+| `add("a")` | qo'shadi |
+| `remove("a")` | olib tashlaydi |
+| `toggle("a")` | bor bo'lsa oladi, yo'q bo'lsa qo'shadi |
+| `toggle("a", shart)` | shart `true` bo'lsa qo'shadi, `false` bo'lsa oladi |
+| `contains("a")` | bormi, `true` / `false` |
+
+## style: faqat hisoblangan qiymatlar uchun
+
+```js
+chiziq.style.width = foiz + "%";       // foiz har xil bo'ladi, class bilan bo'lmaydi
+karta.style.backgroundColor = "pink"; // background-color emas, camelCase
+karta.style.setProperty("--rang", "teal"); // CSS o'zgaruvchisi
+```
+
+## Atributlar
+
+```html jonli
+<img src="" alt="Rasm yo'q" width="80" height="80">
+<a href="#">Havola</a>
+<button>Yuborish</button>
+
+<script>
+  const havola = document.querySelector("a");
+  havola.href = "https://example.com";
+  havola.setAttribute("target", "_blank");
+  console.log(havola.getAttribute("target"));
+
+  const tugma = document.querySelector("button");
+  tugma.disabled = true; // true / false bilan ishlaydiganlari oddiy xususiyat
+</script>
+```
+
+:::sayt YouTube | Obuna tugmasi
+Tugmani bosganingizda yozuvi va rangi almashadi. O'zingiz yozsangiz, ikki ish yetadi: `textContent` ni almashtirish va `classList.toggle("obuna")`. Ranglarni CSS biladi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `classList.add(".faol")`: bu yerda nuqta yozilmaydi, faqat nom.
+- `el.style.width = 50`: birlik yo'q, `"50px"` bo'lishi kerak.
+- `el.className = "faol"` hamma eski class'larni o'chirib yuboradi, `classList.add` esa yo'q.
+
+:::mashq m4-02-a | Tungi rejim | dom
+Tugma bosilganda:
+
+- `body` ga `tungi` class'i qo'shilsin, yana bosilsa olib tashlansin
+- tugma yozuvi tungi rejimda `Kunduzgi`, kunduzgida `Tungi` bo'lsin
+--- html
+<h1>Maqola</h1>
+<p>Kechasi o'qiyotganda ko'z charchamasin.</p>
+<button id="rejim">Tungi</button>
+--- css
+body { background: white; color: #222; }
+body.tungi { background: #181a20; color: #eee; }
+--- kod
+const tugma = document.querySelector("#rejim");
+
+tugma.addEventListener("click", () => {
+
+});
+--- yechim
+const tugma = document.querySelector("#rejim");
+
+tugma.addEventListener("click", () => {
+  const tungi = document.body.classList.toggle("tungi");
+  tugma.textContent = tungi ? "Kunduzgi" : "Tungi";
+});
+--- test
+$teng("Bir marta bosilganda", () => { tugma.click(); return [document.body.classList.contains("tungi"), tugma.textContent]; }, [true, "Kunduzgi"]);
+$teng("Yana bosilganda", () => { tugma.click(); return [document.body.classList.contains("tungi"), tugma.textContent]; }, [false, "Tungi"]);
+--- maslahat
+`toggle` natijani qaytaradi: class qo'shilgan bo'lsa `true`. Shuni o'zgaruvchiga oling.
+:::
+
+:::mashq m4-02-b | Yuklanish chizig'i | dom
+`foizQoy(n)` funksiyasini yozing:
+
+- `#chiziq` kengligi `n%` bo'lsin
+- `#yozuv` da `n%` chiqsin
+- `n` 100 bo'lsa, `#chiziq` ga `tayyor` class'i qo'shilsin, kam bo'lsa olib tashlansin
+--- html
+<div class="quti"><div id="chiziq"></div></div>
+<p id="yozuv">0%</p>
+--- css
+.quti { background: #ddd; border-radius: 6px; overflow: hidden; }
+#chiziq { height: 14px; width: 0; background: orange; }
+#chiziq.tayyor { background: green; }
+--- kod
+function foizQoy(n) {
+
+}
+
+foizQoy(60);
+--- yechim
+function foizQoy(n) {
+  const chiziq = document.querySelector("#chiziq");
+  chiziq.style.width = `${n}%`;
+  chiziq.classList.toggle("tayyor", n === 100);
+  document.querySelector("#yozuv").textContent = `${n}%`;
+}
+
+foizQoy(60);
+--- test
+const tc = document.querySelector("#chiziq");
+$teng("30%", () => { foizQoy(30); return [tc.style.width, document.querySelector("#yozuv").textContent, tc.classList.contains("tayyor")]; }, ["30%", "30%", false]);
+$teng("100% da tayyor", () => { foizQoy(100); return [tc.style.width, tc.classList.contains("tayyor")]; }, ["100%", true]);
+$teng("Yana 50% da tayyor olinadi", () => { foizQoy(50); return tc.classList.contains("tayyor"); }, false);
+--- maslahat
+`classList.toggle("tayyor", n === 100)` ikki holatni bitta qatorda hal qiladi.
+:::
+
+:::savol m4-02-s1
+Tugma bosilganda karta ko'rinishi butunlay o'zgaradi (rang, soya, chegara). Qaysi yo'l yaxshi?
+- [ ] JavaScript'da beshta `style` qatori
+- [x] CSS'da class yozib, JavaScript'da `classList.add`
+- [ ] HTML'ni qayta yozish
+izoh: Ko'rinish bir joyda, CSS'da qoladi. Uni o'zgartirish uchun JavaScript'ga tegmaysiz.
+:::
+
+:::savol m4-02-s2
+`el.classList.add(".faol")` nima qiladi?
+- [ ] `faol` class'ini qo'shadi
+- [x] nuqtali noto'g'ri nom qo'shadi, CSS ishlamaydi
+izoh: Nuqta faqat selectorda yoziladi.
+:::

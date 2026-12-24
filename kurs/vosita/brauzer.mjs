@@ -36,7 +36,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await sahifa.goto(manzil);
   const yur = (x) => sahifa.evaluate(async (x) => {
     const { ishgaTushir } = await import(new URL("dastur/ishga.js", location.href).href);
-    window.__joy ??= document.body.appendChild(Object.assign(document.createElement("div"), { style: "width:700px;height:400px" }));
+    window.__joy ??= document.body.appendChild(Object.assign(document.createElement("div"), { style: "position:fixed;top:0;left:0;width:700px;height:400px;z-index:9" }));
     return new Promise((ok) => {
       const n = [], tugat = () => { clearTimeout(s); ok(n); };
       const s = setTimeout(() => { n.push({ tur: "xato", xabar: "15 soniyada tugamadi" }); ok(n); }, 15000);

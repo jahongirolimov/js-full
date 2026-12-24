@@ -1,0 +1,201 @@
+Ro'yxatdan o'tish, qidiruv, to'lov: foydalanuvchi ma'lumotni forma orqali beradi.
+
+## submit hodisasi
+
+```html jonli
+<form>
+  <label>Ism <input name="ism" required></label>
+  <label>Yosh <input name="yosh" type="number" min="7"></label>
+  <button>Yuborish</button>
+</form>
+
+<script>
+  const forma = document.querySelector("form");
+
+  forma.addEventListener("submit", (e) => {
+    e.preventDefault(); // sahifa qayta yuklanmasin
+
+    const malumot = Object.fromEntries(new FormData(forma));
+    console.log(malumot); // { ism: "...", yosh: "..." }
+    forma.reset();
+  });
+</script>
+```
+
+- Tugmaning `click` iga emas, formaning `submit` iga ulang: `Enter` bosilsa ham ishlaydi.
+- `FormData` maydonlarni `name` bo'yicha yig'adi. `name` yozilmagan maydon tushib qoladi.
+- Hamma qiymat **string**. Son kerak bo'lsa: `Number(malumot.yosh)`.
+
+## Qiymatni o'qish
+
+| Maydon | Qanday |
+|---|---|
+| matn, son, textarea, select | `el.value` |
+| checkbox | `el.checked` |
+| radio | `forma.elements.tur.value` |
+| fayl | `el.files[0]` |
+
+## Tekshirish: avval brauzerga topshiring
+
+HTML'ning o'zi ko'p narsani biladi: `required`, `minlength`, `maxlength`, `min`, `max`, `type="email"`, `pattern`. Qolganini JavaScript'da tekshiramiz va xatoni **maydon yonida** ko'rsatamiz:
+
+```html jonli
+<style>
+  .xato { color: crimson; margin: 4px 0; }
+  input[aria-invalid=true] { border: 2px solid crimson; }
+</style>
+
+<form novalidate>
+  <label for="parol">Parol</label><br>
+  <input id="parol" name="parol" type="password" aria-describedby="parolXato">
+  <p class="xato" id="parolXato"></p>
+  <button>Saqlash</button>
+</form>
+
+<script>
+  const forma = document.querySelector("form");
+  const parol = document.querySelector("#parol");
+  const xato = document.querySelector("#parolXato");
+
+  function tekshir(qiymat) {
+    if (qiymat === "") return "Parolni kiriting";
+    if (qiymat.length < 8) return "Kamida 8 ta belgi, hozir " + qiymat.length + " ta";
+    return "";
+  }
+
+  forma.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const x = tekshir(parol.value);
+    xato.textContent = x;
+    parol.setAttribute("aria-invalid", x !== "");
+    if (x) parol.focus();
+    else console.log("Yuborildi");
+  });
+</script>
+```
+
+> Brauzerdagi tekshiruv qulaylik uchun. Uni chetlab o'tsa bo'ladi, shuning uchun server ham hammasini qayta tekshiradi.
+
+## Yaxshi forma qoidalari
+
+- Har maydonning `<label>` i bor. `placeholder` uning o'rnini bosmaydi, yozganda yo'qoladi.
+- Xato "Noto'g'ri" emas, nima qilish kerakligini aytadi.
+- Xato chiqqanda foydalanuvchi yozganlari o'chib ketmaydi.
+- Yuborilayotganda tugma `disabled` bo'ladi, aks holda ikki marta ketadi.
+
+:::sayt Google | Hisob ochish
+Ro'yxatdan o'tish oynasida xato aynan o'sha maydon ostida qizil matn bo'lib chiqadi va nima qilish kerakligini aytadi. Yuqoridagi misol ham shu tartibda ishlaydi.
+:::
+
+:::mashq m4-08-a | Yangi mahsulot formasi | dom
+Forma yuborilganda `mahsulotlar` arrayiga `{ nomi, narx, bor }` qo'shilsin:
+
+- `narx` **son** bo'lsin
+- `bor` checkbox'dan `true` yoki `false`
+- keyin forma tozalansin
+--- html
+<form id="forma">
+  <input name="nomi" placeholder="Nomi" aria-label="Nomi">
+  <input name="narx" type="number" placeholder="Narxi" aria-label="Narxi">
+  <label><input name="bor" type="checkbox"> Omborda bor</label>
+  <button>Qo'shish</button>
+</form>
+--- kod
+const mahsulotlar = [];
+const forma = document.querySelector("#forma");
+
+--- yechim
+const mahsulotlar = [];
+const forma = document.querySelector("#forma");
+
+forma.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const { nomi, narx, bor } = forma.elements;
+  mahsulotlar.push({ nomi: nomi.value, narx: Number(narx.value), bor: bor.checked });
+  forma.reset();
+});
+--- test
+const ty = (n, p, b) => { const f = document.querySelector("#forma"); f.elements.nomi.value = n; f.elements.narx.value = p; f.elements.bor.checked = b; f.requestSubmit(); return f; };
+$teng("Birinchi mahsulot", () => { ty("Daftar", "12000", true); return mahsulotlar[0]; }, { nomi: "Daftar", narx: 12000, bor: true });
+$teng("Ikkinchisi, belgilanmagan", () => { ty("Ruchka", "3000", false); return mahsulotlar[1]; }, { nomi: "Ruchka", narx: 3000, bor: false });
+$teng("Forma tozalandi", () => { const f = ty("X", "1", true); return [f.elements.nomi.value, f.elements.bor.checked]; }, ["", false]);
+$manba("preventDefault bor", /preventDefault\(\)/, "Usiz haqiqiy saytda sahifa qayta yuklanadi");
+--- maslahat
+`forma.elements.nomi.value`, `forma.elements.bor.checked`. FormData ishlatsangiz, belgilanmagan checkbox umuman bo'lmaydi.
+:::
+
+:::mashq m4-08-b | Ro'yxatdan o'tish | dom
+`tekshir({ ism, parol, takror })` xatolar object'ini qaytarsin:
+
+- `ism` bo'sh yoki faqat bo'sh joy: `ism: "Ismingizni kiriting"`
+- `parol` 8 belgidan qisqa: `parol: "Kamida 8 ta belgi"`
+- `takror` parolga teng emas: `takror: "Parollar bir xil emas"`
+
+Xato bo'lmasa, `{}`. Yuborilganda har xato o'z `[data-xato="..."]` joyiga yozilsin, tuzatilgani o'chsin. Xato bo'lmasa, `#natija` da `Xush kelibsiz, ISM!` chiqsin.
+--- html
+<form id="forma" novalidate>
+  <p><input name="ism" aria-label="Ism" placeholder="Ism"> <small data-xato="ism"></small></p>
+  <p><input name="parol" type="password" aria-label="Parol" placeholder="Parol"> <small data-xato="parol"></small></p>
+  <p><input name="takror" type="password" aria-label="Parolni takrorlang" placeholder="Yana bir marta"> <small data-xato="takror"></small></p>
+  <button>Davom etish</button>
+</form>
+<p id="natija"></p>
+--- css
+small { color: crimson; }
+--- kod
+const forma = document.querySelector("#forma");
+const natija = document.querySelector("#natija");
+
+function tekshir({ ism, parol, takror }) {
+  const xatolar = {};
+
+  return xatolar;
+}
+
+--- yechim
+const forma = document.querySelector("#forma");
+const natija = document.querySelector("#natija");
+
+function tekshir({ ism, parol, takror }) {
+  const xatolar = {};
+  if (!ism.trim()) xatolar.ism = "Ismingizni kiriting";
+  if (parol.length < 8) xatolar.parol = "Kamida 8 ta belgi";
+  if (takror !== parol) xatolar.takror = "Parollar bir xil emas";
+  return xatolar;
+}
+
+forma.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const malumot = Object.fromEntries(new FormData(forma));
+  const xatolar = tekshir(malumot);
+  document.querySelectorAll("[data-xato]").forEach((joy) => {
+    joy.textContent = xatolar[joy.dataset.xato] ?? "";
+  });
+  const toza = Object.keys(xatolar).length === 0;
+  natija.textContent = toza ? `Xush kelibsiz, ${malumot.ism.trim()}!` : "";
+});
+--- test
+const ty = (ism, parol, takror) => { const f = document.querySelector("#forma"); Object.entries({ ism, parol, takror }).forEach(([k, v]) => { f.elements[k].value = v; }); f.requestSubmit(); return [...document.querySelectorAll("[data-xato]")].map((x) => x.textContent); };
+$teng("tekshir: hammasi to'g'ri", () => tekshir({ ism: "Ali", parol: "12345678", takror: "12345678" }), {});
+$teng("tekshir: uch xato", () => tekshir({ ism: "  ", parol: "123", takror: "1" }), { ism: "Ismingizni kiriting", parol: "Kamida 8 ta belgi", takror: "Parollar bir xil emas" });
+$teng("Xatolar ekranda", () => ty("", "123", "123"), ["Ismingizni kiriting", "Kamida 8 ta belgi", ""]);
+$teng("Tuzatilgani o'chadi", () => ty("Ali", "123", "123"), ["", "Kamida 8 ta belgi", ""]);
+$teng("Muvaffaqiyat", () => { ty("Ali", "12345678", "12345678"); return document.querySelector("#natija").textContent; }, "Xush kelibsiz, Ali!");
+--- maslahat
+`joy.textContent = xatolar[joy.dataset.xato] ?? ""` bitta qatorda ham yozadi, ham tozalaydi.
+:::
+
+:::savol m4-08-s1
+Nega tugmaning `click` i emas, formaning `submit` i tinglanadi?
+- [x] `Enter` bosilganda ham ishlaydi va brauzer tekshiruvi o'tadi
+- [ ] `click` formada ishlamaydi
+- [ ] Kod qisqaradi
+izoh: Klaviatura bilan ishlaydigan odam tugmani umuman bosmasligi mumkin.
+:::
+
+:::savol m4-08-s2
+`<input>` da `name` yozilmagan. `FormData` da nima bo'ladi?
+- [ ] `undefined` kaliti bilan tushadi
+- [x] U maydon umuman bo'lmaydi
+izoh: Maydon "yo'qolib qolsa", birinchi `name` ni tekshiring.
+:::

@@ -1,0 +1,127 @@
+Telefon raqami to'g'ri yozilganmi? Matnda nechta son bor? Bunday savollarga **RegExp** (muntazam ifoda) javob beradi: u matn qolipini tasvirlaydi.
+
+## Birinchi qolip
+
+```js ishlat
+const qolip = /^\+998\d{9}$/;
+
+console.log(qolip.test("+998901234567")); // true
+console.log(qolip.test("998901234567")); // false: + yo'q
+console.log(qolip.test("+99890123456")); // false: bitta raqam kam
+```
+
+O'qiymiz: `^` matn boshi, `\+` plyus belgisi, `998`, `\d{9}` aynan 9 ta raqam, `$` matn oxiri.
+
+## Asosiy belgilar
+
+| Yozuv | Ma'nosi |
+|---|---|
+| `\d` `\w` `\s` | raqam; lotin harfi, raqam yoki `_`; bo'sh joy |
+| `.` | istalgan bitta belgi |
+| `[abc]` `[a-z]` | shulardan biri |
+| `[^0-9]` | raqamdan boshqa |
+| `+` `*` `?` | 1 va ko'p; 0 va ko'p; 0 yoki 1 |
+| `{3}` `{2,5}` | aynan 3; 2 dan 5 gacha |
+| `^` `$` | matn boshi va oxiri |
+| `(a\|b)` | a yoki b |
+| `\.` `\+` | maxsus belgining o'zi |
+
+Oxiriga bayroq qo'yiladi: `/salom/i` katta-kichikka qaramaydi, `/a/g` hammasini topadi.
+
+> `^` va `$` ni unutsangiz, `/\d{4}/` "abc12345xyz" ga ham mos keladi, chunki ichida 4 ta raqam bor.
+
+## Methodlar
+
+```js ishlat
+const matn = "Buyurtma 125, narxi 48000 so'm";
+
+console.log(matn.match(/\d+/g)); // hamma sonlar
+console.log(matn.replace(/\d+/g, "***"));
+console.log("olma, nok;uzum".split(/[,;]\s*/));
+
+// guruhlar: ( ) ichidagini alohida olish
+const [, kun, oy, yil] = "24.12.2026".match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+console.log(yil, oy, kun);
+```
+
+Topilmasa, `match` `null` qaytaradi. Yuqoridagi destructuring unda xato beradi, shuning uchun avval tekshiring.
+
+## Raqamni yozilishi bilan bezash
+
+```html jonli
+<label>Telefon <input id="tel" inputmode="numeric" placeholder="90 123 45 67"></label>
+
+<script>
+  const tel = document.querySelector("#tel");
+  tel.addEventListener("input", () => {
+    const r = tel.value.replace(/\D/g, "").slice(0, 9); // faqat raqamlar
+    tel.value = r.replace(/^(\d{2})(\d{0,3})(\d{0,2})(\d{0,2})$/, "$1 $2 $3 $4").trim();
+  });
+</script>
+```
+
+## Meyorini biling
+
+- Pochta uchun ulkan qolip yozmang: `type="email"` yetadi, haqiqiyligini faqat xat yuborib bilsa bo'ladi.
+- Ism uchun `[A-Za-z]` yozmang: `O'tkir` yoki `José` o'tmay qoladi.
+- HTML'ni RegExp bilan tahlil qilmang, buning uchun DOM bor.
+
+:::mashq m4-09-a | Mashina raqami
+`raqammi(s)` jismoniy shaxs raqami formatini tekshirsin: `01 A 123 BC`. Ya'ni 2 raqam, bo'sh joy, 1 katta lotin harfi, bo'sh joy, 3 raqam, bo'sh joy, 2 katta harf. `true` yoki `false` qaytarsin.
+--- kod
+function raqammi(s) {
+
+}
+--- yechim
+function raqammi(s) {
+  return /^\d{2} [A-Z] \d{3} [A-Z]{2}$/.test(s);
+}
+--- test
+$teng("To'g'ri raqam", () => raqammi("01 A 123 BC"), true);
+$teng("Kichik harf", () => raqammi("01 a 123 bc"), false);
+$teng("Bo'sh joysiz", () => raqammi("01A123BC"), false);
+$teng("Ortiqcha belgi", () => raqammi("01 A 123 BCD"), false);
+$teng("Matn ichida", () => raqammi("raqam: 01 A 123 BC"), false);
+--- maslahat
+Boshiga `^`, oxiriga `$` qo'ying. Harf uchun `[A-Z]`.
+:::
+
+:::mashq m4-09-b | Heshteglar
+`teglar(matn)` matndagi hamma heshteglarni `#` siz va kichik harfda qaytarsin. Bo'lmasa, bo'sh array.
+
+```
+teglar("Bugun #JavaScript va #react o'rgandim")
+// ["javascript", "react"]
+```
+--- kod
+function teglar(matn) {
+
+}
+--- yechim
+function teglar(matn) {
+  const topildi = matn.match(/#\w+/g) ?? [];
+  return topildi.map((t) => t.slice(1).toLowerCase());
+}
+--- test
+$teng("Ikki teg", () => teglar("Bugun #JavaScript va #react o'rgandim"), ["javascript", "react"]);
+$teng("Tegsiz matn", () => teglar("Oddiy gap"), []);
+$teng("Yonma-yon, raqamli", () => teglar("#kun1 #kun2"), ["kun1", "kun2"]);
+$teng("Yolg'iz # hisobga olinmaydi", () => teglar("narx # 5"), []);
+--- maslahat
+`match` bayroq `g` bilan array beradi, topilmasa `null`. `?? []` shuni hal qiladi.
+:::
+
+:::savol m4-09-s1
+`/\d{3}/.test("12345")` natijasi?
+- [x] `true`
+- [ ] `false`
+izoh: Ichida 3 ta ketma-ket raqam bor. Aynan 3 ta bo'lsin desangiz: `/^\d{3}$/`.
+:::
+
+:::savol m4-09-s2
+`"a.b.c".replace(".", "-")` natijasi?
+- [x] `"a-b.c"`
+- [ ] `"a-b-c"`
+- [ ] `"-----"`
+izoh: String berilsa, faqat birinchisi almashadi. Hammasi uchun `replaceAll(".", "-")` yoki `/\./g`.
+:::
