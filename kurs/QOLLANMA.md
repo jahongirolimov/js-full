@@ -92,4 +92,4 @@ Qaysi repolar o'rganilgani va mavzular qayerdan olingani: [MANBALAR.md](MANBALAR
 
 ## Tashqi kutubxonalar
 
-`vendor/`: marked (MIT), React (MIT), acorn (MIT). CDN dan: monaco-editor 0.52.2 va typescript 5.9.3 (jsDelivr).
+`vendor/`: marked (MIT), React (MIT), acorn (MIT). `vendor/kutub/`: React ekotizimi darslari uchun react-router, zustand, zod, react-hook-form, axios, TanStack Query, Redux Toolkit va Testing Library (hammasi MIT), `vosita/kutubxona.mjs` yig'adi. Ular `react` turidagi kodda import qilinsa, o'zi yuklanadi. `vitest` ning `test`, `expect`, `vi.fn` qismlari ham bor. Router'da `MemoryRouter` yoki `createMemoryRouter` ishlating: natija oynasida haqiqiy manzil yo'q. CDN dan: monaco-editor 0.52.2 va typescript 5.9.3 (jsDelivr).

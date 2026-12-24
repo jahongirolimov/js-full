@@ -174,10 +174,18 @@ addEventListener("click", (e) => { const a = e.target.closest?.("a[href]"); if (
 let t0 = 0, qurol = false;
 window.$qoriqchi = () => { if (!qurol) { qurol = true; t0 = performance.now(); setTimeout(() => { qurol = false; }); } else if (performance.now() - t0 > 2000) throw new Error("Sikl 2 soniyadan oshdi: cheksiz sikl bo'lishi mumkin"); }; }
 `;
+// React ekotizimi kutubxonalari faqat kodda import qilinganda yuklanadi (vosita/kutubxona.mjs yig'adi)
+const KUTUB = { router: ["react-router"], zustand: ["zustand"], forma: ["zod", "react-hook-form", "@hookform/resolvers"], axios: ["axios"], query: ["@tanstack/react-query"], redux: ["@reduxjs/toolkit", "react-redux"], sinash: ["vitest", "@testing-library"] };
+const kutubxonalar = (kod) => {
+  const nomlar = [...kod.matchAll(/(?:from|import|require\()\s*["']([^."'][^"']*)["']/g)].map((m) => m[1]);
+  return Object.keys(KUTUB).filter((k) => KUTUB[k].some((n) => nomlar.some((x) => x === n || x.startsWith(n + "/"))));
+};
 const IFRAME_KOD = `
 const modul = { exports: {} };
 const require = (n) => { const m = window.__react?.[n]; if (!m) throw new Error('"' + n + '" moduli bu yerda mavjud emas'); return m; };
 const keyin = async () => {
+  const sinash = window.__react?.vitest;
+  if (sinash) (await sinash.$yurgiz()).forEach((t) => console[t.ok ? "log" : "error"]((t.ok ? "\u2713 " : "\u2717 ") + t.nom + (t.ok ? "" : ": " + t.xabar)));
   const App = modul.exports.default;
   if (!App || !window.__react) return;
   const ildiz = document.getElementById("root") || document.body.appendChild(Object.assign(document.createElement("div"), { id: "root" }));
@@ -203,7 +211,7 @@ function ramka(yuk, { html, css, oyna }, yubor) {
   addEventListener("message", eshit);
   const react = yuk.tur === "react";
   f.srcdoc = `<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><script src="${BAZA}sinov.js"><\/script><script src="${BAZA}server.js"><\/script><script>${IFRAME_BOSH}<\/script><style>body{font:16px system-ui;margin:16px}</style><style>${xavfsiz(css)}</style></head><body>${html}
-${react ? `<script src="${new URL("../vendor/react.js", BAZA)}"><\/script>` : ""}
+${react ? ["react", ...kutubxonalar(yuk.manba + yuk.test).map((k) => "kutub/" + k)].map((n) => `<script src="${new URL(`../vendor/${n}.js`, BAZA)}"><\/script>`).join("") : ""}
 <script>{const YUK = ${xavfsiz(JSON.stringify(yuk)).replace(/<!--/g, "<\\!--")};${IFRAME_KOD}}<\/script></body></html>`;
   oyna.replaceChildren(f);
   ochiqlar.set(oyna, () => { removeEventListener("message", eshit); f.remove(); });
