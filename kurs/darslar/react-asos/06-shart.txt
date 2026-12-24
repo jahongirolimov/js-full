@@ -1,0 +1,193 @@
+Kirgan odamga "Chiqish", kirmaganga "Kirish". Yuklanayotganda aylana, xato bo'lsa xabar. React'da bu maxsus buyruq emas, oddiy JavaScript shartlari.
+
+## Uch usul
+
+```jsx jonli
+import { useState } from "react";
+
+export default function App() {
+  const [kirdi, setKirdi] = useState(false);
+  const [xabarlar, setXabarlar] = useState(0);
+
+  return (
+    <>
+      {kirdi ? <h2>Xush kelibsiz!</h2> : <h2>Iltimos, kiring</h2>}
+      {xabarlar > 0 && <p>{xabarlar} ta yangi xabar</p>}
+
+      <button onClick={() => setKirdi(!kirdi)}>{kirdi ? "Chiqish" : "Kirish"}</button>
+      <button onClick={() => setXabarlar(xabarlar + 1)}>Xabar kelsin</button>
+    </>
+  );
+}
+```
+
+| Kerak | Yozuv |
+|---|---|
+| ikkidan biri | `shart ? <A /> : <B />` |
+| bor yoki yo'q | `shart && <A />` |
+| butun ekran boshqacha | `return` dan oldin `if` |
+
+## Erta qaytish
+
+Bir nechta holat bo'lsa, ichma-ich `? :` o'rniga `if`:
+
+```jsx jonli
+import { useState } from "react";
+
+function Royxat({ holat }) {
+  if (holat === "yuklanmoqda") return <p>Yuklanmoqda...</p>;
+  if (holat === "xato") return <p role="alert">Internet uzildi. Qayta urining.</p>;
+  if (holat === "bosh") return <p>Hozircha hech narsa yo'q.</p>;
+  return <ul><li>Quloqchin</li><li>Klaviatura</li></ul>;
+}
+
+export default function App() {
+  const [holat, setHolat] = useState("yuklanmoqda");
+  return (
+    <>
+      <select value={holat} onChange={(e) => setHolat(e.target.value)}>
+        <option>yuklanmoqda</option><option>xato</option><option>bosh</option><option>tayyor</option>
+      </select>
+      <Royxat holat={holat} />
+    </>
+  );
+}
+```
+
+Har ro'yxatda shu to'rt holat bor: yuklanish, xato, bo'sh, tayyor. Yangi dasturchilar ko'pincha faqat oxirgisini yozadi.
+
+## Ko'plikdan tanlash: object
+
+```jsx jonli
+const BELGI = {
+  yangi: { matn: "Yangi", rang: "royalblue" },
+  yolda: { matn: "Yo'lda", rang: "darkorange" },
+  yetdi: { matn: "Yetkazildi", rang: "seagreen" },
+};
+
+function Holat({ tur }) {
+  const { matn, rang } = BELGI[tur];
+  return <span style={{ background: rang, color: "white", padding: "2px 10px", borderRadius: 99, marginRight: 6 }}>{matn}</span>;
+}
+
+export default function App() {
+  return <><Holat tur="yangi" /><Holat tur="yolda" /><Holat tur="yetdi" /></>;
+}
+```
+
+## Yo'qoladimi yoki yashirinadimi
+
+`{ochiq && <Forma />}` yopilganda `Forma` butunlay o'chadi, unda yozilgan matn ham yo'qoladi. Matn qolsin desangiz, yashiring: `<Forma hidden={!ochiq} />` yoki state'ni otada saqlang.
+
+Hech narsa ko'rsatmaslik uchun komponent `null` qaytarishi ham mumkin.
+
+:::sayt GitHub | Bo'sh holat
+Yangi, hech narsa yo'q repozitoriyda GitHub bo'sh sahifa emas, birinchi buyruqlar ro'yxatini ko'rsatadi. Yaxshi "bo'sh" holat keyin nima qilishni aytadi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `{soni && <p>...</p>}`: `soni` 0 bo'lsa, ekranda `0` chiqadi. `soni > 0 &&`.
+- Uch qavat ichma-ich `? :`. `if` yoki alohida komponent qiling.
+- Hook'dan **oldin** `return`. Hook'lar tepada, erta qaytish ulardan keyin.
+
+:::mashq m8-06-a | Buyurtma holati | react
+`Buyurtma` komponenti `holat` va `sabab` props'ini oladi:
+
+- `"yuklanmoqda"`: `<p>Yuklanmoqda...</p>`
+- `"rad"`: `role="alert"` li elementda `Rad etildi: sabab`
+- `"yetdi"`: `<p>Yetkazildi</p>` va `Baholash` tugmasi
+- boshqa qiymat: hech narsa (`null`)
+--- kod
+export default function Buyurtma({ holat = "yetdi", sabab }) {
+  return <p>...</p>;
+}
+--- yechim
+export default function Buyurtma({ holat = "yetdi", sabab }) {
+  if (holat === "yuklanmoqda") return <p>Yuklanmoqda...</p>;
+  if (holat === "rad") return <p role="alert">Rad etildi: {sabab}</p>;
+  if (holat === "yetdi") return (
+    <>
+      <p>Yetkazildi</p>
+      <button>Baholash</button>
+    </>
+  );
+  return null;
+}
+--- test
+const by = async (p) => { const e = await $chiz(Buyurtma, p); const r = [e.textContent, !!e.querySelector("[role=alert]"), !!e.querySelector("button")]; e.ochir(); return r; };
+$teng("Yuklanmoqda", () => by({ holat: "yuklanmoqda" }), ["Yuklanmoqda...", false, false]);
+$teng("Rad", () => by({ holat: "rad", sabab: "mablag' yo'q" }), ["Rad etildi: mablag' yo'q", true, false]);
+$teng("Yetdi", () => by({ holat: "yetdi" }), ["YetkazildiBaholash", false, true]);
+$teng("Noma'lum", () => by({ holat: "nimadir" }), ["", false, false]);
+--- maslahat
+Har holatga bitta `if (...) return ...`.
+:::
+
+:::mashq m8-06-b | Savol-javob | react
+`Savol` komponenti `matn` va `javob` oladi:
+
+- boshida faqat tugma: matni savol
+- bosilsa, pastida `<p>` da javob chiqadi, yana bosilsa yo'qoladi
+- tugmaning `aria-expanded` qiymati holatga mos
+
+`App` da ikkita `Savol` bor, ular **mustaqil** ishlasin.
+--- kod
+import { useState } from "react";
+
+function Savol({ matn, javob }) {
+  return <div></div>;
+}
+
+export default function App() {
+  return (
+    <>
+      <Savol matn="Yetkazish qancha?" javob="Shahar ichida bepul." />
+      <Savol matn="Qaytarsa bo'ladimi?" javob="10 kun ichida." />
+    </>
+  );
+}
+--- yechim
+import { useState } from "react";
+
+function Savol({ matn, javob }) {
+  const [ochiq, setOchiq] = useState(false);
+  return (
+    <div>
+      <button aria-expanded={ochiq} onClick={() => setOchiq((o) => !o)}>{matn}</button>
+      {ochiq && <p>{javob}</p>}
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <>
+      <Savol matn="Yetkazish qancha?" javob="Shahar ichida bepul." />
+      <Savol matn="Qaytarsa bo'ladimi?" javob="10 kun ichida." />
+    </>
+  );
+}
+--- test
+const tg = () => [...document.querySelectorAll("#root button")], ps = () => [...document.querySelectorAll("#root p")].map((p) => p.textContent);
+$teng("Boshida yopiq", () => [tg().map((b) => b.textContent), ps()], [["Yetkazish qancha?", "Qaytarsa bo'ladimi?"], []]);
+$teng("Ikkinchisi ochildi", async () => { await $bos(tg()[1]); return [ps(), tg().map((b) => b.getAttribute("aria-expanded"))]; }, [["10 kun ichida."], ["false", "true"]]);
+$teng("Ikkalasi", async () => { await $bos(tg()[0]); return ps().length; }, 2);
+$teng("Yopildi", async () => { await $bos(tg()[1]); return ps(); }, ["Shahar ichida bepul."]);
+--- maslahat
+Har `Savol` o'z state'iga ega, shuning uchun mustaqillik o'zi bo'ladi.
+:::
+
+:::savol m8-06-s1
+`{xabarlar.length && <Royxat />}` nima uchun xavfli?
+- [x] Ro'yxat bo'sh bo'lsa, ekranda `0` chiqadi
+- [ ] `length` JSX'da ishlamaydi
+izoh: `xabarlar.length > 0 && ...` yozing.
+:::
+
+:::savol m8-06-s2
+Ro'yxat sahifasida qaysi holatlar bo'lishi kerak?
+- [ ] Faqat tayyor
+- [x] Yuklanish, xato, bo'sh, tayyor
+izoh: Foydalanuvchi sekin internetda yoki birinchi kirganda ham nima bo'layotganini bilishi kerak.
+:::

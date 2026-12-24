@@ -1,0 +1,109 @@
+JSX va props'ni mustahkamlaymiz. Har mashqda avval savol bering: bu qiymat kimniki, otanikimi yoki bolanikimi?
+
+| Kerak | Yozuv |
+|---|---|
+| qiymat chiqarish | `{ism}` |
+| satr bo'lmagan props | `narx={5000}` |
+| standart qiymat | `({ tur = "ok" })` |
+| ichidagini chiqarish | `{children}` |
+| ortiqcha div'siz | `<>...</>` |
+
+:::mashq m8-04-a | Yulduzli baho | react
+`Baho` komponenti `ball` (0 dan 5 gacha) va `soni` oladi:
+
+- `.yulduz` da to'la va bo'sh yulduzlar: `ball={3}` → `★★★☆☆`
+- `.soni` da `(128)`
+- butun blokda `aria-label="5 dan 3"`
+
+Ball kasr bo'lsa, yaxlitlansin.
+--- kod
+function Baho() {
+  return <div></div>;
+}
+
+export default function App() {
+  return <Baho ball={3} soni={128} />;
+}
+--- yechim
+function Baho({ ball, soni }) {
+  const n = Math.round(ball);
+  return (
+    <div aria-label={`5 dan ${n}`}>
+      <span className="yulduz">{"★".repeat(n) + "☆".repeat(5 - n)}</span>
+      <span className="soni">({soni})</span>
+    </div>
+  );
+}
+
+export default function App() {
+  return <Baho ball={3} soni={128} />;
+}
+--- test
+const bh2 = async (p) => { const e = await $chiz(Baho, p); const r = [e.querySelector(".yulduz")?.textContent, e.querySelector(".soni")?.textContent, e.firstElementChild?.getAttribute("aria-label")]; e.ochir(); return r; };
+$teng("3 yulduz", () => bh2({ ball: 3, soni: 128 }), ["★★★☆☆", "(128)", "5 dan 3"]);
+$teng("Kasr", () => bh2({ ball: 4.6, soni: 2 }), ["★★★★★", "(2)", "5 dan 5"]);
+$teng("Nol", () => bh2({ ball: 0, soni: 0 }), ["☆☆☆☆☆", "(0)", "5 dan 0"]);
+--- maslahat
+`"★".repeat(n)`.
+:::
+
+:::mashq m8-04-b | Sahifa qolipi | react
+`Qolip` komponenti `sarlavha`, `yon` (JSX) va `children` oladi:
+
+- `<header>` da `<h1>` sarlavha
+- `<aside>` da `yon`. `yon` berilmasa, `<aside>` umuman bo'lmasin
+- `<main>` da `children`
+
+JSX'ni ham oddiy props qilib bersa bo'ladi.
+--- kod
+function Qolip() {
+
+}
+
+export default function App() {
+  return (
+    <Qolip sarlavha="Do'kon" yon={<nav>Menyu</nav>}>
+      <p>Mahsulotlar</p>
+    </Qolip>
+  );
+}
+--- yechim
+function Qolip({ sarlavha, yon, children }) {
+  return (
+    <>
+      <header><h1>{sarlavha}</h1></header>
+      {yon && <aside>{yon}</aside>}
+      <main>{children}</main>
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <Qolip sarlavha="Do'kon" yon={<nav>Menyu</nav>}>
+      <p>Mahsulotlar</p>
+    </Qolip>
+  );
+}
+--- test
+const o4 = (s) => document.querySelector("#root " + s);
+$teng("Uch qism", () => [o4("header h1")?.textContent, o4("aside nav")?.textContent, o4("main p")?.textContent], ["Do'kon", "Menyu", "Mahsulotlar"]);
+$teng("yon berilmasa aside yo'q", async () => { const e = await $chiz(Qolip, { sarlavha: "A", children: "B" }); const r = [!!e.querySelector("aside"), e.querySelector("main").textContent]; e.ochir(); return r; }, [false, "B"]);
+--- maslahat
+`{yon && <aside>{yon}</aside>}`.
+:::
+
+:::savol m8-04-s1
+`<karta />` yozildi, ekranda hech narsa chiqmadi. Nega?
+- [x] Kichik harf bilan boshlangan, React uni HTML teg deb oldi
+- [ ] Yopuvchi teg yo'q
+izoh: Komponent nomi doim katta harf bilan.
+:::
+
+:::savol m8-04-s2
+Qaysi biri `{}` ichiga yozilmaydi?
+- [ ] `ism ?? "Mehmon"`
+- [x] `if (ism) ...`
+- [ ] `narx * 2`
+izoh: `if` ifoda emas, qiymat bermaydi. `? :` yoki `return` dan oldingi kod ishlatiladi.
+:::

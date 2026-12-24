@@ -184,7 +184,14 @@ const keyin = async () => {
   window.__react["react-dom/client"].createRoot(ildiz).render(window.__react.react.createElement(App));
   await new Promise((r) => setTimeout(r, 50));
 };
-Sinov.ishlat(YUK, $yubor, { keyin, nomlar: { exports: modul.exports, module: modul, require } });
+// Testlar bitta komponentni alohida, istalgan props bilan chizishi uchun
+const $chiz = async (K, props) => {
+  const { react, "react-dom/client": dom } = window.__react, el = document.body.appendChild(document.createElement("div"));
+  const ildiz = dom.createRoot(el), chiz = async (p) => { ildiz.render(react.createElement(K, p)); await new Promise((r) => setTimeout(r, 30)); return el; };
+  el.qayta = chiz; el.ochir = () => { ildiz.unmount(); el.remove(); };
+  return chiz(props);
+};
+Sinov.ishlat(YUK, $yubor, { keyin, nomlar: { exports: modul.exports, module: modul, require, $chiz } });
 `;
 
 function ramka(yuk, { html, css, oyna }, yubor) {

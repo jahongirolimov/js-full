@@ -1,0 +1,154 @@
+React asoslari yakuni. Endi ikki loyihaga tayyorsiz. Avval mustahkamlab oling:
+
+| Savol | Javob |
+|---|---|
+| Kimniki? | state eng yaqin umumiy otada |
+| Hisoblasa bo'ladimi? | unda state emas |
+| O'zgartiryapmanmi? | yo'q, yangisini yarataman |
+| Ro'yxatmi? | `key={x.id}` |
+| Boladan yuqoriga? | `onNimadir` funksiyasi |
+
+:::mashq m8-14-a | Tahrirlanadigan ro'yxat | react
+Har qatorda nom va "Tahrirlash" tugmasi. Bosilganda:
+
+- nom o'rniga `input` (ichida hozirgi nom) va "Saqlash" tugmasi
+- saqlanganda nom yangilanadi, bo'sh bo'lsa eskisi qoladi
+- bir vaqtda **faqat bitta** qator tahrirlanadi
+--- kod
+import { useState } from "react";
+
+const bosh = [{ id: 1, nomi: "Non" }, { id: 2, nomi: "Sut" }];
+
+export default function App() {
+  const [royxat, setRoyxat] = useState(bosh);
+  return (
+    <ul>
+      {royxat.map((x) => <li key={x.id}><span>{x.nomi}</span> <button>Tahrirlash</button></li>)}
+    </ul>
+  );
+}
+--- yechim
+import { useState } from "react";
+
+const bosh = [{ id: 1, nomi: "Non" }, { id: 2, nomi: "Sut" }];
+
+export default function App() {
+  const [royxat, setRoyxat] = useState(bosh);
+  const [tahrir, setTahrir] = useState(null); // { id, matn }
+
+  function saqla() {
+    const matn = tahrir.matn.trim();
+    if (matn) setRoyxat((r) => r.map((x) => (x.id === tahrir.id ? { ...x, nomi: matn } : x)));
+    setTahrir(null);
+  }
+
+  return (
+    <ul>
+      {royxat.map((x) => (
+        <li key={x.id}>
+          {tahrir?.id === x.id ? (
+            <>
+              <input value={tahrir.matn} onChange={(e) => setTahrir({ ...tahrir, matn: e.target.value })} />
+              <button onClick={saqla}>Saqlash</button>
+            </>
+          ) : (
+            <>
+              <span>{x.nomi}</span> <button onClick={() => setTahrir({ id: x.id, matn: x.nomi })}>Tahrirlash</button>
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+--- test
+const l14 = () => [...document.querySelectorAll("#root li")], n14 = () => l14().map((l) => l.querySelector("span")?.textContent ?? "input:" + l.querySelector("input").value);
+$teng("Tahrir ochiladi", async () => { await $bos(l14()[0].querySelector("button")); return n14(); }, ["input:Non", "Sut"]);
+$teng("Faqat bittasi", async () => { await $bos(l14()[1].querySelector("button")); return n14(); }, ["Non", "input:Sut"]);
+$teng("Saqlanadi", async () => { await $yoz("#root input", "Qatiq"); await $bos(l14()[1].querySelector("button")); return n14(); }, ["Non", "Qatiq"]);
+$teng("Bo'sh saqlanmaydi", async () => { await $bos(l14()[0].querySelector("button")); await $yoz("#root input", "  "); await $bos(l14()[0].querySelector("button")); return n14(); }, ["Non", "Qatiq"]);
+--- maslahat
+`tahrir` state'i: `null` yoki `{ id, matn }`. Asl ro'yxat faqat saqlanganda o'zgaradi.
+:::
+
+:::mashq m8-14-b | Filtr va hisob | react
+Uch komponent, state faqat `App` da:
+
+- `Filtr`: `Hammasi`, `Faol`, `Tugagan` tugmalari, tanlanganida `aria-pressed="true"`
+- `Royxat`: filtrga mos vazifalar, checkbox bilan
+- `Hisob`: `2 ta qoldi` (bajarilmaganlar, filtrga bog'liq emas)
+--- kod
+import { useState } from "react";
+
+const bosh = [
+  { id: 1, nomi: "Dars", bajarildi: true },
+  { id: 2, nomi: "Mashq", bajarildi: false },
+  { id: 3, nomi: "Uyqu", bajarildi: false },
+];
+
+export default function App() {
+  return null;
+}
+--- yechim
+import { useState } from "react";
+
+const bosh = [
+  { id: 1, nomi: "Dars", bajarildi: true },
+  { id: 2, nomi: "Mashq", bajarildi: false },
+  { id: 3, nomi: "Uyqu", bajarildi: false },
+];
+const FILTR = { Hammasi: () => true, Faol: (v) => !v.bajarildi, Tugagan: (v) => v.bajarildi };
+
+function Filtr({ tanlangan, onTanla }) {
+  return Object.keys(FILTR).map((f) => (
+    <button key={f} aria-pressed={f === tanlangan} onClick={() => onTanla(f)}>{f}</button>
+  ));
+}
+function Royxat({ vazifalar, onAlmashtir }) {
+  return (
+    <ul>
+      {vazifalar.map((v) => (
+        <li key={v.id}><label><input type="checkbox" checked={v.bajarildi} onChange={() => onAlmashtir(v.id)} />{v.nomi}</label></li>
+      ))}
+    </ul>
+  );
+}
+function Hisob({ soni }) {
+  return <p>{soni} ta qoldi</p>;
+}
+
+export default function App() {
+  const [vazifalar, setVazifalar] = useState(bosh);
+  const [filtr, setFiltr] = useState("Hammasi");
+  const almashtir = (id) => setVazifalar((r) => r.map((v) => (v.id === id ? { ...v, bajarildi: !v.bajarildi } : v)));
+  return (
+    <>
+      <Filtr tanlangan={filtr} onTanla={setFiltr} />
+      <Royxat vazifalar={vazifalar.filter(FILTR[filtr])} onAlmashtir={almashtir} />
+      <Hisob soni={vazifalar.filter(FILTR.Faol).length} />
+    </>
+  );
+}
+--- test
+const tg14 = (m) => [...document.querySelectorAll("#root button")].find((b) => b.textContent.trim() === m), r14 = () => [[...document.querySelectorAll("#root li")].map((l) => l.textContent.trim()), document.querySelector("#root p").textContent];
+$teng("Hammasi", () => [r14(), tg14("Hammasi").getAttribute("aria-pressed")], [[["Dars", "Mashq", "Uyqu"], "2 ta qoldi"], "true"]);
+$teng("Faol", async () => { await $bos(tg14("Faol")); return r14(); }, [["Mashq", "Uyqu"], "2 ta qoldi"]);
+$teng("Belgilansa, faoldan chiqadi", async () => { await $bos("#root li input"); return r14(); }, [["Uyqu"], "1 ta qoldi"]);
+$teng("Tugagan", async () => { await $bos(tg14("Tugagan")); return r14(); }, [["Dars", "Mashq"], "1 ta qoldi"]);
+--- maslahat
+Filtrlangan ro'yxat state emas. `{ Faol: (v) => !v.bajarildi, ... }` object'i shartlarni kamaytiradi.
+:::
+
+:::savol m8-14-s1
+Komponent qachon qayta chiziladi?
+- [x] O'z state'i o'zgarsa yoki otasi qayta chizilsa
+- [ ] Har soniyada
+izoh: Qayta chizish funksiyani chaqirish degani. DOM faqat natija farq qilsa o'zgaradi.
+:::
+
+:::savol m8-14-s2
+Konsolda "Too many re-renders". Eng ko'p uchraydigan sabab?
+- [x] `onClick={setSon(1)}` kabi chizish paytida `set` chaqirilgan
+- [ ] Komponent juda katta
+izoh: Chizish state'ni o'zgartiradi, u yana chizadi va hokazo. `onClick={() => setSon(1)}`.
+:::

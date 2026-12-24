@@ -87,7 +87,16 @@
       $mansiz: (nom, re, maslahat) => qosh(nom, () => kut(!re.test(izohsiz(manba)), maslahat || "Kodda ortiqcha yozuv bor")),
     };
     const $kut = (ms = 30) => new Promise((r) => setTimeout(r, ms));
-    const muh = { ...api, $kut, ...(muhit.nomlar || {}) };
+    const topil = (x) => { const el = typeof x === "string" ? document.querySelector(x) : x; if (!el) { const e = new Error(`Sahifada topilmadi: ${typeof x === "string" ? x : "element"}`); e.kutilgan = true; throw e; } return el; };
+    // Foydalanuvchi kabi bosish va yozish: React ham, oddiy addEventListener ham sezadi
+    const $bos = async (x) => { topil(x).click(); await $kut(20); };
+    const $yoz = async (x, qiymat) => {
+      const el = topil(x);
+      Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), "value").set.call(el, qiymat);
+      for (const h of ["input", "change"]) el.dispatchEvent(new Event(h, { bubbles: true }));
+      await $kut(20);
+    };
+    const muh = { ...api, $kut, $bos, $yoz, ...(muhit.nomlar || {}) };
 
     const xato = (e) => yubor({ tur: "xato", nom: e?.name || "Xato", xabar: String(e?.message ?? e), izoh: izohla(e), qator: tur === "js" ? qator(e) : null });
     try {

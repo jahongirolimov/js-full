@@ -1,0 +1,133 @@
+Todo har React dasturchisi yozadigan ilova: qo'shish, belgilash, tahrirlash, o'chirish, filtr, saqlash. Shu modulda o'rgangan hamma narsa bir joyda.
+
+## Tuzilishi
+
+```matn
+src/
+  App.jsx                state va funksiyalar shu yerda
+  components/
+    Forma.jsx            yangi vazifa
+    Filtr.jsx
+    Royxat.jsx
+    Vazifa.jsx           bitta qator, tahrirlash holati o'zida
+```
+
+State: `vazifalar` va `filtr`. Qolgani hisoblanadi: ko'rinadigan ro'yxat, qolganlar soni.
+
+`tahrirlanyapti` state'i esa `Vazifa` ning o'zida: boshqa hech kimga kerak emas.
+
+## Saqlab qo'yish
+
+Sahifa yangilansa, state yo'qoladi. `localStorage` dan boshlang'ich qiymatni o'qiymiz, har o'zgarishda yozamiz:
+
+```jsx
+const [vazifalar, setVazifalar] = useState(() => JSON.parse(localStorage.getItem("vazifalar")) ?? []);
+
+useEffect(() => {
+  localStorage.setItem("vazifalar", JSON.stringify(vazifalar));
+}, [vazifalar]);
+```
+
+`useState(() => ...)` dagi funksiya faqat **birinchi** chizishda ishlaydi. `useState(JSON.parse(...))` deb yozilsa, har chizishda bekorga o'qiladi. `useEffect` ni keyingi modulda batafsil o'rganasiz, hozircha shu yozuvni ishlating.
+
+:::reja m8-16
+- m8-16-1 | Qo'shish: `Enter` ishlaydi, bo'sh matn o'tmaydi, maydon tozalanadi
+- m8-16-2 | Belgilash va o'chirish
+- m8-16-3 | Ikki marta bosib tahrirlash: `Enter` saqlaydi, `Escape` bekor qiladi
+- m8-16-4 | Filtr va "2 ta qoldi" hisobi
+- m8-16-5 | "Tugaganlarni o'chirish" tugmasi, tugagani yo'q bo'lsa ko'rinmaydi
+- m8-16-6 | Bo'sh ro'yxat uchun do'stona xabar
+- m8-16-7 | `localStorage` da saqlanadi
+- m8-16-8 | Kamida 4 ta komponent, har biri o'z faylida
+- m8-16-9 | Klaviatura bilan hammasi ishlaydi, telefonda qulay
+- m8-16-10 | GitHub'da, README bilan, internetda ochiladi
+:::
+
+:::sayt TodoMVC | Bir ilova, o'nlab yozilishi
+[todomvc.com](https://todomvc.com/) da aynan shu ilova har xil kutubxonalarda yozilgan. O'zingizniki tayyor bo'lgach, React variantini ochib solishtiring. Avval o'zingiz yozing.
+:::
+
+:::mashq m8-16-a | Todo yuragi | react
+Ishlaydigan Todo yozing:
+
+- `form` ichida `input` va "Qo'shish" tugmasi. Bo'sh matn qo'shilmaydi
+- har `li` da checkbox, nom va `×` tugmasi
+- bajarilganda nom `<s>` ichida
+- `#qoldi` da `2 ta qoldi`
+- `#tozala` tugaganlarni o'chiradi, tugagani yo'q bo'lsa tugma ham yo'q
+--- kod
+import { useState } from "react";
+
+export default function App() {
+  return null;
+}
+--- yechim
+import { useState } from "react";
+
+function Vazifa({ v, onAlmashtir, onOchir }) {
+  return (
+    <li>
+      <label>
+        <input type="checkbox" checked={v.bajarildi} onChange={() => onAlmashtir(v.id)} />
+        {v.bajarildi ? <s>{v.nomi}</s> : v.nomi}
+      </label>
+      <button aria-label={`${v.nomi}: o'chirish`} onClick={() => onOchir(v.id)}>×</button>
+    </li>
+  );
+}
+
+let keyingiId = 1;
+export default function App() {
+  const [matn, setMatn] = useState("");
+  const [vazifalar, setVazifalar] = useState([]);
+
+  function qosh(e) {
+    e.preventDefault();
+    const nomi = matn.trim();
+    if (!nomi) return;
+    const id = keyingiId++;
+    setVazifalar((r) => [...r, { id, nomi, bajarildi: false }]);
+    setMatn("");
+  }
+  const almashtir = (id) => setVazifalar((r) => r.map((v) => (v.id === id ? { ...v, bajarildi: !v.bajarildi } : v)));
+  const ochir = (id) => setVazifalar((r) => r.filter((v) => v.id !== id));
+
+  return (
+    <>
+      <form onSubmit={qosh}>
+        <input value={matn} onChange={(e) => setMatn(e.target.value)} aria-label="Yangi vazifa" />
+        <button>Qo'shish</button>
+      </form>
+      <ul>{vazifalar.map((v) => <Vazifa key={v.id} v={v} onAlmashtir={almashtir} onOchir={ochir} />)}</ul>
+      <p id="qoldi">{vazifalar.filter((v) => !v.bajarildi).length} ta qoldi</p>
+      {vazifalar.some((v) => v.bajarildi) && (
+        <button id="tozala" onClick={() => setVazifalar((r) => r.filter((v) => !v.bajarildi))}>Tugaganlarni o'chirish</button>
+      )}
+    </>
+  );
+}
+--- test
+const qo = async (m) => { await $yoz("#root form input", m); await $bos("#root form button"); };
+const l16 = () => [...document.querySelectorAll("#root li")], h16 = () => [l16().map((l) => l.textContent.replace(/\s*×\s*/, "").trim()), document.querySelector("#qoldi").textContent];
+$teng("Qo'shish", async () => { await qo("Non olish"); await qo(" Dars "); await qo("   "); return [h16(), document.querySelector("#root form input").value.trim()]; }, [[["Non olish", "Dars"], "2 ta qoldi"], ""]);
+$teng("Tugagani yo'q: tozalash tugmasi yo'q", () => !!document.querySelector("#tozala"), false);
+$teng("Belgilash", async () => { await $bos(l16()[0].querySelector("input")); return [l16()[0].querySelector("s")?.textContent, h16()[1]]; }, ["Non olish", "1 ta qoldi"]);
+$teng("Tozalash", async () => { await $bos("#tozala"); return h16(); }, [["Dars"], "1 ta qoldi"]);
+$teng("O'chirish", async () => { await $bos(l16()[0].querySelector("button")); return h16(); }, [[], "0 ta qoldi"]);
+--- maslahat
+Avval qo'shish va ro'yxatni ishlating, keyin belgilash, keyin o'chirish. Har qadamda "Ishga tushirish".
+:::
+
+:::savol m8-16-s1
+`useState(() => JSON.parse(...))` da nega funksiya?
+- [x] Faqat birinchi chizishda bajarilsin
+- [ ] `useState` faqat funksiya oladi
+izoh: Buni lazy initial state deyishadi. Sekin yoki takrorlanmasligi kerak bo'lgan boshlang'ich hisob uchun.
+:::
+
+:::savol m8-16-s2
+"Tahrirlanyapti" holati qayerda tursin?
+- [x] Shu qatorning (`Vazifa`) o'zida
+- [ ] `App` da
+izoh: Boshqa hech kimga kerak bo'lmagan state eng yaqin joyda turadi.
+:::

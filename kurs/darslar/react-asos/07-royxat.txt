@@ -1,0 +1,244 @@
+Ekranlarning ko'pi ro'yxat: mahsulotlar, xabarlar, videolar. JSX'da sikl yozilmaydi, `map` bilan ma'lumotlar array'i elementlar array'iga aylanadi.
+
+## map va key
+
+```jsx jonli
+const mahsulotlar = [
+  { id: 1, nomi: "Quloqchin", narx: 320000 },
+  { id: 2, nomi: "Klaviatura", narx: 450000 },
+  { id: 3, nomi: "Sichqoncha", narx: 180000 },
+];
+
+export default function App() {
+  return (
+    <ul>
+      {mahsulotlar.map((m) => (
+        <li key={m.id}>{m.nomi}: {m.narx} so'm</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+`key` har elementning "pasporti". Usiz konsolda ogohlantirish chiqadi: *Each child in a list should have a unique "key" prop*.
+
+## key nega kerak
+
+Ro'yxat o'zgarganda React "qaysi eski element qaysi yangisiga mos" deb so'raydi. Javobni `key` beradi. Ko'ring: har qatorga biror narsa **yozing**, keyin "Boshiga qo'shish" ni bosing:
+
+```jsx jonli
+import { useState } from "react";
+
+let keyingi = 3;
+export default function App() {
+  const [r, setR] = useState([{ id: 1, ism: "Ali" }, { id: 2, ism: "Vali" }]);
+  const qosh = () => setR([{ id: keyingi, ism: "Yangi " + keyingi++ }, ...r]);
+  return (
+    <>
+      <button onClick={qosh}>Boshiga qo'shish</button>
+      <h4>key = index (xato)</h4>
+      {r.map((x, i) => <p key={i}>{x.ism} <input placeholder="yozing" /></p>)}
+      <h4>key = id (to'g'ri)</h4>
+      {r.map((x) => <p key={x.id}>{x.ism} <input placeholder="yozing" /></p>)}
+    </>
+  );
+}
+```
+
+Tepadagida yozganingiz boshqa odamning qatorida qoldi. `index` bilan React'ga "birinchi qator birinchi qatorligicha" deyapsiz, vaholanki u boshqa odam.
+
+**Qoidalar:**
+
+- `key` ma'lumotning o'zidan: `id`, noyob slug.
+- `Math.random()` bo'lmaydi: har chizishda yangi element deb o'ylaydi, yozilgan matn yo'qoladi.
+- `index` faqat ro'yxat hech qachon tartibini o'zgartirmasa.
+- `key` faqat shu ro'yxat ichida noyob bo'lsa yetadi. U komponentga props bo'lib kelmaydi.
+- `key` `map` qaytargan **eng tashqi** elementga yoziladi.
+
+## Filtr va saralash
+
+```jsx jonli
+import { useState } from "react";
+
+const kitoblar = [
+  { id: 1, nomi: "Atom odatlar", bet: 320 },
+  { id: 2, nomi: "Alkimyogar", bet: 200 },
+  { id: 3, nomi: "O'tkan kunlar", bet: 400 },
+];
+
+export default function App() {
+  const [soz, setSoz] = useState("");
+  const [qalin, setQalin] = useState(false);
+
+  const korinadigan = kitoblar
+    .filter((k) => k.nomi.toLowerCase().includes(soz.toLowerCase()))
+    .toSorted((a, b) => (qalin ? b.bet - a.bet : 0));
+
+  return (
+    <>
+      <input value={soz} onChange={(e) => setSoz(e.target.value)} placeholder="Qidirish" />
+      <label><input type="checkbox" checked={qalin} onChange={(e) => setQalin(e.target.checked)} /> Qalini tepada</label>
+      <ul>{korinadigan.map((k) => <li key={k.id}>{k.nomi} ({k.bet})</li>)}</ul>
+      {korinadigan.length === 0 && <p>"{soz}" bo'yicha topilmadi</p>}
+    </>
+  );
+}
+```
+
+State'da faqat **so'z** va **tanlov** bor. Ko'rinadigan ro'yxat har safar hisoblanadi. `sort` asl array'ni o'zgartiradi, `toSorted` yangisini qaytaradi (yoki `[...arr].sort()`).
+
+## Fragment bilan key
+
+Har element uchun ikkita teg qaytarilsa: `<Fragment key={x.id}>...</Fragment>` (`import { Fragment } from "react"`). Qisqa `<>` ga `key` yozib bo'lmaydi.
+
+:::sayt Telegram Web | Suhbatlar ro'yxati
+Yangi xabar kelsa, suhbat ro'yxat tepasiga ko'chadi, yozib turgan qoralamangiz esa o'z suhbatida qoladi. Shunday ro'yxat yasasangiz, `key` suhbat `id` si bo'lishi shart, `index` bilan qoralama boshqasiga o'tib qolardi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `map((m) => { <li>...</li> })`: jingalak qavsda `return` yo'q, hech narsa chiqmaydi. Oddiy qavs yoki `return`.
+- `forEach`: u hech narsa qaytarmaydi.
+- `royxat.sort()` to'g'ridan-to'g'ri props yoki state ustida.
+
+:::mashq m8-07-a | Mahsulotlar ro'yxati | react
+`Royxat` komponenti `mahsulotlar` oladi:
+
+- har biri `<li>`, ichida `Nomi: narx`
+- `bor` `false` bo'lganlarida `tugagan` class'i
+- `key` to'g'ri bo'lsin
+- pastda `<p id="jami">` da **bor** mahsulotlar soni: `2 ta sotuvda`
+- ro'yxat bo'sh bo'lsa, faqat `<p>Mahsulot yo'q</p>`
+--- css
+.tugagan { opacity: 0.4; }
+--- kod
+const namuna = [
+  { id: "a", nomi: "Non", narx: 4000, bor: true },
+  { id: "b", nomi: "Sut", narx: 12000, bor: false },
+  { id: "c", nomi: "Choy", narx: 25000, bor: true },
+];
+
+function Royxat({ mahsulotlar }) {
+  return null;
+}
+
+export default function App() {
+  return <Royxat mahsulotlar={namuna} />;
+}
+--- yechim
+const namuna = [
+  { id: "a", nomi: "Non", narx: 4000, bor: true },
+  { id: "b", nomi: "Sut", narx: 12000, bor: false },
+  { id: "c", nomi: "Choy", narx: 25000, bor: true },
+];
+
+function Royxat({ mahsulotlar }) {
+  if (mahsulotlar.length === 0) return <p>Mahsulot yo'q</p>;
+  return (
+    <>
+      <ul>
+        {mahsulotlar.map((m) => (
+          <li key={m.id} className={m.bor ? "" : "tugagan"}>{m.nomi}: {m.narx}</li>
+        ))}
+      </ul>
+      <p id="jami">{mahsulotlar.filter((m) => m.bor).length} ta sotuvda</p>
+    </>
+  );
+}
+
+export default function App() {
+  return <Royxat mahsulotlar={namuna} />;
+}
+--- test
+const li = () => [...document.querySelectorAll("#root li")];
+$teng("Qatorlar", () => li().map((l) => l.textContent), ["Non: 4000", "Sut: 12000", "Choy: 25000"]);
+$teng("Tugagan", () => li().map((l) => l.classList.contains("tugagan")), [false, true, false]);
+$teng("Hisob", () => document.querySelector("#jami")?.textContent, "2 ta sotuvda");
+$teng("Bo'sh", async () => { const e = await $chiz(Royxat, { mahsulotlar: [] }); const r = e.innerHTML; e.ochir(); return r; }, "<p>Mahsulot yo'q</p>");
+$teng("key noyob: tartib o'zgarsa, element ko'chadi", async () => { const e = await $chiz(Royxat, { mahsulotlar: namuna }); const birinchi = e.querySelector("li"); await e.qayta({ mahsulotlar: [namuna[2], namuna[0]] }); const r = [...e.querySelectorAll("li")].indexOf(birinchi); e.ochir(); return r; }, 1);
+--- maslahat
+`key={m.id}`, `index` emas.
+:::
+
+:::mashq m8-07-b | Qidiruv va saralash | react
+`#qidir` maydoniga yozilganda ro'yxat qisqaradi (harf katta-kichikligi farqsiz). `#tartib` select: `nomi` alifbo bo'yicha, `narx` arzonidan boshlab. Topilmasa `<p>Topilmadi</p>`.
+
+Asl `malumot` array'i o'zgarmasin.
+--- kod
+import { useState } from "react";
+
+const malumot = [
+  { id: 1, nomi: "Sut", narx: 12000 },
+  { id: 2, nomi: "Non", narx: 4000 },
+  { id: 3, nomi: "Asal", narx: 90000 },
+  { id: 4, nomi: "Sariyog'", narx: 30000 },
+];
+
+export default function App() {
+  return (
+    <>
+      <input id="qidir" />
+      <select id="tartib">
+        <option value="nomi">Nomi</option>
+        <option value="narx">Narxi</option>
+      </select>
+      <ul></ul>
+    </>
+  );
+}
+--- yechim
+import { useState } from "react";
+
+const malumot = [
+  { id: 1, nomi: "Sut", narx: 12000 },
+  { id: 2, nomi: "Non", narx: 4000 },
+  { id: 3, nomi: "Asal", narx: 90000 },
+  { id: 4, nomi: "Sariyog'", narx: 30000 },
+];
+
+export default function App() {
+  const [soz, setSoz] = useState("");
+  const [tartib, setTartib] = useState("nomi");
+
+  const royxat = malumot
+    .filter((m) => m.nomi.toLowerCase().includes(soz.trim().toLowerCase()))
+    .toSorted((a, b) => (tartib === "narx" ? a.narx - b.narx : a.nomi.localeCompare(b.nomi)));
+
+  return (
+    <>
+      <input id="qidir" value={soz} onChange={(e) => setSoz(e.target.value)} />
+      <select id="tartib" value={tartib} onChange={(e) => setTartib(e.target.value)}>
+        <option value="nomi">Nomi</option>
+        <option value="narx">Narxi</option>
+      </select>
+      <ul>{royxat.map((m) => <li key={m.id}>{m.nomi}</li>)}</ul>
+      {royxat.length === 0 && <p>Topilmadi</p>}
+    </>
+  );
+}
+--- test
+const nm2 = () => [...document.querySelectorAll("#root li")].map((l) => l.textContent.match(/Sut|Non|Asal|Sariyog'/)?.[0]);
+$teng("Alifbo", () => nm2(), ["Asal", "Non", "Sariyog'", "Sut"]);
+$teng("Narx", async () => { await $yoz("#tartib", "narx"); return nm2(); }, ["Non", "Sut", "Sariyog'", "Asal"]);
+$teng("Qidiruv", async () => { await $yoz("#qidir", "S"); return nm2(); }, ["Sut", "Sariyog'", "Asal"]);
+$teng("Topilmadi", async () => { await $yoz("#qidir", "xyz"); return [nm2(), document.querySelector("#root p")?.textContent]; }, [[], "Topilmadi"]);
+$teng("Tozalansa qaytadi", async () => { await $yoz("#qidir", ""); return nm2().length; }, 4);
+$teng("Asl array joyida", () => malumot.map((m) => m.id), [1, 2, 3, 4]);
+--- maslahat
+Ro'yxatning o'zi state emas. `filter`, keyin `toSorted`.
+:::
+
+:::savol m8-07-s1
+O'chirish va qo'shish bor ro'yxatda qaysi `key` to'g'ri?
+- [ ] `index`
+- [ ] `Math.random()`
+- [x] `element.id`
+izoh: Element o'chsa, qolganlarning `index` i suriladi va yozilgan matn boshqa qatorga o'tib qoladi.
+:::
+
+:::savol m8-07-s2
+`{r.map((x) => { <li>{x}</li> })}` nega bo'sh?
+- [x] `{ }` ichida `return` yo'q
+- [ ] `key` yo'q
+izoh: `=> ( ... )` yozing yoki `return` qo'shing. `key` yo'qligi faqat ogohlantirish beradi.
+:::

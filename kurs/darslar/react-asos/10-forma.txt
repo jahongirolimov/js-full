@@ -1,0 +1,274 @@
+Formada ikki yo'l bor. **Controlled**: maydon qiymati state'da, har harfda bilib turasiz. **Uncontrolled**: qiymat DOM'da turadi, faqat yuborilganda o'qiysiz.
+
+## Controlled
+
+```jsx jonli
+import { useState } from "react";
+
+export default function App() {
+  const [ism, setIsm] = useState("");
+
+  return (
+    <>
+      <label>Ism <input value={ism} onChange={(e) => setIsm(e.target.value)} /></label>
+      <p>Salom, {ism || "mehmon"}! ({ism.length} / 20)</p>
+      <button onClick={() => setIsm("")} disabled={!ism}>Tozalash</button>
+    </>
+  );
+}
+```
+
+Aylana shunday: yozasiz → `onChange` → state → React maydonni shu qiymat bilan chizadi. `value` bor, `onChange` yo'q bo'lsa, maydonga yozib bo'lmaydi: u doim state'dagini ko'rsatadi.
+
+| Maydon | Qiymat | O'qish |
+|---|---|---|
+| matn, `textarea`, `select` | `value={x}` | `e.target.value` |
+| checkbox | `checked={x}` | `e.target.checked` |
+| radio | `checked={tur === "a"}` | `e.target.value` |
+| son | `value={x}` | `Number(e.target.value)` |
+
+React'da `<textarea>` ham, `<select>` ham `value` oladi, `selected` yozilmaydi.
+
+## Bir nechta maydon, bitta funksiya
+
+```jsx jonli
+import { useState } from "react";
+
+const BOSH = { ism: "", shahar: "tosh", rozi: false };
+
+export default function App() {
+  const [f, setF] = useState(BOSH);
+
+  function ozgardi(e) {
+    const { name, type, value, checked } = e.target;
+    setF((x) => ({ ...x, [name]: type === "checkbox" ? checked : value }));
+  }
+  function yubor(e) {
+    e.preventDefault(); // sahifa qayta yuklanmasin
+    console.log("Yuborildi:", f);
+    setF(BOSH);
+  }
+
+  return (
+    <form onSubmit={yubor}>
+      <p><label>Ism <input name="ism" value={f.ism} onChange={ozgardi} required /></label></p>
+      <p><label>Shahar <select name="shahar" value={f.shahar} onChange={ozgardi}>
+        <option value="tosh">Toshkent</option><option value="sam">Samarqand</option>
+      </select></label></p>
+      <p><label><input type="checkbox" name="rozi" checked={f.rozi} onChange={ozgardi} /> Roziman</label></p>
+      <button disabled={!f.rozi}>Yuborish</button>
+    </form>
+  );
+}
+```
+
+`name` state'dagi kalit bilan bir xil bo'lsa, `[name]` hammasiga yetadi.
+
+## Xatolarni ko'rsatish
+
+Xatolar ham **hisoblanadi**. State'da faqat "qaysi maydonga tegildi" turadi:
+
+```jsx jonli
+import { useState } from "react";
+
+function tekshir(f) {
+  const x = {};
+  if (!f.email.includes("@")) x.email = "Email to'liq emas";
+  if (f.parol.length < 8) x.parol = "Kamida 8 belgi";
+  return x;
+}
+
+export default function App() {
+  const [f, setF] = useState({ email: "", parol: "" });
+  const [tegildi, setTegildi] = useState({});
+  const xatolar = tekshir(f);
+
+  const maydon = (nom, tur) => ({
+    name: nom, type: tur, value: f[nom],
+    onChange: (e) => setF({ ...f, [nom]: e.target.value }),
+    onBlur: () => setTegildi({ ...tegildi, [nom]: true }),
+    "aria-invalid": !!(tegildi[nom] && xatolar[nom]),
+  });
+
+  return (
+    <form noValidate onSubmit={(e) => { e.preventDefault(); setTegildi({ email: true, parol: true }); if (!Object.keys(xatolar).length) console.log("Yuborildi"); }}>
+      <p><label>Email <input {...maydon("email", "email")} /></label></p>
+      {tegildi.email && xatolar.email && <p role="alert" style={{ color: "crimson" }}>{xatolar.email}</p>}
+      <p><label>Parol <input {...maydon("parol", "password")} /></label></p>
+      {tegildi.parol && xatolar.parol && <p role="alert" style={{ color: "crimson" }}>{xatolar.parol}</p>}
+      <button>Kirish</button>
+    </form>
+  );
+}
+```
+
+Odam hali yozib ulgurmasidan qizil xabar chiqmaydi: `onBlur` (maydondan chiqish) kutiladi.
+
+## Uncontrolled
+
+Har harfda bilish shart bo'lmasa, eng qisqa yo'l:
+
+```jsx jonli
+export default function App() {
+  function yubor(e) {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.currentTarget));
+    console.log(d);
+    e.currentTarget.reset();
+  }
+  return (
+    <form onSubmit={yubor}>
+      <input name="ism" defaultValue="Ali" />
+      <input name="yosh" type="number" />
+      <button>Yuborish</button>
+    </form>
+  );
+}
+```
+
+Boshlang'ich qiymat `defaultValue` (checkbox'da `defaultChecked`). Fayl maydoni doim uncontrolled: `e.target.files[0]`.
+
+| Kerak | Tanlov |
+|---|---|
+| yozgan sari qidirish, belgi hisobi, tugmani yoqish | controlled |
+| oddiy yuborish formasi | uncontrolled |
+| katta forma, ko'p tekshiruv | React Hook Form, keyingi modulda |
+
+:::sayt Google | Yozgan sari takliflar
+Google qidiruviga har harf yozganingizda takliflar yangilanadi. Bunday maydon har harfni bilib turishi kerak, demak React'da u controlled bo'lardi. Oddiy "fikr qoldirish" formasida esa bunga hojat yo'q.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- "A component is changing an uncontrolled input to be controlled": boshlang'ich qiymat `undefined`. `useState("")` yozing.
+- `onSubmit` da `preventDefault` yo'q: sahifa yangilanadi va state yo'qoladi.
+- `onClick` ni tugmaga, `onSubmit` ni esa hech qayerga yozmaslik. `Enter` ishlamay qoladi.
+
+:::mashq m8-10-a | Izoh formasi | react
+- `#matn` textarea controlled
+- `#hisob` da qolgan belgi: `140`, `139`... (chegara 140)
+- 140 dan oshsa, `#hisob` da manfiy son, tugma o'chiq
+- faqat bo'shliq yozilgan bo'lsa ham tugma o'chiq
+- yuborilganda matn (chetidagi bo'shliqlarsiz) `ul` ga **tepadan** qo'shiladi, maydon tozalanadi
+--- kod
+import { useState } from "react";
+
+export default function App() {
+  return (
+    <>
+      <form>
+        <textarea id="matn" />
+        <span id="hisob"></span>
+        <button>Yuborish</button>
+      </form>
+      <ul></ul>
+    </>
+  );
+}
+--- yechim
+import { useState } from "react";
+
+export default function App() {
+  const [matn, setMatn] = useState("");
+  const [izohlar, setIzohlar] = useState([]);
+  const qoldi = 140 - matn.length;
+
+  function yubor(e) {
+    e.preventDefault();
+    setIzohlar((i) => [{ id: crypto.randomUUID(), matn: matn.trim() }, ...i]);
+    setMatn("");
+  }
+
+  return (
+    <>
+      <form onSubmit={yubor}>
+        <textarea id="matn" value={matn} onChange={(e) => setMatn(e.target.value)} />
+        <span id="hisob">{qoldi}</span>
+        <button disabled={qoldi < 0 || !matn.trim()}>Yuborish</button>
+      </form>
+      <ul>{izohlar.map((i) => <li key={i.id}>{i.matn}</li>)}</ul>
+    </>
+  );
+}
+--- test
+const h10 = () => [document.querySelector("#hisob").textContent, document.querySelector("#root button").disabled];
+$teng("Bo'sh", () => h10(), ["140", true]);
+$teng("Yozilganda", async () => { await $yoz("#matn", "Salom"); return h10(); }, ["135", false]);
+$teng("Bo'shliq va uzun matn", async () => { await $yoz("#matn", "   "); const a = h10()[1]; await $yoz("#matn", "a".repeat(143)); return [a, h10()]; }, [true, ["-3", true]]);
+$teng("Yuborish", async () => { await $yoz("#matn", " bir "); await $bos("#root button"); await $yoz("#matn", "ikki"); await $bos("#root button"); return [[...document.querySelectorAll("#root li")].map((l) => l.textContent), document.querySelector("#matn").value]; }, [["ikki", "bir"], ""]);
+--- maslahat
+`crypto.randomUUID()` ishlamasa, `Date.now()` yoki hisoblagichdan `id` yasang. `index` key bo'lmaydi: ro'yxat boshiga qo'shilyapti.
+:::
+
+:::mashq m8-10-b | Bitta funksiya, uch maydon | react
+Uchala maydon bitta `ozgardi` funksiyasi va bitta `f` state bilan ishlasin. `<pre>` da `JSON.stringify(f)` tursin.
+
+Boshlang'ich: `{ ism: "", daraja: "bosh", xabar: true }`.
+--- kod
+import { useState } from "react";
+
+export default function App() {
+  const [f, setF] = useState({ ism: "", daraja: "bosh", xabar: true });
+
+  function ozgardi(e) {
+
+  }
+
+  return (
+    <form>
+      <input name="ism" />
+      <select name="daraja">
+        <option value="bosh">Boshlovchi</option>
+        <option value="orta">O'rta</option>
+      </select>
+      <input type="checkbox" name="xabar" />
+      <pre>{JSON.stringify(f)}</pre>
+    </form>
+  );
+}
+--- yechim
+import { useState } from "react";
+
+export default function App() {
+  const [f, setF] = useState({ ism: "", daraja: "bosh", xabar: true });
+
+  function ozgardi(e) {
+    const { name, type, value, checked } = e.target;
+    setF((x) => ({ ...x, [name]: type === "checkbox" ? checked : value }));
+  }
+
+  return (
+    <form>
+      <input name="ism" value={f.ism} onChange={ozgardi} />
+      <select name="daraja" value={f.daraja} onChange={ozgardi}>
+        <option value="bosh">Boshlovchi</option>
+        <option value="orta">O'rta</option>
+      </select>
+      <input type="checkbox" name="xabar" checked={f.xabar} onChange={ozgardi} />
+      <pre>{JSON.stringify(f)}</pre>
+    </form>
+  );
+}
+--- test
+const pr = () => JSON.parse(document.querySelector("#root pre").textContent);
+$teng("Checkbox state'dan", () => document.querySelector("[name=xabar]").checked, true);
+$teng("Ism", async () => { await $yoz("[name=ism]", "Ali"); return pr(); }, { ism: "Ali", daraja: "bosh", xabar: true });
+$teng("Select", async () => { await $yoz("[name=daraja]", "orta"); return pr().daraja; }, "orta");
+$teng("Checkbox", async () => { await $bos("[name=xabar]"); return pr(); }, { ism: "Ali", daraja: "orta", xabar: false });
+--- maslahat
+Checkbox'da `value` emas, `checked`.
+:::
+
+:::savol m8-10-s1
+`<input value={ism} />`, `onChange` yo'q. Nima bo'ladi?
+- [x] Maydonga yozib bo'lmaydi
+- [ ] Oddiy maydon kabi ishlaydi
+izoh: React har safar state'dagi qiymatni qaytarib qo'yadi. Boshlang'ich qiymat kerak bo'lsa, `defaultValue`.
+:::
+
+:::savol m8-10-s2
+Forma xatolarini qayerda saqlaysiz?
+- [ ] Alohida state'da, har harfda yangilab
+- [x] Maydon qiymatlaridan hisoblab topaman
+izoh: Shunda xato va qiymat hech qachon bir-biriga zid bo'lmaydi.
+:::

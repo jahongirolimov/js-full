@@ -1855,26 +1855,232 @@
     {
       "id": "react-asos",
       "nomi": "React asoslari",
-      "holat": "reja",
+      "holat": "tayyor",
       "tavsif": "Komponentlardan interfeys yig'ish.",
-      "mavzular": [
-        "SPA va React qanday ishlaydi",
-        "JSX va komponentlar",
-        "Props va children",
-        "Hodisalar va useState",
-        "Ro'yxat va key",
-        "Shartli ko'rsatish",
-        "State'ni o'zgartirmasdan yangilash",
-        "Formalar: controlled input",
-        "State'ni yuqoriga ko'tarish",
-        "CSS Modules, SCSS va Tailwind",
-        "Prop drilling",
-        "Spread atributlar va children bilan ishlash",
-        "Rasm, audio va video",
-        "Controlled va uncontrolled input",
-        "Takrorlash: har 3-4 darsda",
-        "Loyiha: kalkulyator",
-        "Loyiha: Todo ilovasi"
+      "darslar": [
+        {
+          "id": "m8-01",
+          "nomi": "React nima va qanday o'ylaydi",
+          "tur": "dars",
+          "tavsif": "Ekran = funksiya(ma'lumot), SPA, bo'laklarga ajratish.",
+          "fayl": "react-asos/01-spa.txt",
+          "birliklar": [
+            "m8-01-a",
+            "m8-01-b",
+            "m8-01-s1",
+            "m8-01-s2"
+          ]
+        },
+        {
+          "id": "m8-02",
+          "nomi": "JSX",
+          "tur": "dars",
+          "tavsif": "HTML'dan farqi, jingalak qavs, fragment.",
+          "fayl": "react-asos/02-jsx.txt",
+          "birliklar": [
+            "m8-02-a",
+            "m8-02-b",
+            "m8-02-s1",
+            "m8-02-s2"
+          ]
+        },
+        {
+          "id": "m8-03",
+          "nomi": "Komponent, props va children",
+          "tur": "dars",
+          "tavsif": "Bitta komponentni ko'p joyda ishlatish.",
+          "fayl": "react-asos/03-props.txt",
+          "birliklar": [
+            "m8-03-a",
+            "m8-03-b",
+            "m8-03-s1",
+            "m8-03-s2"
+          ]
+        },
+        {
+          "id": "m8-04",
+          "nomi": "Umumiy mashqlar 1",
+          "tur": "takror",
+          "tavsif": "Baho yulduzlari va sahifa qolipi.",
+          "fayl": "react-asos/04-takror-1.txt",
+          "birliklar": [
+            "m8-04-a",
+            "m8-04-b",
+            "m8-04-s1",
+            "m8-04-s2"
+          ]
+        },
+        {
+          "id": "m8-05",
+          "nomi": "Hodisalar va useState",
+          "tur": "dars",
+          "tavsif": "Komponent xotirasi, qayta chizish.",
+          "fayl": "react-asos/05-state.txt",
+          "birliklar": [
+            "m8-05-a",
+            "m8-05-b",
+            "m8-05-s1",
+            "m8-05-s2"
+          ]
+        },
+        {
+          "id": "m8-06",
+          "nomi": "Shartli ko'rsatish",
+          "tur": "dars",
+          "tavsif": "Yuklanish, xato, bo'sh, tayyor.",
+          "fayl": "react-asos/06-shart.txt",
+          "birliklar": [
+            "m8-06-a",
+            "m8-06-b",
+            "m8-06-s1",
+            "m8-06-s2"
+          ]
+        },
+        {
+          "id": "m8-07",
+          "nomi": "Ro'yxat va key",
+          "tur": "dars",
+          "tavsif": "map, filtr, saralash, key nega kerak.",
+          "fayl": "react-asos/07-royxat.txt",
+          "birliklar": [
+            "m8-07-a",
+            "m8-07-b",
+            "m8-07-s1",
+            "m8-07-s2"
+          ]
+        },
+        {
+          "id": "m8-08",
+          "nomi": "Umumiy mashqlar 2",
+          "tur": "takror",
+          "tavsif": "Varaqlar va rasmlar ko'rgazmasi.",
+          "fayl": "react-asos/08-takror-2.txt",
+          "birliklar": [
+            "m8-08-a",
+            "m8-08-b",
+            "m8-08-s1"
+          ]
+        },
+        {
+          "id": "m8-09",
+          "nomi": "State'ni o'zgartirmasdan yangilash",
+          "tur": "dars",
+          "tavsif": "Array va object uchun to'rt yozuv.",
+          "fayl": "react-asos/09-yangilash.txt",
+          "birliklar": [
+            "m8-09-a",
+            "m8-09-b",
+            "m8-09-s1",
+            "m8-09-s2"
+          ]
+        },
+        {
+          "id": "m8-10",
+          "nomi": "Formalar: controlled va uncontrolled",
+          "tur": "dars",
+          "tavsif": "Maydonlar, tekshiruv, yuborish.",
+          "fayl": "react-asos/10-forma.txt",
+          "birliklar": [
+            "m8-10-a",
+            "m8-10-b",
+            "m8-10-s1",
+            "m8-10-s2"
+          ]
+        },
+        {
+          "id": "m8-11",
+          "nomi": "State'ni ko'tarish va prop drilling",
+          "tur": "dars",
+          "tavsif": "Ma'lumot kimniki?",
+          "fayl": "react-asos/11-kotarish.txt",
+          "birliklar": [
+            "m8-11-a",
+            "m8-11-b",
+            "m8-11-s1",
+            "m8-11-s2"
+          ]
+        },
+        {
+          "id": "m8-12",
+          "nomi": "React'da uslub berish",
+          "tur": "dars",
+          "tavsif": "CSS Modules, Tailwind, style, rasm va video.",
+          "fayl": "react-asos/12-uslub.txt",
+          "birliklar": [
+            "m8-12-a",
+            "m8-12-b",
+            "m8-12-s1",
+            "m8-12-s2"
+          ]
+        },
+        {
+          "id": "m8-13",
+          "nomi": "Qayta ishlatiladigan komponentlar",
+          "tur": "dars",
+          "tavsif": "Spread props, useId, JSX props.",
+          "fayl": "react-asos/13-qayta.txt",
+          "birliklar": [
+            "m8-13-a",
+            "m8-13-b",
+            "m8-13-s1",
+            "m8-13-s2"
+          ]
+        },
+        {
+          "id": "m8-14",
+          "nomi": "Umumiy mashqlar 3",
+          "tur": "takror",
+          "tavsif": "Tahrirlanadigan ro'yxat va filtr.",
+          "fayl": "react-asos/14-takror-3.txt",
+          "birliklar": [
+            "m8-14-a",
+            "m8-14-b",
+            "m8-14-s1",
+            "m8-14-s2"
+          ]
+        },
+        {
+          "id": "m8-15",
+          "nomi": "Loyiha: kalkulyator",
+          "tur": "loyiha",
+          "tavsif": "Mantiqni ekrandan ajratish.",
+          "fayl": "react-asos/15-kalkulyator.txt",
+          "birliklar": [
+            "m8-15-a",
+            "m8-15-b",
+            "m8-15-s1",
+            "m8-15-1",
+            "m8-15-2",
+            "m8-15-3",
+            "m8-15-4",
+            "m8-15-5",
+            "m8-15-6",
+            "m8-15-7",
+            "m8-15-8"
+          ]
+        },
+        {
+          "id": "m8-16",
+          "nomi": "Loyiha: Todo ilovasi",
+          "tur": "loyiha",
+          "tavsif": "Hamma narsa bir joyda.",
+          "fayl": "react-asos/16-todo.txt",
+          "birliklar": [
+            "m8-16-a",
+            "m8-16-s1",
+            "m8-16-s2",
+            "m8-16-1",
+            "m8-16-2",
+            "m8-16-3",
+            "m8-16-4",
+            "m8-16-5",
+            "m8-16-6",
+            "m8-16-7",
+            "m8-16-8",
+            "m8-16-9",
+            "m8-16-10"
+          ]
+        }
       ]
     },
     {

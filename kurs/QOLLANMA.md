@@ -77,6 +77,9 @@ Turlari: `js` (standart), `ts`, `html` (o'quvchi HTML yozadi), `css` (HTML `--- 
 | `$manba(nom, /re/, maslahat)` | kodda bor (izohlar hisobga olinmaydi) |
 | `$mansiz(nom, /re/, maslahat)` | kodda yo'q |
 | `$kut(ms)` | kutish |
+| `await $bos(selector yoki element)` | bosish (dom, react) |
+| `await $yoz(selector yoki element, qiymat)` | maydonga yozish yoki tanlash (dom, react) |
+| `await $chiz(Komponent, props)` | komponentni alohida chizib, elementini qaytaradi; `el.qayta(props)`, `el.ochir()` (react) |
 
 Testlar o'quvchi o'zgaruvchilarini to'g'ridan-to'g'ri ko'radi.
 

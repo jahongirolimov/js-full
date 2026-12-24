@@ -33,9 +33,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const faqat = process.argv[2];
   const reja = JSON.parse(fs.readFileSync(asos + "darslar/reja.json", "utf8"));
   const { sahifa, manzil, yop } = await och();
-  await sahifa.goto(manzil);
-  await sahifa.waitForFunction(() => document.title.endsWith(" · Qadam")); // dastur ochilganda natija oynalarini tozalaydi, undan keyin boshlaymiz
-  const yur = (x) => sahifa.evaluate(async (x) => {
+  let xato = 0, mashq = 0, misol = 0;
+  const yomon = (...a) => { xato++; console.log("XATO", ...a); };
+  const yurgiz = (sahifa) => (x) => sahifa.evaluate(async (x) => {
     const { ishgaTushir } = await import(new URL("dastur/ishga.js", location.href).href);
     window.__joy ??= document.body.appendChild(Object.assign(document.createElement("div"), { style: "position:fixed;top:0;left:0;width:700px;height:400px;z-index:9" }));
     return new Promise((ok) => {
@@ -44,10 +44,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       ishgaTushir({ ...x, oyna: window.__joy }, (m) => { n.push(m); if (m.tur === "tugadi") setTimeout(tugat, x.kutish || 0); });
     });
   }, x);
-  let xato = 0, mashq = 0, misol = 0;
-  const yomon = (...a) => { xato++; console.log("XATO", ...a); };
-  for (const m of reja.modullar) for (const d of m.darslar || []) {
-    if (faqat && faqat !== m.id && faqat !== d.id) continue;
+  async function darsTekshir(d, yur) {
     const dars = ajrat(fs.readFileSync(asos + "darslar/" + d.fayl, "utf8"));
     for (const [, til, kod] of dars.nazariya.matchAll(/```(html|jsx|tsx) jonli\n([\s\S]*?)```/g)) {
       misol++;
@@ -73,6 +70,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       if (b.jami && b.otdi === b.jami) yomon(x.id, "boshlang'ich kod testdan o'tib ketdi");
     }
   }
+  const darslar = reja.modullar.flatMap((m) => (m.darslar || []).filter((d) => !faqat || faqat === m.id || faqat === d.id));
+  // Darslar bir nechta sahifada yonma-yon tekshiriladi
+  await Promise.all(Array.from({ length: Math.min(4, darslar.length) }, async (_, i) => {
+    const s = i ? await sahifa.context().newPage() : sahifa;
+    await s.goto(manzil);
+    await s.waitForFunction(() => document.title.endsWith(" · Qadam")); // dastur ochilganda natija oynalarini tozalaydi, undan keyin boshlaymiz
+    const yur = yurgiz(s);
+    for (let d; (d = darslar.shift()); ) await darsTekshir(d, yur);
+  }));
   await yop();
   console.log(`Brauzerda ${mashq} mashq, ${misol} jonli misol tekshirildi. Xatolar: ${xato}`);
   process.exit(xato ? 1 : 0);
