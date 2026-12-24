@@ -1,0 +1,188 @@
+Flex bitta yo'nalish bilan ishlaydi. Grid esa **qator va ustunni birga** boshqaradi: kartalar to'plami, sahifa skeleti, galereya.
+
+## Ustunlar
+
+```html jonli
+<style>
+  .tor { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .tor > div { background: teal; color: white; padding: 20px; }
+</style>
+<div class="tor"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div></div>
+```
+
+`fr` bo'sh joy ulushi. Shularni sinab ko'ring:
+
+- `200px 1fr`: chapi aniq, o'ngi qolgani
+- `2fr 1fr`: chapi ikki baravar keng
+- `repeat(3, 1fr)`: uch marta `1fr`
+
+## O'zi moslashadigan kartalar
+
+Bitta qator va media query kerak emas:
+
+```html jonli
+<style>
+  .tor { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+  .tor > div { background: #e8f5f3; border: 1px solid teal; border-radius: 10px; padding: 24px; }
+</style>
+<div class="tor"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div></div>
+```
+
+O'qilishi: "har ustun kamida 140px, sig'ganicha ustun qil, qolgan joyni teng bo'l". Brauzer oynasini toraytirib ko'ring.
+
+`auto-fit` ham shunga o'xshaydi. Farqi elementlar kam bo'lganda: `auto-fill` bo'sh ustunlarni saqlaydi, `auto-fit` ularni yopib, kartalarni cho'zadi.
+
+## Elementni cho'zish
+
+```html jonli
+<style>
+  .galereya { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 60px; gap: 8px; }
+  .galereya > div { background: slateblue; border-radius: 8px; }
+  .katta { grid-column: span 2; grid-row: span 2; background: tomato !important; }
+  .keng { grid-column: 1 / -1; background: orange !important; }
+</style>
+<div class="galereya">
+  <div class="katta"></div><div></div><div></div><div></div><div></div>
+  <div class="keng"></div><div></div><div></div>
+</div>
+```
+
+- `span 2`: ikki katak egallaydi.
+- `1 / -1`: birinchi chiziqdan oxirgisigacha, ya'ni butun qator.
+
+## Sahifa skeleti: nomli joylar
+
+Tuzilishni xuddi rasm kabi chizasiz:
+
+```html jonli
+<style>
+  .sahifa {
+    display: grid; gap: 8px; min-height: 240px;
+    grid-template-columns: 120px 1fr;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "tepa  tepa"
+      "yon   asos"
+      "past  past";
+  }
+  header { grid-area: tepa; } aside { grid-area: yon; } main { grid-area: asos; } footer { grid-area: past; }
+  .sahifa > * { background: #dceeea; padding: 10px; }
+</style>
+<div class="sahifa"><header>Tepa</header><aside>Menyu</aside><main>Asosiy</main><footer>Past</footer></div>
+```
+
+`"yon asos"` ni `"asos yon"` ga almashtiring va ustunlarni `1fr 120px` qiling: menyu o'ngga o'tadi, HTML o'zgarmaydi.
+
+## Subgrid: ichki qatorlar tekis tursin
+
+Kartalardagi narxlar bir chiziqda turishi uchun karta otasining qatorlarini ishlatadi:
+
+```html jonli
+<style>
+  .tor { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .karta { display: grid; grid-row: span 3; grid-template-rows: subgrid; gap: 4px; border: 1px solid #ccc; padding: 10px; }
+  .karta > * { margin: 0; }
+</style>
+<div class="tor">
+  <div class="karta"><h4>Qalam</h4><p>Ko'k</p><b>3 000</b></div>
+  <div class="karta"><h4>Daftar, qalin muqovali, katak</h4><p>96 varaq, orqasida jadval bor</p><b>12 000</b></div>
+</div>
+```
+
+## Flex yoki grid?
+
+| Vaziyat | Tanlov |
+|---|---|
+| menyu, tugmalar, karta ichi | flex |
+| kartalar to'plami | grid |
+| sahifa skeleti | grid |
+| bitta narsani markazga | ikkalasi ham: `display: grid; place-items: center` eng qisqasi |
+
+:::sayt Pinterest | Har xil bo'yli kartalar
+Pinterest'da ustunlar eni bir xil, rasmlar bo'yi har xil va orada teshik qolmaydi. Oddiy grid qatorlari buni bermaydi. CSS'da eng sodda yo'l `columns: 3`: elementlar gazeta ustuni kabi to'ladi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `1fr` ichidagi uzun matn yoki rasm ustunni kengaytirib yuboradi. `minmax(0, 1fr)` yozing.
+- `minmax(300px, 1fr)` telefonda toshadi. `minmax(min(300px, 100%), 1fr)` xavfsiz.
+- `grid-template-areas` da nom bo'lingan yoki burchakli shakl hosil qilgan. Har joy to'rtburchak bo'lishi kerak.
+
+:::mashq m3-08-a | Mahsulotlar to'ri | css
+- `.tor`: 3 ta teng ustun, oraliq `12px`
+- `.asosiy` ikki ustun va ikki qator egallasin
+- `.banner` butun qatorni egallasin
+--- html
+<div class="tor">
+  <div class="asosiy">1</div><div>2</div><div>3</div>
+  <div class="banner">Aksiya</div>
+  <div>4</div>
+</div>
+--- kod
+.tor > div { background: #cfe8e3; padding: 14px; }
+
+--- yechim
+.tor > div { background: #cfe8e3; padding: 14px; }
+.tor { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.asosiy { grid-column: span 2; grid-row: span 2; }
+.banner { grid-column: 1 / -1; }
+--- test
+const TR = document.querySelector(".tor"), [d1, d2, d3, bn] = TR.children, G = (e) => e.getBoundingClientRect();
+$teng("3 ta teng ustun", () => { const k = getComputedStyle(TR).gridTemplateColumns.split(" ").map(parseFloat); return [k.length, Math.max(...k) - Math.min(...k) < 1]; }, [3, true]);
+$teng("Oraliq", () => [getComputedStyle(TR).rowGap, getComputedStyle(TR).columnGap], ["12px", "12px"]);
+$rost("Asosiy 2 ustun, 2 qator", () => Math.abs(G(d1).width - (G(d2).width * 2 + 12)) < 2 && Math.abs(G(d1).bottom - G(d3).bottom) < 2 && G(d3).top > G(d2).top, "span 2 ikkala tomonda");
+$rost("Banner butun qatorda", () => Math.abs(G(bn).width - G(TR).width) < 2, "grid-column: 1 / -1");
+--- maslahat
+`repeat(3, 1fr)`.
+:::
+
+:::mashq m3-08-b | Admin panel skeleti | css
+`grid-template-areas` bilan joylang:
+
+- tepada butun en bo'ylab `header`
+- pastda chapda `aside` (`100px`), o'ngda `main` (qolgani)
+- `.panel` bo'yi kamida `300px`, `main` bo'sh bo'yni egallasin
+--- html
+<div class="panel"><header>Tepa</header><aside>Menyu</aside><main>Asosiy</main></div>
+--- kod
+.panel > * { background: #dceeea; }
+
+--- yechim
+.panel > * { background: #dceeea; }
+.panel {
+  display: grid;
+  min-height: 300px;
+  grid-template-columns: 100px 1fr;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "tepa tepa"
+    "yon asos";
+}
+.panel header { grid-area: tepa; }
+.panel aside { grid-area: yon; }
+.panel main { grid-area: asos; }
+--- test
+const b = (s) => document.querySelector(s).getBoundingClientRect();
+$rost("Tepa butun enda", () => Math.abs(b(".panel header").width - b(".panel").width) < 2, "\"tepa tepa\"");
+$teng("Menyu 100px", () => Math.round(b("aside").width), 100);
+$rost("main menyu yonida, qolgan enda", () => Math.abs(b("main").top - b("aside").top) < 1 && b("main").left >= b("aside").right && Math.abs(b("main").right - b(".panel").right) < 2, "100px 1fr");
+$rost("main bo'yi cho'zilgan", () => b(".panel").height >= 299 && b("main").height > b(".panel header").height * 3 && Math.abs(b("main").bottom - b(".panel").bottom) < 2, "grid-template-rows: auto 1fr");
+$manba("Nomli joylar", /grid-template-areas/, "grid-template-areas ishlating");
+--- maslahat
+Har qator qo'shtirnoq ichida, ustunlar soni bir xil: `"tepa tepa" "yon asos"`.
+:::
+
+:::savol m3-08-s1
+`repeat(auto-fill, minmax(200px, 1fr))`, ota eni 650px, gap yo'q. Nechta ustun?
+- [ ] 2
+- [x] 3
+- [ ] 4
+izoh: 650 / 200 = 3.25, demak 3 ta sig'adi. Qolgan joy teng bo'linadi.
+:::
+
+:::savol m3-08-s2
+Elementni butun qatorga cho'zish?
+- [x] `grid-column: 1 / -1`
+- [ ] `width: 100%`
+izoh: `width: 100%` faqat o'z katagini to'ldiradi.
+:::

@@ -506,27 +506,239 @@
     {
       "id": "html-css",
       "nomi": "HTML va CSS mustahkamlash",
-      "holat": "reja",
-      "tavsif": "Sahifani chiroyli va telefonga mos qilish.",
-      "mavzular": [
-        "Semantik HTML, media va jadval",
-        "Forma elementlari va label",
-        "Selectorlar, pseudo-class va pseudo-element",
-        "Box model va display",
-        "Flexbox",
-        "Position va z-index",
-        "Grid",
-        "Responsive: mobile first va breakpointlar",
-        "Transition, transform, animatsiya",
-        "CSS o'zgaruvchilari va dark mode",
-        "BEM va papka tuzilishi",
-        "SCSS: nesting, mixin, extend",
-        "Bootstrap 5",
-        "Tailwind CSS v4",
-        "Brauzerlar mosligi va DevTools bilan CSS tuzatish",
-        "Grid bilan murakkab joylashuv",
-        "Takrorlash: har 3-4 darsda",
-        "Loyiha: landing sahifa"
+      "holat": "tayyor",
+      "tavsif": "JavaScript va React sahifasi uchun kerakli HTML va CSS.",
+      "darslar": [
+        {
+          "id": "m3-01",
+          "nomi": "Semantik HTML, rasm va jadval",
+          "tur": "dars",
+          "tavsif": "Har narsaga o'z tegi.",
+          "fayl": "html-css/01-html.txt",
+          "birliklar": [
+            "m3-01-a",
+            "m3-01-b",
+            "m3-01-s1",
+            "m3-01-s2"
+          ]
+        },
+        {
+          "id": "m3-02",
+          "nomi": "Forma elementlari va label",
+          "tur": "dars",
+          "tavsif": "Maydon turlari, name, radio va checkbox.",
+          "fayl": "html-css/02-forma.txt",
+          "birliklar": [
+            "m3-02-a",
+            "m3-02-b",
+            "m3-02-s1",
+            "m3-02-s2"
+          ]
+        },
+        {
+          "id": "m3-03",
+          "nomi": "Selectorlar va qoidalar kuchi",
+          "tur": "dars",
+          "tavsif": "Pseudo-class, pseudo-element, :has, aniqlik.",
+          "fayl": "html-css/03-selector.txt",
+          "birliklar": [
+            "m3-03-a",
+            "m3-03-b",
+            "m3-03-s1",
+            "m3-03-s2"
+          ]
+        },
+        {
+          "id": "m3-04",
+          "nomi": "Quti modeli va display",
+          "tur": "dars",
+          "tavsif": "padding, margin, border-box, o'lchov birliklari.",
+          "fayl": "html-css/04-box.txt",
+          "birliklar": [
+            "m3-04-a",
+            "m3-04-b",
+            "m3-04-s1",
+            "m3-04-s2"
+          ]
+        },
+        {
+          "id": "m3-05",
+          "nomi": "Umumiy mashqlar 1",
+          "tur": "takror",
+          "tavsif": "Profil kartasi va narx yorliqlari.",
+          "fayl": "html-css/05-takror-1.txt",
+          "birliklar": [
+            "m3-05-a",
+            "m3-05-b",
+            "m3-05-s1",
+            "m3-05-s2"
+          ]
+        },
+        {
+          "id": "m3-06",
+          "nomi": "Flexbox",
+          "tur": "dars",
+          "tavsif": "Bitta qator yoki ustunda joylashtirish.",
+          "fayl": "html-css/06-flexbox.txt",
+          "birliklar": [
+            "m3-06-a",
+            "m3-06-b",
+            "m3-06-s1",
+            "m3-06-s2"
+          ]
+        },
+        {
+          "id": "m3-07",
+          "nomi": "Position va z-index",
+          "tur": "dars",
+          "tavsif": "Raqamcha, modal, yopishadigan sarlavha.",
+          "fayl": "html-css/07-position.txt",
+          "birliklar": [
+            "m3-07-a",
+            "m3-07-b",
+            "m3-07-s1",
+            "m3-07-s2"
+          ]
+        },
+        {
+          "id": "m3-08",
+          "nomi": "Grid",
+          "tur": "dars",
+          "tavsif": "To'r, sahifa skeleti, subgrid.",
+          "fayl": "html-css/08-grid.txt",
+          "birliklar": [
+            "m3-08-a",
+            "m3-08-b",
+            "m3-08-s1",
+            "m3-08-s2"
+          ]
+        },
+        {
+          "id": "m3-09",
+          "nomi": "Responsive sahifa",
+          "tur": "dars",
+          "tavsif": "Mobile first, clamp, container query.",
+          "fayl": "html-css/09-responsive.txt",
+          "birliklar": [
+            "m3-09-a",
+            "m3-09-b",
+            "m3-09-s1",
+            "m3-09-s2"
+          ]
+        },
+        {
+          "id": "m3-10",
+          "nomi": "Umumiy mashqlar 2",
+          "tur": "takror",
+          "tavsif": "Video kartasi va pastga yopishgan footer.",
+          "fayl": "html-css/10-takror-2.txt",
+          "birliklar": [
+            "m3-10-a",
+            "m3-10-b",
+            "m3-10-s1",
+            "m3-10-s2"
+          ]
+        },
+        {
+          "id": "m3-11",
+          "nomi": "Transition va animatsiya",
+          "tur": "dars",
+          "tavsif": "Silliq harakat, skelet, yuklanish belgisi.",
+          "fayl": "html-css/11-animatsiya.txt",
+          "birliklar": [
+            "m3-11-a",
+            "m3-11-b",
+            "m3-11-s1",
+            "m3-11-s2"
+          ]
+        },
+        {
+          "id": "m3-12",
+          "nomi": "CSS o'zgaruvchilari va qorong'i rejim",
+          "tur": "dars",
+          "tavsif": "Bir joyda o'zgartirib, hamma joyda ko'rish.",
+          "fayl": "html-css/12-ozgaruvchi.txt",
+          "birliklar": [
+            "m3-12-a",
+            "m3-12-b",
+            "m3-12-s1",
+            "m3-12-s2"
+          ]
+        },
+        {
+          "id": "m3-13",
+          "nomi": "BEM, papkalar va DevTools",
+          "tur": "dars",
+          "tavsif": "Nomlash va ishlamagan uslubni topish.",
+          "fayl": "html-css/13-bem.txt",
+          "birliklar": [
+            "m3-13-a",
+            "m3-13-b",
+            "m3-13-s1",
+            "m3-13-s2"
+          ]
+        },
+        {
+          "id": "m3-14",
+          "nomi": "SCSS",
+          "tur": "dars",
+          "tavsif": "Nesting, mixin, extend.",
+          "fayl": "html-css/14-scss.txt",
+          "birliklar": [
+            "m3-14-a",
+            "m3-14-b",
+            "m3-14-s1",
+            "m3-14-s2"
+          ]
+        },
+        {
+          "id": "m3-15",
+          "nomi": "Tailwind CSS va Bootstrap",
+          "tur": "dars",
+          "tavsif": "O'rnatish, lug'at, qaysi birini tanlash.",
+          "fayl": "html-css/15-tailwind.txt",
+          "birliklar": [
+            "m3-15-a",
+            "m3-15-b",
+            "m3-15-s1",
+            "m3-15-s2"
+          ]
+        },
+        {
+          "id": "m3-16",
+          "nomi": "Umumiy mashqlar 3",
+          "tur": "takror",
+          "tavsif": "Akkordeon va bildirishnoma.",
+          "fayl": "html-css/16-takror-3.txt",
+          "birliklar": [
+            "m3-16-a",
+            "m3-16-b",
+            "m3-16-s1",
+            "m3-16-s2",
+            "m3-16-s3"
+          ]
+        },
+        {
+          "id": "m3-17",
+          "nomi": "Loyiha: landing sahifa",
+          "tur": "loyiha",
+          "tavsif": "Telefonda ham, kompyuterda ham ochiladigan sahifa.",
+          "fayl": "html-css/17-loyiha.txt",
+          "birliklar": [
+            "m3-17-a",
+            "m3-17-s1",
+            "m3-17-1",
+            "m3-17-2",
+            "m3-17-3",
+            "m3-17-4",
+            "m3-17-5",
+            "m3-17-6",
+            "m3-17-7",
+            "m3-17-8",
+            "m3-17-9",
+            "m3-17-10"
+          ]
+        }
       ]
     },
     {

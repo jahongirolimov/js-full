@@ -1,0 +1,124 @@
+O'z kompyuteringizda **landing sahifa** yasaymiz: bitta mahsulot yoki xizmatni tanishtiradigan, telefonda ham chiroyli ochiladigan sahifa. Keyin shu sahifani React'ga o'tkazasiz.
+
+## Nima yasaymiz
+
+Mavzuni o'zingiz tanlang: o'quv markaz, qahvaxona, ilova. Bo'limlari:
+
+1. **Tepa**: logo, menyu, tugma. Telefonda menyu tugma ortiga yashirinadi.
+2. **Bosh qism**: bitta gap, bitta tugma.
+3. **Afzalliklar**: 3 dan 6 gacha karta.
+4. **Savol-javob**: `<details>`.
+5. **Ariza**: ism, telefon, yuborish.
+6. **Past**: aloqa.
+
+## Boshlash
+
+VS Code'da yangi papka oching, uchta fayl yarating: `index.html`, `uslub.css`, `skript.js`. `index.html` da `!` yozib `Tab` bosing: skelet tayyor bo'ladi.
+
+Skeletdan boshlang, bezak keyin:
+
+```html jonli
+<style>
+  :root { --asosiy: teal; --matn: #222; --fon: white; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: sans-serif; color: var(--matn); background: var(--fon); }
+  .oram { width: min(100% - 32px, 960px); margin-inline: auto; }
+  .tepa { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; }
+  .bosh { padding: 40px 0; }
+  .bosh h1 { font-size: clamp(1.6rem, 7vw, 3rem); line-height: 1.15; margin-bottom: 14px; }
+  .tugma { display: inline-block; background: var(--asosiy); color: white; padding: 12px 20px; border-radius: 10px; text-decoration: none; }
+  .kartalar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr)); gap: 14px; }
+  .kartalar > article { background: #eef6f5; padding: 18px; border-radius: 12px; }
+</style>
+
+<header class="oram tepa"><strong>Yangi qahva</strong><a class="tugma" href="#ariza">Buyurtma</a></header>
+<main class="oram">
+  <section class="bosh"><h1>Ertalab eshigingizda issiq qahva</h1><a class="tugma" href="#ariza">Sinab ko'rish</a></section>
+  <section class="kartalar">
+    <article><h3>Tez</h3><p>30 daqiqada</p></article>
+    <article><h3>Yangi</h3><p>Shu kuni qovurilgan</p></article>
+    <article><h3>Oson</h3><p>Bir marta sozlaysiz</p></article>
+  </section>
+</main>
+```
+
+## Bosqichlar
+
+:::reja m3-17
+- m3-17-1 | HTML skelet: header, main, section, footer, bitta h1
+- m3-17-2 | :root da ranglar va oraliqlar, box-sizing, body shrifti
+- m3-17-3 | Telefon ko'rinishi: hammasi bir ustun, yon tomonga surilmaydi
+- m3-17-4 | Kartalar to'ri: ustun soni ekranga qarab o'zi o'zgaradi
+- m3-17-5 | Keng ekranda menyu qator, telefonda tugma bilan ochiladi (JavaScript class qo'yadi)
+- m3-17-6 | Savol-javob details bilan
+- m3-17-7 | Ariza: label, required, xatosi maydon yonida, yuborilganda rahmat xabari
+- m3-17-8 | Kun va tun mavzusi, tanlov localStorage da
+- m3-17-9 | hover va focus-visible holatlari, prefers-reduced-motion
+- m3-17-10 | DevTools telefon ko'rinishida 360px, 768px va 1280px da tekshirildi
+:::
+
+## Tekshirish ro'yxati
+
+- `Tab` bilan hamma tugma va havolaga yetiladimi, qayerdaligingiz ko'rinadimi?
+- 360px da yon tomonga surish yo'qmi? Bor bo'lsa, Console'da aybdorni toping:
+
+```js
+[...document.querySelectorAll("*")].filter((e) => e.getBoundingClientRect().right > innerWidth)
+```
+
+- Rasmlarda `alt`, `width`, `height` bormi?
+- Matn va fon rangi orasidagi farq yetarlimi? DevTools rang tanlagichida **Contrast ratio** ko'rinadi, oddiy matn uchun kamida 4.5.
+
+:::mashq m3-17-a | Telefon menyusi | dom
+`#menyuTugma` bosilganda:
+
+- `.menyu` da `ochiq` class'i almashsin
+- tugmaning `aria-expanded` atributi `"true"` / `"false"` bo'lsin
+- menyudagi havola bosilsa yoki `Escape` bosilsa, menyu yopilsin
+--- html
+<button id="menyuTugma" aria-expanded="false" aria-controls="menyu">Menyu</button>
+<nav id="menyu" class="menyu"><a href="#a">Afzalliklar</a> <a href="#b">Ariza</a></nav>
+--- css
+.menyu { display: none; }
+.menyu.ochiq { display: grid; gap: 8px; padding: 12px; background: #eef6f5; }
+--- kod
+const tugma = document.querySelector("#menyuTugma");
+const menyu = document.querySelector("#menyu");
+
+function qoy(ochiq) {
+
+}
+
+--- yechim
+const tugma = document.querySelector("#menyuTugma");
+const menyu = document.querySelector("#menyu");
+
+function qoy(ochiq) {
+  menyu.classList.toggle("ochiq", ochiq);
+  tugma.setAttribute("aria-expanded", String(ochiq));
+}
+
+tugma.addEventListener("click", () => qoy(!menyu.classList.contains("ochiq")));
+menyu.addEventListener("click", (e) => {
+  if (e.target.closest("a")) qoy(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") qoy(false);
+});
+--- test
+const mt = document.querySelector("#menyuTugma"), mn2 = document.querySelector("#menyu");
+const hl = () => [mn2.classList.contains("ochiq"), mt.getAttribute("aria-expanded")];
+$teng("Ochiladi", () => { mt.click(); return hl(); }, [true, "true"]);
+$teng("Yana bosilsa yopiladi", () => { mt.click(); return hl(); }, [false, "false"]);
+$teng("Havola yopadi", () => { mt.click(); mn2.querySelector("a").click(); return hl(); }, [false, "false"]);
+$teng("Escape yopadi", () => { mt.click(); document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); return hl(); }, [false, "false"]);
+--- maslahat
+Hamma joydan bitta `qoy(true/false)` ni chaqiring.
+:::
+
+:::savol m3-17-s1
+Landing sahifani qaysi tartibda yozish osonroq?
+- [x] HTML skelet, telefon ko'rinishi, keng ekran, bezak
+- [ ] Animatsiya, ranglar, keyin HTML
+izoh: Tuzilish to'g'ri bo'lsa, qolgani ustiga qo'yiladi.
+:::

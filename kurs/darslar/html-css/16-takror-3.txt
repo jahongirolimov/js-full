@@ -1,0 +1,110 @@
+Modul yakuni. Endi HTML, CSS va JavaScript'ni birga ishlatamiz: JavaScript holatni o'zgartiradi, CSS ko'rsatadi.
+
+:::mashq m3-16-a | Akkordeon | css
+JavaScript'siz: `<details>` o'zi ochilib yopiladi. Uslub bering:
+
+- `details` hoshiyasi `1px solid gray`, burchagi `8px`, ustma-ust `details` lar orasi `8px`
+- `summary` qalin va sichqoncha ko'rsatkichi `pointer`
+- **ochiq** `details` ning hoshiyasi `teal` rangda
+--- html
+<details open><summary>Yetkazish qancha turadi?</summary><p>Shahar ichida bepul.</p></details>
+<details><summary>Qaytarsa bo'ladimi?</summary><p>10 kun ichida.</p></details>
+--- kod
+details {
+
+}
+--- yechim
+details {
+  border: 1px solid gray;
+  border-radius: 8px;
+}
+details + details { margin-top: 8px; }
+details[open] { border-color: teal; }
+summary {
+  font-weight: bold;
+  cursor: pointer;
+}
+--- test
+const [o1, o2] = document.querySelectorAll("details"), cs = (e) => getComputedStyle(e);
+$teng("Ochiq va yopiq hoshiya rangi", () => [cs(o1).borderTopColor, cs(o2).borderTopColor], ["rgb(0, 128, 128)", "rgb(128, 128, 128)"]);
+$teng("Burchak", () => cs(o1).borderTopLeftRadius, "8px");
+$teng("Orasi 8px", () => Math.round(o2.getBoundingClientRect().top - o1.getBoundingClientRect().bottom), 8);
+$teng("summary", () => { const s = cs(document.querySelector("summary")); return [+s.fontWeight >= 700, s.cursor]; }, [true, "pointer"]);
+$teng("Holatga ergashadi", () => { o2.open = true; const r = cs(o2).borderTopColor; o2.open = false; return r; }, "rgb(0, 128, 128)");
+--- maslahat
+Ochiq holat atribut bilan belgilanadi: `details[open]`.
+:::
+
+:::mashq m3-16-b | Bildirishnoma | dom
+`xabar(matn, tur)` `#joy` ichiga `<div class="xabar xabar--ok" role="status">` qo'shsin:
+
+- `tur` `"ok"` yoki `"xato"`, class shunga qarab
+- matn `textContent` bilan
+- yopish tugmasi (`button`) bosilsa, shu xabar o'chsin
+- bir vaqtda ko'pi bilan 3 ta xabar: to'rtinchisi kelsa, eng eskisi o'chadi
+--- html
+<div id="joy"></div>
+--- css
+#joy { position: fixed; right: 12px; top: 12px; display: grid; gap: 8px; width: 220px; }
+.xabar { padding: 10px; border-radius: 8px; background: honeydew; animation: kir .2s; display: flex; justify-content: space-between; }
+.xabar--xato { background: mistyrose; }
+@keyframes kir { from { opacity: 0; transform: translateX(20px); } }
+--- kod
+const joy = document.querySelector("#joy");
+
+function xabar(matn, tur = "ok") {
+
+}
+
+xabar("Saqlandi");
+--- yechim
+const joy = document.querySelector("#joy");
+
+function xabar(matn, tur = "ok") {
+  const el = document.createElement("div");
+  el.className = `xabar xabar--${tur}`;
+  el.setAttribute("role", "status");
+  const yozuv = document.createElement("span");
+  yozuv.textContent = matn;
+  const yop = document.createElement("button");
+  yop.textContent = "×";
+  yop.setAttribute("aria-label", "Yopish");
+  yop.addEventListener("click", () => el.remove());
+  el.append(yozuv, yop);
+  joy.append(el);
+  if (joy.children.length > 3) joy.firstElementChild.remove();
+}
+
+xabar("Saqlandi");
+--- test
+const X = () => [...document.querySelectorAll("#joy .xabar")];
+$teng("Boshida bitta", () => [X().length, X()[0].className, X()[0].getAttribute("role")], [1, "xabar xabar--ok", "status"]);
+$teng("Xato turi", () => { xabar("Ulanmadi", "xato"); return X()[1].classList.contains("xabar--xato"); }, true);
+$teng("Ko'pi bilan 3 ta, eskisi ketadi", () => { xabar("uch"); xabar("to'rt"); return [X().length, X()[0].textContent.includes("Ulanmadi")]; }, [3, true]);
+$teng("Yopish", () => { const e = X()[1]; e.querySelector("button").click(); return [X().length, X().includes(e)]; }, [2, false]);
+$teng("HTML bajarilmaydi", () => { xabar("<b>x</b>"); return document.querySelector("#joy b"); }, null);
+--- maslahat
+`joy.firstElementChild` eng eski xabar.
+:::
+
+:::savol m3-16-s1
+Komponentni o'z joyining eniga moslash uchun nima ishlatiladi?
+- [ ] `@media`
+- [x] `@container`
+izoh: `@media` ekran enini, `@container` ota enini ko'radi.
+:::
+
+:::savol m3-16-s2
+Yon menyuni silliq chiqarish uchun eng yaxshi xususiyat?
+- [ ] `left`
+- [x] `transform: translateX()`
+- [ ] `margin-left`
+izoh: `transform` joylashuvni qayta hisoblatmaydi.
+:::
+
+:::savol m3-16-s3
+`position: sticky` ishlamayapti. Birinchi nimani tekshirasiz?
+- [x] `top` yozilganmi va otalarida `overflow` bormi
+- [ ] `z-index` kattami
+izoh: `sticky` chegarasiz va kesilgan ota ichida yopishmaydi.
+:::

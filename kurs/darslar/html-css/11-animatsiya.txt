@@ -1,0 +1,158 @@
+Harakat odamga nima bo'lganini tushuntiradi: tugma bosildi, oyna qayerdan chiqdi, narsa qayerga ketdi. CSS'ning o'zi ko'pini JavaScript'siz bajaradi.
+
+## transform: joyidan surish
+
+```html jonli
+<style>
+  div { display: inline-block; width: 70px; height: 70px; margin: 14px; background: teal; color: white; }
+  .a { transform: translateY(-10px); }
+  .b { transform: rotate(15deg); }
+  .c { transform: scale(1.2); }
+  .d { transform: translateX(10px) rotate(45deg); }
+</style>
+<div class="a">surish</div><div class="b">burish</div><div class="c">katta</div><div class="d">ikkalasi</div>
+```
+
+`transform` atrofdagi elementlarni surmaydi, faqat o'zining rasmi siljiydi. Shuning uchun brauzerga yengil.
+
+## transition: bir holatdan ikkinchisiga
+
+```html jonli
+<style>
+  button { padding: 14px 24px; border: 0; border-radius: 10px; background: teal; color: white; transition: transform .2s, background .2s; }
+  button:hover { background: darkslategray; transform: translateY(-3px); }
+  button:active { transform: scale(.96); }
+</style>
+<button>Ustimga boring va bosing</button>
+```
+
+`transition: nima vaqt egri kechikish`. U **oddiy holatga** yoziladi, `:hover` ga emas. Aks holda kirishda silliq, chiqishda sakrab ketadi.
+
+Class almashganda ham ishlaydi. JavaScript faqat class qo'yadi, harakatni CSS qiladi:
+
+```html jonli
+<style>
+  .panel { width: 200px; padding: 16px; background: #e8f5f3; transform: translateX(-250px); transition: transform .3s ease-out; }
+  .panel.ochiq { transform: none; }
+</style>
+<button id="t">Menyu</button>
+<div class="panel">Yon menyu</div>
+<script> t.onclick = () => document.querySelector(".panel").classList.toggle("ochiq"); </script>
+```
+
+## Animatsiya: @keyframes
+
+Bir necha bosqich yoki to'xtovsiz harakat kerak bo'lsa:
+
+```html jonli
+<style>
+  .yuk { width: 36px; height: 36px; border: 4px solid #ddd; border-top-color: teal; border-radius: 50%; animation: aylan 1s linear infinite; }
+  @keyframes aylan { to { transform: rotate(360deg); } }
+
+  .skelet { height: 16px; margin-top: 16px; border-radius: 6px; background: #ccc; animation: nafas 1.2s ease-in-out infinite alternate; }
+  @keyframes nafas { from { opacity: .4; } to { opacity: 1; } }
+</style>
+<div class="yuk"></div>
+<div class="skelet"></div>
+```
+
+| Qism | Misol |
+|---|---|
+| nomi, vaqti | `aylan 1s` |
+| egri | `linear`, `ease-out`, `ease-in-out` |
+| necha marta | `3`, `infinite` |
+| yo'nalish | `alternate`: borib keladi |
+| oxirida qolish | `forwards` |
+
+## Silliq bo'lishi uchun
+
+- `transform` va `opacity` ni harakatlantiring. `width`, `top`, `margin` har kadrda butun joylashuvni qayta hisoblatadi va sust qurilmada qotadi.
+- Tugma va menyu uchun `150ms` dan `300ms` gacha yetadi. Uzun animatsiya odamni kuttiradi.
+- Harakat ba'zi odamlarning boshini aylantiradi. Tizim sozlamasini hurmat qiling:
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+```
+
+## display: none dan chiqish
+
+Oddiy `transition` `display: none` dan silliq chiqara olmaydi, chunki elementning oldingi ko'rinishi yo'q. Eng sodda yo'l `@keyframes`: element paydo bo'lgan zahoti animatsiya boshidan yuradi.
+
+```html jonli
+<style>
+  dialog[open] { animation: chiq .25s ease-out; }
+  @keyframes chiq { from { opacity: 0; transform: translateY(20px); } }
+</style>
+<button onclick="document.querySelector('dialog').showModal()">Ochish</button>
+<dialog><p>Silliq chiqdi</p><form method="dialog"><button>Yopish</button></form></dialog>
+```
+
+React'da ham xuddi shunday: komponent sahifaga qo'shilganda animatsiya o'zi boshlanadi.
+
+:::sayt YouTube | Kulrang qoliplar
+Sekin internetda videolar o'rnida avval kulrang to'rtburchaklar ko'rinadi. Bu skelet: odam sahifa qotmaganini va nima chiqishini biladi. Yuqoridagi `nafas` animatsiyasi xuddi shunday taassurot beradi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `transition: all`. Kutilmagan xususiyatlar ham harakatlanadi. Nomini yozing.
+- `height: 0` dan `auto` ga transition hamma brauzerda ishlamaydi. `grid-template-rows: 0fr` dan `1fr` ga o'tkazish keng qo'llab-quvvatlanadi.
+- `span` ga `transform` ta'sir qilmaydi, chunki u inline. `inline-block` qiling.
+
+:::mashq m3-11-a | Karta ko'tarilishi | css
+- `.karta` da faqat `transform` va `box-shadow` o'zgarishi `0.2s` silliq bo'lsin
+- `.karta:hover` da `6px` yuqoriga ko'tarilsin va soya paydo bo'lsin
+--- html
+<div class="karta">Ustimga boring</div>
+--- kod
+.karta { padding: 30px; background: #e8f5f3; border-radius: 12px; }
+
+--- yechim
+.karta { padding: 30px; background: #e8f5f3; border-radius: 12px; transition: transform 0.2s, box-shadow 0.2s; }
+.karta:hover { transform: translateY(-6px); box-shadow: 0 8px 20px rgb(0 0 0 / 0.2); }
+--- test
+const ks = getComputedStyle(document.querySelector(".karta"));
+const hv = [...document.styleSheets].flatMap((s) => [...s.cssRules]).find((r) => r.selectorText === ".karta:hover")?.style;
+$teng("Faqat ikkitasi harakatlanadi", () => ks.transitionProperty.split(", ").sort(), ["box-shadow", "transform"]);
+$rost("0.2s", () => ks.transitionDuration.split(", ").every((d) => d === "0.2s"), "Ikkalasiga ham 0.2s");
+$rost("6px yuqoriga", () => /translate(Y\(|\(0(px)?,\s*)-6px\)/.test(hv?.transform || ""), "transform: translateY(-6px)");
+$rost("Soya", () => !!hv?.boxShadow && hv.boxShadow !== "none", "box-shadow yozing");
+--- maslahat
+Bir nechta xususiyat vergul bilan: `transition: transform 0.2s, box-shadow 0.2s`.
+:::
+
+:::mashq m3-11-b | Yuklanish belgisi | css
+`.yuk` `40px` × `40px` dumaloq bo'lsin va `aylan` nomli animatsiya bilan `1s` da bir marta to'liq aylansin: tezligi bir xil, to'xtovsiz.
+--- html
+<div class="yuk" role="status" aria-label="Yuklanmoqda"></div>
+--- kod
+.yuk { border: 4px solid #ddd; border-top-color: teal; box-sizing: border-box; }
+
+--- yechim
+.yuk { border: 4px solid #ddd; border-top-color: teal; box-sizing: border-box; width: 40px; height: 40px; border-radius: 50%; animation: aylan 1s linear infinite; }
+@keyframes aylan { to { transform: rotate(360deg); } }
+--- test
+const Y = document.querySelector(".yuk"), S = getComputedStyle(Y);
+$teng("O'lcham", () => [S.width, S.height], ["40px", "40px"]);
+$teng("Animatsiya", () => [S.animationName, S.animationDuration, S.animationTimingFunction, S.animationIterationCount], ["aylan", "1s", "linear", "infinite"]);
+$rost("Haqiqatan aylanadi", () => { const a = Y.getAnimations()[0]; a.pause(); a.currentTime = 500; const m = new DOMMatrix(getComputedStyle(Y).transform); a.play(); return Math.abs(m.a + 1) < 0.01; }, "to { transform: rotate(360deg); }");
+--- maslahat
+`animation: nom vaqt linear infinite`.
+:::
+
+:::savol m3-11-s1
+Qaysi xususiyatni harakatlantirish eng yengil?
+- [ ] `width`
+- [ ] `top`
+- [x] `transform`
+izoh: `transform` va `opacity` joylashuvni qayta hisoblatmaydi.
+:::
+
+:::savol m3-11-s2
+`transition` faqat `:hover` ichiga yozilsa?
+- [x] Kirishda silliq, chiqishda sakraydi
+- [ ] Umuman ishlamaydi
+izoh: Sichqoncha ketganda `:hover` qoidasi ham ketadi, transition bilan birga.
+:::

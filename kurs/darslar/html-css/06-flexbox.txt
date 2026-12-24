@@ -1,0 +1,166 @@
+Flexbox elementlarni **bitta yo'nalishda**, qator yoki ustun qilib joylashtiradi. Menyu, tugmalar guruhi, karta ichi, markazga qo'yish: bularning hammasi flex.
+
+## Asosiy tushuncha: ikki o'q
+
+`display: flex` **otaga** yoziladi, farzandlari joylashadi. Qiymatlarni almashtirib ko'ring:
+
+```html jonli
+<style>
+  .ota {
+    display: flex;
+    justify-content: space-between; /* asosiy o'q: start | center | end | space-between | space-evenly */
+    align-items: center;            /* ko'ndalang o'q: stretch | start | center | end */
+    gap: 10px;
+    height: 140px; background: #e8f5f3; padding: 10px;
+  }
+  .ota > div { background: teal; color: white; padding: 12px; }
+</style>
+<div class="ota"><div>1</div><div>2<br>ikki qator</div><div>3</div></div>
+```
+
+| Xususiyat | Ishi |
+|---|---|
+| `flex-direction` | `row` (o'z holicha) yoki `column` |
+| `justify-content` | **asosiy o'q** bo'yicha: qatorda yotiq, ustunda tik |
+| `align-items` | unga **ko'ndalang** |
+| `gap` | orasidagi masofa, chetlarda yo'q |
+| `flex-wrap: wrap` | sig'maganlari keyingi qatorga tushadi |
+
+`flex-direction: column` qilsangiz, o'qlar almashadi: `justify-content` endi tik ishlaydi.
+
+## To'liq markaz
+
+```html jonli
+<style>
+  .ekran { display: flex; justify-content: center; align-items: center; min-height: 160px; background: teal; color: white; }
+</style>
+<div class="ekran"><h2>Aynan o'rtada</h2></div>
+```
+
+## Farzandning o'zi: flex
+
+`flex` farzandga yoziladi: qolgan joyni kim oladi?
+
+```html jonli
+<style>
+  .qidiruv { display: flex; gap: 8px; }
+  .qidiruv input { flex: 1; min-width: 0; padding: 10px; }
+  .menyu { display: flex; gap: 16px; margin-top: 20px; }
+  .menyu .chiqish { margin-left: auto; }
+</style>
+<div class="qidiruv"><input placeholder="Qidirish"><button>Topish</button></div>
+<div class="menyu"><a>Bosh</a><a>Kurslar</a><a class="chiqish">Chiqish</a></div>
+```
+
+- `flex: 1`: bo'sh joyni egallaydi. Ikkita farzandda ham `flex: 1` bo'lsa, teng bo'linadi. `flex: 2` ikki baravar ko'p ulush oladi.
+- `flex: none`: siqilmaydi ham, cho'zilmaydi ham. Ikonka va avatarlar uchun.
+- `margin-left: auto`: elementni va undan keyingilarini o'ngga suradi.
+
+`flex: 1` aslida uchta xususiyat: `flex-grow: 1; flex-shrink: 1; flex-basis: 0%`. Ya'ni o'sadi, siqiladi, hisob noldan boshlanadi.
+
+## Sig'maganini pastga tushirish
+
+```html jonli
+<style>
+  .teglar { display: flex; flex-wrap: wrap; gap: 8px; }
+  .teglar span { background: #eee; border-radius: 99px; padding: 6px 14px; }
+</style>
+<div class="teglar"><span>JavaScript</span><span>React</span><span>TypeScript</span><span>CSS</span><span>HTML</span><span>Vite</span><span>Git</span><span>Next.js</span></div>
+```
+
+:::sayt YouTube | Tepa qator
+Kompyuterda YouTube'ning tepa qatoriga qarang: logo chapda, qidiruv o'rtada, belgilar o'ngda. Buni bitta flex ota bilan yasash mumkin: `justify-content: space-between; align-items: center`.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `justify-content` ni farzandga yozish. U otaga yoziladi. Bitta farzandni alohida surish uchun `align-self` yoki `margin: auto`.
+- `align-items: center` ishlamayapti: otaning bo'yi farzand bo'yi bilan teng, markazlashga joy yo'q. Otaga `min-height` bering.
+- Uzun matn flex ichida kesilmaydi. Farzand o'z matnidan kichrayishga rozi emas, unga `min-width: 0` bering.
+
+:::mashq m3-06-a | Sayt tepasi | css
+`.tepa` da:
+
+- bolalar bir qatorda, tik bo'yicha markazda
+- logo chapda, tugma eng o'ngda
+- `nav` ichidagi havolalar orasi `20px`
+- oraliqlar uchun `margin` emas, `gap`
+--- html
+<header class="tepa">
+  <strong>Qadam</strong>
+  <nav><a>Dars</a><a>Blog</a><a>Savol</a></nav>
+  <button style="padding:14px 6px">Kir</button>
+</header>
+--- kod
+.tepa {
+
+}
+--- yechim
+.tepa {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.tepa nav {
+  display: flex;
+  gap: 20px;
+}
+--- test
+const T = document.querySelector(".tepa"), [lg, nv, tg] = T.children, R = (e) => e.getBoundingClientRect();
+$teng(".tepa flex", () => getComputedStyle(T).display, "flex");
+$rost("Tik markazda", () => { const o = (e) => (R(e).top + R(e).bottom) / 2; return Math.abs(o(lg) - o(tg)) < 2 && Math.abs(o(nv) - o(tg)) < 2; }, "align-items: center");
+$rost("Logo chapda, tugma o'ngda", () => Math.abs(R(lg).left - R(T).left) < 2 && Math.abs(R(T).right - R(tg).right) < 2, "justify-content: space-between");
+$teng("Havolalar orasi 20px", () => [0, 1].map((i) => Math.round(R(nv.children[i + 1]).left - R(nv.children[i]).right)), [20, 20]);
+$mansiz("margin ishlatilmagan", /margin/, "nav ham flex bo'lsin va gap bering");
+--- maslahat
+`nav` ham o'z farzandlari uchun ota: unga ham `display: flex` kerak.
+:::
+
+:::mashq m3-06-b | Chat xabarlari | css
+- `.chat` ustun bo'lsin, xabarlar orasi `8px`
+- `.xabar` o'z matni enicha bo'lsin va chapda tursin
+- `.meniki` o'ngda tursin
+- `.yozish` ichidagi `input` bo'sh joyni egallasin
+--- html
+<div class="chat">
+  <div class="xabar">Salom</div>
+  <div class="xabar meniki">Salom, qalaysiz?</div>
+  <div class="xabar">Zo'r</div>
+</div>
+<div class="yozish"><input><button>Yuborish</button></div>
+--- css
+.xabar { background: #eee; border-radius: 12px; padding: 8px 12px; }
+--- kod
+.xabar { background: #e4efed; border-radius: 12px; padding: 8px 12px; }
+
+--- yechim
+.xabar { background: #e4efed; border-radius: 12px; padding: 8px 12px; align-self: flex-start; }
+.chat { display: flex; flex-direction: column; gap: 8px; }
+.meniki { align-self: flex-end; }
+.yozish { display: flex; }
+.yozish input { flex: 1; }
+--- test
+const C = document.querySelector(".chat"), [x1, x2, x3] = C.children, B = (e) => e.getBoundingClientRect();
+$teng("Ustun", () => getComputedStyle(C).flexDirection, "column");
+$teng("Orasi 8px", () => Math.round(B(x2).top - B(x1).bottom), 8);
+$rost("O'z enicha, chapda", () => B(x1).width < B(C).width / 2 && Math.abs(B(x1).left - B(C).left) < 2, "align-self: flex-start");
+$rost("Meniki o'ngda", () => Math.abs(B(C).right - B(x2).right) < 2 && B(x2).width < B(C).width * 0.9, "align-self: flex-end");
+$rost("input bo'sh joyni oladi", () => { const y = document.querySelector(".yozish"), [i, t] = y.children; return Math.abs(B(y).right - B(t).right) < 2 && B(i).width > B(t).width; }, ".yozish flex, input flex: 1");
+--- maslahat
+Bitta farzandning ko'ndalang o'qdagi joyi: `align-self`.
+:::
+
+:::savol m3-06-s1
+`flex-direction: column` da elementlarni yotiq bo'yicha markazga nima qo'yadi?
+- [ ] `justify-content: center`
+- [x] `align-items: center`
+izoh: Ustunda asosiy o'q tik, yotiq o'q ko'ndalang bo'lib qoladi.
+:::
+
+:::savol m3-06-s2
+Uch farzand: `flex: 1`, `flex: 1`, `flex: 2`. Ota 400px, gap yo'q. Uchinchisi qancha?
+- [ ] 100px
+- [ ] 133px
+- [x] 200px
+izoh: Jami 4 ulush, har biri 100px. Uchinchisi 2 ulush oladi.
+:::

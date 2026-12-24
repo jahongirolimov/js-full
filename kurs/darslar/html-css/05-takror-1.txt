@@ -1,0 +1,89 @@
+Teglar, selectorlar va qutilarni birga ishlatamiz. Avval shartni o'qing, keyin qog'ozga qutilarni chizib oling: qaysi quti qaysisining ichida.
+
+| Savol | Javob |
+|---|---|
+| Bu nima? | HTML tegi |
+| Qaysi biri? | selector |
+| Qancha joy oladi? | `box-sizing`, `padding`, `margin` |
+| Yonma-yonmi? | `display` |
+
+:::mashq m3-05-a | Profil kartasi | html
+HTML yozing (rasm manzili muhim emas, `src="#"` bo'ladi):
+
+- `<article class="profil">`
+- ichida `alt` li `img`
+- `<h2>` da ism
+- `<ul>` da kamida 2 ta ko'nikma
+- "Obuna bo'lish" tugmasi, `type="button"`
+--- kod
+<article class="profil">
+
+</article>
+--- yechim
+<article class="profil">
+  <img src="#" alt="Malika surati" width="80" height="80">
+  <h2>Malika</h2>
+  <ul>
+    <li>JavaScript</li>
+    <li>React</li>
+  </ul>
+  <button type="button">Obuna bo'lish</button>
+</article>
+--- test
+const p = (s) => document.querySelector(".profil " + s);
+$rost("Rasmda alt bor", () => !!p("img")?.alt.trim(), "alt ga rasmda nima borligini yozing");
+$rost("Ism h2 da", () => !!p("h2")?.textContent.trim(), "<h2>Ism</h2>");
+$rost("2 ta ko'nikma", () => document.querySelectorAll(".profil ul > li").length >= 2, "ul ichida li lar");
+$teng("Tugma turi", () => p("button")?.getAttribute("type"), "button");
+--- maslahat
+`<ul>` ning bevosita ichida faqat `<li>` turadi.
+:::
+
+:::mashq m3-05-b | Narx yorliqlari | css
+- `.yorliq` lar yonma-yon tursin va eni `80px` bo'lsin (padding ham shu ichida)
+- padding `8px`, matn markazda
+- `.yorliq.arzon` foni `honeydew`, `.yorliq.qimmat` foni `mistyrose`
+- `data-yangi` atributi bor yorliqdan **oldin** `"Yangi "` yozuvi chiqsin
+--- html
+<span class="yorliq arzon">4 000</span>
+<span class="yorliq qimmat">90 000</span>
+<span class="yorliq arzon" data-yangi>7 000</span>
+--- kod
+.yorliq {
+
+}
+--- yechim
+.yorliq {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 80px;
+  padding: 8px;
+  text-align: center;
+}
+.yorliq.arzon { background: honeydew; }
+.yorliq.qimmat { background: mistyrose; }
+.yorliq[data-yangi]::before { content: "Yangi "; }
+--- test
+const y = [...document.querySelectorAll(".yorliq")];
+$teng("Eni 80px", () => y.map((e) => e.offsetWidth), [80, 80, 80]);
+$rost("Yonma-yon", () => y[0].getBoundingClientRect().right <= y[1].getBoundingClientRect().left && getComputedStyle(y[0]).display.includes("inline"), "display: inline-block");
+$teng("Padding va markaz", () => [getComputedStyle(y[0]).padding, getComputedStyle(y[0]).textAlign], ["8px", "center"]);
+$teng("Ranglar", () => y.map((e) => getComputedStyle(e).backgroundColor), ["rgb(240, 255, 240)", "rgb(255, 228, 225)", "rgb(240, 255, 240)"]);
+$teng("Yangi yozuvi", () => [y[0], y[2]].map((e) => getComputedStyle(e, "::before").content.replace("normal", "none")), ["none", '"Yangi "']);
+--- maslahat
+Atribut bor-yo'qligini `[data-yangi]` tekshiradi, qiymat shart emas.
+:::
+
+:::savol m3-05-s1
+Qaysi biri aniqroq: `.menyu .faol` yoki `ul li a`?
+- [x] `.menyu .faol`
+- [ ] `ul li a`
+izoh: (0,2,0) va (0,0,3). Bitta class ham istalgancha tegdan kuchli.
+:::
+
+:::savol m3-05-s2
+Qidiruv maydoni uchun nima uchun `<form>` kerak?
+- [x] `Enter` bosilganda ham ishlaydi
+- [ ] `input` formasiz ko'rinmaydi
+izoh: Bitta `submit` hodisasi ham `Enter` ni, ham tugmani qamraydi.
+:::

@@ -1,0 +1,84 @@
+Joylashtirishning to'rt asbobi: flex, grid, position, media query. Har safar o'zingizdan so'rang: bitta yo'nalishmi (flex), to'rmi (grid), ustidami (position)?
+
+| Kerak | Yozuv |
+|---|---|
+| yonma-yon, markazda | `display: flex; align-items: center` |
+| o'zi moslashadigan kartalar | `repeat(auto-fill, minmax(…, 1fr))` |
+| burchakdagi belgi | ota `relative`, bola `absolute` |
+| tepada yopishsin | `position: sticky; top: 0` |
+
+:::mashq m3-10-a | Video kartasi | css
+YouTube'dagiga o'xshash karta:
+
+- `.rasm` nisbati 16:9 (`aspect-ratio`)
+- `.vaqt` rasmning o'ng pastki burchagidan `6px` ichkarida
+- `.pastki` da avatar va matn yonma-yon, orasi `10px`
+- `.avatar` `36px` × `36px`, dumaloq va **siqilmasin**
+--- html
+<article class="video">
+  <div class="rasm"><span class="vaqt">12:40</span></div>
+  <div class="pastki"><div class="avatar"></div><div class="matn"><b>Flexbox va Grid farqi: qachon qaysi birini tanlash kerak va nega bu muhim</b><p>Qadam</p></div></div>
+</article>
+--- kod
+.video { width: 240px; }
+.rasm { background: slategray; }
+.vaqt { background: black; color: white; }
+.avatar { background: teal; }
+
+--- yechim
+.video { width: 240px; }
+.rasm { background: slategray; position: relative; aspect-ratio: 16 / 9; }
+.vaqt { background: black; color: white; position: absolute; right: 6px; bottom: 6px; }
+.pastki { display: flex; gap: 10px; }
+.avatar { background: teal; width: 36px; height: 36px; border-radius: 50%; flex: none; }
+--- test
+const v = (s) => document.querySelector(".video " + s).getBoundingClientRect();
+$teng("16:9", () => Math.round(v(".rasm").width / v(".rasm").height * 100) / 100, 1.78);
+$teng("Vaqt burchakda", () => [Math.round(v(".rasm").right - v(".vaqt").right), Math.round(v(".rasm").bottom - v(".vaqt").bottom)], [6, 6]);
+$teng("Avatar siqilmagan", () => [v(".avatar").width, v(".avatar").height], [36, 36]);
+$rost("Dumaloq", () => parseFloat(getComputedStyle(document.querySelector(".avatar")).borderTopLeftRadius) >= 18, "border-radius: 50%");
+$teng("Orasi 10px", () => Math.round(v(".matn").left - v(".avatar").right), 10);
+--- maslahat
+Flex farzandi matn ko'p bo'lsa siqiladi. `flex: none` buni to'xtatadi.
+:::
+
+:::mashq m3-10-b | Pastga yopishgan footer | css
+Matn kam bo'lsa ham `footer` oynaning eng pastida tursin. Matn ko'paysa, u pastga surilsin (ya'ni `position: fixed` bo'lmaydi).
+--- html
+<div class="sahifa"><header>Tepa</header><main>Qisqa matn</main><footer>Past</footer></div>
+--- kod
+body { margin: 0; }
+.sahifa {
+
+}
+--- yechim
+body { margin: 0; }
+.sahifa {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.sahifa main { flex: 1; }
+--- test
+const f = document.querySelector("footer"), mn = document.querySelector("main");
+$rost("Pastda turibdi", () => Math.abs(f.getBoundingClientRect().bottom - innerHeight) < 2, "min-height: 100dvh va main ga flex: 1");
+$rost("Uzun matnda pastga suriladi", () => { const e = document.createElement("div"); e.style.height = innerHeight * 2 + "px"; mn.append(e); const p = f.getBoundingClientRect().bottom; e.remove(); return p > innerHeight * 2; }, "height emas, min-height");
+$mansiz("fixed va absolute yo'q", /fixed|absolute/, "Flex yoki grid bilan yeching");
+--- maslahat
+Ustunli flex: `main` bo'sh joyni egallasa, `footer` pastga tushadi.
+:::
+
+:::savol m3-10-s1
+Mahsulotlar soni noma'lum, har ekran eniga mos ustun kerak. Eng qisqa yo'l?
+- [x] `grid-template-columns: repeat(auto-fill, minmax(220px, 1fr))`
+- [ ] Uchta media query
+- [ ] JavaScript'da ekran enini o'lchash
+izoh: Brauzer o'zi hisoblaydi.
+:::
+
+:::savol m3-10-s2
+`<label>` maydonga qanday bog'lanadi?
+- [x] `for` = maydonning `id` si yoki maydonni ichiga olish
+- [ ] `for` = maydonning `name` i
+izoh: `name` serverga ketadigan kalit, `id` esa bog'lash uchun.
+:::
