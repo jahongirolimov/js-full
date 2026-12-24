@@ -1,0 +1,103 @@
+Bu kurs hech qachon kod yozmagan odamga mo'ljallangan. Oldindan hech narsa bilish shart emas, faqat kompyuter va har kuni 40-60 daqiqa vaqt kerak.
+
+## Dastur nima
+
+Dastur bu kompyuterga yozilgan ko'rsatmalar. Osh retseptiga o'xshaydi: qadamlar tartib bilan yoziladi va birma-bir bajariladi. Farqi shuki, oshpaz "biroz tuz" degan gapni tushunadi, kompyuter esa yo'q. Unga har narsani aniq aytish kerak.
+
+Mana birinchi dastur. **Ishga tushirish** tugmasini bosing:
+
+```js ishlat
+console.log("Choynakka suv quying");
+console.log("Gazni yoqing");
+console.log("Suv qaynaguncha kuting");
+```
+
+`console.log(...)` qavs ichidagini ekranga chiqaradi. Chiqqan joy **konsol** deyiladi.
+
+## Kod qanday ishlayotganini ko'rish
+
+Endi shu misolda **Qadamma-qadam** tugmasini bosing, keyin **Keyingi qadam** ni:
+
+```js ishlat
+let suv = 20;
+console.log("Suv harorati:", suv);
+
+suv = suv + 80;
+console.log("Suv harorati:", suv);
+```
+
+Uch narsaga qarang:
+
+- **sariq chiziq**: hozir qaysi qator bajarilishini ko'rsatadi
+- **O'zgaruvchilar**: kompyuter nimalarni eslab turganini ko'rsatadi, `suv` avval 20, keyin 100 bo'ladi
+- **Konsol**: shu paytgacha ekranga nima chiqqanini ko'rsatadi
+
+Biror kod tushunarsiz bo'lsa, uni qayta-qayta o'qish o'rniga shu tugma bilan yurib chiqing.
+
+## Dars qanday o'tadi
+
+| Qism | Nima qilasiz |
+|---|---|
+| Nazariya | o'qiysiz, har misolni ishga tushirasiz va o'zgartirib ko'rasiz |
+| Mashqlar | kodni o'zingiz yozasiz, **Tekshirish** tugmasi natijani aytadi |
+| Savollar | tushunganingizni sinaysiz |
+| Takrorlash | bajargan mashqlaringiz 1, 3, 7, 21 va 60 kundan keyin qaytadi |
+
+## Xato chiqsa
+
+Xato chiqishi normal holat, u bilan har kuni ishlagan dasturchi ham duch keladi. Kompyuter xatoni aytib beradi, siz o'qiysiz va tuzatasiz. Bu yerda bitta qo'shtirnoq tushib qolgan:
+
+```js ishlat
+console.log("Salom); // bu qator xato beradi
+```
+
+> Nusxa ko'chirmang, qo'lda yozing. Barmoqlaringiz yozgan kod boshingizda ancha yaxshi qoladi.
+
+:::mashq m0-01-a | Salom, dunyo!
+Dasturchilarning odati bor: yangi tilni shu gapdan boshlashadi. Konsolga aynan shu matnni chiqaring:
+
+```
+Salom, dunyo!
+```
+--- kod
+// shu qatorning tagiga yozing
+
+--- yechim
+console.log("Salom, dunyo!");
+--- test
+$chiqdi("Salom, dunyo! chiqdi", ["Salom, dunyo!"]);
+--- maslahat
+`console.log("...")` ichiga matnni qo'shtirnoq bilan yozing. Vergul va undov belgisini unutmang.
+:::
+
+:::mashq m0-01-b | Tartibni to'g'rilang
+Qatorlar aralashib ketgan. Ularni to'g'ri tartibga qo'ying: avval uyg'onish, keyin nonushta, oxirida ishga ketish.
+--- kod
+console.log("Ishga ketaman");
+console.log("Uyg'onaman");
+console.log("Nonushta qilaman");
+--- yechim
+console.log("Uyg'onaman");
+console.log("Nonushta qilaman");
+console.log("Ishga ketaman");
+--- test
+$chiqdi("Tartib to'g'ri", ["Uyg'onaman", "Nonushta qilaman", "Ishga ketaman"]);
+--- maslahat
+Kompyuter yuqoridan pastga o'qiydi. Qatorni belgilab, kesib oling (Ctrl/Cmd + X) va kerakli joyga qo'ying (Ctrl/Cmd + V).
+:::
+
+:::savol m0-01-s1
+Kompyuter kodni qaysi tartibda bajaradi?
+- [x] Yuqoridan pastga, birma-bir
+- [ ] Hamma qatorni birdaniga
+- [ ] Eng muhim qatordan boshlab
+izoh: Keyinroq bu tartibni o'zgartiradigan narsalarni (shart, sikl, funksiya) o'rganasiz, lekin asos shu.
+:::
+
+:::savol m0-01-s2
+Kod xato berdi. Birinchi bo'lib nima qilasiz?
+- [ ] Hammasini o'chirib, boshidan yozaman
+- [x] Xato matnini va qator raqamini o'qiyman
+- [ ] Yechimni ochaman
+izoh: Xato matnida ko'pincha nima bo'lgani va qaysi qatorda ekani yozilgan bo'ladi.
+:::

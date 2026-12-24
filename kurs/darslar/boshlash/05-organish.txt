@@ -1,0 +1,55 @@
+Bilim bir haftada emas, har kungi mashqdan yig'iladi. Bu darsda vaqtni bekorga ketkazmaydigan odatlar bor.
+
+## Kunlik tartib
+
+1. **5 daqiqa**: Takrorlash bo'limi. Kechagi narsalar esdan chiqmasin.
+2. **30-40 daqiqa**: bitta yangi dars, hamma mashqi bilan.
+3. **10 daqiqa**: bugun o'rgangan narsani VS Code'da o'zingiz o'ylagan misolda yozing.
+
+Haftada bir kun faqat loyiha qiling. Loyiha paytida bilmagan joyingiz o'zi ko'rinadi.
+
+## 15 daqiqa qoidasi
+
+Mashq chiqmasa, avval 15 daqiqa o'zingiz urinib ko'ring:
+
+1. Shartni o'z so'zingiz bilan qayta yozing.
+2. Kodni **Qadamma-qadam** yuring va kutganingizdan boshqacha bo'lgan birinchi qadamni toping.
+3. `console.log` bilan shubhali qiymatni chiqaring.
+4. **Maslahat** ni oching.
+5. Shundan keyin **Yechim**. Uni o'qing, yoping va o'zingiz qayta yozing.
+
+## Javobni qayerdan izlash
+
+| Manba | Nima uchun |
+|---|---|
+| [developer.mozilla.org](https://developer.mozilla.org/) (MDN) | HTML, CSS, JavaScript bo'yicha eng ishonchli ma'lumotnoma |
+| [react.dev](https://react.dev/) | React'ning rasmiy hujjatlari |
+| [stackoverflow.com](https://stackoverflow.com/) | xato matnini qidirsangiz, ko'pincha javob shu yerda |
+
+Qidirishda xatoning inglizcha matnini yozing va oldiga `javascript` qo'shing.
+
+## Sun'iy intellektdan foydalanish
+
+ChatGPT yoki Claude'dan tayyor kod so'rasangiz, mashq bajariladi, lekin siz o'rganmaysiz. Foydali savollar:
+
+- "Bu xato nimani anglatadi? Yechimni aytma, yo'nalish ber."
+- "Mening kodimda qaysi holat hisobga olinmagan?"
+- "Shu mavzudan menga 3 ta mashq ber."
+
+> Tushuntirib bera olmaydigan kodni loyihangizga qo'shmang. Suhbatda aynan shuni so'rashadi.
+
+:::savol m0-05-s1
+Mashq 5 daqiqada chiqmadi. Eng foydali keyingi qadam?
+- [ ] Yechimni ochib, ko'chirib yozish
+- [x] Kodni qadamma-qadam yurib, birinchi noto'g'ri joyni topish
+- [ ] Mashqni tashlab ketish
+izoh: Xatoni o'zingiz topgan paytingizda mavzu eng yaxshi eslab qolinadi.
+:::
+
+:::savol m0-05-s2
+Array methodi qanday ishlashini aniq bilmoqchisiz. Birinchi navbatda qayerga qaraysiz?
+- [x] MDN
+- [ ] Ijtimoiy tarmoqdagi izohlar
+- [ ] Tasodifiy blog
+izoh: MDN'da har bir method uchun tushuntirish, misol va brauzerlarda ishlashi yozilgan.
+:::

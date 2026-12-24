@@ -8,17 +8,28 @@ Brauzerda kod yozib o'rganiladigan kurs. Build qadami yo'q: GitHub Pages fayllar
 2. Yangi modul uchun `dastur/` ga tegilmaydi: dars fayli yoziladi va `darslar/reja.json` ga qo'shiladi.
 3. Har 3-4 darsdan keyin `takror`, modul oxirida `loyiha` turadi. Takrorlash oldingi modullarni ham qamraydi.
 4. Yuklashdan oldin: `node kurs/vosita/tekshir.mjs`. U hamma yechimni sinaydi va `birliklar` ro'yxatini yangilaydi.
-5. `ts`, `dom` va `react` mashqlarini bu skript yuritmaydi, ularni brauzerda tekshirish kerak.
+5. `html`, `css`, `dom`, `react`, `ts` mashqlari va jonli misollar: `node kurs/vosita/brauzer.mjs [modul-id]` (Playwright kerak).
 6. Ustoz materiallari faqat mavzular tartibi uchun manba. Matn va kod ko'chirilmaydi.
 
 ## Yangi modul qo'shish
 
 `reja.json` da modulning `holat` ini `"tayyor"` qiling, `mavzular` o'rniga `darslar` yozing:
-`{ "id": "m2-01", "nomi": "...", "tur": "dars | takror | loyiha", "tavsif": "...", "fayl": "js-malumot/01-array.txt" }`
+`{ "id": "m2-01", "nomi": "...", "tur": "dars | takror | loyiha | qollanma", "tavsif": "...", "fayl": "js-malumot/01-array.txt" }`
 
 ## Dars fayli
 
-Oddiy markdown. ` ```js ishlat ` bloki ostida "Ishga tushirish" tugmasi chiqadi. Ataylab xato beradigan misolda "xato beradi" degan izoh bo'lsin.
+Oddiy markdown va shu maxsus bloklar:
+
+| Blok | Nima chiqadi |
+|---|---|
+| ` ```js ishlat ` | "Ishga tushirish" va "Qadamma-qadam" tugmalari |
+| ` ```html jonli ` | o'zgartirsa bo'ladigan sahifa, natijasi yonida (`<style>` va `<script>` ham ishlaydi) |
+| ` ```jsx jonli ` | o'zgartirsa bo'ladigan React komponenti (`export default`) |
+| ` ```terminal ` | terminal buyrug'i, nusxa olish tugmasi bilan |
+| `:::sayt YouTube \| Sarlavha` ... `:::` | mashhur saytdan misol |
+| `:::tanlov` + `== Windows` ... `:::` | varaqlar, tanlov eslab qolinadi |
+
+Ataylab xato beradigan misolda "xato beradi" degan izoh bo'lsin. `"/api/..."` ga `fetch` o'quv serveriga boradi (`dastur/server.js`: mahsulotlar, foydalanuvchilar, vazifalar, kirish, profil, xato, uzilgan).
 
 ```
 :::mashq m2-01-a | Mashq nomi | js
@@ -46,7 +57,7 @@ izoh: nega shunday
 :::
 ```
 
-Turlari: `js` (standart), `ts`, `dom` (`index.html` qismi `--- html` da), `react` (TSX, `export default` komponent chiqariladi).
+Turlari: `js` (standart), `ts`, `html` (o'quvchi HTML yozadi), `css` (HTML `--- html` da tayyor turadi), `dom` (`index.html` qismi `--- html` da), `react` (TSX, `export default` komponent chiqariladi).
 
 ## Test funksiyalari
 
@@ -58,14 +69,17 @@ Turlari: `js` (standart), `ts`, `dom` (`index.html` qismi `--- html` da), `react
 | `$logda(nom, () => f(), [qatorlar])` | shu chaqiruvda chiqqan qatorlar |
 | `$manba(nom, /re/, maslahat)` | kodda bor (izohlar hisobga olinmaydi) |
 | `$mansiz(nom, /re/, maslahat)` | kodda yo'q |
-| `$kut(ms)` | dom va react da kutish |
+| `$kut(ms)` | kutish |
 
 Testlar o'quvchi o'zgaruvchilarini to'g'ridan-to'g'ri ko'radi.
 
-## Reja manbalari
+## Reja va manbalar
+
+Nima qilindi, nima qoldi: [REJA.md](REJA.md).
+
 
 Qaysi repolar o'rganilgani va mavzular qayerdan olingani: [MANBALAR.md](MANBALAR.md).
 
 ## Tashqi kutubxonalar
 
-`vendor/`: marked (MIT), React (MIT). CDN dan: monaco-editor 0.52.2 va typescript 5.9.3 (jsDelivr).
+`vendor/`: marked (MIT), React (MIT), acorn (MIT). CDN dan: monaco-editor 0.52.2 va typescript 5.9.3 (jsDelivr).

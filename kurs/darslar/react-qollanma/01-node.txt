@@ -1,0 +1,78 @@
+React loyihasi brauzerda emas, avval **sizning kompyuteringizda** yig'iladi. Buning uchun Node.js kerak: u JavaScript'ni brauzersiz ishga tushiradi. Node bilan birga **npm** ham o'rnatiladi, u tayyor kutubxonalarni yuklab beradi.
+
+## 1. Node.js o'rnatish
+
+:::tanlov
+== Windows
+1. [nodejs.org](https://nodejs.org/en/download) ni oching.
+2. **LTS** deb belgilangan versiyani tanlab, Windows Installer (`.msi`) ni yuklang.
+3. Faylni ishga tushiring, hamma joyda **Next**. Qo'shimcha asboblar so'ralsa (Tools for Native Modules), belgilamasangiz ham bo'ladi.
+4. Tugagach, ochiq turgan VS Code va terminalni **yopib, qayta oching**.
+== macOS
+1. [nodejs.org](https://nodejs.org/en/download) ni oching.
+2. **LTS** versiyani tanlab, macOS Installer (`.pkg`) ni yuklang va o'rnating.
+3. Ochiq turgan VS Code va terminalni yopib, qayta oching.
+== Linux
+[nodejs.org/en/download](https://nodejs.org/en/download) sahifasida Linux va **nvm** ni tanlang. Sahifa kerakli buyruqlarni aniq ko'rsatadi. `apt` dagi Node ko'pincha eskirgan bo'ladi.
+:::
+
+**LTS** uzoq vaqt qo'llab-quvvatlanadigan versiya degani. Ish uchun doim shuni tanlang.
+
+## 2. Terminalni ochish
+
+Terminal bu kompyuterga matn bilan buyruq beradigan oyna. VS Code'da **Terminal › New Terminal** ni bosing.
+
+Tekshiramiz. Buyruqni yozib, `Enter` bosing:
+
+```terminal
+node -v
+npm -v
+```
+
+Ikkalasi ham versiya raqamini chiqarsa, tayyor. Vite uchun Node `20.19+` yoki `22.12+` kerak, yangi LTS bu shartga to'g'ri keladi.
+
+> Internetdagi yo'riqnomalarda buyruq oldida `$` yoki `>` turgan bo'lsa, uni yozmaysiz. U shunchaki "bu terminal buyrug'i" degan belgi.
+
+## 3. Eng kerakli buyruqlar
+
+| Buyruq | Vazifasi |
+|---|---|
+| `pwd` | hozir qaysi papkadaman |
+| `ls` | papkada nimalar bor |
+| `cd papka` | papka ichiga kirish |
+| `cd ..` | bir papka orqaga |
+| `mkdir nom` | yangi papka |
+| `Ctrl + C` | ishlayotgan dasturni to'xtatish |
+| `↑` | oldingi buyruqni qaytarish |
+| `Tab` | nomni oxirigacha to'ldirish |
+
+Bu buyruqlar macOS, Linux va Windows PowerShell'da ishlaydi.
+
+## Ishlamasa
+
+| Xabar | Sababi va yechimi |
+|---|---|
+| `node: command not found` yoki `'node' is not recognized` | terminal eski. VS Code'ni butunlay yopib oching. Yordam bermasa, Node'ni qayta o'rnating |
+| `npm.ps1 cannot be loaded because running scripts is disabled` | Windows PowerShell cheklovi, pastga qarang |
+
+PowerShell cheklovining ikki yechimi bor. Osoni: VS Code terminalida `+` yonidagi strelkani bosib, **Command Prompt** ni tanlang. Yoki PowerShell'da bir marta shuni bajaring:
+
+```terminal
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+```
+
+Bu buyruq faqat sizning hisobingiz uchun o'z kompyuteringizdagi skriptlarga ruxsat beradi.
+
+:::reja rq-01
+- rq-01-1 | Node.js LTS o'rnatildi
+- rq-01-2 | `node -v` va `npm -v` versiyani ko'rsatdi
+- rq-01-3 | Terminalda `cd` va `ls` bilan `dasturlash` papkasiga kirdim
+:::
+
+:::savol rq-01-s1
+npm nima qiladi?
+- [ ] Kodni tekislaydi
+- [x] Kutubxonalarni yuklaydi va loyiha buyruqlarini ishga tushiradi
+- [ ] Brauzerni almashtiradi
+izoh: `npm install` yuklaydi, `npm run dev` kabi buyruqlar loyihani yurgizadi.
+:::

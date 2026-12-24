@@ -1,0 +1,107 @@
+Loyihani **Vite** ochib beradi: u hamma kerakli fayllarni tayyorlaydi va kodingiz o'zgarganda brauzerni yangilab turadi.
+
+> Eski darslarda `create-react-app` uchraydi. React jamoasi undan voz kechgan, yangi loyihada ishlatmang.
+
+## React JS yoki React TS?
+
+| | React JS | React TS |
+|---|---|---|
+| Fayllar | `.jsx` | `.tsx` |
+| Nima farqi | oddiy JavaScript | qiymat turlari yoziladi, xatolar tezroq topiladi |
+| Qachon | React'ni birinchi marta ko'ryapsiz | TypeScript modulini tugatgansiz, ishga tayyorlanyapsiz |
+
+Ikkilansangiz, React JS dan boshlang. Keyingi loyihada TS ga o'tasiz, React'ning o'zi bir xil.
+
+## 1. Papkaga kiring
+
+VS Code'da `dasturlash` papkasini oching va terminalni yoqing. Loyiha shu papka **ichida** yaratiladi.
+
+## 2. Loyihani yarating
+
+:::tanlov
+== React JS
+```terminal
+npm create vite@latest mening-saytim -- --template react
+```
+== React TS
+```terminal
+npm create vite@latest mening-saytim -- --template react-ts
+```
+:::
+
+- `mening-saytim` loyiha papkasining nomi. Kichik harf va chiziqcha bilan yozing, bo'sh joy va `'` ishlatmang.
+- Birinchi marta `Ok to proceed? (y)` deb so'rasa, `y` yozib `Enter` bosing.
+
+Agar savollar chiqsa (masalan, qisqa `npm create vite@latest` yozsangiz), strelka tugmalari bilan tanlab `Enter` bosasiz:
+
+| Savol | Javob |
+|---|---|
+| Project name | `mening-saytim` |
+| Select a framework | `React` |
+| Select a variant | `JavaScript` yoki `TypeScript` |
+| Which linter to use? | `Oxlint`, tayyor turgani |
+| Add Vite DevTools? | `No` |
+| O'rnatib, ishga tushirish haqida so'rasa | `No`, buni o'zimiz qilamiz |
+
+## 3. Ishga tushiring
+
+Uch buyruqni birma-bir yozing:
+
+```terminal
+cd mening-saytim
+npm install
+npm run dev
+```
+
+| Buyruq | Nima bo'ladi |
+|---|---|
+| `cd mening-saytim` | loyiha papkasiga kirasiz |
+| `npm install` | kutubxonalar `node_modules` papkasiga yuklanadi, bir daqiqacha vaqt oladi |
+| `npm run dev` | loyiha ishga tushadi |
+
+Oxirida shunga o'xshash yozuv chiqadi:
+
+```matn
+  VITE v8.4.6  ready in 181 ms
+
+  ➜  Local:   http://localhost:5173/
+```
+
+Manzilni `Ctrl/Cmd` bosib turib bosing yoki brauzerga yozing. React sahifasi ochiladi. `localhost` degani "shu kompyuterning o'zi": bu manzil faqat sizda ishlaydi.
+
+## 4. VS Code'da loyihaning o'zini oching
+
+**File › Open Folder** orqali `mening-saytim` ni oching. Terminal ham shu papkada ochiladigan bo'ladi, keyingi safar `cd` kerak emas.
+
+## Ishlamasa
+
+| Xabar | Yechim |
+|---|---|
+| `Could not read package.json` yoki `ENOENT` | loyiha papkasida emassiz. `cd mening-saytim` |
+| `Missing script: "dev"` | bu ham noto'g'ri papka. `ls` qilsangiz `package.json` ko'rinishi kerak |
+| `'vite' is not recognized` / `vite: command not found` | `npm install` qilinmagan |
+| Node versiyasi haqida xato | Node'ning yangi LTS versiyasini o'rnating |
+| `Port 5173 is in use` | boshqa terminalda loyiha ochiq qolgan. Vite odatda o'zi `5174` ni ochadi, yozilgan manzilga kiring |
+
+:::reja rq-02
+- rq-02-1 | Loyiha yaratildi (React JS yoki React TS)
+- rq-02-2 | `npm install` xatosiz tugadi
+- rq-02-3 | `npm run dev` dan keyin sahifa brauzerda ochildi
+- rq-02-4 | VS Code'da `mening-saytim` papkasining o'zi ochildi
+:::
+
+:::savol rq-02-s1
+`npm run dev` "Missing script" xatosini berdi. Birinchi nimani tekshirasiz?
+- [x] Terminal loyiha papkasida turibdimi
+- [ ] Internet tezligini
+- [ ] Brauzer versiyasini
+izoh: npm buyruqni shu papkadagi `package.json` dan qidiradi.
+:::
+
+:::savol rq-02-s2
+`npm install` ni qachon qilasiz?
+- [ ] Har safar kod o'zgarganda
+- [x] Loyihani birinchi marta ochganda yoki GitHub'dan yuklab olganda
+- [ ] Har kuni ertalab
+izoh: Kutubxonalar `node_modules` da turadi. Papka joyida bo'lsa, qayta o'rnatish shart emas.
+:::

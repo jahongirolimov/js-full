@@ -1,0 +1,132 @@
+Saytni internetga chiqarish **deploy** deyiladi. Ikki yo'l bor, ikkalasining bepul tarifi ham o'quv loyihasiga yetadi.
+
+## Avval o'zingizda tekshiring
+
+```terminal
+npm run build
+npm run preview
+```
+
+`build` xato bersa, deploy ham o'tmaydi. `preview` da hamma sahifa va rasm joyidami, ko'ring.
+
+## Qaysi yo'l
+
+:::tanlov
+== Vercel (osonroq)
+1. Kod GitHub'da bo'lsin (7-qo'llanma).
+2. [vercel.com](https://vercel.com/) ga GitHub hisobingiz bilan kiring.
+3. **Add New › Project** ni bosing, `mening-saytim` ni tanlab **Import** qiling.
+4. Vercel Vite loyihasini o'zi taniydi. Hech narsani o'zgartirmay **Deploy** ni bosing.
+5. Bir daqiqadan keyin `mening-saytim.vercel.app` kabi manzil tayyor bo'ladi.
+
+`.env.local` ishlatgan bo'lsangiz, o'sha qiymatlarni Vercel'da **Settings › Environment Variables** ga ham kiriting va qayta deploy qiling.
+== GitHub Pages
+Sayt `https://LOGIN.github.io/mening-saytim/` manzilida ochiladi. Papka nomi manzilda bo'lgani uchun uni Vite'ga aytish kerak.
+
+1. `vite.config.js` ga `base` qo'shing, ikki tomonida `/` bo'lsin:
+
+```js
+export default defineConfig({
+  base: "/mening-saytim/",
+  plugins: [react()],
+});
+```
+
+2. `.github/workflows/deploy.yml` faylini yarating:
+
+```yaml
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./dist
+      - id: deployment
+        uses: actions/deploy-pages@v5
+```
+
+3. GitHub'da **Settings › Pages** ni ochib, **Source** ni **GitHub Actions** qiling.
+4. `git add .`, `git commit`, `git push`. Jarayon **Actions** bo'limida ko'rinadi.
+:::
+
+## Yangilash
+
+Ikkala yo'lda ham `git push` qilsangiz, sayt o'zi yangilanadi. Qayta sozlash kerak emas.
+
+## Ishlamasa
+
+| Belgi | Sababi va yechimi |
+|---|---|
+| Oq sahifa, konsolda `404` | GitHub Pages'da `base` yo'q yoki repo nomidan farq qiladi |
+| Ichki sahifa yangilanganda `404` | server `/savat` faylini qidiryapti. Vercel uchun pastdagi faylni qo'shing |
+| O'zimda ishlaydi, saytda `Failed to resolve import` | fayl nomining katta-kichik harfi boshqa. Windows va macOS buni kechiradi, server yo'q |
+| Rasm chiqmayapti | rasm `import` qilinmagan (6-qo'llanma) |
+| `npm ci` xato beradi | `package-lock.json` commit qilinmagan |
+
+React Router ishlatgan bo'lsangiz, Vercel uchun loyiha ildiziga `vercel.json` qo'shing:
+
+```json
+{
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}
+```
+
+GitHub Pages'da bunday sozlama yo'q. U yerda `BrowserRouter` o'rniga `HashRouter` ishlating, manzil `/#/savat` ko'rinishida bo'ladi.
+
+## Topshirishdan oldin
+
+- telefonda ham oching
+- Console'da qizil xato yo'q
+- `index.html` dagi `<title>` o'zingizniki
+- GitHub'dagi `README.md` da: loyiha nima qiladi, sayt havolasi, qanday ishga tushiriladi
+
+:::reja rq-08
+- rq-08-1 | `npm run build` xatosiz o'tdi
+- rq-08-2 | Sayt internetda ochildi
+- rq-08-3 | Telefondan kirib ko'rdim
+- rq-08-4 | Bitta o'zgarish push qildim, sayt o'zi yangilandi
+- rq-08-5 | README yozdim va havolani do'stimga yubordim
+:::
+
+:::savol rq-08-s1
+GitHub Pages'da sayt oppoq, konsolda `404`. Birinchi nimani tekshirasiz?
+- [ ] React versiyasini
+- [x] `vite.config` dagi `base` repo nomi bilan bir xilmi
+- [ ] `useState` ni
+izoh: `base` bo'lmasa, brauzer fayllarni `LOGIN.github.io/assets/...` dan qidiradi, ular esa `/mening-saytim/assets/...` da turibdi.
+:::
+
+:::savol rq-08-s2
+Saytni yangilash uchun nima qilasiz?
+- [x] O'zgarishni commit qilib, `git push`
+- [ ] Hammasini boshidan sozlayman
+- [ ] `dist` papkasini pochtadan yuboraman
+izoh: Vercel ham, GitHub Actions ham har push'da saytni qayta yig'adi.
+:::

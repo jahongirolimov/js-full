@@ -2,6 +2,78 @@
   "versiya": 1,
   "modullar": [
     {
+      "id": "boshlash",
+      "nomi": "Boshlashdan oldin",
+      "holat": "tayyor",
+      "tavsif": "Hech qachon kod yozmaganlar uchun: dastur nima, sayt qanday ishlaydi, VS Code.",
+      "darslar": [
+        {
+          "id": "m0-01",
+          "nomi": "Dastur nima va bu kurs qanday ishlaydi",
+          "tur": "dars",
+          "tavsif": "Birinchi kodingiz va uni qadamma-qadam ko'rish.",
+          "fayl": "boshlash/01-dastur.txt",
+          "birliklar": [
+            "m0-01-a",
+            "m0-01-b",
+            "m0-01-s1",
+            "m0-01-s2"
+          ]
+        },
+        {
+          "id": "m0-02",
+          "nomi": "Sayt qanday ishlaydi",
+          "tur": "dars",
+          "tavsif": "HTML, CSS, JavaScript, brauzer va server.",
+          "fayl": "boshlash/02-sayt.txt",
+          "birliklar": [
+            "m0-02-a",
+            "m0-02-s1",
+            "m0-02-s2"
+          ]
+        },
+        {
+          "id": "m0-03",
+          "nomi": "VS Code'ni o'rnatish",
+          "tur": "qollanma",
+          "tavsif": "Muharrir, kengaytmalar va tugmalar.",
+          "fayl": "boshlash/03-vscode.txt",
+          "birliklar": [
+            "m0-03-s1",
+            "m0-03-1",
+            "m0-03-2",
+            "m0-03-3"
+          ]
+        },
+        {
+          "id": "m0-04",
+          "nomi": "O'z kompyuteringizda birinchi sahifa",
+          "tur": "qollanma",
+          "tavsif": "Uchta fayl, Live Server va DevTools.",
+          "fayl": "boshlash/04-birinchi.txt",
+          "birliklar": [
+            "m0-04-s1",
+            "m0-04-1",
+            "m0-04-2",
+            "m0-04-3",
+            "m0-04-4",
+            "m0-04-5"
+          ]
+        },
+        {
+          "id": "m0-05",
+          "nomi": "Qanday o'rganish kerak",
+          "tur": "dars",
+          "tavsif": "Kunlik tartib, 15 daqiqa qoidasi, javob izlash.",
+          "fayl": "boshlash/05-organish.txt",
+          "birliklar": [
+            "m0-05-s1",
+            "m0-05-s2"
+          ]
+        }
+      ]
+    },
+    {
       "id": "js-asoslari",
       "nomi": "JavaScript asoslari",
       "holat": "tayyor",
@@ -498,6 +570,30 @@
       ]
     },
     {
+      "id": "js-chuqur",
+      "nomi": "JavaScript chuqurroq",
+      "holat": "reja",
+      "tavsif": "Suhbatda so'raladigan va kutubxonalar ichida ishlatiladigan mavzular.",
+      "mavzular": [
+        "Hoisting, TDZ va strict mode",
+        "call, apply, bind va this qoidalari",
+        "Prototype va meros",
+        "Class: extends, super, static, private",
+        "Getter, setter va property descriptor",
+        "Symbol, iterator va generator",
+        "WeakMap, WeakSet va xotira",
+        "Proxy va Reflect",
+        "RegExp chuqurroq",
+        "Intl: pul, sana va son formati",
+        "Tagged template, optional catch, mantiqiy tayinlash",
+        "Debounce, throttle, memoize'ni o'zi yozish",
+        "Design patternlar: module, observer, factory",
+        "Web Worker va brauzer API'lari",
+        "Takrorlash: har 3-4 darsda",
+        "Loyiha: mini React"
+      ]
+    },
+    {
       "id": "asboblar",
       "nomi": "Git, npm va Vite",
       "holat": "reja",
@@ -530,6 +626,129 @@
         "any, unknown va tsconfig strict",
         "Takrorlash: har 3-4 darsda",
         "Loyiha: katalogni TS ga o'tkazish"
+      ]
+    },
+    {
+      "id": "react-qollanma",
+      "nomi": "React'ni VS Code'da o'rnatish va yuritish",
+      "holat": "tayyor",
+      "tavsif": "Node.js'ni o'rnatishdan saytni internetga chiqarishgacha. React JS va React TS uchun.",
+      "darslar": [
+        {
+          "id": "rq-01",
+          "nomi": "Node.js va terminal",
+          "tur": "qollanma",
+          "tavsif": "O'rnatish, tekshirish va kerakli buyruqlar.",
+          "fayl": "react-qollanma/01-node.txt",
+          "birliklar": [
+            "rq-01-s1",
+            "rq-01-1",
+            "rq-01-2",
+            "rq-01-3"
+          ]
+        },
+        {
+          "id": "rq-02",
+          "nomi": "React JS yoki React TS loyihasini ochish",
+          "tur": "qollanma",
+          "tavsif": "Vite bilan uch buyruqda.",
+          "fayl": "react-qollanma/02-loyiha.txt",
+          "birliklar": [
+            "rq-02-s1",
+            "rq-02-s2",
+            "rq-02-1",
+            "rq-02-2",
+            "rq-02-3",
+            "rq-02-4"
+          ]
+        },
+        {
+          "id": "rq-03",
+          "nomi": "Papkalar va birinchi komponent",
+          "tur": "qollanma",
+          "tavsif": "Nima qayerda turadi, ishni qayerdan boshlash.",
+          "fayl": "react-qollanma/03-papkalar.txt",
+          "birliklar": [
+            "rq-03-s1",
+            "rq-03-s2",
+            "rq-03-1",
+            "rq-03-2",
+            "rq-03-3",
+            "rq-03-4"
+          ]
+        },
+        {
+          "id": "rq-04",
+          "nomi": "Har kungi ish tartibi",
+          "tur": "qollanma",
+          "tavsif": "dev, build, kutubxona qo'shish, yangi qism qo'shish.",
+          "fayl": "react-qollanma/04-har-kuni.txt",
+          "birliklar": [
+            "rq-04-s1",
+            "rq-04-s2",
+            "rq-04-1",
+            "rq-04-2",
+            "rq-04-3"
+          ]
+        },
+        {
+          "id": "rq-05",
+          "nomi": "Xatolarni topish va tuzatish",
+          "tur": "qollanma",
+          "tavsif": "Ko'p uchraydigan xabarlar va ularning yechimi.",
+          "fayl": "react-qollanma/05-xatolar.txt",
+          "birliklar": [
+            "rq-05-a",
+            "rq-05-s1",
+            "rq-05-1",
+            "rq-05-2"
+          ]
+        },
+        {
+          "id": "rq-06",
+          "nomi": "Loyihani kengaytirish",
+          "tur": "qollanma",
+          "tavsif": "Rasm, uslub, Tailwind, Router, .env, server.",
+          "fayl": "react-qollanma/06-kengaytirish.txt",
+          "birliklar": [
+            "rq-06-s1",
+            "rq-06-s2",
+            "rq-06-1",
+            "rq-06-2",
+            "rq-06-3",
+            "rq-06-4"
+          ]
+        },
+        {
+          "id": "rq-07",
+          "nomi": "Git va GitHub'ga yuklash",
+          "tur": "qollanma",
+          "tavsif": "Commit, push va boshqa kompyuterda davom etish.",
+          "fayl": "react-qollanma/07-github.txt",
+          "birliklar": [
+            "rq-07-s1",
+            "rq-07-s2",
+            "rq-07-1",
+            "rq-07-2",
+            "rq-07-3"
+          ]
+        },
+        {
+          "id": "rq-08",
+          "nomi": "Saytni internetga chiqarish",
+          "tur": "qollanma",
+          "tavsif": "Vercel yoki GitHub Pages.",
+          "fayl": "react-qollanma/08-internetga.txt",
+          "birliklar": [
+            "rq-08-s1",
+            "rq-08-s2",
+            "rq-08-1",
+            "rq-08-2",
+            "rq-08-3",
+            "rq-08-4",
+            "rq-08-5"
+          ]
+        }
       ]
     },
     {

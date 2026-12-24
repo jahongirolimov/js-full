@@ -1,0 +1,106 @@
+Endi o'z kompyuteringizda haqiqiy sahifa ochasiz. Kursdagi hamma loyiha shu tartibda boshlanadi.
+
+## 1. Papka oching
+
+Hujjatlaringiz ichida `dasturlash` papkasi, uning ichida `salom` papkasi yarating. VS Code'da **File › Open Folder** (macOS'da **File › Open**) orqali `salom` ni oching.
+
+> Doim **papkani** oching, bitta faylni emas. Aks holda fayllar bir-birini topolmaydi.
+
+## 2. Uchta fayl yarating
+
+Chap paneldagi **New File** belgisini bosib, shularni yarating:
+
+```matn
+salom/
+  index.html
+  style.css
+  index.js
+```
+
+`index.html`:
+
+```html
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Salom</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1>Salom!</h1>
+    <button id="tugma">Meni bosing</button>
+
+    <script src="index.js"></script>
+  </body>
+</html>
+```
+
+Bo'sh faylda `!` yozib `Tab` bossangiz, VS Code bu tuzilishning ko'p qismini o'zi yozib beradi.
+
+`style.css`:
+
+```css
+body {
+  font-family: sans-serif;
+  text-align: center;
+  padding: 40px;
+}
+```
+
+`index.js`:
+
+```js
+const tugma = document.querySelector("#tugma");
+
+tugma.addEventListener("click", () => {
+  console.log("Tugma bosildi");
+  tugma.textContent = "Rahmat!";
+});
+```
+
+## 3. Brauzerda oching
+
+`index.html` ustida o'ng tugmani bosing va **Open with Live Server** ni tanlang. Brauzer ochiladi. `<h1>` ichini o'zgartirib saqlang, sahifa o'zi yangilanadi.
+
+## 4. DevTools: dasturchining oynasi
+
+Brauzerda `F12` bosing (macOS'da `Cmd + Option + I`). Sahifada o'ng tugma, keyin **Inspect** ham shu oynani ochadi.
+
+| Bo'lim | Nima ko'rinadi |
+|---|---|
+| **Elements** | sahifaning HTML va CSS'i, joyida o'zgartirib ko'rsa bo'ladi |
+| **Console** | `console.log` va xatolar |
+| **Network** | sahifa serverdan nimalarni so'ragani |
+
+Tugmani bosing va **Console** ga qarang: `Tugma bosildi` chiqadi.
+
+:::sayt Istalgan sayt | Elements bilan o'ynab ko'ring
+Yangiliklar saytini oching, sarlavha ustida o'ng tugma bosib **Inspect** ni tanlang. Belgilangan matn ustiga ikki marta bosib, o'zgartiring. Sahifani yangilasangiz, hammasi joyiga qaytadi: siz faqat o'z brauzeringizdagi nusxani o'zgartirdingiz, serverdagi sayt joyida turibdi.
+:::
+
+## Ishlamasa
+
+| Belgi | Tekshiring |
+|---|---|
+| CSS ta'sir qilmayapti | `href="style.css"` va fayl nomi bir xilmi, fayl saqlanganmi |
+| Tugma ishlamayapti | Console'da xato bormi, `<script>` `</body>` dan oldinmi |
+| `Cannot read properties of null` | `#tugma` dagi nom HTML'dagi `id` bilan bir xilmi |
+| **Open with Live Server** yo'q | kengaytma o'rnatilganmi, papka ochilganmi |
+
+:::reja m0-04
+- m0-04-1 | `salom` papkasida uchta fayl bor
+- m0-04-2 | Sahifa Live Server orqali ochildi
+- m0-04-3 | Tugma bosilganda yozuv `Rahmat!` ga o'zgardi
+- m0-04-4 | DevTools konsolida `Tugma bosildi` ko'rindi
+- m0-04-5 | Elements bo'limida biror matnni o'zgartirib ko'rdim
+:::
+
+:::savol m0-04-s1
+`console.log` natijasi haqiqiy saytda qayerda ko'rinadi?
+- [ ] Sahifaning o'zida
+- [x] DevTools ichidagi Console bo'limida
+- [ ] VS Code'da
+izoh: Oddiy foydalanuvchi uni ko'rmaydi, u dasturchi uchun.
+:::

@@ -1,0 +1,153 @@
+Bu yerda deyarli har bir loyihaga kerak bo'ladigan narsalar. Hammasini birdaniga qo'shmang, kerak bo'lganda shu sahifaga qayting.
+
+## Rasm qo'shish
+
+Rasmni `src/assets` ga soling:
+
+```jsx
+import gul from "./assets/gul.jpg";
+
+<img src={gul} alt="Qizil atirgul" />
+```
+
+`"./assets/gul.jpg"` ni to'g'ridan-to'g'ri `src` ga yozsangiz, internetga chiqarganda rasm yo'qoladi. `import` qilsangiz, Vite to'g'ri manzilni o'zi qo'yadi.
+
+## Uslub yozish: CSS Modules
+
+Fayl nomini `.module.css` bilan tugating, shunda class nomlari boshqa komponentlarga aralashmaydi:
+
+```css
+/* Karta.module.css */
+.karta { padding: 16px; border: 1px solid #ddd; border-radius: 12px; }
+```
+
+```jsx
+import uslub from "./Karta.module.css";
+
+<article className={uslub.karta}>...</article>
+```
+
+## Tailwind CSS
+
+```terminal
+npm install tailwindcss @tailwindcss/vite
+```
+
+`vite.config.js` (TS da `vite.config.ts`):
+
+```js
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+});
+```
+
+`src/index.css` ning eng tepasiga:
+
+```css
+@import "tailwindcss";
+```
+
+Endi `className="p-4 text-xl font-bold"` ishlaydi. Eski darslardagi `tailwind.config.js` va `@tailwind base` 4-versiyada kerak emas.
+
+## Bir nechta sahifa: React Router
+
+```terminal
+npm install react-router
+```
+
+```jsx
+import { BrowserRouter, Routes, Route, Link } from "react-router";
+
+function App() {
+  return (
+    <BrowserRouter>
+      <nav>
+        <Link to="/">Bosh sahifa</Link>
+        <Link to="/savat">Savat</Link>
+      </nav>
+      <Routes>
+        <Route path="/" element={<h1>Bosh sahifa</h1>} />
+        <Route path="/savat" element={<h1>Savat</h1>} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+```
+
+`<a href>` o'rniga `<Link>` yozing: sahifa qayta yuklanmaydi va state yo'qolmaydi. Eski darslarda paket nomi `react-router-dom` bo'ladi.
+
+## Muhit o'zgaruvchilari
+
+Manzil kabi o'zgarib turadigan sozlamalar loyiha ildizidagi `.env.local` faylida turadi:
+
+```matn
+VITE_API_URL=https://api.example.com
+```
+
+```js
+const manzil = import.meta.env.VITE_API_URL;
+```
+
+- Nom `VITE_` bilan boshlanishi shart.
+- Faylni o'zgartirgach, `npm run dev` ni qayta ishga tushiring.
+- **Maxfiy kalitni bu yerga yozmang.** `VITE_` li qiymatlar tayyor sayt kodiga tushadi, uni istalgan odam ko'ra oladi. Maxfiy kalit faqat serverda turadi.
+
+## Serverdan ma'lumot olish
+
+```jsx
+import { useEffect, useState } from "react";
+
+function Royxat() {
+  const [mahsulotlar, setMahsulotlar] = useState([]);
+  const [holat, setHolat] = useState("yuklanmoqda");
+
+  useEffect(() => {
+    const uzgich = new AbortController();
+    fetch("https://dummyjson.com/products?limit=5", { signal: uzgich.signal })
+      .then((j) => {
+        if (!j.ok) throw new Error("Server xatosi: " + j.status);
+        return j.json();
+      })
+      .then((d) => { setMahsulotlar(d.products); setHolat("tayyor"); })
+      .catch((e) => { if (e.name !== "AbortError") setHolat("xato"); });
+    return () => uzgich.abort();
+  }, []);
+
+  if (holat === "yuklanmoqda") return <p>Yuklanmoqda...</p>;
+  if (holat === "xato") return <p>Ma'lumot kelmadi. Qayta urinib ko'ring.</p>;
+  return <ul>{mahsulotlar.map((m) => <li key={m.id}>{m.title}</li>)}</ul>;
+}
+```
+
+React TS da ro'yxatning turini ham yozasiz: `useState<Mahsulot[]>([])`, bunda `type Mahsulot = { id: number; title: string }`. Bo'lmasa TypeScript uni doim bo'sh ro'yxat deb o'ylaydi.
+
+Har bir qatorining sababi React hooklari modulida tushuntiriladi.
+
+> `npm run dev` da so'rov ikki marta ketganini ko'rasiz. Bu `StrictMode` ning tekshiruvi, tayyor saytda bir marta ketadi.
+
+:::reja rq-06
+- rq-06-1 | Rasmni `import` qilib chiqardim
+- rq-06-2 | CSS Modules yoki Tailwind ishladi
+- rq-06-3 | Ikki sahifa orasida `Link` bilan o'tdim
+- rq-06-4 | `.env.local` dagi qiymatni ekranga chiqarib ko'rdim
+:::
+
+:::savol rq-06-s1
+Bank kalitini `VITE_BANK_KALIT` qilib `.env.local` ga yozsa bo'ladimi?
+- [ ] Ha, `.env.local` maxfiy
+- [x] Yo'q, u tayyor sayt kodiga tushib qoladi
+- [ ] Ha, agar nomi uzun bo'lsa
+izoh: `.env.local` GitHub'ga yuklanmaydi, lekin `VITE_` li qiymat brauzerga yuboriladigan kodga yoziladi.
+:::
+
+:::savol rq-06-s2
+React Router'da nega `<Link>` ishlatiladi?
+- [x] Sahifa qayta yuklanmaydi, state saqlanadi
+- [ ] Chiroyliroq ko'rinadi
+- [ ] `<a>` React'da taqiqlangan
+izoh: Boshqa saytga olib boradigan havola uchun oddiy `<a>` to'g'ri tanlov.
+:::

@@ -1,0 +1,67 @@
+Bu dasturda mashq qilasiz, haqiqiy loyihalarni esa **VS Code** da yozasiz. U bepul va eng ko'p ishlatiladigan kod muharriri. Bir marta o'rnatib qo'yamiz.
+
+## 1. O'rnatish
+
+:::tanlov
+== Windows
+1. [code.visualstudio.com](https://code.visualstudio.com/) ni oching va **Download for Windows** ni bosing.
+2. Yuklangan faylni ishga tushiring, **Next** ni bosib boring.
+3. **Add to PATH** belgisi yoqilgan bo'lsin. Shunda terminaldan `code .` deb papkani ochsa bo'ladi.
+4. Oxirida **Finish**.
+== macOS
+1. [code.visualstudio.com](https://code.visualstudio.com/) ni oching va **Download for macOS** ni bosing.
+2. Yuklangan `.zip` faylni oching, **Visual Studio Code** ni **Applications** papkasiga torting.
+3. VS Code'da `Cmd + Shift + P` bosing, `shell command` deb yozing va **Install 'code' command in PATH** ni tanlang. Shunda terminaldan `code .` ishlaydi.
+== Linux
+1. [code.visualstudio.com](https://code.visualstudio.com/) dan Ubuntu / Debian uchun `.deb`, Fedora uchun `.rpm` faylni yuklang.
+2. Yuklangan papkada terminal ochib, o'rnating:
+
+```terminal
+sudo apt install ./code_*.deb
+```
+:::
+
+## 2. Kerakli kengaytmalar
+
+Chap tomondagi to'rtta kvadrat belgini bosing (Extensions, `Ctrl/Cmd + Shift + X`) va shularni qidirib o'rnating:
+
+| Kengaytma | Nima uchun |
+|---|---|
+| **Live Server** (Ritwick Dey) | sahifani brauzerda ochadi va saqlaganingizda o'zi yangilaydi |
+| **Prettier - Code formatter** | kodni chiroyli tekislaydi |
+
+Hozircha shu ikkitasi yetadi. Ko'p kengaytma o'rnatish boshida faqat chalg'itadi.
+
+## 3. Foydali sozlamalar
+
+`Ctrl/Cmd + ,` ni bosing va qidiruvga yozib toping:
+
+- **Auto Save**: `afterDelay`. Fayl o'zi saqlanadi.
+- **Format On Save**: belgilang. Saqlaganda kod tekislanadi.
+- **Default Formatter**: `Prettier`.
+
+## 4. Eng kerakli tugmalar
+
+| Tugma | Vazifasi |
+|---|---|
+| `Ctrl/Cmd + S` | saqlash |
+| `Ctrl/Cmd + Z` | orqaga qaytarish |
+| `Ctrl/Cmd + /` | qatorni izohga aylantirish |
+| `Alt/Option + ↑ ↓` | qatorni ko'chirish |
+| `Ctrl/Cmd + D` | shu so'zning keyingisini ham belgilash |
+| `Ctrl/Cmd + P` | faylni nomi bilan ochish |
+| ``Ctrl + ` `` | terminalni ochish |
+
+:::reja m0-03
+- m0-03-1 | VS Code o'rnatildi va ochildi
+- m0-03-2 | Live Server va Prettier o'rnatildi
+- m0-03-3 | Auto Save va Format On Save yoqildi
+:::
+
+:::savol m0-03-s1
+Live Server nima qiladi?
+- [ ] Saytni butun internetga chiqaradi
+- [x] Sahifani o'z kompyuteringizda ochadi va fayl saqlanganda yangilaydi
+- [ ] Koddagi xatolarni tuzatadi
+izoh: Manzil `127.0.0.1` bilan boshlanadi, ya'ni sayt faqat sizning kompyuteringizda ochiladi.
+:::
