@@ -128,3 +128,74 @@ pre i { font-style: normal; } .k-izoh { color: #7fae6b; } .k-matn { color: #d69d
 #tikla { position: absolute; width: 1px; height: 1px; opacity: 0; }
 label.tugma:focus-within { outline: 3px solid var(--sariq); outline-offset: 2px; }
 @media (max-width: 600px) { main { padding: 22px 16px 56px; } .tepa { padding: 10px 16px; } .modul details > :not(summary) { margin-left: 0; } progress { width: 100%; } .kod { height: 280px; } }
+
+/* ---------- jonli misol, terminal, tanlov, haqiqiy saytdan ---------- */
+.matn:has(.jonli, .qq) { max-width: none; }
+.matn:has(.jonli, .qq) > :not(.jonli, .misol:has(.qq), .sayt:has(.jonli)) { max-width: 74ch; }
+.jonli { display: grid; border: 1px solid var(--chiziq); border-radius: 10px; overflow: hidden; margin: 1.2em 0; background: var(--yuza); max-width: 1160px; }
+.jonli > * { min-width: 0; display: flex; flex-direction: column; }
+.jonli-bosh { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0; padding: 0 14px; min-height: 42px; font-size: 0.9rem; font-weight: 600; }
+.jonli-bosh span { color: var(--xira); font-weight: 400; }
+.jonli .oddiy-muharrir { height: auto; flex: 1; font-size: 0.9rem; resize: vertical; }
+.jonli .oyna { flex: 1; min-height: 240px; height: auto; border-color: var(--chiziq); display: grid; }
+.jonli .chiqish { margin: 0; padding: 10px 14px; border-top: 1px solid var(--chiziq); font: 0.88rem/1.5 var(--mono); white-space: pre-wrap; }
+@media (min-width: 900px) { .jonli { grid-template-columns: 1fr 1fr; } }
+.terminal { border-radius: 8px; overflow: hidden; background: #1e1e1e; }
+.terminal .jonli-bosh { background: #2a2b2e; color: #e9ecf1; }
+.terminal .kichik { color: #e9ecf1; border-color: #62666f; }
+.terminal pre { border-radius: 0; }
+.misol-tugma:empty { display: none; }
+.tanlov { border: 1px solid var(--chiziq); border-radius: 10px; margin: 1.2em 0; background: var(--yuza); }
+.tanlov [role=tablist] { display: flex; overflow-x: auto; border-bottom: 1px solid var(--chiziq); padding: 0 8px; }
+.tanlov [role=tab] { background: none; border: 0; border-bottom: 3px solid transparent; color: var(--xira); padding: 10px 14px; white-space: nowrap; }
+.tanlov [role=tab][aria-selected=true] { color: var(--siyoh); font-weight: 600; border-color: var(--sariq); }
+.tanlov [role=tabpanel] { padding: 14px 18px 6px; }
+.tanlov [role=tabpanel] > :first-child { margin-top: 0; }
+.sayt { background: var(--yuza); border: 1px solid var(--chiziq); border-radius: 10px; padding: 16px 20px; margin: 1.6em 0; }
+.sayt-bosh { margin: 0 0 8px; color: var(--xira); }
+.sayt-bosh b { color: var(--siyoh); margin-right: 6px; }
+
+/* ---------- mashq oynasi ---------- */
+.fayllar { margin-right: auto; display: flex; gap: 2px; }
+.fayl { background: none; border: 0; color: #a3adbd; padding: 5px 10px; border-radius: 6px; margin: 0; }
+.fayl[aria-selected=true] { color: #fff; background: #3a3c41; }
+.fayl small { color: #a3adbd; }
+.stol-jonli { display: flex; gap: 6px; align-items: center; font-size: 0.9rem; cursor: pointer; }
+.stol-jonli input { accent-color: var(--sariq); width: 16px; height: 16px; }
+.tayyor-fayl { margin: 0; padding: 12px 16px; overflow: auto; font: 0.92rem/1.55 var(--mono); height: 340px; white-space: pre-wrap; }
+.oyna-tepa { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px 6px 16px; border-top: 1px solid #3c3f45; font-size: 0.85rem; color: #a3adbd; }
+.stol-tugma[aria-pressed=true] { background: #e9ecf1; color: #161a22; }
+.oyna.telefon { background: #3a3c41; }
+.oyna.telefon iframe { width: 375px; max-width: 100%; margin: 0 auto; }
+.keng { grid-column: 1 / -1; }
+.javob-izoh .kichik { margin: 4px 0 8px; }
+
+/* ---------- qadamma-qadam ---------- */
+.qq { border: 1px solid var(--chiziq); border-radius: 10px; margin-top: 12px; background: var(--yuza); overflow: hidden; }
+.qq-boshqar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--chiziq); }
+.qq-boshqar input { flex: 1 1 120px; accent-color: var(--sariq); min-width: 100px; }
+.qq-boshqar button:disabled { opacity: 0.45; cursor: default; }
+.qq-son { font-variant-numeric: tabular-nums; color: var(--xira); font-size: 0.9rem; }
+.matn .qq-izoh, .qq-izoh { margin: 0; padding: 12px 16px; background: var(--mayin); min-height: 3.2em; overflow-wrap: anywhere; }
+.qq-kut { color: var(--xira); }
+.qq-ikki { display: grid; }
+.qq-ikki > * { min-width: 0; }
+.qq-kod { position: relative; display: grid; grid-template-columns: auto 1fr; background: #1e1e1e; overflow: auto; max-height: 440px; padding: 12px 0; align-content: start; }
+.qq-kod pre { margin: 0; padding: 0 16px 0 10px; border-radius: 0; background: none; color: #d4d4d4; font: 14.5px/24px var(--mono); overflow: visible; position: relative; }
+.qq-kod pre code { font: inherit; }
+.qq-kod .qq-raqam { color: #8b93a1; text-align: right; padding: 0 6px 0 14px; user-select: none; }
+.qq-chiziq { position: absolute; left: 0; right: 0; top: 12px; height: 24px; transform: translateY(calc(var(--q) * 24px)); background: #4d4617; }
+.qq-chiziq.xato { background: #6b2a26; }
+.qq-holat { padding: 12px 16px; }
+.qq-holat h4 { margin: 0 0 6px; font-size: 0.9rem; color: var(--xira); font-weight: 600; }
+.qq-holat h4 ~ h4 { margin-top: 16px; }
+.qq-holat table { min-width: 0; width: 100%; font: 0.9rem/1.5 var(--mono); }
+.qq-holat th, .qq-holat td { padding: 5px 8px; overflow-wrap: anywhere; }
+.qq-holat th { white-space: nowrap; font-weight: 600; }
+.qq-holat .yangi { background: var(--mayin); }
+.qq-konsol { max-height: 160px; overflow: auto; }
+.matn .qq-konsol pre, .qq-konsol pre { background: none; color: inherit; margin: 0; padding: 1px 8px; font: 0.9rem/1.5 var(--mono); white-space: pre-wrap; border-radius: 0; }
+.havola { font: 0.8rem system-ui; border: 1px solid var(--xira); border-radius: 5px; padding: 0 5px; white-space: nowrap; }
+.xira { color: var(--xira); margin: 0; }
+@media (min-width: 900px) { .qq-ikki { grid-template-columns: 3fr 2fr; } }
+@media (prefers-reduced-motion: no-preference) { .qq-chiziq { transition: transform 0.18s ease-out; } }

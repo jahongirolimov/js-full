@@ -86,7 +86,8 @@
       $manba: (nom, re, maslahat) => qosh(nom, () => kut(re.test(izohsiz(manba)), maslahat || "Kodda kerakli yozuv topilmadi")),
       $mansiz: (nom, re, maslahat) => qosh(nom, () => kut(!re.test(izohsiz(manba)), maslahat || "Kodda ortiqcha yozuv bor")),
     };
-    const muh = { ...api, ...(muhit.nomlar || {}) };
+    const $kut = (ms = 30) => new Promise((r) => setTimeout(r, ms));
+    const muh = { ...api, $kut, ...(muhit.nomlar || {}) };
 
     const xato = (e) => yubor({ tur: "xato", nom: e?.name || "Xato", xabar: String(e?.message ?? e), izoh: izohla(e), qator: tur === "js" ? qator(e) : null });
     try {
@@ -108,5 +109,42 @@
     yubor({ tur: "tugadi", otdi, jami: vazifa.length });
   }
 
-  g.Sinov = { ishlat, korinish, bir, izohla };
+  // "Qadamma-qadam": izla.js belgilagan kodni yuritib, har qadamdagi qator, o'zgaruvchilar va konsolni yozib oladi.
+  const QADAM_CHEGARA = 400;
+  async function qadamla({ kod, asinxron = false }, yubor) {
+    const qadamlar = [], loglar = [], stek = [], idlar = new Map();
+    let qaytdi = null, toldi = false, oxirgiIzi = "", oxirgiLog = 0;
+    const asl = g.console;
+    const yoz = (daraja) => (...a) => { if (!toldi) loglar.push({ q: qadamlar.length, daraja, matn: a.map((x) => korinish(x)).join(" ") }); };
+    g.console = { ...asl, log: yoz("log"), info: yoz("log"), debug: yoz("log"), table: yoz("log"), warn: yoz("warn"), error: yoz("error"), clear() {} };
+    const qisqa = (s) => (s.length > 220 ? s.slice(0, 220) + "…" : s);
+    const surat = (olish) => {
+      const r = [];
+      for (const [n, f] of olish) {
+        let v;
+        try { v = f(); } catch { continue; } // hali e'lon qilinmagan
+        const o = v !== null && typeof v === "object";
+        if (o && !idlar.has(v)) idlar.set(v, idlar.size + 1);
+        r.push({ n, v: typeof v === "function" ? "funksiya" : qisqa(korinish(v, true)), id: o ? idlar.get(v) : 0 });
+      }
+      return r;
+    };
+    const $iz = (qator, olish) => {
+      if (qadamlar.length >= QADAM_CHEGARA) { toldi = true; throw new Error("$chegara"); }
+      const yangi = { qator, ozg: surat(olish), stek: [...stek], qaytdi }, izi = JSON.stringify(yangi);
+      qaytdi = null;
+      if (izi === oxirgiIzi && loglar.length === oxirgiLog) return; // hech narsa o'zgarmagan qadam ko'rsatilmaydi
+      oxirgiIzi = izi; oxirgiLog = loglar.length;
+      qadamlar.push(yangi);
+    };
+    const $qayt = (qator, v) => { qaytdi = { qator, v: typeof v === "function" ? "funksiya" : qisqa(korinish(v, true)) }; return v; };
+    const muh = { $iz, $qayt, $kir: (n) => stek.push(n), $chiq: () => stek.pop() };
+    let xato = null;
+    try { await new AsyncFunction(...Object.keys(muh), kod)(...Object.values(muh)); }
+    catch (e) { if (!toldi) xato = { nom: e?.name || "Xato", xabar: String(e?.message ?? e), izoh: izohla(e) }; }
+    if (asinxron) await new Promise((r) => setTimeout(r, 2500));
+    yubor({ tur: "qadamlar", qadamlar, loglar, xato, toldi });
+  }
+
+  g.Sinov = { ishlat, qadamla, korinish, bir, izohla };
 })(globalThis);

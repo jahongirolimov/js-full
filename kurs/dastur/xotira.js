@@ -1,6 +1,6 @@
 // O'quvchi natijalari. Kalitlar mashq id siga bog'langan: yangi darslar qo'shilsa ham eskisi yo'qolmaydi.
 const KALIT = "qadam:natija";
-const bosh = () => ({ versiya: 1, mashq: {}, savol: {}, bosqich: {}, kod: {}, oxirgi: null });
+const bosh = () => ({ versiya: 1, mashq: {}, savol: {}, bosqich: {}, kod: {}, xatoSavol: {}, soz: {}, oxirgi: null });
 let holat = bosh();
 try { holat = { ...bosh(), ...JSON.parse(localStorage.getItem(KALIT)) }; } catch {}
 const KUN = 86400000;
@@ -30,6 +30,12 @@ export const xotira = {
   navbatdagilar: () => Object.entries(holat.mashq).filter(([, m]) => m.navbat <= Date.now()).sort((a, b) => a[1].navbat - b[1].navbat).map(([id]) => id),
   savolTogri: (id) => !!holat.savol[id],
   savolSaqla(id) { holat.savol[id] = true; saqla(); },
+  // Xato javob berilgan savol ertasi kuni Takrorlashda qaytadi, birinchi urinishda topilsa navbatdan chiqadi
+  savolXato(id) { holat.xatoSavol[id] = Date.now() + KUN; saqla(); },
+  savolTuzaldi(id) { delete holat.xatoSavol[id]; saqla(); },
+  xatoSavollar: () => Object.entries(holat.xatoSavol).filter(([, t]) => t <= Date.now()).sort((a, b) => a[1] - b[1]).map(([id]) => id),
+  soz: (k, standart) => holat.soz[k] ?? standart,
+  sozSaqla(k, v) { holat.soz[k] = v; saqla(); },
   bosqich: (id) => !!holat.bosqich[id],
   bosqichSaqla(id, v) { if (v) holat.bosqich[id] = true; else delete holat.bosqich[id]; saqla(); },
   eksport: () => JSON.stringify(holat, null, 1),
