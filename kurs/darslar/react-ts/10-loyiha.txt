@@ -1,0 +1,134 @@
+Admin panel qobig'i: yon menyu, tepa qator, jadval, formalar, hammasi o'z UI kit'ingizda va to'liq TypeScript'da. Keyingi modulda unga router, haqiqiy API va login qo'shasiz.
+
+## Boshlash
+
+```terminal
+npm create vite@latest admin-panel -- --template react-ts
+cd admin-panel
+npm i
+npm i zod
+npm run dev
+```
+
+## Tuzilishi
+
+```matn
+src/
+  ui/           Button.tsx  Input.tsx  Select.tsx  Card.tsx  Modal.tsx  Jadval.tsx
+  layout/       Qobiq.tsx  YonMenyu.tsx  TepaQator.tsx
+  mahsulot/     sxema.ts  api.ts  MahsulotJadvali.tsx  MahsulotFormasi.tsx
+  hooks/        useYukla.ts  useSaqlangan.ts
+  App.tsx
+```
+
+Papkalar **mavzu** bo'yicha: mahsulotga tegishli hamma narsa bir joyda. `ui/` hech qanday biznes narsani bilmaydi.
+
+## Bitta sxemadan hammasi
+
+```tsx
+// mahsulot/sxema.ts
+export const MahsulotSxema = z.object({
+  id: z.number(),
+  nomi: z.string().trim().min(2, "Kamida 2 harf"),
+  narx: z.coerce.number().positive("Narx musbat bo'lsin"),
+  tur: z.enum(["texnika", "kitob", "uy"]),
+});
+export type Mahsulot = z.infer<typeof MahsulotSxema>;
+export const YangiSxema = MahsulotSxema.omit({ id: true }); // forma uchun
+export type YangiMahsulot = z.infer<typeof YangiSxema>;
+```
+
+## Bitta forma: qo'shish va tahrirlash
+
+```tsx
+type Props = { boshi?: Mahsulot; onSaqla: (m: YangiMahsulot) => Promise<void> };
+<MahsulotFormasi key={tanlangan?.id ?? "yangi"} boshi={tanlangan} onSaqla={saqla} />
+```
+
+`key` almashsa, forma yangidan boshlanadi. `boshi` bo'lmasa, qo'shish.
+
+:::reja m10-10
+- m10-10-1 | Loyiha ochildi, `any` taqiqlandi (`@typescript-eslint/no-explicit-any`)
+- m10-10-2 | UI kit: Button, Input, Select, Card, Modal, hammasi HTML props'ni o'tkazadi
+- m10-10-3 | Generic Jadval: ustunlar, saralash, bo'sh holat
+- m10-10-4 | Qobiq: yon menyu yig'iladi, holati saqlanadi, telefonda ustidan ochiladi
+- m10-10-5 | Mahsulot sxemasi, turlar `z.infer` dan
+- m10-10-6 | Qo'shish, tahrirlash, o'chirish (tasdiq oynasi bilan)
+- m10-10-7 | Yuklanish, xato, bo'sh holat
+- m10-10-8 | `npx tsc -b` va `npm run lint` xatosiz
+- m10-10-9 | GitHub'da, README bilan
+:::
+
+:::sayt Shopify | Admin panel namunasi
+Shopify do'kon egalarining admin panelini React'da qurgan va dizayn qoidalarini ochiq e'lon qiladi. Bepul sinov ochib qarasangiz: chapda menyu, o'rtada jadval, filtr va "tanlanganlar bilan ish" paneli. Aksariyat admin panellar shu tuzilishda.
+:::
+
+:::mashq m10-10-a | Yig'iladigan menyu | react
+`YonMenyu` props'ini turlang va yozing:
+
+- `bandlar: { id: string; nomi: string; belgi: string; soni?: number }[]`, `faol: string`, `onTanla: (id: string) => void`
+- tugma `#yig` bosilsa faqat belgilar qoladi (`nav` da `data-yigilgan="true"`), nomlar `aria-label` da qoladi
+- faol bandda `aria-current="page"`, `soni` bo'lsa va menyu ochiq bo'lsa, `<small>` da
+--- kod
+import { useState } from "react";
+
+type YonMenyuProps = any;
+
+export function YonMenyu({ bandlar, faol, onTanla }: YonMenyuProps) {
+  return <nav></nav>;
+}
+
+export default function App() {
+  const [f, setF] = useState("m");
+  return <YonMenyu faol={f} onTanla={setF} bandlar={[{ id: "m", nomi: "Mahsulotlar", belgi: "📦", soni: 6 }, { id: "b", nomi: "Buyurtmalar", belgi: "🧾" }]} />;
+}
+--- yechim
+import { useState } from "react";
+
+type Band = { id: string; nomi: string; belgi: string; soni?: number };
+type YonMenyuProps = { bandlar: Band[]; faol: string; onTanla: (id: string) => void };
+
+export function YonMenyu({ bandlar, faol, onTanla }: YonMenyuProps) {
+  const [yigilgan, setYigilgan] = useState(false);
+  return (
+    <nav data-yigilgan={yigilgan}>
+      <button id="yig" aria-expanded={!yigilgan} onClick={() => setYigilgan(!yigilgan)}>☰</button>
+      <ul>
+        {bandlar.map((b) => (
+          <li key={b.id}>
+            <button aria-label={b.nomi} aria-current={b.id === faol ? "page" : undefined} onClick={() => onTanla(b.id)}>
+              {b.belgi}{!yigilgan && <> {b.nomi}{b.soni !== undefined && <small>{b.soni}</small>}</>}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+export default function App() {
+  const [f, setF] = useState("m");
+  return <YonMenyu faol={f} onTanla={setF} bandlar={[{ id: "m", nomi: "Mahsulotlar", belgi: "📦", soni: 6 }, { id: "b", nomi: "Buyurtmalar", belgi: "🧾" }]} />;
+}
+--- turlar
+//: soni ixtiyoriy, nomi majburiy
+// @ts-expect-error
+<YonMenyu faol="a" onTanla={() => {}} bandlar={[{ id: "a", belgi: "x" }]} />;
+//: onTanla satr oladi
+type _1 = $Rost<$Teng<Parameters<YonMenyuProps["onTanla"]>[0], string>>;
+--- test
+const nb = () => [...document.querySelectorAll("#root li button")];
+$teng("Faol band", () => nb().map((b) => b.getAttribute("aria-current")), ["page", null]);
+$teng("Tanlash", async () => { await $bos(nb()[1]); return nb().map((b) => b.getAttribute("aria-current")); }, [null, "page"]);
+$teng("Soni", () => [...document.querySelectorAll("#root small")].map((s) => s.textContent), ["6"]);
+$teng("Yig'ilish", async () => { await $bos("#yig"); return [document.querySelector("#root nav").dataset.yigilgan, nb()[0].textContent.includes("Mahsulotlar"), nb()[0].getAttribute("aria-label")]; }, ["true", false, "Mahsulotlar"]);
+--- maslahat
+`b.soni && ...` emas: 0 bo'lsa ham ko'rinsin. `b.soni !== undefined`.
+:::
+
+:::savol m10-10-s1
+`ui/Button.tsx` ichida savatga qo'shish kodi bo'lsa yaxshimi?
+- [ ] Ha
+- [x] Yo'q, UI komponent biznes mantiqni bilmasligi kerak
+izoh: Aks holda uni boshqa sahifada yoki loyihada ishlatib bo'lmaydi.
+:::

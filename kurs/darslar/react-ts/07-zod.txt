@@ -1,0 +1,192 @@
+`const m: Mahsulot = await j.json()` yolg'on gapiradi: TypeScript serverni ko'rmaydi, sizga **ishonadi**. Server `narx` o'rniga `price` yuborsa, xato keyinroq, boshqa joyda chiqadi. **zod** ma'lumotni kirish joyida tekshiradi va turini ham o'zi beradi.
+
+```terminal
+npm i zod
+```
+
+## Sxema
+
+```jsx jonli
+import { z } from "zod";
+
+const Mahsulot = z.object({
+  id: z.number(),
+  nomi: z.string().min(1),
+  narx: z.number().positive(),
+  tur: z.enum(["texnika", "kitob", "uy"]),
+  izoh: z.string().optional(),
+});
+type Mahsulot = z.infer<typeof Mahsulot>; // turi sxemadan chiqadi, ikki marta yozilmaydi
+
+const yaxshi = Mahsulot.safeParse({ id: 1, nomi: "Lug'at", narx: 65000, tur: "kitob" });
+const yomon = Mahsulot.safeParse({ id: "1", nomi: "", narx: -5, tur: "kitob" });
+
+console.log(yaxshi.success, yaxshi.data);
+yomon.error?.issues.forEach((x) => console.log(x.path.join("."), "|", x.message));
+
+export default function App() { return <p>Konsolga qarang</p>; }
+```
+
+| | Mos kelmasa |
+|---|---|
+| `sxema.parse(x)` | xato tashlaydi |
+| `sxema.safeParse(x)` | `{ success: false, error }` qaytaradi |
+
+## API javobini tekshirish
+
+```jsx jonli
+import { useEffect, useState } from "react";
+import { z } from "zod";
+
+const Mahsulotlar = z.array(z.object({ id: z.number(), nomi: z.string(), narx: z.number(), bor: z.boolean() }));
+
+async function ol<T>(manzil: string, sxema: z.ZodType<T>): Promise<T> {
+  const j = await fetch(manzil);
+  if (!j.ok) throw new Error("Server javobi: " + j.status);
+  return sxema.parse(await j.json()); // json() any, bu yerdan keyin T
+}
+
+export default function App() {
+  const [r, setR] = useState<z.infer<typeof Mahsulotlar>>([]);
+  useEffect(() => { ol("/api/mahsulotlar", Mahsulotlar).then(setR).catch((e) => console.log(e.message)); }, []);
+  return <ul>{r.map((m) => <li key={m.id}>{m.nomi}: {m.bor ? m.narx : "tugagan"}</li>)}</ul>;
+}
+```
+
+Server o'zgarsa, "narx: expected number, received undefined" degan aniq xabar darrov chiqadi, uch komponentdan keyingi `toFixed` xatosi emas.
+
+## Forma qiymati
+
+Formadan hamma narsa satr bo'lib keladi. `z.coerce` o'giradi:
+
+```jsx jonli
+import { z } from "zod";
+
+const Buyurtma = z.object({
+  ism: z.string().trim().min(2, "Ism kamida 2 harf"),
+  soni: z.coerce.number("Son yozing").int().min(1, "Kamida 1 ta").max(99),
+  telefon: z.string().regex(/^\+998\d{9}$/, "+998 bilan 12 raqam"),
+  promo: z.string().optional().transform((x) => x || null),
+});
+
+console.log(Buyurtma.parse({ ism: " Ali ", soni: "3", telefon: "+998901234567", promo: "" }));
+const r = Buyurtma.safeParse({ ism: "A", soni: "0", telefon: "90" });
+if (!r.success) console.log(z.flattenError(r.error).fieldErrors);
+
+export default () => <p>Konsolga qarang</p>;
+```
+
+Ikki maydonni solishtirish uchun `refine`:
+
+```ts
+const Parol = z.object({ parol: z.string().min(8), takror: z.string() })
+  .refine((f) => f.parol === f.takror, { path: ["takror"], message: "Mos emas" });
+```
+
+`z.input<typeof Buyurtma>` kiradigan (soni istalgan), `z.infer` chiqadigan (soni number) tur.
+
+## Qayerda tekshirish
+
+Faqat **chegarada**: API javobi, forma, `localStorage`, URL parametri. Ilova ichida TypeScript'ning o'zi yetadi. Bir xil sxemani server ham ishlatishi mumkin, lekin brauzerdagi tekshiruv serverdagining o'rnini bosmaydi.
+
+:::sayt Cal.com | Ochiq kodda
+[github.com/calcom/cal.com](https://github.com/calcom/cal.com) katta React va TypeScript loyihasi. Qidiruvda `z.object` deb yozsangiz, forma va API sxemalari qanday yozilganini ko'rasiz.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `await j.json() as Mahsulot[]`: bu tekshiruv emas.
+- Turni ham, sxemani ham alohida yozish. `z.infer` yetadi.
+- `z.coerce.boolean()` ga `"false"` berish: bo'sh bo'lmagan satr `true`. Checkbox uchun `x === "on"`.
+
+:::mashq m10-07-a | Buyurtma sxemasi | react
+`Buyurtma` sxemasini yozing:
+
+- `id` musbat butun son
+- `holat`: `"yangi" | "yolda" | "yetkazildi"`
+- `mahsulotlar`: kamida bitta `{ nomi: string, soni: butun ≥ 1 }`
+- `izoh` ixtiyoriy
+--- kod
+import { z } from "zod";
+
+const Buyurtma = z.object({
+  id: z.any(),
+});
+
+export default function App() {
+  return null;
+}
+--- yechim
+import { z } from "zod";
+
+const Buyurtma = z.object({
+  id: z.number().int().positive(),
+  holat: z.enum(["yangi", "yolda", "yetkazildi"]),
+  mahsulotlar: z.array(z.object({ nomi: z.string(), soni: z.number().int().min(1) })).min(1),
+  izoh: z.string().optional(),
+});
+
+export default function App() {
+  return null;
+}
+--- test
+const B7 = { id: 1, holat: "yangi", mahsulotlar: [{ nomi: "Sut", soni: 2 }] };
+const t7 = (o) => { const r = Buyurtma.safeParse({ ...B7, ...o }); return r.success ? "ok" : r.error.issues[0].path.join("."); };
+$teng("To'g'ri", () => [t7({}), t7({ izoh: "tez" })], ["ok", "ok"]);
+$teng("id", () => [t7({ id: "1" }), t7({ id: -1 }), t7({ id: 1.5 })], ["id", "id", "id"]);
+$teng("holat", () => t7({ holat: "bekor" }), "holat");
+$teng("mahsulotlar", () => [t7({ mahsulotlar: [] }), t7({ mahsulotlar: [{ nomi: "Sut", soni: 0 }] })], ["mahsulotlar", "mahsulotlar.0.soni"]);
+--- maslahat
+`z.array(...).min(1)`, ichida yana `z.object`.
+:::
+
+:::mashq m10-07-b | Xavfsiz o'qish | react
+`oqi(kalit, sxema, standart)` `localStorage` dan JSON o'qisin: yozuv yo'q, JSON buzuq yoki sxemaga mos emas bo'lsa, `standart` qaytsin.
+--- kod
+import { z } from "zod";
+
+export function oqi(kalit, sxema, standart) {
+  return JSON.parse(localStorage.getItem(kalit));
+}
+
+export default function App() {
+  return null;
+}
+--- yechim
+import { z } from "zod";
+
+export function oqi(kalit, sxema, standart) {
+  try {
+    const r = sxema.safeParse(JSON.parse(localStorage.getItem(kalit)));
+    return r.success ? r.data : standart;
+  } catch {
+    return standart;
+  }
+}
+
+export default function App() {
+  return null;
+}
+--- test
+const { z: z7 } = require("zod"), S7 = z7.object({ til: z7.enum(["uz", "en"]) }), D7 = { til: "uz" };
+$teng("Yo'q", () => oqi("a", S7, D7), D7);
+$teng("To'g'ri", () => { localStorage.setItem("b", '{"til":"en"}'); return oqi("b", S7, D7); }, { til: "en" });
+$teng("Buzuq", () => { localStorage.setItem("c", "{til"); return oqi("c", S7, D7); }, D7);
+$teng("Eski shakl", () => { localStorage.setItem("d", '{"til":"ru"}'); return oqi("d", S7, D7); }, D7);
+--- maslahat
+`JSON.parse` uchun `try/catch`, shakl uchun `safeParse`.
+:::
+
+:::savol m10-07-s1
+`const u = (await j.json()) as User`. Server boshqa narsa yubordi. Nima bo'ladi?
+- [ ] TypeScript xato beradi
+- [x] Hech kim sezmaydi, xato keyinroq chiqadi
+izoh: `as` faqat kompilyatorga aytilgan gap, ishlayotgan kodda u yo'q.
+:::
+
+:::savol m10-07-s2
+Turni qayerdan olamiz?
+- [x] `z.infer<typeof Sxema>`
+- [ ] Sxema yonida qo'lda yozamiz
+izoh: Bitta manba bo'lsa, ular hech qachon farq qilmaydi.
+:::

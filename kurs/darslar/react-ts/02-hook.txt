@@ -1,0 +1,243 @@
+Ko'pincha hook'ning turini yozish shart emas: TypeScript boshlang'ich qiymatdan bilib oladi. Qachon yetmasligini bilsangiz bo'ldi.
+
+## useState
+
+```tsx
+const [son, setSon] = useState(0);          // number
+const [ism, setIsm] = useState("");         // string
+
+const [xato, setXato] = useState<string | null>(null);  // keyin satr bo'ladi
+const [savat, setSavat] = useState<Mahsulot[]>([]);     // bo'sh array'dan turini bilib bo'lmaydi
+```
+
+Qoida: boshlang'ich qiymat kelajakdagi hamma holatni bildirmasa, `<...>` yoziladi. `useState([])` `never[]` bo'lib qoladi va hech narsa qo'shib bo'lmaydi.
+
+```jsx jonli
+import { useState } from "react";
+
+type Mahsulot = { id: number; nomi: string };
+
+export default function App() {
+  const [tanlangan, setTanlangan] = useState<Mahsulot | null>(null);
+  const r: Mahsulot[] = [{ id: 1, nomi: "Sut" }, { id: 2, nomi: "Non" }];
+  return (
+    <>
+      {r.map((m) => <button key={m.id} onClick={() => setTanlangan(m)}>{m.nomi}</button>)}
+      {/* tanlangan.nomi desak, TS to'xtatadi: null bo'lishi mumkin */}
+      <p>{tanlangan ? tanlangan.nomi : "Tanlanmagan"}</p>
+    </>
+  );
+}
+```
+
+## Holatni aniq yozish
+
+"Turlarni toraytirish" darsidagi birlashma aynan shu yerda kerak:
+
+```tsx
+type Holat<T> =
+  | { tur: "yuklanmoqda" }
+  | { tur: "xato"; xabar: string }
+  | { tur: "tayyor"; malumot: T };
+
+const [h, setH] = useState<Holat<Mahsulot[]>>({ tur: "yuklanmoqda" });
+
+if (h.tur === "xato") return <p>{h.xabar}</p>;   // faqat shu yerda xabar bor
+if (h.tur === "yuklanmoqda") return <Skelet />;
+return <Royxat r={h.malumot} />;                  // malumot aniq bor
+```
+
+`malumot!` yoki `malumot?.` larga hojat qolmaydi.
+
+## useRef
+
+```tsx
+const maydon = useRef<HTMLInputElement>(null);       // DOM elementi
+maydon.current?.focus();                             // null bo'lishi mumkin
+
+const soat = useRef<number | undefined>(undefined);  // o'zgaruvchi xotira
+soat.current = window.setTimeout(ish, 1000);
+```
+
+`useRef()` ga React 19 turlarida argument majburiy. Element turi nomini bilmasangiz, JSX'dagi `ref` ustiga sichqonchani olib boring: `HTMLDivElement`, `HTMLButtonElement`, `HTMLDialogElement`, `HTMLAudioElement`.
+
+`window.setTimeout` yozing: shunchaki `setTimeout` ba'zi loyihalarda Node turini qaytaradi.
+
+## useReducer
+
+Amal birlashma bo'lsa, har `case` da faqat o'sha amalning maydonlari ko'rinadi:
+
+```jsx jonli
+import { useReducer } from "react";
+
+type Qator = { nomi: string; soni: number };
+type Amal =
+  | { tur: "qosh"; nomi: string }
+  | { tur: "soni"; nomi: string; soni: number }
+  | { tur: "tozala" };
+
+function reducer(h: Qator[], a: Amal): Qator[] {
+  switch (a.tur) {
+    case "qosh": return [...h, { nomi: a.nomi, soni: 1 }];
+    case "soni": return h.map((q) => (q.nomi === a.nomi ? { ...q, soni: a.soni } : q));
+    case "tozala": return [];
+  }
+}
+
+export default function App() {
+  const [savat, dispatch] = useReducer(reducer, []);
+  return (
+    <>
+      <button onClick={() => dispatch({ tur: "qosh", nomi: "Non" + savat.length })}>Qo'shish</button>
+      <button onClick={() => dispatch({ tur: "tozala" })}>Tozalash</button>
+      <p>{savat.map((q) => `${q.nomi} x${q.soni}`).join(", ") || "Bo'sh"}</p>
+    </>
+  );
+}
+```
+
+`default` yozilmagan va funksiya `Qator[]` qaytarishi shart: yangi amal qo'shib, `case` ini unutsangiz, TypeScript xato beradi. `dispatch({ tur: "qoshh" })` ham o'tmaydi.
+
+:::sayt VS Code | Tur ustiga olib borish
+Ishonchingiz komil bo'lmasa, `savat` ustiga sichqonchani olib boring: turi ko'rinadi. `any` chiqsa, o'sha joyda tur yo'qolgan.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `useState<Mahsulot>({} as Mahsulot)`: yolg'on. Aslida bo'sh, `narx.toFixed()` yiqiladi. `Mahsulot | null` yozing.
+- `ref.current!.focus()` ni hamma joyda. Effect ichida `?.` yoki `if` xavfsizroq.
+- `useState<string>("")`: ortiqcha, o'zi biladi.
+
+:::mashq m10-02-a | Reducer turlari | react
+`Amal` turini yozing va `reducer` ni to'ldiring. Holat `{ matnlar: string[]; filtr: "hammasi" | "uzun" }`.
+
+- `{ tur: "qosh", matn }`
+- `{ tur: "ochir", i }` (son)
+- `{ tur: "filtr", filtr }`
+--- kod
+type Holat = { matnlar: string[]; filtr: "hammasi" | "uzun" };
+type Amal = any;
+
+function reducer(h: Holat, a: Amal): Holat {
+  return h;
+}
+
+export default function App() {
+  return null;
+}
+--- yechim
+type Holat = { matnlar: string[]; filtr: "hammasi" | "uzun" };
+type Amal =
+  | { tur: "qosh"; matn: string }
+  | { tur: "ochir"; i: number }
+  | { tur: "filtr"; filtr: Holat["filtr"] };
+
+function reducer(h: Holat, a: Amal): Holat {
+  switch (a.tur) {
+    case "qosh": return { ...h, matnlar: [...h.matnlar, a.matn] };
+    case "ochir": return { ...h, matnlar: h.matnlar.filter((_, i) => i !== a.i) };
+    case "filtr": return { ...h, filtr: a.filtr };
+  }
+}
+
+export default function App() {
+  return null;
+}
+--- turlar
+//: Uchta amal
+type _1 = $Rost<$Teng<Amal["tur"], "qosh" | "ochir" | "filtr">>;
+//: matnsiz qo'shib bo'lmaydi
+// @ts-expect-error
+reducer({ matnlar: [], filtr: "uzun" }, { tur: "qosh" });
+//: filtr faqat ikki qiymat
+// @ts-expect-error
+reducer({ matnlar: [], filtr: "uzun" }, { tur: "filtr", filtr: "qisqa" });
+--- test
+const b2 = { matnlar: ["a", "b"], filtr: "hammasi" };
+$teng("qosh", () => reducer(b2, { tur: "qosh", matn: "c" }), { matnlar: ["a", "b", "c"], filtr: "hammasi" });
+$teng("ochir", () => reducer(b2, { tur: "ochir", i: 0 }).matnlar, ["b"]);
+$teng("filtr", () => reducer(b2, { tur: "filtr", filtr: "uzun" }).filtr, "uzun");
+$teng("eski holat o'zgarmagan", () => b2.matnlar, ["a", "b"]);
+--- maslahat
+Uchta object turini `|` bilan birlashtiring.
+:::
+
+:::mashq m10-02-b | Bo'sh boshlanish | react
+Uch qatorda tur yetishmaydi. Kod mantig'ini o'zgartirmasdan, hook turlarini yozing.
+--- kod
+import { useRef, useState } from "react";
+
+type Izoh = { id: number; matn: string };
+
+export default function App() {
+  const [izohlar, setIzohlar] = useState([]);
+  const [tahrir, setTahrir] = useState(null);
+  const maydon = useRef(null);
+
+  function qosh() {
+    const el = maydon.current;
+    if (!el || !el.value) return;
+    const yangi: Izoh = { id: izohlar.length + 1, matn: el.value };
+    setIzohlar([...izohlar, yangi]);
+    setTahrir(yangi);
+    el.value = "";
+  }
+
+  return (
+    <>
+      <input ref={maydon} /><button onClick={qosh}>Qo'shish</button>
+      <ul>{izohlar.map((x) => <li key={x.id}>{x.matn}</li>)}</ul>
+      <p id="oxirgi">{tahrir?.matn}</p>
+    </>
+  );
+}
+--- yechim
+import { useRef, useState } from "react";
+
+type Izoh = { id: number; matn: string };
+
+export default function App() {
+  const [izohlar, setIzohlar] = useState<Izoh[]>([]);
+  const [tahrir, setTahrir] = useState<Izoh | null>(null);
+  const maydon = useRef<HTMLInputElement>(null);
+
+  function qosh() {
+    const el = maydon.current;
+    if (!el || !el.value) return;
+    const yangi: Izoh = { id: izohlar.length + 1, matn: el.value };
+    setIzohlar([...izohlar, yangi]);
+    setTahrir(yangi);
+    el.value = "";
+  }
+
+  return (
+    <>
+      <input ref={maydon} /><button onClick={qosh}>Qo'shish</button>
+      <ul>{izohlar.map((x) => <li key={x.id}>{x.matn}</li>)}</ul>
+      <p id="oxirgi">{tahrir?.matn}</p>
+    </>
+  );
+}
+--- turlar
+//: Butun fayl turlari aniq
+type _1 = $Rost<$Teng<Izoh["matn"], string>>;
+--- test
+$teng("Ishlaydi", async () => { document.querySelector("#root input").value = "Zo'r"; await $bos("#root button"); return [document.querySelector("#root li").textContent, document.querySelector("#oxirgi").textContent]; }, ["Zo'r", "Zo'r"]);
+$mansiz("any ishlatilmagan", /\bany\b/, "any o'rniga aniq tur yozing");
+--- maslahat
+`useState<Izoh[]>([])`, `useState<Izoh | null>(null)`, `useRef<HTMLInputElement>(null)`.
+:::
+
+:::savol m10-02-s1
+Qaysi birida turni yozish kerak?
+- [ ] `useState(false)`
+- [x] `useState(null)`, keyin foydalanuvchi object'i qo'yiladi
+izoh: `null` dan TypeScript keyingi turini bila olmaydi.
+:::
+
+:::savol m10-02-s2
+`useRef<HTMLInputElement>(null)` da `current` nega `null` bo'lishi mumkin?
+- [x] Element hali chizilmagan yoki olib tashlangan bo'lishi mumkin
+- [ ] TypeScript xatosi
+izoh: Shuning uchun `maydon.current?.focus()` yoziladi.
+:::

@@ -1,0 +1,224 @@
+Har loyihada tugma, maydon, tanlov va karta kerak. Ularni bir marta yaxshi yozib qo'ysangiz, butun sayt bir xil ko'rinadi, keyingi loyiha esa tezroq boshlanadi. Bu to'plam **UI kit** deyiladi.
+
+## Bitta Button, hamma ko'rinish
+
+```jsx jonli
+import type { ComponentProps } from "react";
+
+const asos = { padding: "8px 14px", borderRadius: 8, border: "1px solid transparent", cursor: "pointer", font: "inherit" };
+const turlar = {
+  asosiy: { background: "#00796b", color: "white" },
+  oddiy: { background: "white", borderColor: "#bbb" },
+  xavfli: { background: "#c62828", color: "white" },
+};
+
+type ButtonProps = ComponentProps<"button"> & { tur?: keyof typeof turlar; band?: boolean };
+
+function Button({ tur = "asosiy", band = false, disabled, style, children, ...p }: ButtonProps) {
+  return (
+    <button type="button" disabled={disabled || band} aria-busy={band} style={{ ...asos, ...turlar[tur], opacity: disabled || band ? 0.6 : 1, ...style }} {...p}>
+      {band ? "Kuting..." : children}
+    </button>
+  );
+}
+
+export default function App() {
+  return <div style={{ display: "flex", gap: 8 }}><Button>Saqlash</Button><Button tur="oddiy">Bekor</Button><Button tur="xavfli">O'chirish</Button><Button band>Yuborish</Button></div>;
+}
+```
+
+Muhim joyi: `tur?: keyof typeof turlar`. Yangi ko'rinishni object'ga qo'shsangiz, tur o'zi kengayadi.
+
+## Tailwind bilan
+
+Loyihada ko'pincha Tailwind ishlatiladi. Variantlarni `class-variance-authority` (qisqacha `cva`) yig'adi, to'qnashgan class'larni `tailwind-merge` hal qiladi:
+
+```tsx
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "./cn";
+
+const button = cva("inline-flex items-center rounded-lg font-medium disabled:opacity-50", {
+  variants: {
+    tur: { asosiy: "bg-teal-700 text-white", oddiy: "border border-gray-300" },
+    hajm: { kichik: "h-8 px-3 text-sm", orta: "h-10 px-4" },
+  },
+  defaultVariants: { tur: "asosiy", hajm: "orta" },
+});
+
+type Props = ComponentProps<"button"> & VariantProps<typeof button>;
+
+export function Button({ tur, hajm, className, ...p }: Props) {
+  return <button className={cn(button({ tur, hajm }), className)} {...p} />;
+}
+```
+
+```ts
+// cn.ts
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+export const cn = (...x: ClassValue[]) => twMerge(clsx(x));
+```
+
+`<Button className="px-8">` desangiz, `twMerge` eski `px-4` ni olib tashlaydi. shadcn/ui ham aynan shu qolipda.
+
+## Input: yorliq, xato, id
+
+```jsx jonli
+import { useId, type ComponentProps } from "react";
+
+type InputProps = ComponentProps<"input"> & { yorliq: string; xato?: string };
+
+function Input({ yorliq, xato, id, ...p }: InputProps) {
+  const ozi = useId();
+  const kalit = id ?? ozi;
+  return (
+    <div style={{ display: "grid", gap: 4, marginBottom: 12 }}>
+      <label htmlFor={kalit}>{yorliq}</label>
+      <input id={kalit} aria-invalid={!!xato} aria-describedby={xato ? kalit + "-x" : undefined} style={{ padding: 8, border: "1px solid " + (xato ? "crimson" : "#bbb") }} {...p} />
+      {xato && <small id={kalit + "-x"} style={{ color: "crimson" }}>{xato}</small>}
+    </div>
+  );
+}
+
+export default function App() {
+  return <><Input yorliq="Ism" placeholder="Ali" /><Input yorliq="Email" type="email" defaultValue="ali" xato="@ belgisi yo'q" /></>;
+}
+```
+
+`useId` sahifada takrorlanmas id beradi. U **`key` uchun emas**. `aria-describedby` tufayli ekran o'quvchi xatoni ham o'qiydi.
+
+## Yaxshi UI komponent belgilari
+
+1. HTML'ning o'z props'lari o'tadi: `...p`.
+2. `className` yoki `style` bilan tashqaridan moslanadi.
+3. Klaviatura bilan ishlaydi, fokus ko'rinadi.
+4. Ichida biznes mantiq yo'q: `Button` savatni bilmaydi.
+5. Variantlar soni kam. O'nta ko'rinishli tugma hech kimga kerak emas.
+
+:::sayt Material UI va shadcn/ui | Ikki yondashuv
+[mui.com](https://mui.com/material-ui/react-button/) paket: o'rnatasiz va ishlatasiz. [ui.shadcn.com](https://ui.shadcn.com/docs/components/button) esa komponent kodini loyihangizga **ko'chirib beradi**, istagancha o'zgartirasiz. Ikkalasining `Button` sahifasida variantlar qanday nomlanganini solishtiring.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `<Button>` forma ichida `type` siz: standarti `submit`, kutilmaganda formani yuboradi. O'z tugmangizda `type="button"` standart bo'lsin.
+- `{...p}` ni `type="button"` dan **oldin** yozish: `type="submit"` ishlamay qoladi.
+- `qizilmi`, `kattami`, `yashilmi` kabi ha/yo'q props'lar. Bitta `tur` yetadi.
+
+:::mashq m10-08-a | Button | react
+`Button` yozing:
+
+- `button` ning hamma props'i, `tur?: "asosiy" | "oddiy" | "xavfli"`, `band?: boolean`
+- `className`: `btn btn-asosiy`, tashqaridan berilgani oxiriga qo'shiladi
+- standart `type="button"`, lekin almashtirsa bo'ladi
+- `band` bo'lsa: `disabled`, `aria-busy="true"`
+--- kod
+import type { ComponentProps } from "react";
+
+type ButtonProps = { children: string };
+
+export function Button({ children }: ButtonProps) {
+  return <button>{children}</button>;
+}
+
+export default function App() {
+  return <Button>Saqlash</Button>;
+}
+--- yechim
+import type { ComponentProps } from "react";
+
+type ButtonProps = ComponentProps<"button"> & { tur?: "asosiy" | "oddiy" | "xavfli"; band?: boolean };
+
+export function Button({ tur = "asosiy", band = false, disabled, className, ...p }: ButtonProps) {
+  return <button type="button" className={["btn", "btn-" + tur, className].filter(Boolean).join(" ")} disabled={disabled || band} aria-busy={band} {...p} />;
+}
+
+export default function App() {
+  return <Button>Saqlash</Button>;
+}
+--- turlar
+//: HTML props'lari o'tadi
+<Button title="a" form="f" onClick={(e) => e.currentTarget.blur()}>x</Button>;
+//: noma'lum tur
+// @ts-expect-error
+<Button tur="yashil">x</Button>;
+//: children istalgan JSX
+<Button><b>x</b></Button>;
+--- test
+const bt = async (p) => { const e = await $chiz(Button, p), b = e.querySelector("button"), r = [b.className, b.type, b.disabled, b.getAttribute("aria-busy")]; e.ochir(); return r; };
+$teng("Standart", () => bt({}), ["btn btn-asosiy", "button", false, "false"]);
+$teng("Moslash", () => bt({ tur: "xavfli", className: "keng", type: "submit" }), ["btn btn-xavfli keng", "submit", false, "false"]);
+$teng("Band", async () => { const r = await bt({ band: true }); return [r[2], r[3]]; }, [true, "true"]);
+$teng("disabled saqlanadi", async () => (await bt({ disabled: true }))[2], true);
+--- maslahat
+`type="button"` avval, `{...p}` keyin.
+:::
+
+:::mashq m10-08-b | Select | react
+Generic `Select<T extends string>`: `yorliq`, `variantlar: readonly { qiymat: T; matn: string }[]`, `qiymat: T`, `onQiymat: (q: T) => void`. `label` `select` ga `useId` bilan bog'langan bo'lsin.
+--- kod
+import { useId, useState } from "react";
+
+export function Select(p: any) {
+  return <select></select>;
+}
+
+export default function App() {
+  const [t, setT] = useState<"uz" | "en">("uz");
+  return (
+    <>
+      <Select yorliq="Til" variantlar={[{ qiymat: "uz", matn: "O'zbekcha" }, { qiymat: "en", matn: "Inglizcha" }]} qiymat={t} onQiymat={setT} />
+      <p>{t}</p>
+    </>
+  );
+}
+--- yechim
+import { useId, useState } from "react";
+
+type SelectProps<T extends string> = {
+  yorliq: string;
+  variantlar: readonly { qiymat: T; matn: string }[];
+  qiymat: T;
+  onQiymat: (q: T) => void;
+};
+
+export function Select<T extends string>({ yorliq, variantlar, qiymat, onQiymat }: SelectProps<T>) {
+  const id = useId();
+  return (
+    <>
+      <label htmlFor={id}>{yorliq}</label>
+      <select id={id} value={qiymat} onChange={(e) => onQiymat(e.target.value as T)}>
+        {variantlar.map((v) => <option key={v.qiymat} value={v.qiymat}>{v.matn}</option>)}
+      </select>
+    </>
+  );
+}
+
+export default function App() {
+  const [t, setT] = useState<"uz" | "en">("uz");
+  return (
+    <>
+      <Select yorliq="Til" variantlar={[{ qiymat: "uz", matn: "O'zbekcha" }, { qiymat: "en", matn: "Inglizcha" }]} qiymat={t} onQiymat={setT} />
+      <p>{t}</p>
+    </>
+  );
+}
+--- turlar
+//: qiymat variantlar orasidan
+// @ts-expect-error
+<Select<"a" | "b"> yorliq="x" variantlar={[{ qiymat: "a", matn: "A" }]} qiymat="c" onQiymat={() => {}} />;
+//: onQiymat aniq tur oladi
+<Select<"a" | "b"> yorliq="x" variantlar={[]} qiymat="a" onQiymat={(q) => { type _ = $Rost<$Teng<typeof q, "a" | "b">>; }} />;
+--- test
+$teng("Bog'langan", () => { const s = document.querySelector("#root select"); return [s.labels[0]?.textContent, [...s.options].map((o) => o.textContent)]; }, ["Til", ["O'zbekcha", "Inglizcha"]]);
+$teng("Tanlash", async () => { await $yoz("#root select", "en"); return document.querySelector("#root p").textContent; }, "en");
+--- maslahat
+`e.target.value as T`: variantlar faqat `T` dan.
+:::
+
+:::savol m10-08-s1
+Formadagi o'z `Button` ingiz bosilganda sahifa kutilmaganda yuborilyapti. Sabab?
+- [x] `type` berilmagan, standarti `submit`
+- [ ] `onClick` noto'g'ri
+izoh: UI kit tugmasida `type="button"` standart bo'lsin, yuborish tugmasiga `type="submit"` yoziladi.
+:::

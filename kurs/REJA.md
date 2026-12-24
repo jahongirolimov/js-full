@@ -34,7 +34,7 @@ Bir kunning ishi erta tugasa, keyingisi boshlanadi.
 - [x] React'ni VS Code'da o'rnatish va yuritish
 - [x] React asoslari
 - [x] React hooklari
-- [ ] React + TypeScript
+- [x] React + TypeScript
 - [ ] Router, formalar va holat boshqaruvi
 - [ ] JavaScript va React xavfsizligi
 - [ ] Test, Next.js va ishga tayyorgarlik

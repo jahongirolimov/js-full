@@ -2303,18 +2303,141 @@
     {
       "id": "react-ts",
       "nomi": "React + TypeScript",
-      "holat": "reja",
+      "holat": "tayyor",
       "tavsif": "Ishga olishda so'raladigan asosiy juftlik.",
-      "mavzular": [
-        "Props va children turlari",
-        "useState, useRef, useReducer turlari",
-        "Hodisa va forma turlari",
-        "Context va custom hook turlari",
-        "Generic komponentlar",
-        "API javobini turlash va zod",
-        "UI kit: Button, Input, Select, Card",
-        "Takrorlash: har 3-4 darsda",
-        "Loyiha: admin panel qobig'i"
+      "darslar": [
+        {
+          "id": "m10-01",
+          "nomi": "Props va children turlari",
+          "tur": "dars",
+          "tavsif": "Komponent shartnomasi va ComponentProps.",
+          "fayl": "react-ts/01-props.txt",
+          "birliklar": [
+            "m10-01-a",
+            "m10-01-b",
+            "m10-01-s1",
+            "m10-01-s2"
+          ]
+        },
+        {
+          "id": "m10-02",
+          "nomi": "Hook turlari",
+          "tur": "dars",
+          "tavsif": "useState, useRef, useReducer.",
+          "fayl": "react-ts/02-hook.txt",
+          "birliklar": [
+            "m10-02-a",
+            "m10-02-b",
+            "m10-02-s1",
+            "m10-02-s2"
+          ]
+        },
+        {
+          "id": "m10-03",
+          "nomi": "Hodisa va forma turlari",
+          "tur": "dars",
+          "tavsif": "ChangeEvent, SubmitEvent, keyof.",
+          "fayl": "react-ts/03-hodisa.txt",
+          "birliklar": [
+            "m10-03-a",
+            "m10-03-b",
+            "m10-03-s1",
+            "m10-03-s2"
+          ]
+        },
+        {
+          "id": "m10-04",
+          "nomi": "Context va custom hook turlari",
+          "tur": "dars",
+          "tavsif": "null'siz context va generic hook.",
+          "fayl": "react-ts/04-context.txt",
+          "birliklar": [
+            "m10-04-a",
+            "m10-04-b",
+            "m10-04-s1",
+            "m10-04-s2"
+          ]
+        },
+        {
+          "id": "m10-05",
+          "nomi": "Umumiy mashqlar 1",
+          "tur": "takror",
+          "tavsif": "Tayyor komponentni to'liq turlash.",
+          "fayl": "react-ts/05-takror-1.txt",
+          "birliklar": [
+            "m10-05-a",
+            "m10-05-s1"
+          ]
+        },
+        {
+          "id": "m10-06",
+          "nomi": "Generic komponentlar",
+          "tur": "dars",
+          "tavsif": "Ro'yxat, jadval va tanlov.",
+          "fayl": "react-ts/06-generic.txt",
+          "birliklar": [
+            "m10-06-a",
+            "m10-06-b",
+            "m10-06-s1"
+          ]
+        },
+        {
+          "id": "m10-07",
+          "nomi": "API javobi va zod",
+          "tur": "dars",
+          "tavsif": "Tashqi ma'lumotni kirishda tekshirish.",
+          "fayl": "react-ts/07-zod.txt",
+          "birliklar": [
+            "m10-07-a",
+            "m10-07-b",
+            "m10-07-s1",
+            "m10-07-s2"
+          ]
+        },
+        {
+          "id": "m10-08",
+          "nomi": "UI kit: Button, Input, Select",
+          "tur": "dars",
+          "tavsif": "Qayta ishlatiladigan komponentlar.",
+          "fayl": "react-ts/08-uikit.txt",
+          "birliklar": [
+            "m10-08-a",
+            "m10-08-b",
+            "m10-08-s1"
+          ]
+        },
+        {
+          "id": "m10-09",
+          "nomi": "Umumiy mashqlar 2",
+          "tur": "takror",
+          "tavsif": "Turlangan yuklash hook'i.",
+          "fayl": "react-ts/09-takror-2.txt",
+          "birliklar": [
+            "m10-09-a",
+            "m10-09-s1",
+            "m10-09-s2"
+          ]
+        },
+        {
+          "id": "m10-10",
+          "nomi": "Loyiha: admin panel qobig'i",
+          "tur": "loyiha",
+          "tavsif": "UI kit, jadval va menyu TypeScript'da.",
+          "fayl": "react-ts/10-loyiha.txt",
+          "birliklar": [
+            "m10-10-a",
+            "m10-10-s1",
+            "m10-10-1",
+            "m10-10-2",
+            "m10-10-3",
+            "m10-10-4",
+            "m10-10-5",
+            "m10-10-6",
+            "m10-10-7",
+            "m10-10-8",
+            "m10-10-9"
+          ]
+        }
       ]
     },
     {
