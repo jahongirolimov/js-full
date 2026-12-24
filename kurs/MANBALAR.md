@@ -37,14 +37,14 @@ Kod fayllari sanaldi (kutubxona fayllari chiqarib tashlangan, son taxminiy).
 
 | Mavzu | Fayl | Qayerda o'tiladi |
 |---|---|---|
-| destructuring | 70+ | 2-modul |
-| React Router | 70 | 11-modul |
-| `innerHTML`, `createElement` | 60+ | 4-modul |
-| `map` | 45+ | 2-modul |
-| hodisalar, `classList`, localStorage | 35-45 | 4-modul |
-| `useState`, `useEffect` | 30-40 | 8 va 9-modul |
-| Promise, `fetch`, `async/await` | 20-30 | 5-modul |
-| Redux | 15 | 11-modul |
+| destructuring | 70+ | Array, object va funksiyalar |
+| React Router | 70 | Router, formalar va holat |
+| `innerHTML`, `createElement` | 60+ | DOM va hodisalar |
+| `map` | 45+ | Array, object va funksiyalar |
+| hodisalar, `classList`, localStorage | 35-45 | DOM va hodisalar |
+| `useState`, `useEffect` | 30-40 | React asoslari va hooklar |
+| Promise, `fetch`, `async/await` | 20-30 | Asinxron JavaScript |
+| Redux | 15 | Router, formalar va holat |
 
 ## Biz qo'shgan yoki kengaytirgan joylar
 
@@ -55,6 +55,21 @@ Guruh kodlarida kam uchraydi, lekin ishda va suhbatda kerak:
 - `useRef`, `useMemo`, custom hooklar
 - TypeScript: narrowing, utility types, React bilan to'liq modul
 - test, accessibility, tezlik, Next.js App Router
+
+## Coursera bilan solishtirish
+
+2026-yil 25-dekabrda oltita frontend dasturining ochiq sahifasidagi mavzular ro'yxati bizniki bilan solishtirildi. Pullik darslar, video va topshiriqlar ko'rilmagan va olinmagan.
+
+| Dastur | Bizga qo'shilgani |
+|---|---|
+| [Meta Front-End Developer](https://www.coursera.org/professional-certificates/meta-front-end-developer), [React Basics](https://www.coursera.org/learn/react-basics), [Advanced React](https://www.coursera.org/learn/advanced-react) | UI/UX, HOC, render props, audio va video, kalkulyator, suhbatda tushuntirish |
+| [IBM Front-End Developer](https://www.coursera.org/specializations/ibm-frontend-developer) | CI/CD, TDD, Agile, SEO, CMS, webpack farqi |
+| [Microsoft Front-End Developer](https://www.coursera.org/professional-certificates/microsoft-front-end-developer) | veb-xavfsizlik moduli, AI yordamchilar bilan ishlash |
+| [Scrimba Frontend](https://www.coursera.org/specializations/frontend) | WCAG, tipografika, rang, o'yin loyihasi |
+| [Michigan universiteti](https://www.coursera.org/specializations/practical-javascript-from-scratch-to-react) | canvas, OAuth, Node.js bilan API |
+| [Skillshare Modern Front-End](https://www.coursera.org/specializations/modernfrontendwebdevelopment) | Web Components |
+
+Maqsadga kirmagani uchun qo'shilmadi: C#, Blazor, .NET, Python, Angular, Vue, MongoDB.
 
 ## Yangilangan joylar
 

@@ -523,6 +523,10 @@
         "SCSS: nesting, mixin, extend",
         "Bootstrap 5",
         "Tailwind CSS v4",
+        "Tipografika va shriftlar",
+        "Brauzerlar mosligi va DevTools bilan CSS tuzatish",
+        "SEO: title, meta, Open Graph",
+        "Grid bilan murakkab joylashuv",
         "Takrorlash: har 3-4 darsda",
         "Loyiha: landing sahifa"
       ]
@@ -798,8 +802,33 @@
         "Debounce, throttle, memoize'ni o'zi yozish",
         "Design patternlar: module, observer, factory",
         "Web Worker va brauzer API'lari",
+        "OOP tamoyillari: inkapsulyatsiya, polimorfizm, kompozitsiya",
+        "Canvas: birinchi o'yin",
+        "Audio va video bilan ishlash",
+        "Web Components",
+        "PWA: service worker va oflayn ishlash",
         "Takrorlash: har 3-4 darsda",
         "Loyiha: mini React"
+      ]
+    },
+    {
+      "id": "dizayn",
+      "nomi": "UI/UX dizayn asoslari",
+      "holat": "reja",
+      "tavsif": "Dasturchi ham bilishi kerak bo'lgan dizayn: qulay va chiroyli sahifa nimadan yig'iladi.",
+      "mavzular": [
+        "Yaxshi interfeys belgilari",
+        "Foydalanuvchini tushunish: persona va yo'l xaritasi",
+        "Wireframe va prototip",
+        "Figma asoslari",
+        "Figma'dan kodga o'tkazish",
+        "Rang, kontrast va palitra",
+        "Shrift, o'lcham va oraliqlar",
+        "Tugma, forma va xabar holatlari",
+        "Accessibility: WCAG va klaviatura",
+        "Foydalanuvchi bilan sinash",
+        "Takrorlash: har 3-4 darsda",
+        "Loyiha: ilova dizayni va uni kodlash"
       ]
     },
     {
@@ -814,6 +843,9 @@
         "npm, package.json va semver",
         "Vite loyihasi va papka tuzilishi",
         "ESLint va Prettier",
+        "Kod yig'uvchilar: Vite va webpack farqi",
+        "CI/CD: GitHub Actions",
+        "Code review va ochiq loyihaga hissa qo'shish",
         "Loyihani deploy qilish"
       ]
     },
@@ -976,7 +1008,12 @@
         "Formalar: controlled input",
         "State'ni yuqoriga ko'tarish",
         "CSS Modules, SCSS va Tailwind",
+        "Prop drilling",
+        "Spread atributlar va children bilan ishlash",
+        "Rasm, audio va video",
+        "Controlled va uncontrolled input",
         "Takrorlash: har 3-4 darsda",
+        "Loyiha: kalkulyator",
         "Loyiha: Todo ilovasi"
       ]
     },
@@ -995,6 +1032,10 @@
         "memo, useMemo, useCallback",
         "Portal, lazy va Suspense",
         "Error boundary",
+        "Hook qoidalari",
+        "usePrevious va boshqa foydali hooklar",
+        "Compound component: Radio guruhi",
+        "Higher-order component va render props",
         "Takrorlash: har 3-4 darsda",
         "Loyiha: musiqa pleyeri"
       ]
@@ -1038,6 +1079,24 @@
       ]
     },
     {
+      "id": "xavfsizlik",
+      "nomi": "Veb-xavfsizlik",
+      "holat": "reja",
+      "tavsif": "Sayt qanday buziladi va frontend dasturchi nimaga javob beradi.",
+      "mavzular": [
+        "Xavflar qayerdan keladi",
+        "XSS turlari va Content Security Policy",
+        "CSRF va SameSite cookie",
+        "CORS nima va nega xato beradi",
+        "Kirish: parol, sessiya, JWT",
+        "OAuth: Google bilan kirish",
+        "Kirish ma'lumotini tekshirish va SQL injection",
+        "Maxfiy kalitlar, HTTPS va npm paketlari xavfi",
+        "Takrorlash",
+        "Loyiha: zaif sahifani himoyalash"
+      ]
+    },
+    {
       "id": "ishga",
       "nomi": "Test, Next.js va ishga tayyorgarlik",
       "holat": "reja",
@@ -1052,6 +1111,13 @@
         "Deploy va muhit o'zgaruvchilari",
         "Algoritm masalalari",
         "JavaScript va React suhbat savollari",
+        "TDD va BDD",
+        "Ma'lumot tuzilmalari va Big O",
+        "Psevdokod va suhbatda fikrni tushuntirish",
+        "Agile, Scrum va dastur yaratish bosqichlari",
+        "Sun'iy intellekt yordamchilari bilan ishlash",
+        "CMS nima: WordPress va headless",
+        "Node.js bilan kichik API",
         "Portfolio, README va rezyume",
         "Yakuniy loyiha: musiqa sayti Next.js da"
       ]
