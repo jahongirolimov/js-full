@@ -1,0 +1,134 @@
+Terminal kompyuterga buyruqni yozib beradigan oyna. npm, Git va Vite shu yerdan ishlaydi. Yodlash shart emas: kuniga 10 ta buyruq takrorlanadi va ular o'zi esda qoladi.
+
+VS Code'da ochish: **Terminal › New Terminal**. Windows'da PowerShell yoki Git Bash, macOS va Linux'da zsh yoki bash ochiladi. Pastdagi buyruqlar hammasida ishlaydi.
+
+## Qayerdaman?
+
+Terminal doim bitta papka ichida turadi. Ko'p xatoning sababi shu: buyruq boshqa papkada berilgan.
+
+| Buyruq | Ishi |
+|---|---|
+| `pwd` | qaysi papkadaman |
+| `ls` | bu yerda nimalar bor |
+| `cd papka` | ichiga kirish |
+| `cd ..` | bir pog'ona yuqoriga |
+| `mkdir nomi` | papka yaratish |
+| `cp a.txt b.txt` | nusxa olish |
+| `mv eski.txt yangi.txt` | ko'chirish yoki nomini o'zgartirish |
+| `rm fayl.txt` | o'chirish, **savatga tushmaydi** |
+
+Sinab ko'ring:
+
+```terminal
+mkdir sinov
+cd sinov
+pwd
+cd ..
+```
+
+## Yo'l (path)
+
+- `.` hozirgi papka, `..` yuqoridagi papka.
+- `src/main.js` hozirgi papkadan boshlab: **nisbiy** yo'l.
+- `/home/ali/loyiha` yoki `C:\Users\Ali\loyiha`: **to'liq** yo'l.
+- `~` uy papkangiz.
+
+`import "../uslub.css"` dagi `..` ham aynan shu: bir papka yuqoriga chiq.
+
+Papka nomida bo'sh joy bo'lsa, qo'shtirnoq kerak: `cd "Mening saytim"`. Shuning uchun loyiha nomlari bo'sh joysiz, kichik harf va chiziqcha bilan yoziladi: `mening-saytim`.
+
+## Vaqt tejaydigan tugmalar
+
+| Tugma | Ishi |
+|---|---|
+| `Tab` | nomni o'zi to'ldiradi |
+| `↑` | oldingi buyruq |
+| `Ctrl + C` | ishlayotgan dasturni to'xtatish |
+| `Ctrl + L` yoki `clear` | ekranni tozalash |
+
+`code .` hozirgi papkani VS Code'da ochadi. macOS'da avval VS Code ichida `Cmd + Shift + P` bosib, **Install 'code' command in PATH** ni tanlang.
+
+## Xatoni o'qish
+
+| Xabar | Sababi |
+|---|---|
+| `command not found`, `is not recognized` | dastur o'rnatilmagan, yozuv xato yoki terminal o'rnatishdan oldin ochilgan |
+| `No such file or directory` | papka boshqa, avval `pwd` va `ls` |
+| `Permission denied`, `EACCES` | ruxsat yo'q. `npm` oldiga `sudo` qo'ymang, Node'ni qayta o'rnating |
+| `running scripts is disabled` (PowerShell) | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` yoki Git Bash ishlating |
+
+:::sayt VS Code | Fayl ustidan terminal
+VS Code'da papka ustida o'ng tugmani bosib **Open in Integrated Terminal** ni tanlasangiz, terminal aynan o'sha papkada ochiladi. `cd` yozish shart bo'lmaydi.
+:::
+
+:::mashq m6-01-a | cd qanday ishlaydi
+`cd(hozir, buyruq)` yangi papkani qaytarsin. Yo'llar `/` bilan boshlanadi.
+
+- `cd("/uy/ali", "sayt")` → `"/uy/ali/sayt"`
+- `cd("/uy/ali", "..")` → `"/uy"`
+- `cd("/uy/ali", "../vali/./js")` → `"/uy/vali/js"`
+- `/` bilan boshlansa, to'liq yo'l: `cd("/uy", "/tmp")` → `"/tmp"`
+- `/` dan yuqoriga chiqib bo'lmaydi
+--- kod
+function cd(hozir, buyruq) {
+
+}
+--- yechim
+function cd(hozir, buyruq) {
+  const yol = buyruq.startsWith("/") ? [] : hozir.split("/").filter(Boolean);
+  for (const q of buyruq.split("/")) {
+    if (q === "" || q === ".") continue;
+    if (q === "..") yol.pop();
+    else yol.push(q);
+  }
+  return "/" + yol.join("/");
+}
+--- test
+$teng("Ichkariga", () => cd("/uy/ali", "sayt"), "/uy/ali/sayt");
+$teng("Yuqoriga", () => cd("/uy/ali", ".."), "/uy");
+$teng("Aralash", () => cd("/uy/ali", "../vali/./js"), "/uy/vali/js");
+$teng("To'liq yo'l", () => cd("/uy", "/tmp"), "/tmp");
+$teng("Eng yuqori", () => cd("/uy", "../../.."), "/");
+--- maslahat
+Yo'lni array qiling: nom uchun `push`, `..` uchun `pop`.
+:::
+
+:::mashq m6-01-b | Import yo'li
+`fayl(qaysiFayldan, import_)` import qaysi faylga olib borishini qaytarsin:
+
+`fayl("src/sahifa/Bosh.js", "../api/server.js")` → `"src/api/server.js"`
+--- kod
+function fayl(qaysiFayldan, import_) {
+
+}
+--- yechim
+function fayl(qaysiFayldan, import_) {
+  const yol = qaysiFayldan.split("/").slice(0, -1);
+  for (const q of import_.split("/")) {
+    if (q === ".") continue;
+    if (q === "..") yol.pop();
+    else yol.push(q);
+  }
+  return yol.join("/");
+}
+--- test
+$teng("Yuqoridagi papka", () => fayl("src/sahifa/Bosh.js", "../api/server.js"), "src/api/server.js");
+$teng("Shu papka", () => fayl("src/main.js", "./uslub.css"), "src/uslub.css");
+$teng("Ikki pog'ona", () => fayl("src/a/b/C.js", "../../rasm.png"), "src/rasm.png");
+--- maslahat
+Hisob faylning **papkasidan** boshlanadi: oxirgi qismni oldin olib tashlang.
+:::
+
+:::savol m6-01-s1
+`npm run dev` "package.json topilmadi" deyapti. Birinchi nima qilasiz?
+- [x] `pwd` va `ls` bilan qaysi papkada ekanimni ko'raman
+- [ ] Node'ni qayta o'rnataman
+izoh: Ko'pincha terminal loyihadan bir papka yuqorida turgan bo'ladi.
+:::
+
+:::savol m6-01-s2
+`rm` bilan o'chirilgan fayl qayerda?
+- [ ] Savatda
+- [x] Butunlay o'chgan
+izoh: Commit qilingan bo'lsa, Git qaytaradi.
+:::

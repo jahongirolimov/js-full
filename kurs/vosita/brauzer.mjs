@@ -34,6 +34,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const reja = JSON.parse(fs.readFileSync(asos + "darslar/reja.json", "utf8"));
   const { sahifa, manzil, yop } = await och();
   await sahifa.goto(manzil);
+  await sahifa.waitForFunction(() => document.title.endsWith(" · Qadam")); // dastur ochilganda natija oynalarini tozalaydi, undan keyin boshlaymiz
   const yur = (x) => sahifa.evaluate(async (x) => {
     const { ishgaTushir } = await import(new URL("dastur/ishga.js", location.href).href);
     window.__joy ??= document.body.appendChild(Object.assign(document.createElement("div"), { style: "position:fixed;top:0;left:0;width:700px;height:400px;z-index:9" }));

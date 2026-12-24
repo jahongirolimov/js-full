@@ -1,0 +1,70 @@
+npm va Vite'ni mustahkamlaymiz. Avval amalda sinang, keyin mashqlar.
+
+:::reja m6-08
+- m6-08-1 | `vanilla` loyiha ochdim va `main.js` ni o'zgartirdim
+- m6-08-2 | Ikkinchi fayl yaratib, undan funksiya import qildim
+- m6-08-3 | `npm run build` dan keyin `dist` ichini ko'rdim
+- m6-08-4 | `npm outdated` ni sinadim
+:::
+
+:::mashq m6-08-a | Yangilash xavflimi
+`yangilash(eski, yangi)` o'zgarish turini qaytarsin: `"major"`, `"minor"`, `"patch"` yoki `"yo'q"`. Birinchi farq qilgan qism hal qiladi.
+--- kod
+function yangilash(eski, yangi) {
+
+}
+--- yechim
+function yangilash(eski, yangi) {
+  const a = eski.split("."), b = yangi.split(".");
+  const i = a.findIndex((x, i) => x !== b[i]);
+  return ["major", "minor", "patch"][i] ?? "yo'q";
+}
+--- test
+$teng("major", () => yangilash("18.3.1", "19.0.0"), "major");
+$teng("minor", () => yangilash("19.1.0", "19.2.0"), "minor");
+$teng("patch", () => yangilash("19.1.0", "19.1.2"), "patch");
+$teng("Bir xil", () => yangilash("1.0.0", "1.0.0"), "yo'q");
+--- maslahat
+`findIndex` topmasa `-1` beradi, `array[-1]` esa `undefined`.
+:::
+
+:::mashq m6-08-b | npm run
+`ishgaTushir(scripts, nom)` buyruq oxir-oqibat nimalarni bajarishini array qilib qaytarsin. `npm run x` boshqa skriptga olib boradi, `&&` ketma-ket.
+
+`{ lint: "eslint .", build: "vite build", tekshir: "npm run lint && npm run build" }`, `"tekshir"` → `["eslint .", "vite build"]`
+
+Skript topilmasa, `Error("Missing script: nom")`.
+--- kod
+function ishgaTushir(scripts, nom) {
+
+}
+--- yechim
+function ishgaTushir(scripts, nom) {
+  if (!(nom in scripts)) throw new Error("Missing script: " + nom);
+  return scripts[nom].split("&&").map((b) => b.trim()).flatMap((b) =>
+    b.startsWith("npm run ") ? ishgaTushir(scripts, b.slice(8).trim()) : [b]
+  );
+}
+--- test
+const sk = { lint: "eslint .", build: "vite build", tekshir: "npm run lint && npm run build", chiqar: "npm run tekshir && gh-pages -d dist" };
+$teng("Oddiy", () => ishgaTushir(sk, "lint"), ["eslint ."]);
+$teng("Ikkitasi", () => ishgaTushir(sk, "tekshir"), ["eslint .", "vite build"]);
+$teng("Ichma-ich", () => ishgaTushir(sk, "chiqar"), ["eslint .", "vite build", "gh-pages -d dist"]);
+$teng("Yo'q skript", () => { try { ishgaTushir(sk, "test"); } catch (e) { return e.message; } }, "Missing script: test");
+--- maslahat
+Rekursiya: `npm run` bilan boshlangan qismga o'zini qayta chaqiring.
+:::
+
+:::savol m6-08-s1
+Hamkasbingiz loyihani klon qildi, ishlamayapti: "vite: command not found". Nega?
+- [x] `npm install` qilmagan, `node_modules` yo'q
+- [ ] Git noto'g'ri klon qilgan
+izoh: `node_modules` repoda bo'lmaydi, uni har kim o'zida o'rnatadi.
+:::
+
+:::savol m6-08-s2
+`main` da turib `git merge savat` qilindi. Qaysi branch o'zgardi?
+- [x] `main`
+- [ ] `savat`
+izoh: Doim siz turgan branch o'zgaradi.
+:::

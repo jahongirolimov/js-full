@@ -1,0 +1,156 @@
+Kodingiz o'nlab faylda, paketlar `node_modules` da. **Vite** yozayotganda ularni darrov ko'rsatadi, tayyor bo'lganda esa bir nechta kichik faylga yig'ib beradi. React ham shu yerda yashaydi, lekin Vite oddiy JavaScript bilan ham zo'r.
+
+## Oddiy JavaScript loyihasi
+
+```terminal
+npm create vite@latest js-loyiha -- --template vanilla --no-interactive
+cd js-loyiha
+npm install
+npm run dev
+```
+
+```matn
+js-loyiha/
+  index.html        kirish eshigi, main.js shu yerdan ulanadi
+  package.json
+  public/           o'zgarmasdan ko'chiriladi: favicon.svg
+  src/
+    main.js         dastur shu yerdan boshlanadi
+    counter.js      namuna modul
+    style.css
+    assets/         import qilinadigan rasmlar
+```
+
+Birinchi ish: `src/main.js` ni tozalab, o'zingiznikini yozing:
+
+```js
+import "./style.css";
+import { yuklash } from "./api.js";
+
+document.querySelector("#app").innerHTML = "<h1>Salom</h1>";
+```
+
+## Vite nima qiladi
+
+| Buyruq | Nima bo'ladi |
+|---|---|
+| `npm run dev` | server yonadi, faylni saqlasangiz sahifa o'zi yangilanadi (HMR) |
+| `npm run build` | hammasi `dist` ga yig'iladi, siqiladi, nomiga hash qo'shiladi |
+| `npm run preview` | `dist` ni ko'rib chiqish |
+
+`dist/assets/index-B3kf9a.js` dagi `B3kf9a` faylning ichidan hisoblangan. Fayl o'zgarsa, nomi ham o'zgaradi va brauzer eski keshni ishlatib qo'ymaydi.
+
+Yig'uvchi yana ishlatilmagan `export` larni tashlab ketadi, buni **tree shaking** deyishadi. Shuning uchun `import { bitta } from` yozish yaxshi.
+
+## import nimalarni oladi
+
+```js
+import "./uslub.css";                         // CSS ulanadi
+import rasm from "./assets/logo.svg";         // rasm manzili
+import malumot from "./malumot.json";         // tayyor object
+import dayjs from "dayjs";                    // node_modules dan
+
+const { grafik } = await import("./grafik.js"); // kerak bo'lganda yuklanadi
+```
+
+Oxirgisi **dynamic import**: grafik kodi alohida fayl bo'ladi va faqat shu qatorga yetganda yuklanadi.
+
+## Muhit o'zgaruvchilari
+
+`.env.local`:
+
+```matn
+VITE_API=https://api.misol.uz
+```
+
+Kodda: `import.meta.env.VITE_API`. Faqat `VITE_` bilan boshlanganlari ko'rinadi va ular **saytga yoziladi**, ya'ni hamma o'qiy oladi. Parol yoki maxfiy kalit qo'ymang. Faylni o'zgartirgandan keyin serverni qayta yoqing.
+
+## Boshqa yig'uvchilar
+
+| Asbob | Qayerda uchraydi |
+|---|---|
+| **Vite** | yangi loyihalar |
+| **webpack** | eskiroq va katta loyihalar, `webpack.config.js` da hammasi qo'lda sozlanadi |
+| **Create React App** | eski darslar. 2025 yilda eskirgan deb e'lon qilingan, yangi loyihada ishlatmang |
+| **Turbopack** | Next.js ichida |
+
+Webpack loyihasiga tushib qolsangiz: `entry` boshlanish fayli, `output` natija papkasi, `loader` CSS va rasmlarni o'qituvchi, `plugin` qo'shimcha ish. Vite'da shularning ko'pi tayyor.
+
+:::sayt vite.dev | Brauzerda sinash
+[vite.new](https://vite.new/) manzili brauzerning o'zida tayyor Vite loyihasini ochadi. Hech narsa o'rnatmasdan fayllar tuzilishini ko'rish uchun qulay.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `index.html` ni ikki marta bosib ochish. Modullar ishlamaydi, `npm run dev` kerak.
+- `dist` ichida kod yozish. Keyingi `build` uni o'chirib, qaytadan yaratadi.
+- `/src/rasm.png` deb yozish: `dev` da ishlaydi, `build` dan keyin yo'q. Rasmni `import` qiling yoki `public` ga soling.
+
+:::mashq m6-07-a | Yig'uvchi qanday tartiblaydi
+Yig'uvchi avval kerakli fayllarni joylaydi. `tartib(fayllar, bosh)` import grafigidan yuklanish tartibini qaytarsin: fayl **bog'liqlaridan keyin** tursin, har biri bir marta. Boshdan yetib bo'lmaydigan fayl kirmaydi.
+
+`fayllar = { "main.js": ["api.js", "ui.js"], "ui.js": ["api.js"], "api.js": [], "eski.js": [] }`
+
+→ `["api.js", "ui.js", "main.js"]`
+--- kod
+function tartib(fayllar, bosh) {
+
+}
+--- yechim
+function tartib(fayllar, bosh) {
+  const natija = [], korilgan = new Set();
+  function kir(f) {
+    if (korilgan.has(f)) return;
+    korilgan.add(f);
+    fayllar[f].forEach(kir);
+    natija.push(f);
+  }
+  kir(bosh);
+  return natija;
+}
+--- test
+$teng("Misol", () => tartib({ "main.js": ["api.js", "ui.js"], "ui.js": ["api.js"], "api.js": [], "eski.js": [] }, "main.js"), ["api.js", "ui.js", "main.js"]);
+$teng("Bitta fayl", () => tartib({ "a.js": [] }, "a.js"), ["a.js"]);
+$teng("Aylana import qotirmaydi", () => tartib({ a: ["b"], b: ["a"] }, "a"), ["b", "a"]);
+--- maslahat
+Rekursiya: avval import qilganlariga kiring, keyin o'zini qo'shing. `Set` takrordan saqlaydi.
+:::
+
+:::mashq m6-07-b | .env ni o'qish
+`envOqi(matn)` faqat `VITE_` bilan boshlangan qatorlarni object qilib qaytarsin. Bo'sh qator va `#` bilan boshlanganlar tashlanadi. Qiymat ichida `=` bo'lishi mumkin.
+--- kod
+function envOqi(matn) {
+
+}
+--- yechim
+function envOqi(matn) {
+  const natija = {};
+  for (const q of matn.split("\n").map((q) => q.trim())) {
+    if (!q || q.startsWith("#")) continue;
+    const i = q.indexOf("=");
+    const kalit = q.slice(0, i).trim();
+    if (kalit.startsWith("VITE_")) natija[kalit] = q.slice(i + 1).trim();
+  }
+  return natija;
+}
+--- test
+$teng("Faqat VITE_", () => envOqi("VITE_API=https://a.uz\nMAXFIY=123\n# izoh\n\nVITE_TIL=uz"), { VITE_API: "https://a.uz", VITE_TIL: "uz" });
+$teng("Qiymatda =", () => envOqi("VITE_Q=a=1&b=2"), { VITE_Q: "a=1&b=2" });
+$teng("Bo'sh", () => envOqi(""), {});
+--- maslahat
+`split("=")` qiymatni bo'lib yuboradi. `indexOf` bilan birinchi `=` ni toping.
+:::
+
+:::savol m6-07-s1
+`VITE_PAROL=abc` yozilsa, uni kim ko'ra oladi?
+- [ ] Faqat server
+- [x] Saytga kirgan har kim
+izoh: `VITE_` o'zgaruvchilari tayyor JavaScript ichiga yoziladi.
+:::
+
+:::savol m6-07-s2
+Fayl nomidagi hash nimaga kerak?
+- [x] Kod o'zgarsa, nomi ham o'zgaradi va eski kesh ishlatilmaydi
+- [ ] Kodni yashirish uchun
+izoh: O'zgarmagan fayl esa keshda qoladi, sayt tez ochiladi.
+:::

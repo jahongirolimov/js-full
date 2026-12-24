@@ -1358,19 +1358,165 @@
     {
       "id": "asboblar",
       "nomi": "Git, npm va Vite",
-      "holat": "reja",
+      "holat": "tayyor",
       "tavsif": "Jamoada ishlatiladigan asboblar, VS Code'da o'rganiladi.",
-      "mavzular": [
-        "Terminal buyruqlari",
-        "Git: commit, branch, merge, konflikt",
-        "GitHub, pull request va .gitignore",
-        "npm, package.json va semver",
-        "Vite loyihasi va papka tuzilishi",
-        "ESLint va Prettier",
-        "Kod yig'uvchilar: Vite va webpack farqi",
-        "CI/CD: GitHub Actions",
-        "Code review va ochiq loyihaga hissa qo'shish",
-        "Loyihani deploy qilish"
+      "darslar": [
+        {
+          "id": "m6-01",
+          "nomi": "Terminal buyruqlari",
+          "tur": "dars",
+          "tavsif": "Papkalar, yo'llar va xato xabarlari.",
+          "fayl": "asboblar/01-terminal.txt",
+          "birliklar": [
+            "m6-01-a",
+            "m6-01-b",
+            "m6-01-s1",
+            "m6-01-s2"
+          ]
+        },
+        {
+          "id": "m6-02",
+          "nomi": "Git: tarix va ortga qaytish",
+          "tur": "dars",
+          "tavsif": "add, commit, diff, restore, revert.",
+          "fayl": "asboblar/02-git.txt",
+          "birliklar": [
+            "m6-02-a",
+            "m6-02-b",
+            "m6-02-s1",
+            "m6-02-s2"
+          ]
+        },
+        {
+          "id": "m6-03",
+          "nomi": "Branch, merge va konflikt",
+          "tur": "dars",
+          "tavsif": "Alohida yo'lda ishlash va birlashtirish.",
+          "fayl": "asboblar/03-branch.txt",
+          "birliklar": [
+            "m6-03-a",
+            "m6-03-b",
+            "m6-03-s1",
+            "m6-03-s2"
+          ]
+        },
+        {
+          "id": "m6-04",
+          "nomi": "Umumiy mashqlar 1",
+          "tur": "takror",
+          "tavsif": "Konfliktni qo'lda chiqarib, tuzatish.",
+          "fayl": "asboblar/04-takror-1.txt",
+          "birliklar": [
+            "m6-04-a",
+            "m6-04-b",
+            "m6-04-s1",
+            "m6-04-1",
+            "m6-04-2",
+            "m6-04-3"
+          ]
+        },
+        {
+          "id": "m6-05",
+          "nomi": "Pull request, code review va .gitignore",
+          "tur": "dars",
+          "tavsif": "Jamoada ishlash va ochiq loyihaga hissa.",
+          "fayl": "asboblar/05-github.txt",
+          "birliklar": [
+            "m6-05-a",
+            "m6-05-b",
+            "m6-05-s1",
+            "m6-05-s2"
+          ]
+        },
+        {
+          "id": "m6-06",
+          "nomi": "npm, package.json va versiyalar",
+          "tur": "dars",
+          "tavsif": "Paketlar, semver, scripts.",
+          "fayl": "asboblar/06-npm.txt",
+          "birliklar": [
+            "m6-06-a",
+            "m6-06-b",
+            "m6-06-s1",
+            "m6-06-s2"
+          ]
+        },
+        {
+          "id": "m6-07",
+          "nomi": "Vite va kod yig'uvchilar",
+          "tur": "dars",
+          "tavsif": "Loyiha, modullar, .env, webpack farqi.",
+          "fayl": "asboblar/07-vite.txt",
+          "birliklar": [
+            "m6-07-a",
+            "m6-07-b",
+            "m6-07-s1",
+            "m6-07-s2"
+          ]
+        },
+        {
+          "id": "m6-08",
+          "nomi": "Umumiy mashqlar 2",
+          "tur": "takror",
+          "tavsif": "Versiyalar va skriptlar.",
+          "fayl": "asboblar/08-takror-2.txt",
+          "birliklar": [
+            "m6-08-a",
+            "m6-08-b",
+            "m6-08-s1",
+            "m6-08-s2",
+            "m6-08-1",
+            "m6-08-2",
+            "m6-08-3",
+            "m6-08-4"
+          ]
+        },
+        {
+          "id": "m6-09",
+          "nomi": "ESLint va Prettier",
+          "tur": "dars",
+          "tavsif": "Xatoni oldindan topish, bir xil uslub.",
+          "fayl": "asboblar/09-eslint.txt",
+          "birliklar": [
+            "m6-09-a",
+            "m6-09-b",
+            "m6-09-s1",
+            "m6-09-s2"
+          ]
+        },
+        {
+          "id": "m6-10",
+          "nomi": "CI/CD: GitHub Actions",
+          "tur": "dars",
+          "tavsif": "Har push'da avtomatik tekshirish.",
+          "fayl": "asboblar/10-ci.txt",
+          "birliklar": [
+            "m6-10-a",
+            "m6-10-b",
+            "m6-10-s1",
+            "m6-10-s2"
+          ]
+        },
+        {
+          "id": "m6-11",
+          "nomi": "Loyiha: ilovani haqiqiy loyihaga aylantirish",
+          "tur": "loyiha",
+          "tavsif": "Vite, Git, tekshiruv, README, deploy.",
+          "fayl": "asboblar/11-loyiha.txt",
+          "birliklar": [
+            "m6-11-a",
+            "m6-11-s1",
+            "m6-11-1",
+            "m6-11-2",
+            "m6-11-3",
+            "m6-11-4",
+            "m6-11-5",
+            "m6-11-6",
+            "m6-11-7",
+            "m6-11-8",
+            "m6-11-9"
+          ]
+        }
       ]
     },
     {

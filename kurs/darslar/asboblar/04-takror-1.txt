@@ -1,0 +1,76 @@
+Terminal va Git'ni mustahkamlaymiz. Avval amalda: `git-sinov` papkangizda ataylab konflikt chiqaring va tuzating.
+
+```terminal
+git switch -c kok
+echo "rang = kok" > rang.txt
+git add rang.txt
+git commit -m "Ko'k rang"
+git switch main
+echo "rang = yashil" > rang.txt
+git add rang.txt
+git commit -m "Yashil rang"
+git merge kok
+```
+
+Endi `rang.txt` ni oching, bittasini qoldiring, `git add rang.txt` va `git commit`.
+
+:::reja m6-04
+- m6-04-1 | Konflikt chiqardim va tuzatdim
+- m6-04-2 | `git log --oneline --graph --all` bilan shoxlarni ko'rdim
+- m6-04-3 | `git restore` bilan buzilgan faylni qaytardim
+:::
+
+:::mashq m6-04-a | Commit'lar zanjiri
+Har commit o'z otasini biladi. `tarix(commitlar, id)` shu commit'dan boshigacha bo'lgan xabarlarni qaytarsin, yangisi birinchi.
+
+`commitlar = { a1: { xabar: "Bosh", ota: null }, b2: { xabar: "Menyu", ota: "a1" } }`
+--- kod
+function tarix(commitlar, id) {
+
+}
+--- yechim
+function tarix(commitlar, id) {
+  const natija = [];
+  while (id) {
+    natija.push(commitlar[id].xabar);
+    id = commitlar[id].ota;
+  }
+  return natija;
+}
+--- test
+const cm = { a1: { xabar: "Bosh", ota: null }, b2: { xabar: "Menyu", ota: "a1" }, c3: { xabar: "Savat", ota: "b2" }, d4: { xabar: "Tajriba", ota: "a1" } };
+$teng("main", () => tarix(cm, "c3"), ["Savat", "Menyu", "Bosh"]);
+$teng("Boshqa shox", () => tarix(cm, "d4"), ["Tajriba", "Bosh"]);
+$teng("Birinchi commit", () => tarix(cm, "a1"), ["Bosh"]);
+--- maslahat
+`while (id)` va har aylanishda `id = commitlar[id].ota`.
+:::
+
+:::mashq m6-04-b | Umumiy ajdod
+Merge uchun Git ikki shox ajralgan commit'ni topadi. `ajdod(commitlar, x, y)` ikkalasiga umumiy bo'lgan **eng yangi** commit id sini qaytarsin.
+--- kod
+function ajdod(commitlar, x, y) {
+
+}
+--- yechim
+function ajdod(commitlar, x, y) {
+  const korilgan = new Set();
+  for (let id = x; id; id = commitlar[id].ota) korilgan.add(id);
+  for (let id = y; id; id = commitlar[id].ota) if (korilgan.has(id)) return id;
+  return null;
+}
+--- test
+const cg = { a: { ota: null }, b: { ota: "a" }, c: { ota: "b" }, d: { ota: "b" }, e: { ota: "d" } };
+$teng("Ikki shox", () => ajdod(cg, "c", "e"), "b");
+$teng("Biri ikkinchisining davomi", () => ajdod(cg, "b", "e"), "b");
+$teng("O'zi bilan", () => ajdod(cg, "c", "c"), "c");
+--- maslahat
+Bir tomonning hamma ajdodini `Set` ga yig'ing, ikkinchi tomondan yurib birinchi uchraganini oling.
+:::
+
+:::savol m6-04-s1
+Faylni o'zgartirdingiz, `git status` uni "Changes not staged for commit" ostida ko'rsatyapti. Nima qilish kerak?
+- [x] `git add fayl`, keyin `git commit`
+- [ ] `git push`
+izoh: O'zgarish hali staging'ga olinmagan.
+:::

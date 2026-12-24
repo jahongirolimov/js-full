@@ -1,0 +1,169 @@
+Yangi narsa qo'shayotganda ishlab turgan sayt buzilmasligi kerak. **Branch** (shox) alohida yo'l: unda bemalol tajriba qilasiz, tayyor bo'lsa asosiyga qo'shasiz.
+
+## Branch ochish
+
+```terminal
+git switch -c qidiruv
+```
+
+`-c` = create. Endi commit'lar `qidiruv` ga tushadi, `main` o'z joyida turadi.
+
+| Buyruq | Ishi |
+|---|---|
+| `git branch` | ro'yxat, `*` hozirgisi |
+| `git switch main` | boshqasiga o'tish |
+| `git switch -c nom` | yaratib o'tish |
+| `git branch -d nom` | qo'shib bo'lingan branch'ni o'chirish |
+
+Eski darslarda `git checkout -b nom` uchraydi, ishi bir xil.
+
+## Qo'shish: merge
+
+```terminal
+git switch main
+git merge qidiruv
+```
+
+"Men turgan branch'ga `qidiruv` ni qo'sh" deb o'qiladi. Ikki xil bo'ladi:
+
+- **fast-forward**: `main` da yangi commit yo'q edi, u shunchaki oldinga suriladi.
+- **merge commit**: ikkala tomonda ham commit bor edi, Git ularni birlashtiradigan commit yaratadi.
+
+## Konflikt
+
+Ikki branch **bir faylning bir joyini** har xil o'zgartirsa, Git tanlay olmaydi va sizdan so'raydi:
+
+```matn
+Auto-merging narx.js
+CONFLICT (content): Merge conflict in narx.js
+Automatic merge failed; fix conflicts and then commit the result.
+```
+
+Fayl ichi shunday bo'lib qoladi:
+
+```matn
+<<<<<<< HEAD
+const NARX = 12000;
+=======
+const NARX = 15000;
+>>>>>>> aksiya
+```
+
+- `HEAD` dan `=======` gacha: siz turgan branch'dagi yozuv.
+- Pastdagisi: qo'shilayotgan branch'dagi yozuv.
+
+Tuzatish:
+
+1. Faylni oching. VS Code tepasida **Accept Current**, **Accept Incoming**, **Accept Both** tugmalari chiqadi.
+2. To'g'ri variantni qoldiring, uchala belgi qatorini o'chiring.
+3. Ishlashini tekshiring.
+4. `git add narx.js`, keyin `git commit`.
+
+Chalkashib ketsangiz, `git merge --abort` hammasini boshiga qaytaradi. Konflikt xato emas, oddiy ish holati.
+
+## Konflikt kam bo'lishi uchun
+
+- Branch qisqa yashasin: bir-ikki kun.
+- Har kuni `main` dagi yangilikni o'zingizga oling: `git pull`, keyin branch'da `git merge main`.
+- Bir commit'da butun faylni qayta formatlamang.
+
+## Yarim ishni chetga qo'yish
+
+Shoshilinch boshqa branch'ga o'tish kerak, commit qilishga erta:
+
+```terminal
+git stash
+git stash pop
+```
+
+`stash` o'zgarishlarni chetga oladi, `pop` qaytaradi.
+
+`rebase` haqida ham eshitasiz: u commit'larni boshqa commit ustiga **qayta yozadi**, tarix tekis chiqadi. Boshqalar bilan ulashilgan branch'da ishlatmang.
+
+:::sayt GitHub | Konfliktni saytda tuzatish
+Pull request'da kichik konflikt bo'lsa, GitHub **Resolve conflicts** tugmasini ko'rsatadi va xuddi shu `<<<<<<<` belgilarini brauzerda tahrirlaysiz. Kattarog'ini o'z kompyuteringizda tuzatgan ma'qul.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `<<<<<<<` belgilarini kodda qoldirish. Dastur `SyntaxError` beradi.
+- Teskari merge: `qidiruv` da turib `git merge main` va "nega main o'zgarmadi" deb hayron bo'lish.
+- Konfliktda o'z variantini ko'r-ko'rona tanlash. Hamkasbingizning ishi yo'qoladi.
+
+:::mashq m6-03-a | Konfliktni yechish
+`yech(matn, tanlov)` konflikt belgilari bor matnni tozalasin:
+
+- `"meniki"`: `HEAD` tomoni qoladi
+- `"ularniki"`: ikkinchi tomon qoladi
+- `"ikkalasi"`: ikkalasi, avval meniki
+
+Konfliktdan tashqari qatorlar o'zgarmaydi. Bir nechta konflikt ham bo'lishi mumkin.
+--- kod
+function yech(matn, tanlov) {
+
+}
+--- yechim
+function yech(matn, tanlov) {
+  const natija = [];
+  let tomon = null;
+  for (const q of matn.split("\n")) {
+    if (q.startsWith("<<<<<<<")) tomon = "meniki";
+    else if (q.startsWith("=======") && tomon) tomon = "ularniki";
+    else if (q.startsWith(">>>>>>>")) tomon = null;
+    else if (!tomon || tanlov === "ikkalasi" || tanlov === tomon) natija.push(q);
+  }
+  return natija.join("\n");
+}
+--- test
+const km = ["bosh", "<<<<<<< HEAD", "a = 1", "=======", "a = 2", ">>>>>>> aksiya", "oxir"].join("\n");
+$teng("Meniki", () => yech(km, "meniki"), "bosh\na = 1\noxir");
+$teng("Ularniki", () => yech(km, "ularniki"), "bosh\na = 2\noxir");
+$teng("Ikkalasi", () => yech(km, "ikkalasi"), "bosh\na = 1\na = 2\noxir");
+$teng("Ikki konflikt", () => yech(km + "\n" + km, "meniki"), "bosh\na = 1\noxir\nbosh\na = 1\noxir");
+--- maslahat
+Qatorma-qator yuring va hozir qaysi tomonda ekaningizni o'zgaruvchida saqlang.
+:::
+
+:::mashq m6-03-b | Uch tomonli birlashtirish
+`birlashtir(asos, meniki, ularniki)` uch object'ni solishtirib, `{ natija, konflikt }` qaytarsin. Git ham shunday o'ylaydi:
+
+- faqat bir tomon o'zgartirgan: o'sha olinadi
+- ikkalasi bir xil o'zgartirgan: muammo yo'q
+- har xil o'zgartirgan: kalit `konflikt` ga tushadi, `natija` da `meniki` qoladi
+
+Hamma object'da kalitlar bir xil.
+--- kod
+function birlashtir(asos, meniki, ularniki) {
+
+}
+--- yechim
+function birlashtir(asos, meniki, ularniki) {
+  const natija = {}, konflikt = [];
+  for (const k of Object.keys(asos)) {
+    const men = meniki[k] !== asos[k], ular = ularniki[k] !== asos[k];
+    if (men && ular && meniki[k] !== ularniki[k]) konflikt.push(k);
+    natija[k] = men ? meniki[k] : ularniki[k];
+  }
+  return { natija, konflikt };
+}
+--- test
+$teng("Har kim o'z joyini o'zgartirgan", () => birlashtir({ a: 1, b: 1 }, { a: 2, b: 1 }, { a: 1, b: 3 }), { natija: { a: 2, b: 3 }, konflikt: [] });
+$teng("Bir joy, har xil", () => birlashtir({ a: 1 }, { a: 2 }, { a: 3 }), { natija: { a: 2 }, konflikt: ["a"] });
+$teng("Bir joy, bir xil", () => birlashtir({ a: 1 }, { a: 5 }, { a: 5 }), { natija: { a: 5 }, konflikt: [] });
+--- maslahat
+Avval har tomon asosdan farq qiladimi, shuni toping.
+:::
+
+:::savol m6-03-s1
+`main` ga `savat` branch'ini qo'shish uchun qayerda turasiz?
+- [x] `main` da, `git merge savat`
+- [ ] `savat` da, `git merge main`
+izoh: `merge` siz **turgan** branch'ga qo'shadi.
+:::
+
+:::savol m6-03-s2
+Konflikt qachon chiqadi?
+- [ ] Ikki kishi bir vaqtda ishlasa, doim
+- [x] Ikki branch bitta faylning bir joyini har xil o'zgartirsa
+izoh: Har xil fayl yoki uzoq qatorlar o'zi birlashadi.
+:::
