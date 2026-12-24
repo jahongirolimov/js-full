@@ -2443,22 +2443,217 @@
     {
       "id": "react-ekotizim",
       "nomi": "Router, formalar va holat boshqaruvi",
-      "holat": "reja",
+      "holat": "tayyor",
       "tavsif": "Katta ilovalar uchun kutubxonalar.",
-      "mavzular": [
-        "React Router: nested, useParams, useNavigate",
-        "Himoyalangan sahifalar",
-        "JWT, access va refresh token",
-        "axios interceptor",
-        "React Hook Form va zod",
-        "TanStack Query",
-        "Redux asoslari: store, action, reducer",
-        "Redux Toolkit: createSlice, createAsyncThunk",
-        "RTK Query",
-        "Zustand va qaysi birini tanlash",
-        "shadcn/ui",
-        "Takrorlash: har 3-4 darsda",
-        "Loyiha: onlayn do'kon va admin panel"
+      "darslar": [
+        {
+          "id": "m11-01",
+          "nomi": "React Router asoslari",
+          "tur": "dars",
+          "tavsif": "Yo'llar, ichma-ich ko'rinish, parametrlar.",
+          "fayl": "react-ekotizim/01-router.txt",
+          "birliklar": [
+            "m11-01-a",
+            "m11-01-b",
+            "m11-01-s1",
+            "m11-01-s2"
+          ]
+        },
+        {
+          "id": "m11-02",
+          "nomi": "URL'dagi holat va loader",
+          "tur": "dars",
+          "tavsif": "Filtr, bet, useNavigate va data mode.",
+          "fayl": "react-ekotizim/02-url.txt",
+          "birliklar": [
+            "m11-02-a",
+            "m11-02-s1",
+            "m11-02-s2"
+          ]
+        },
+        {
+          "id": "m11-03",
+          "nomi": "Himoyalangan sahifalar",
+          "tur": "dars",
+          "tavsif": "Kirish, rol va qaytish manzili.",
+          "fayl": "react-ekotizim/03-himoya.txt",
+          "birliklar": [
+            "m11-03-a",
+            "m11-03-b",
+            "m11-03-s1",
+            "m11-03-s2"
+          ]
+        },
+        {
+          "id": "m11-04",
+          "nomi": "Umumiy mashqlar 1",
+          "tur": "takror",
+          "tavsif": "Kichik do'kon yo'llari.",
+          "fayl": "react-ekotizim/04-takror-1.txt",
+          "birliklar": [
+            "m11-04-a",
+            "m11-04-s1"
+          ]
+        },
+        {
+          "id": "m11-05",
+          "nomi": "JWT: access va refresh token",
+          "tur": "dars",
+          "tavsif": "Server sizni qanday taniydi.",
+          "fayl": "react-ekotizim/05-jwt.txt",
+          "birliklar": [
+            "m11-05-a",
+            "m11-05-b",
+            "m11-05-s1",
+            "m11-05-s2"
+          ]
+        },
+        {
+          "id": "m11-06",
+          "nomi": "axios va interceptor",
+          "tur": "dars",
+          "tavsif": "Token qo'shish va bir marta yangilash.",
+          "fayl": "react-ekotizim/06-axios.txt",
+          "birliklar": [
+            "m11-06-a",
+            "m11-06-b",
+            "m11-06-s1",
+            "m11-06-s2"
+          ]
+        },
+        {
+          "id": "m11-07",
+          "nomi": "React Hook Form va zod",
+          "tur": "dars",
+          "tavsif": "Katta formalarni oson boshqarish.",
+          "fayl": "react-ekotizim/07-rhf.txt",
+          "birliklar": [
+            "m11-07-a",
+            "m11-07-s1",
+            "m11-07-s2"
+          ]
+        },
+        {
+          "id": "m11-08",
+          "nomi": "TanStack Query",
+          "tur": "dars",
+          "tavsif": "Server ma'lumotini keshlash va yangilash.",
+          "fayl": "react-ekotizim/08-query.txt",
+          "birliklar": [
+            "m11-08-a",
+            "m11-08-b",
+            "m11-08-s1",
+            "m11-08-s2"
+          ]
+        },
+        {
+          "id": "m11-09",
+          "nomi": "Umumiy mashqlar 2",
+          "tur": "takror",
+          "tavsif": "Kalitlar va izoh formasi.",
+          "fayl": "react-ekotizim/09-takror-2.txt",
+          "birliklar": [
+            "m11-09-a",
+            "m11-09-b",
+            "m11-09-s1"
+          ]
+        },
+        {
+          "id": "m11-10",
+          "nomi": "Redux asoslari",
+          "tur": "dars",
+          "tavsif": "Store, amal, reducer, middleware.",
+          "fayl": "react-ekotizim/10-redux.txt",
+          "birliklar": [
+            "m11-10-a",
+            "m11-10-b",
+            "m11-10-s1",
+            "m11-10-s2"
+          ]
+        },
+        {
+          "id": "m11-11",
+          "nomi": "Redux Toolkit",
+          "tur": "dars",
+          "tavsif": "createSlice va async amallar.",
+          "fayl": "react-ekotizim/11-rtk.txt",
+          "birliklar": [
+            "m11-11-a",
+            "m11-11-s1",
+            "m11-11-s2"
+          ]
+        },
+        {
+          "id": "m11-12",
+          "nomi": "RTK Query",
+          "tur": "dars",
+          "tavsif": "Redux ichida yuklash va kesh.",
+          "fayl": "react-ekotizim/12-rtkquery.txt",
+          "birliklar": [
+            "m11-12-a",
+            "m11-12-s1"
+          ]
+        },
+        {
+          "id": "m11-13",
+          "nomi": "Zustand va qaysi birini tanlash",
+          "tur": "dars",
+          "tavsif": "Yengil global holat.",
+          "fayl": "react-ekotizim/13-zustand.txt",
+          "birliklar": [
+            "m11-13-a",
+            "m11-13-b",
+            "m11-13-s1",
+            "m11-13-s2"
+          ]
+        },
+        {
+          "id": "m11-14",
+          "nomi": "Umumiy mashqlar 3",
+          "tur": "takror",
+          "tavsif": "Zustand'ni o'zingiz yozasiz.",
+          "fayl": "react-ekotizim/14-takror-3.txt",
+          "birliklar": [
+            "m11-14-a",
+            "m11-14-s1",
+            "m11-14-s2"
+          ]
+        },
+        {
+          "id": "m11-15",
+          "nomi": "shadcn/ui",
+          "tur": "dars",
+          "tavsif": "Tayyor komponentlar, kodi sizniki.",
+          "fayl": "react-ekotizim/15-shadcn.txt",
+          "birliklar": [
+            "m11-15-a",
+            "m11-15-s1"
+          ]
+        },
+        {
+          "id": "m11-16",
+          "nomi": "Loyiha: do'kon va admin panel",
+          "tur": "loyiha",
+          "tavsif": "Hamma vosita bitta ilovada.",
+          "fayl": "react-ekotizim/16-loyiha.txt",
+          "birliklar": [
+            "m11-16-a",
+            "m11-16-s1",
+            "m11-16-s2",
+            "m11-16-1",
+            "m11-16-2",
+            "m11-16-3",
+            "m11-16-4",
+            "m11-16-5",
+            "m11-16-6",
+            "m11-16-7",
+            "m11-16-8",
+            "m11-16-9",
+            "m11-16-10",
+            "m11-16-11",
+            "m11-16-12"
+          ]
+        }
       ]
     },
     {

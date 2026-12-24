@@ -1,0 +1,152 @@
+O'z UI kit'ingizni yozdingiz. Endi tayyorini ko'ramiz: **shadcn/ui**. U oddiy paket emas: buyruq komponent **kodini** `src/components/ui` ga ko'chirib beradi. Kod sizniki, istagancha o'zgartirasiz.
+
+## Nimadan tuzilgan
+
+| Qism | Vazifasi |
+|---|---|
+| Radix UI yoki shunga o'xshash asos | klaviatura, fokus, ARIA |
+| Tailwind | ko'rinish |
+| `cva` | variantlar |
+| `cn()` | class'larni birlashtirish |
+
+"UI kit" darsida qo'lda yozgan narsalaringizning o'zi, faqat Dialog, Select, Combobox kabi qiyinlari ham tayyor.
+
+## Yangi loyiha
+
+```terminal
+npx shadcn@latest init -t vite
+npx shadcn@latest add button card
+```
+
+Yoki [ui.shadcn.com/create](https://ui.shadcn.com/create) sahifasida rang va shaklni tanlab, tayyor buyruqni nusxalang.
+
+## Bor Vite loyihaga
+
+1. Tailwind o'rnating ("Tailwind" darsidagidek: `tailwindcss` va `@tailwindcss/vite`).
+2. `@/` qisqa yo'lini sozlang. `tsconfig.json` va `tsconfig.app.json` dagi `compilerOptions` ga:
+
+```json
+"paths": { "@/*": ["./src/*"] }
+```
+
+3. Vite ham bilsin (`npm i -D @types/node`):
+
+```ts
+// vite.config.ts
+import path from "node:path";
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  resolve: { alias: { "@": path.resolve(import.meta.dirname, "./src") } },
+});
+```
+
+4. `npx shadcn@latest init`, keyin `npx shadcn@latest add dialog input select table`.
+
+Vosita tez o'zgaradi, `init` xato bersa, rasmiy [Vite sahifasidagi](https://ui.shadcn.com/docs/installation/vite) qadamlar bilan solishtiring.
+
+## Ishlatish
+
+```tsx
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+
+<Dialog>
+  <DialogTrigger asChild><Button variant="outline">Tahrirlash</Button></DialogTrigger>
+  <DialogContent>
+    <DialogHeader><DialogTitle>Mahsulot</DialogTitle></DialogHeader>
+    <MahsulotFormasi />
+  </DialogContent>
+</Dialog>
+```
+
+Compound component naqshi tanish. `asChild` "o'z tugmangni chizma, ichimdagi elementdan foydalan" degani (ba'zi asoslarda o'rniga `render` props'i ishlatiladi, ko'chirilgan faylga qarang).
+
+## Ranglar: CSS o'zgaruvchilari
+
+`index.css` da `--primary`, `--background` kabi o'zgaruvchilar turadi. Shu qiymatlarni almashtirsangiz, hamma komponent o'zgaradi. Tungi mavzu `.dark` class'i ichida:
+
+```jsx jonli
+import { useState } from "react";
+
+const uslub = `
+.quti { --fon: white; --matn: #111; --asosiy: #00796b; background: var(--fon); color: var(--matn); padding: 16px; border-radius: 12px; transition: .2s; }
+.quti.dark { --fon: #16201f; --matn: #eee; --asosiy: #4db6ac; }
+.quti button { background: var(--asosiy); color: var(--fon); border: 0; padding: 8px 14px; border-radius: 8px; }`;
+
+export default function App() {
+  const [tun, setTun] = useState(false);
+  return <><style>{uslub}</style><div className={"quti" + (tun ? " dark" : "")}><p>Bitta class, hamma rang almashadi</p><button onClick={() => setTun(!tun)}>Mavzu</button></div></>;
+}
+```
+
+Komponent ichida `bg-teal-700` emas, `bg-primary` yozing: shunda mavzu almashsa ham to'g'ri qoladi.
+
+## Afzalligi va narxi
+
+- Kod sizda: istalgan joyini o'zgartirasiz, ortiqcha paket yo'q.
+- Lekin yangilanish o'zi kelmaydi: tuzatish chiqsa, qo'lda ko'chirasiz.
+- Hamma sayt bir xil ko'rinib qolmasin: hech bo'lmaganda rang, shrift va burchaklarni o'zingizniki qiling.
+
+:::sayt ui.shadcn.com | Bloklar
+[ui.shadcn.com/blocks](https://ui.shadcn.com/blocks) da tayyor admin panel, yon menyu, kirish sahifasi bor. Kodini ko'rib chiqing: siz o'rgangan narsalardan tashqari deyarli hech narsa yo'q.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `npm i shadcn` qilib, `import { Button } from "shadcn"`. Bu paket emas, ko'chiruvchi buyruq.
+- Hamma komponentni birdan qo'shish. Keragini qo'shing.
+- `@/` VS Code'da ishlaydi, `npm run dev` da yo'q: `vite.config.ts` da alias unutilgan. Teskarisi bo'lsa, `tsconfig`.
+
+:::mashq m11-15-a | cn va cva | react
+- `cn(...x)`: satr, `false`, `undefined` va `{ class: shart }` object'larini bitta satrga yig'adi
+- `cva(asos, { variants, defaultVariants })`: `(tanlov) => class satri`. Berilmagan variant standartidan olinadi
+--- kod
+function cn(...x) {
+  return "";
+}
+function cva(asos, { variants, defaultVariants = {} }) {
+  return () => asos;
+}
+
+const tugma = cva("btn", {
+  variants: { tur: { asosiy: "btn-asosiy", xavfli: "btn-xavfli" }, hajm: { kichik: "h-8", orta: "h-10" } },
+  defaultVariants: { tur: "asosiy", hajm: "orta" },
+});
+
+export default function App() {
+  return <button className={cn(tugma({ tur: "xavfli" }), { faol: true })}>O'chirish</button>;
+}
+--- yechim
+function cn(...x) {
+  return x.flatMap((y) => (y && typeof y === "object" ? Object.keys(y).filter((k) => y[k]) : y || [])).join(" ");
+}
+function cva(asos, { variants, defaultVariants = {} }) {
+  return (tanlov = {}) => cn(asos, ...Object.keys(variants).map((k) => variants[k][tanlov[k] ?? defaultVariants[k]]));
+}
+
+const tugma = cva("btn", {
+  variants: { tur: { asosiy: "btn-asosiy", xavfli: "btn-xavfli" }, hajm: { kichik: "h-8", orta: "h-10" } },
+  defaultVariants: { tur: "asosiy", hajm: "orta" },
+});
+
+export default function App() {
+  return <button className={cn(tugma({ tur: "xavfli" }), { faol: true })}>O'chirish</button>;
+}
+--- test
+$teng("cn", () => cn("a", false, undefined, "b", { c: 1, d: 0 }), "a b c");
+$teng("cva", () => [tugma(), tugma({ hajm: "kichik" }), tugma({ tur: "xavfli", hajm: undefined })], ["btn btn-asosiy h-10", "btn btn-asosiy h-8", "btn btn-xavfli h-10"]);
+$teng("Birga", () => document.querySelector("#root button").className, "btn btn-xavfli h-10 faol");
+--- maslahat
+`tanlov[k] ?? defaultVariants[k]`.
+:::
+
+:::savol m11-15-s1
+shadcn/ui komponentiga yangi variant kerak. Qayerda qo'shasiz?
+- [x] `src/components/ui/button.tsx` ichida, kod sizniki
+- [ ] Kutubxona chiqarishini kutaman
+izoh: Asosiy farqi shu: komponent kodi loyihangizda turadi.
+:::

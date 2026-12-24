@@ -1,0 +1,199 @@
+`fetch` ustida har loyihada bir xil o'rovchi yoziladi: asosiy manzil, token, xatoni tekshirish. **axios** shularning hammasini tayyor beradi, shuning uchun ko'p loyihada uchraydi.
+
+```terminal
+npm i axios
+```
+
+## fetch bilan farqi
+
+```jsx jonli
+import axios from "axios";
+
+const api = axios.create({ baseURL: "/api", timeout: 5000 });
+
+async function yur() {
+  const { data } = await api.get("/mahsulotlar", { params: { tur: "kitob" } }); // ?tur=kitob, JSON o'zi o'qiladi
+  console.log(data.map((m) => m.nomi));
+
+  const { status } = await api.post("/mahsulotlar", { nomi: "Ruchka", narx: 3000 });
+  console.log("yaratildi:", status);
+
+  try { await api.get("/mahsulotlar/999"); }
+  catch (e) { console.log(e.response.status, e.response.data.xato); } // 404 da o'zi xato tashlaydi
+}
+export default () => <button onClick={yur}>So'rov yuborish</button>;
+```
+
+| | fetch | axios |
+|---|---|---|
+| o'rnatish | kerak emas | paket |
+| `404` | `ok` ni o'zingiz tekshirasiz | xato tashlaydi |
+| JSON yuborish | `JSON.stringify` va sarlavha | object berasiz |
+| umumiy sozlama | o'zingiz yozasiz | `create`, interceptor |
+
+## Interceptor: har so'rovga
+
+Interceptor so'rov ketishidan oldin yoki javob kelgach ishlaydi. Token shu yerda qo'shiladi:
+
+```jsx jonli
+import axios from "axios";
+
+const api = axios.create({ baseURL: "/api" });
+let token = null;
+
+api.interceptors.request.use((sozlama) => {
+  if (token) sozlama.headers.Authorization = "Bearer " + token;
+  return sozlama; // qaytarish shart
+});
+api.interceptors.response.use(
+  (j) => j.data, // endi har joyda .data yozilmaydi
+  (e) => Promise.reject(new Error(e.response?.data?.xato ?? "Internet bilan aloqa yo'q")),
+);
+
+async function yur() {
+  await api.get("/profil").catch((e) => console.log("1:", e.message));
+  token = (await api.post("/kirish", { login: "ali", parol: "qadam123" })).token;
+  console.log("2:", await api.get("/profil"));
+}
+export default () => <button onClick={yur}>Boshlash</button>;
+```
+
+## 401 da yangilash, bir marta
+
+Sahifada beshta so'rov birdan ketdi, beshalasi `401` oldi. Har biri alohida refresh yuborsa, refresh token almashib turadigan serverda to'rttasi yiqiladi. Yechim: **bitta umumiy va'da**.
+
+```jsx jonli
+import axios from "axios";
+
+const api = axios.create({ baseURL: "/api" });
+let t = {}, yangilash = null;
+
+api.interceptors.request.use((s) => { s.headers.Authorization = "Bearer " + t.access; return s; });
+api.interceptors.response.use(null, async (e) => {
+  const s = e.config;
+  if (e.response?.status !== 401 || s.takror) throw e;
+  s.takror = true; // ikkinchi marta 401 bo'lsa, aylanmaymiz
+  yangilash ??= axios.post("/api/sessiya/yangila", { refresh: t.refresh })
+    .then((j) => { t = j.data; console.log("yangilandi:", t.access); })
+    .finally(() => { yangilash = null; });
+  await yangilash;
+  return api(s);
+});
+
+async function yur() {
+  t = (await axios.post("/api/sessiya", { login: "ali", parol: "qadam123" })).data;
+  await new Promise((r) => setTimeout(r, 1100)); // eskirsin
+  const j = await Promise.all([1, 2, 3].map(() => api.get("/hisobot")));
+  console.log("uchalasi:", j.map((x) => x.status));
+}
+export default () => <button onClick={yur}>Uch so'rov birdan</button>;
+```
+
+`yangilandi` bir marta chiqadi. E'tibor bering, yangilash so'rovi `api` emas, oddiy `axios` bilan ketadi: aks holda uning o'z `401` i ham interceptor'ga tushib, o'zini kutib qoladi.
+
+## So'rovni bekor qilish
+
+```jsx
+useEffect(() => {
+  const c = new AbortController();
+  api.get("/qidir", { params: { soz }, signal: c.signal }).then(...).catch((e) => { if (!axios.isCancel(e)) setXato(e.message); });
+  return () => c.abort();
+}, [soz]);
+```
+
+:::sayt DevTools | Token qanday ketayotganini ko'rish
+O'zingiz kirgan istalgan saytda **Network › Fetch/XHR** ni ochib, bitta so'rovni tanlang va **Request Headers** ga qarang: `Authorization` yoki `Cookie` qatori har so'rovda bor. Bu qatorni hech kimga yubormang.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Request interceptor'da `return` unutilgan: hamma so'rov yiqiladi.
+- `e.response.status`: internet uzilsa `response` yo'q. `e.response?.status`.
+- Interceptor'ni komponent ichida qo'shish: har chizishda yana bittasi qo'shiladi.
+
+:::mashq m11-06-a | API mijozi | react
+`apiYasa(tokenOl)` axios mijozini qaytarsin:
+
+- asosiy manzil `/api`
+- `tokenOl()` token bersa, `Authorization: Bearer ...`
+- muvaffaqiyatda to'g'ridan-to'g'ri `data`
+- xatoda `Error`: serverdagi `xato` matni, u bo'lmasa `Aloqa yo'q`. `status` maydoni ham bo'lsin (aloqa bo'lmasa 0)
+--- kod
+import axios from "axios";
+
+export function apiYasa(tokenOl) {
+  return axios.create();
+}
+
+export default function App() {
+  return null;
+}
+--- yechim
+import axios from "axios";
+
+export function apiYasa(tokenOl) {
+  const api = axios.create({ baseURL: "/api" });
+  api.interceptors.request.use((s) => {
+    const t = tokenOl();
+    if (t) s.headers.Authorization = "Bearer " + t;
+    return s;
+  });
+  api.interceptors.response.use(
+    (j) => j.data,
+    (e) => Promise.reject(Object.assign(new Error(e.response?.data?.xato ?? "Aloqa yo'q"), { status: e.response?.status ?? 0 })),
+  );
+  return api;
+}
+
+export default function App() {
+  return null;
+}
+--- test
+$teng("data o'zi", async () => (await apiYasa(() => null).get("/mahsulotlar/3")).nomi, "Daftar");
+$teng("Token", async () => (await apiYasa(() => "token-ali-1").get("/profil")).ism, "Ali");
+$teng("Tokensiz", () => apiYasa(() => null).get("/profil").catch((e) => [e.message, e.status]), ["Avval tizimga kiring", 401]);
+$teng("Aloqa yo'q", () => apiYasa(() => null).get("/uzilgan").catch((e) => [e.message, e.status]), ["Aloqa yo'q", 0]);
+--- maslahat
+`Object.assign(new Error(matn), { status })`.
+:::
+
+:::mashq m11-06-b | Bitta yangilash | react
+`birMarta(ish)` funksiya qaytarsin: `ish` hali tugamagan bo'lsa, yangi chaqiruvlar **o'sha** Promise'ni olsin. Tugagach (yoki yiqilgach), keyingi chaqiruv yangidan boshlansin.
+--- kod
+export function birMarta(ish) {
+  return () => ish();
+}
+
+export default function App() {
+  return null;
+}
+--- yechim
+export function birMarta(ish) {
+  let vada = null;
+  return () => (vada ??= ish().finally(() => { vada = null; }));
+}
+
+export default function App() {
+  return null;
+}
+--- test
+$teng("Birga chaqirilsa bitta", async () => { let n = 0; const f = birMarta(async () => { n++; await $kut(40); return n; }); return [await Promise.all([f(), f(), f()]), n]; }, [[1, 1, 1], 1]);
+$teng("Keyin yangidan", async () => { let n = 0; const f = birMarta(async () => ++n); await f(); return [await f(), n]; }, [2, 2]);
+$teng("Xatodan keyin ham", async () => { let n = 0; const f = birMarta(async () => { if (n++ === 0) throw new Error("x"); return "ok"; }); const a = await f().catch((e) => e.message); return [a, await f()]; }, ["x", "ok"]);
+--- maslahat
+`vada ??= ish().finally(() => { vada = null; })`.
+:::
+
+:::savol m11-06-s1
+Yangi kichik loyiha, uchta so'rov bor. axios kerakmi?
+- [ ] Ha, fetch eskirgan
+- [x] Shart emas, `fetch` ustida kichik funksiya yetadi
+izoh: axios umumiy sozlama va interceptor ko'p bo'lganda foyda beradi.
+:::
+
+:::savol m11-06-s2
+`s.takror = true` nimaga kerak?
+- [x] Yangi token ham rad etilsa, cheksiz aylanmaslik uchun
+- [ ] So'rovni tezlashtirish uchun
+izoh: Bir so'rov faqat bir marta takrorlanadi.
+:::

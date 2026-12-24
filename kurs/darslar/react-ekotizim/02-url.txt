@@ -1,0 +1,176 @@
+Filtr, qidiruv va betni `useState` da saqlasangiz, sahifa yangilansa yo'qoladi va do'stga yuborib bo'lmaydi. Ularning joyi **URL** da: `/mahsulot?tur=kitob&bet=2`.
+
+## useSearchParams
+
+```jsx jonli
+import { MemoryRouter, useSearchParams, useLocation } from "react-router";
+
+const r = [{ id: 1, nomi: "Daftar", tur: "kitob" }, { id: 2, nomi: "Lug'at", tur: "kitob" }, { id: 3, nomi: "Quloqchin", tur: "texnika" }];
+
+function Dokon() {
+  const [q, setQ] = useSearchParams();
+  const tur = q.get("tur") ?? "hammasi";
+
+  const tanla = (t) => setQ((eski) => {
+    if (t === "hammasi") eski.delete("tur"); else eski.set("tur", t);
+    eski.delete("bet"); // filtr o'zgarsa, birinchi betga
+    return eski;
+  });
+
+  return (
+    <>
+      {["hammasi", "kitob", "texnika"].map((t) => <button key={t} aria-pressed={t === tur} onClick={() => tanla(t)}>{t}</button>)}
+      <ul>{r.filter((m) => tur === "hammasi" || m.tur === tur).map((m) => <li key={m.id}>{m.nomi}</li>)}</ul>
+      <code>{useLocation().pathname + useLocation().search}</code>
+    </>
+  );
+}
+export default () => <MemoryRouter initialEntries={["/mahsulot"]}><Dokon /></MemoryRouter>;
+```
+
+`useState` ga o'xshaydi, faqat qiymat URL'da turadi. Yozilayotgan qidiruvda `setQ(..., { replace: true })`: har harf "orqaga" tarixiga tushmaydi.
+
+URL'dan kelgan hamma narsa satr va odam uni qo'lda buzishi mumkin: `Number(q.get("bet")) || 1`.
+
+## Kod ichidan o'tish
+
+```jsx
+const navigate = useNavigate();
+
+async function saqla(m) {
+  const yangi = await yubor(m);
+  navigate(`/mahsulot/${yangi.id}`);          // o'tish
+}
+navigate(-1);                                 // orqaga
+navigate("/kirish", { replace: true });       // tarixga yozmasdan
+```
+
+Odam bosadigan joyda `Link` ishlating: yangi varaqda ochsa bo'ladi, ekran o'quvchi havola deb o'qiydi. `navigate` faqat **amaldan keyin**.
+
+## Data mode: loader
+
+Yo'llarni object qilib yozsangiz, router ma'lumotni komponentdan **oldin** yuklaydi:
+
+```jsx jonli
+import { createMemoryRouter, RouterProvider, useLoaderData, useNavigation, Link, Outlet, isRouteErrorResponse, useRouteError } from "react-router";
+
+const ol = async (u) => { const j = await fetch(u); if (!j.ok) throw new Response("Topilmadi", { status: j.status }); return j.json(); };
+
+function Qobiq() {
+  const { state } = useNavigation();
+  return <div style={{ opacity: state === "loading" ? 0.4 : 1 }}><Link to="/">Ro'yxat</Link><Outlet /></div>;
+}
+function Royxat() {
+  return <ul>{useLoaderData().map((m) => <li key={m.id}><Link to={"/m/" + m.id}>{m.nomi}</Link></li>)}<li><Link to="/m/99">Yo'q mahsulot</Link></li></ul>;
+}
+function Bitta() { const m = useLoaderData(); return <h3>{m.nomi}: {m.narx} so'm</h3>; }
+function Xato() { const x = useRouteError(); return <p role="alert">{isRouteErrorResponse(x) ? `${x.status}: ${x.data}` : "Xato"} <Link to="/">Orqaga</Link></p>; }
+
+const router = createMemoryRouter([ // loyihada: createBrowserRouter
+  { path: "/", Component: Qobiq, children: [
+    { index: true, loader: () => ol("/api/mahsulotlar?bet=1&soni=4"), Component: Royxat },
+    { path: "m/:id", loader: ({ params }) => ol(`/api/mahsulotlar/${params.id}?kut=500`), Component: Bitta, ErrorBoundary: Xato },
+  ] },
+]);
+export default () => <RouterProvider router={router} />;
+```
+
+Yuklanish, xato va eskirgan javob muammosini router hal qiladi. Hujjatda uch rejim bor:
+
+| Rejim | Qachon |
+|---|---|
+| Declarative (`<Routes>`) | oddiy ilova, ma'lumotni TanStack Query yuklaydi |
+| Data (`createBrowserRouter`) | loader va action kerak |
+| Framework | serverda chizish kerak, Next.js'ga o'xshash |
+
+## Sahifalarni bo'lib yuklash
+
+```jsx
+const Admin = lazy(() => import("./Admin"));
+<Route path="/admin" element={<Suspense fallback={<Skelet />}><Admin /></Suspense>} />
+```
+
+Data mode'da `lazy: () => import("./admin")` ni route object'ga yozasiz.
+
+:::sayt Uzum Market yoki Amazon | Filtr manzilda
+Do'konda narx va brendni tanlab, manzil qatoriga qarang: tanlaganlaringiz `?` dan keyin yoziladi. Shu havolani boshqa brauzerda oching, filtrlar joyida turadi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Bitta holatni ham state'da, ham URL'da saqlash. Ular farq qilib qoladi, URL yetadi.
+- `navigate(...)` ni chizish paytida chaqirish. `<Navigate to="..." />` yoki hodisa ichida.
+- `setQ({ tur: "kitob" })`: qolgan parametrlar o'chib ketadi.
+
+:::mashq m11-02-a | URL'dagi filtr va bet | react
+`Royxat`: `?qidir=` va `?bet=` dan o'qisin (bir betda 2 ta).
+
+- `#q` maydoni `qidir` ni yozadi, `bet` ni o'chiradi. Bo'sh bo'lsa `qidir` ham o'chadi
+- `#keyingi` betni oshiradi, boshqa parametr saqlanadi, oxirgi betda `disabled`
+- buzuq `bet` (`abc`, `-1`) 1 deb olinadi
+--- kod
+import { MemoryRouter, useLocation, useSearchParams } from "react-router";
+
+const nomlar = ["Anor", "Olma", "Nok", "Olcha", "Uzum"];
+
+function Royxat() {
+  return <><input id="q" /><ul></ul><button id="keyingi">Keyingi</button></>;
+}
+
+const Manzil = () => <code>{useLocation().search}</code>;
+export default function App({ boshi = "/" }) {
+  return <MemoryRouter initialEntries={[boshi]}><Royxat /><Manzil /></MemoryRouter>;
+}
+--- yechim
+import { MemoryRouter, useLocation, useSearchParams } from "react-router";
+
+const nomlar = ["Anor", "Olma", "Nok", "Olcha", "Uzum"];
+
+function Royxat() {
+  const [p, setP] = useSearchParams();
+  const qidir = p.get("qidir") ?? "";
+  const bet = Math.max(1, Math.trunc(Number(p.get("bet"))) || 1);
+  const topildi = nomlar.filter((n) => n.toLowerCase().includes(qidir.toLowerCase()));
+
+  function yozildi(e) {
+    const q = e.target.value;
+    setP((x) => { if (q) x.set("qidir", q); else x.delete("qidir"); x.delete("bet"); return x; }, { replace: true });
+  }
+  return (
+    <>
+      <input id="q" value={qidir} onChange={yozildi} />
+      <ul>{topildi.slice((bet - 1) * 2, bet * 2).map((n) => <li key={n}>{n}</li>)}</ul>
+      <button id="keyingi" disabled={bet * 2 >= topildi.length} onClick={() => setP((x) => { x.set("bet", bet + 1); return x; })}>Keyingi</button>
+    </>
+  );
+}
+
+const Manzil = () => <code>{useLocation().search}</code>;
+export default function App({ boshi = "/" }) {
+  return <MemoryRouter initialEntries={[boshi]}><Royxat /><Manzil /></MemoryRouter>;
+}
+--- test
+const o2 = async (boshi, ish = async () => {}) => { const e = await $chiz(App, { boshi }); await ish(e); const r = [[...e.querySelectorAll("li")].map((l) => l.textContent), e.querySelector("code").textContent, e.querySelector("#keyingi").disabled]; e.ochir(); return r; };
+$teng("URL'dan o'qiydi", () => o2("/?qidir=ol&bet=1"), [["Olma", "Olcha"], "?qidir=ol&bet=1", true]);
+$teng("Keyingi", () => o2("/?tartib=nom", async (e) => { await $bos(e.querySelector("#keyingi")); await $bos(e.querySelector("#keyingi")); }), [["Uzum"], "?tartib=nom&bet=3", true]);
+$teng("Qidirsa bet o'chadi", () => o2("/?bet=2", (e) => $yoz(e.querySelector("#q"), "no")), [["Anor", "Nok"], "?qidir=no", true]);
+$teng("Tozalansa", () => o2("/?qidir=no", (e) => $yoz(e.querySelector("#q"), "")), [["Anor", "Olma"], "", false]);
+$teng("Buzuq bet", async () => [(await o2("/?bet=abc"))[0], (await o2("/?bet=-1"))[0]], [["Anor", "Olma"], ["Anor", "Olma"]]);
+--- maslahat
+`setP((x) => { x.set(...); return x; })` qolgan parametrlarni saqlaydi.
+:::
+
+:::savol m11-02-s1
+Qaysi biri URL'da turishi kerak?
+- [x] Tanlangan toifa va bet raqami
+- [ ] Ochiq turgan menyu
+- [ ] Parol maydoni
+izoh: Havola qilib yuborsa ma'noli bo'ladigan holat URL'da turadi. Maxfiy narsa hech qachon.
+:::
+
+:::savol m11-02-s2
+Kirish tugagach, "orqaga" bosilsa yana kirish sahifasi chiqmasin. Qanday?
+- [x] `navigate("/", { replace: true })`
+- [ ] `navigate("/")`
+izoh: `replace` tarixdagi joriy yozuvni almashtiradi.
+:::

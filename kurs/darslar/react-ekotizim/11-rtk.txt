@@ -1,0 +1,193 @@
+Eski Redux'da bitta "savatga qo'sh" uchun uch fayl yozilardi. **Redux Toolkit** (RTK) hozirgi rasmiy yo'l: kod uch barobar qisqaradi, o'zgartirish ham oddiy ko'rinadi.
+
+```terminal
+npm i @reduxjs/toolkit react-redux
+```
+
+## Slice: holat va amallar birga
+
+```jsx jonli
+import { configureStore, createSlice } from "@reduxjs/toolkit";
+import { Provider, useDispatch, useSelector } from "react-redux";
+
+const savatSlice = createSlice({
+  name: "savat",
+  initialState: [],
+  reducers: {
+    qoshildi(holat, amal) {
+      const bor = holat.find((q) => q.id === amal.payload.id);
+      if (bor) bor.soni++;                          // o'zgartirgandek yozamiz
+      else holat.push({ ...amal.payload, soni: 1 });
+    },
+    ochirildi: (holat, amal) => holat.filter((q) => q.id !== amal.payload),
+  },
+});
+const { qoshildi, ochirildi } = savatSlice.actions;
+const store = configureStore({ reducer: { savat: savatSlice.reducer } });
+const jamiSelector = (h) => h.savat.reduce((j, q) => j + q.narx * q.soni, 0);
+
+function Savat() {
+  const savat = useSelector((h) => h.savat), jami = useSelector(jamiSelector), dispatch = useDispatch();
+  return (
+    <>
+      <button onClick={() => dispatch(qoshildi({ id: 1, nomi: "Non", narx: 4000 }))}>Non +</button>
+      <button onClick={() => dispatch(qoshildi({ id: 2, nomi: "Sut", narx: 12000 }))}>Sut +</button>
+      <ul>{savat.map((q) => <li key={q.id}>{q.nomi} x{q.soni} <button onClick={() => dispatch(ochirildi(q.id))}>×</button></li>)}</ul>
+      <b>{jami} so'm</b>
+    </>
+  );
+}
+export default () => <Provider store={store}><Savat /></Provider>;
+```
+
+`bor.soni++` va `holat.push(...)` faqat `createSlice` ichida mumkin: RTK **Immer** kutubxonasi bilan nusxani o'zgartirib, yangi holat yasaydi. Boshqa joyda (`useReducer`, `useState`) bunday yozib bo'lmaydi.
+
+Ikki yo'ldan birini tanlang: yo **o'zgartiring**, yo **yangisini qaytaring**. Ikkalasi birga xato beradi.
+
+Amal nomi o'tgan zamonda: "nima **bo'ldi**": `qoshildi`, `kirildi`.
+
+## Async: createAsyncThunk
+
+```jsx jonli
+import { configureStore, createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { Provider, useDispatch, useSelector } from "react-redux";
+
+const yukla = createAsyncThunk("mahsulot/yukla", async (tur) => {
+  const j = await fetch(`/api/mahsulotlar?tur=${tur}&kut=500`);
+  if (!j.ok) throw new Error("Server: " + j.status);
+  return j.json();
+});
+const slice = createSlice({
+  name: "mahsulot",
+  initialState: { r: [], holat: "tinch", xato: null },
+  reducers: {},
+  extraReducers: (b) => b
+    .addCase(yukla.pending, (h) => { h.holat = "yuklanmoqda"; })
+    .addCase(yukla.fulfilled, (h, a) => { h.holat = "tayyor"; h.r = a.payload; })
+    .addCase(yukla.rejected, (h, a) => { h.holat = "xato"; h.xato = a.error.message; }),
+});
+const store = configureStore({ reducer: { mahsulot: slice.reducer } });
+
+function Royxat() {
+  const { r, holat } = useSelector((h) => h.mahsulot), dispatch = useDispatch();
+  return <>{["kitob", "texnika"].map((t) => <button key={t} onClick={() => dispatch(yukla(t))}>{t}</button>)}<p>{holat}</p><ul>{r.map((m) => <li key={m.id}>{m.nomi}</li>)}</ul></>;
+}
+export default () => <Provider store={store}><Royxat /></Provider>;
+```
+
+Tayyor loyihalarda ko'p uchraydi. Yangi kodda serverdan yuklash uchun keyingi darsdagi RTK Query qulayroq.
+
+## Papkalar va TypeScript
+
+```matn
+src/
+  app/store.ts  hooks.ts
+  features/savat/  savatSlice.ts  Savat.tsx
+```
+
+```ts
+// app/store.ts
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;
+
+// app/hooks.ts: har joyda tur yozmaslik uchun
+export const useAppDispatch = useDispatch.withTypes<AppDispatch>();
+export const useAppSelector = useSelector.withTypes<RootState>();
+
+// slice ichida
+qoshildi(holat, amal: PayloadAction<Mahsulot>) { ... }
+```
+
+## createSelector: hisobni eslab qolish
+
+`useSelector((h) => h.savat.filter(...))` har safar yangi array beradi va komponent bekorga chiziladi (konsolda ogohlantirish ham chiqadi):
+
+```ts
+export const bolganlar = createSelector(
+  [(h) => h.savat, (h) => h.filtr],
+  (savat, filtr) => savat.filter((q) => q.tur === filtr), // faqat kirishlar o'zgarsa ishlaydi
+);
+```
+
+:::sayt redux.js.org | Rasmiy yo'l-yo'riq
+[redux.js.org](https://redux.js.org/style-guide/) da **Style Guide** bor: qaysi qoidalar shart, qaysilari tavsiya. Suhbatda "Redux'ni qanday tashkil qilasiz" savoliga eng yaxshi tayyorgarlik.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `reducers` da `holat = []`: o'zgaruvchi almashdi, holat emas. `return []` yozing.
+- Store'ga `Date`, `Map`, funksiya, class qo'yish. Oddiy object, array, satr, son bo'lsin.
+- Hamma `useState` ni Redux'ga ko'chirish. Ochiq menyu, forma matni komponentda qolsin.
+
+:::mashq m11-11-a | Savat slice'i | react
+`savatSlice` ni yozing. Holat: `{ qatorlar: [], promo: null }`.
+
+- `qoshildi({ id, nomi, narx })`: bor bo'lsa `soni` oshadi
+- `soniOzgardi({ id, soni })`: `soni` 0 yoki kam bo'lsa, qator o'chadi
+- `promoQoyildi(kod)`: `"QADAM10"` bo'lsa `{ kod, foiz: 10 }`, boshqasi `null`
+- `tozalandi()`: boshlang'ichga
+- `jami(holat)` selector: `holat.savat` dan, chegirma bilan
+--- kod
+import { createSlice } from "@reduxjs/toolkit";
+
+const savatSlice = createSlice({
+  name: "savat",
+  initialState: { qatorlar: [], promo: null },
+  reducers: {},
+});
+const jami = (holat) => 0;
+
+export default function App() {
+  return null;
+}
+--- yechim
+import { createSlice } from "@reduxjs/toolkit";
+
+const BOSH = { qatorlar: [], promo: null };
+const savatSlice = createSlice({
+  name: "savat",
+  initialState: BOSH,
+  reducers: {
+    qoshildi(h, { payload }) {
+      const bor = h.qatorlar.find((q) => q.id === payload.id);
+      if (bor) bor.soni++;
+      else h.qatorlar.push({ ...payload, soni: 1 });
+    },
+    soniOzgardi(h, { payload: { id, soni } }) {
+      if (soni <= 0) h.qatorlar = h.qatorlar.filter((q) => q.id !== id);
+      else { const q = h.qatorlar.find((x) => x.id === id); if (q) q.soni = soni; }
+    },
+    promoQoyildi(h, { payload }) { h.promo = payload === "QADAM10" ? { kod: payload, foiz: 10 } : null; },
+    tozalandi: () => BOSH,
+  },
+});
+const jami = ({ savat }) => savat.qatorlar.reduce((j, q) => j + q.narx * q.soni, 0) * (1 - (savat.promo?.foiz ?? 0) / 100);
+
+export default function App() {
+  return null;
+}
+--- test
+const { configureStore: cs } = require("@reduxjs/toolkit");
+const yur11 = (...a) => { const s = cs({ reducer: { savat: savatSlice.reducer } }); a.forEach(([n, p]) => s.dispatch(savatSlice.actions[n](p))); return s.getState(); };
+const N11 = { id: 1, nomi: "Non", narx: 4000 }, S11 = { id: 2, nomi: "Sut", narx: 12000 };
+$teng("Qo'shish", () => yur11(["qoshildi", N11], ["qoshildi", S11], ["qoshildi", N11]).savat.qatorlar.map((q) => [q.nomi, q.soni]), [["Non", 2], ["Sut", 1]]);
+$teng("Soni", () => yur11(["qoshildi", N11], ["qoshildi", S11], ["soniOzgardi", { id: 1, soni: 5 }], ["soniOzgardi", { id: 2, soni: 0 }]).savat.qatorlar.map((q) => [q.nomi, q.soni]), [["Non", 5]]);
+$teng("Promo va jami", () => [jami(yur11(["qoshildi", S11], ["promoQoyildi", "QADAM10"])), jami(yur11(["qoshildi", S11], ["promoQoyildi", "QADAM10"], ["promoQoyildi", "xato"]))], [10800, 12000]);
+$teng("Tozalash", () => yur11(["qoshildi", N11], ["promoQoyildi", "QADAM10"], ["tozalandi"]).savat, { qatorlar: [], promo: null });
+--- maslahat
+`tozalandi: () => BOSH`. Qolganida `h` ni to'g'ridan-to'g'ri o'zgartirsangiz bo'ladi.
+:::
+
+:::savol m11-11-s1
+`createSlice` ichida `holat.push(x)` nega mumkin?
+- [x] Immer o'zgarishni yozib olib, yangi holat yasaydi
+- [ ] Redux'da mutatsiya har doim mumkin
+izoh: Bu faqat Immer ishlaydigan joyda. `useState` da mumkin emas.
+:::
+
+:::savol m11-11-s2
+Qaysi biri Redux'ga tegishli emas?
+- [x] Ochilib turgan bitta menyuning holati
+- [ ] Savat, u besh sahifada kerak
+izoh: Bitta komponentga kerak holat o'sha komponentda qoladi.
+:::

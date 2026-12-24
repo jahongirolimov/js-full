@@ -1,0 +1,100 @@
+Token, axios, forma va Query'ni eslaymiz.
+
+| Muammo | Vosita |
+|---|---|
+| har so'rovga token | request interceptor |
+| access eskirgan | `401`, bitta refresh, takrorlash |
+| ko'p maydonli forma | React Hook Form + zod |
+| serverdagi ma'lumot | TanStack Query |
+
+:::mashq m11-09-a | Query kalitlari fabrikasi
+Kalitlar qo'lda yozilsa, imlo xatosi bo'ladi. `kalit` object'ini yozing:
+
+- `kalit.hammasi` → `["mahsulotlar"]`
+- `kalit.royxat({ tur, bet })` → `["mahsulotlar", "royxat", { tur, bet }]`, `undefined` va bo'sh filtrlar tashlab yuboriladi
+- `kalit.bitta(id)` → `["mahsulotlar", "bitta", id]`, `id` doim son
+- `mosmi(kalit, boshi)`: `invalidateQueries` kabi, `boshi` kalitning boshiga mos kelsa `true` (elementlar chuqur solishtiriladi)
+--- kod
+const kalit = {};
+function mosmi(k, boshi) {
+
+}
+--- yechim
+const kalit = {
+  hammasi: ["mahsulotlar"],
+  royxat: (filtr = {}) => ["mahsulotlar", "royxat", Object.fromEntries(Object.entries(filtr).filter(([, v]) => v !== undefined && v !== ""))],
+  bitta: (id) => ["mahsulotlar", "bitta", Number(id)],
+};
+function mosmi(k, boshi) {
+  return boshi.every((b, i) => JSON.stringify(b) === JSON.stringify(k[i]));
+}
+--- test
+$teng("Kalitlar", () => [kalit.hammasi, kalit.royxat({ tur: "kitob", bet: 2, qidir: "", x: undefined }), kalit.bitta("5")], [["mahsulotlar"], ["mahsulotlar", "royxat", { tur: "kitob", bet: 2 }], ["mahsulotlar", "bitta", 5]]);
+$teng("Moslik", () => [mosmi(kalit.bitta(5), kalit.hammasi), mosmi(kalit.royxat({ bet: 1 }), ["mahsulotlar", "royxat"]), mosmi(kalit.bitta(5), kalit.bitta(6)), mosmi(kalit.hammasi, kalit.bitta(5))], [true, true, false, false]);
+--- maslahat
+`Object.entries` + `filter` + `Object.fromEntries`.
+:::
+
+:::mashq m11-09-b | Izoh formasi | react
+Query va RHF birga: izohlar ro'yxati (`ol()`), forma (`yubor(matn)`).
+
+- matn kamida 3 belgi: `Juda qisqa`
+- yuborilgach ro'yxat **qayta yuklanadi**, maydon tozalanadi
+--- kod
+import { QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+
+const baza = ["Yaxshi"];
+const ol = async () => [...baza];
+const yubor = async (m) => { baza.push(m); };
+
+function Izohlar() {
+  return null;
+}
+
+const mijoz = new QueryClient();
+export default () => <QueryClientProvider client={mijoz}><Izohlar /></QueryClientProvider>;
+--- yechim
+import { QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+
+const baza = ["Yaxshi"];
+const ol = async () => [...baza];
+const yubor = async (m) => { baza.push(m); };
+
+function Izohlar() {
+  const qc = useQueryClient();
+  const { data = [] } = useQuery({ queryKey: ["izohlar"], queryFn: ol });
+  const { register, handleSubmit, reset, formState: { errors } } = useForm({ defaultValues: { matn: "" } });
+  const qosh = useMutation({
+    mutationFn: yubor,
+    onSuccess: () => { reset(); return qc.invalidateQueries({ queryKey: ["izohlar"] }); },
+  });
+  return (
+    <>
+      <ul>{data.map((x, i) => <li key={i}>{x}</li>)}</ul>
+      <form onSubmit={handleSubmit((q) => qosh.mutate(q.matn))}>
+        <input {...register("matn", { minLength: { value: 3, message: "Juda qisqa" }, required: "Juda qisqa" })} />
+        {errors.matn && <p role="alert">{errors.matn.message}</p>}
+        <button>Yuborish</button>
+      </form>
+    </>
+  );
+}
+
+const mijoz = new QueryClient();
+export default () => <QueryClientProvider client={mijoz}><Izohlar /></QueryClientProvider>;
+--- test
+const l9 = () => [...document.querySelectorAll("#root li")].map((l) => l.textContent);
+$teng("Qisqa matn", async () => { await $kut(60); await $yoz("#root input", "ha"); await $bos("#root button"); await $kut(40); return [document.querySelector("#root [role=alert]")?.textContent, l9()]; }, ["Juda qisqa", ["Yaxshi"]]);
+$teng("Yuboriladi", async () => { await $yoz("#root input", "Zo'r narsa"); await $bos("#root button"); await $kut(100); return [l9(), document.querySelector("#root input").value]; }, [["Yaxshi", "Zo'r narsa"], ""]);
+--- maslahat
+`register("matn", { minLength: { value: 3, message: "..." } })`, `onSuccess` da `reset()` va `invalidateQueries`.
+:::
+
+:::savol m11-09-s1
+`403` keldi. Tokenni yangilash kerakmi?
+- [ ] Ha
+- [x] Yo'q, server kimligingizni bildi, lekin ruxsat bermadi
+izoh: Yangi token ham o'sha odamniki, ruxsat o'zgarmaydi. Yangilash faqat `401` da.
+:::

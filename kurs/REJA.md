@@ -35,7 +35,7 @@ Bir kunning ishi erta tugasa, keyingisi boshlanadi.
 - [x] React asoslari
 - [x] React hooklari
 - [x] React + TypeScript
-- [ ] Router, formalar va holat boshqaruvi
+- [x] Router, formalar va holat boshqaruvi
 - [ ] JavaScript va React xavfsizligi
 - [ ] Test, Next.js va ishga tayyorgarlik
 

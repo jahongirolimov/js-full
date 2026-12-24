@@ -12,7 +12,7 @@ const { build } = createRequire(path.join(npm, "x.js"))("esbuild");
 const chiqish = fileURLToPath(new URL("../vendor/kutub/", import.meta.url));
 export const TOPLAM = {
   router: ["react-router", "react-router/dom"],
-  zustand: ["zustand", "zustand/middleware"],
+  zustand: ["zustand", "zustand/middleware", "zustand/react/shallow"],
   forma: ["zod", "react-hook-form", "@hookform/resolvers/zod"],
   axios: ["axios"],
   query: ["@tanstack/react-query"],

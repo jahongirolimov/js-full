@@ -1,0 +1,129 @@
+Modul loyihasi: haqiqiy do'kon. Ikki qismi bor: mijozlar uchun sayt va admin panel. Portfolioning eng kuchli ishi shu bo'ladi.
+
+## Reja
+
+```matn
+src/
+  app/          router.tsx  providers.tsx
+  api/          mijoz.ts (axios, interceptor)  kalitlar.ts
+  auth/         useAuth.ts (zustand)  Himoya.tsx  KirishSahifasi.tsx
+  features/
+    mahsulot/   sxema.ts  sorovlar.ts  Royxat.tsx  Bitta.tsx  Forma.tsx
+    savat/      savatStore.ts  Savat.tsx
+    buyurtma/   ...
+  admin/        Qobiq.tsx  MahsulotlarJadvali.tsx  Buyurtmalar.tsx
+  ui/
+```
+
+| Holat | Qayerda |
+|---|---|
+| mahsulotlar, buyurtmalar | TanStack Query |
+| filtr, bet, tartib | URL |
+| savat | Zustand + `persist` |
+| kirgan odam | Zustand yoki context |
+| formalar | React Hook Form + zod |
+
+## Server
+
+- O'rganish uchun: `json-server`, uni "CRUD" darsida ko'rgansiz.
+- Tayyor, login bilan: [DummyJSON](https://dummyjson.com/docs/auth) access va refresh token beradi.
+- O'zingiznikini xohlasangiz: Supabase yoki Firebase bepul boshlanadi.
+
+## Provider'lar
+
+```tsx
+export function Providers({ children }: { children: ReactNode }) {
+  return (
+    <QueryClientProvider client={mijoz}>
+      <BrowserRouter>{children}</BrowserRouter>
+      <Toaster />
+    </QueryClientProvider>
+  );
+}
+```
+
+Chiqishda uch narsa: refresh'ni serverda bekor qilish, `useAuth` ni tozalash, `mijoz.clear()`.
+
+:::reja m11-16
+- m11-16-1 | Yo'llar: bosh, katalog, mahsulot, savat, rasmiylashtirish, kirish, 404
+- m11-16-2 | Katalog: qidiruv, toifa, narx, tartib, bet. Hammasi URL'da
+- m11-16-3 | Query: yuklanish qolipi, xato va qayta urinish, bet almashganda miltillamaydi
+- m11-16-4 | Savat: Zustand, saqlanadi, jami va chegirma
+- m11-16-5 | Kirish, access va refresh, 401 da bir marta yangilash
+- m11-16-6 | Rasmiylashtirish formasi: RHF + zod, server xatosi maydon tagida
+- m11-16-7 | Admin: himoyalangan (rol bilan), alohida bo'lib yuklanadi
+- m11-16-8 | Admin: mahsulot qo'shish, tahrirlash, o'chirish, ro'yxat o'zi yangilanadi
+- m11-16-9 | Buyurtmalar: holatini o'zgartirish (optimistik)
+- m11-16-10 | Tungi mavzu, telefonda qulay
+- m11-16-11 | Internetda ochiladi, `/mahsulot/5` yangilansa 404 bermaydi
+- m11-16-12 | README: ekran rasmlari, texnologiyalar, sinov login'i
+:::
+
+:::sayt Uzum Market, Amazon | Mijoz yo'lini kuzating
+Bitta mahsulotni qidirishdan savatgacha o'tib, har qadamda ikki savol bering: manzil o'zgardimi, sahifa yangilansa nima qoladi? Javoblarni loyihangizdagi jadval bilan solishtiring.
+:::
+
+:::mashq m11-16-a | Savat store'i | react
+`useSavat` (Zustand, `persist`, nomi `"savat"`):
+
+- `qatorlar`: `{ id, nomi, narx, soni }`
+- `qosh(m)`: bor bo'lsa `soni` + 1
+- `soniQoy(id, n)`: `n` 1 dan 99 gacha chegaralanadi
+- `ochir(id)`, `tozala()`
+- `jami` va `donalar` selector funksiyalari (store'dan tashqarida)
+--- kod
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+const useSavat = create(() => ({ qatorlar: [] }));
+const jami = (h) => 0;
+const donalar = (h) => 0;
+
+export default function App() {
+  return <p>{useSavat(donalar)} dona, {useSavat(jami)}</p>;
+}
+--- yechim
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+const useSavat = create(persist((set) => ({
+  qatorlar: [],
+  qosh: ({ id, nomi, narx }) => set((h) => ({
+    qatorlar: h.qatorlar.some((q) => q.id === id)
+      ? h.qatorlar.map((q) => (q.id === id ? { ...q, soni: Math.min(99, q.soni + 1) } : q))
+      : [...h.qatorlar, { id, nomi, narx, soni: 1 }],
+  })),
+  soniQoy: (id, n) => set((h) => ({ qatorlar: h.qatorlar.map((q) => (q.id === id ? { ...q, soni: Math.min(99, Math.max(1, n)) } : q)) })),
+  ochir: (id) => set((h) => ({ qatorlar: h.qatorlar.filter((q) => q.id !== id) })),
+  tozala: () => set({ qatorlar: [] }),
+}), { name: "savat" }));
+const jami = (h) => h.qatorlar.reduce((j, q) => j + q.narx * q.soni, 0);
+const donalar = (h) => h.qatorlar.reduce((j, q) => j + q.soni, 0);
+
+export default function App() {
+  return <p>{useSavat(donalar)} dona, {useSavat(jami)}</p>;
+}
+--- test
+const G = () => useSavat.getState(), A16 = { id: 1, nomi: "Non", narx: 4000 }, B16 = { id: 2, nomi: "Sut", narx: 12000 };
+$teng("Qo'shish", () => { G().qosh(A16); G().qosh(B16); G().qosh(A16); return [G().qatorlar.map((q) => q.soni), jami(G()), donalar(G())]; }, [[2, 1], 20000, 3]);
+$teng("Ekran", async () => { await $kut(30); return document.querySelector("#root p").textContent; }, "3 dona, 20000");
+$teng("Chegaralar", () => { G().soniQoy(1, 0); const a = G().qatorlar[0].soni; G().soniQoy(1, 500); return [a, G().qatorlar[0].soni]; }, [1, 99]);
+$teng("Saqlanadi", () => JSON.parse(localStorage.getItem("savat")).state.qatorlar.length, 2);
+$teng("O'chirish va tozalash", () => { G().ochir(1); const a = G().qatorlar.length; G().tozala(); return [a, G().qatorlar.length]; }, [1, 0]);
+--- maslahat
+`Math.min(99, Math.max(1, n))`.
+:::
+
+:::savol m11-16-s1
+Odam chiqdi, boshqasi kirdi va oldingisining buyurtmalarini ko'rdi. Nima unutilgan?
+- [x] Query keshi tozalanmagan (`mijoz.clear()`)
+- [ ] Router noto'g'ri
+izoh: Chiqishda token ham, kesh ham, shaxsiy store'lar ham tozalanadi.
+:::
+
+:::savol m11-16-s2
+Savatdagi narxni server ham qayta hisoblashi kerakmi?
+- [x] Ha, brauzerdan kelgan narxga ishonib bo'lmaydi
+- [ ] Yo'q, frontend hisoblab beradi
+izoh: `localStorage` dagi narxni har kim o'zgartira oladi. Server narxni o'z bazasidan oladi.
+:::

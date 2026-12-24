@@ -1,0 +1,150 @@
+Loyihada Redux Toolkit bor bo'lsa, TanStack Query'ni alohida qo'shish shart emas: RTK ichida o'zining yuklash vositasi, **RTK Query** bor. G'oya bir xil: kesh, qayta yuklash, holatlar.
+
+## API bir joyda
+
+```jsx jonli
+import { configureStore } from "@reduxjs/toolkit";
+import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { Provider } from "react-redux";
+
+const api = createApi({
+  baseQuery: fetchBaseQuery({ baseUrl: "/api/" }),
+  tagTypes: ["Vazifa"],
+  endpoints: (b) => ({
+    vazifalar: b.query({ query: () => "vazifalar", providesTags: ["Vazifa"] }),
+    vazifaQosh: b.mutation({
+      query: (matn) => ({ url: "vazifalar", method: "POST", body: { matn, bajarildi: false } }),
+      invalidatesTags: ["Vazifa"], // shu tegli so'rovlar eskirdi
+    }),
+  }),
+});
+const { useVazifalarQuery, useVazifaQoshMutation } = api; // hook'lar o'zi yasaladi
+
+const store = configureStore({
+  reducer: { [api.reducerPath]: api.reducer },
+  middleware: (d) => d().concat(api.middleware),
+});
+
+function Vazifalar() {
+  const { data = [], isLoading, isFetching, error } = useVazifalarQuery();
+  const [qosh, { isLoading: band }] = useVazifaQoshMutation();
+  if (isLoading) return <p>Yuklanmoqda...</p>;
+  if (error) return <p role="alert">Xato: {error.status}</p>;
+  return (
+    <>
+      <ul style={{ opacity: isFetching ? 0.5 : 1 }}>{data.map((v) => <li key={v.id}>{v.matn}</li>)}</ul>
+      <button disabled={band} onClick={() => qosh("Vazifa " + (data.length + 1))}>Qo'shish</button>
+    </>
+  );
+}
+export default () => <Provider store={store}><Vazifalar /></Provider>;
+```
+
+Tartib: endpoint yozasiz, hook nomi o'zi chiqadi: `use` + `Vazifalar` + `Query`.
+
+## Teglar
+
+TanStack Query'da kalit, bu yerda **teg**. O'qiydigan "men Vazifa beraman" (`providesTags`), o'zgartiradigan "Vazifa eskirdi" (`invalidatesTags`) deydi. Aniqroq qilish mumkin:
+
+```js
+providesTags: (natija = []) => [{ type: "Vazifa", id: "ROYXAT" }, ...natija.map((v) => ({ type: "Vazifa", id: v.id }))],
+invalidatesTags: (natija, xato, { id }) => [{ type: "Vazifa", id }], // faqat bittasi
+```
+
+## Parametr, shart, token
+
+```js
+const { data } = useMahsulotQuery(id, { skip: !id });          // shart
+useMahsulotlarQuery({ tur, bet });                             // har birikma alohida keshda
+useKursQuery(undefined, { pollingInterval: 30_000 });          // takrorlab
+
+fetchBaseQuery({
+  baseUrl: "/api/",
+  prepareHeaders(h, { getState }) {
+    const t = getState().auth.access;
+    if (t) h.set("Authorization", "Bearer " + t);
+    return h;
+  },
+});
+```
+
+`401` da yangilash `baseQuery` ni o'rab yoziladi, axios interceptor'i bilan bir xil g'oya.
+
+Mutatsiya natijasini kutish: `await qosh(matn).unwrap()`. `unwrap` bo'lmasa, xato tashlanmaydi, `{ error }` qaytadi.
+
+## Qaysi biri
+
+| Loyihada | Tanlov |
+|---|---|
+| Redux Toolkit bor | RTK Query |
+| Redux yo'q | TanStack Query |
+| Next.js, sahifalar serverda | ko'pincha ikkalasi ham kam kerak |
+
+Ikkalasini birga ishlatmang: ikki kesh bir-birini bilmaydi.
+
+:::sayt RTK Query Examples | Rasmiy namunalar
+[redux-toolkit.js.org](https://redux-toolkit.js.org/rtk-query/usage/examples) da login, betlash, optimistik yangilash uchun tayyor ishlaydigan namunalar bor. Birini CodeSandbox'da ochib, DevTools'da `api` holatiga qarang.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `middleware` ga `api.middleware` qo'shilmagan: konsolda ogohlantirish, `invalidatesTags` ishlamaydi.
+- `invalidatesTags` bor, `providesTags` yo'q: hech narsa yangilanmaydi.
+- Har fayl uchun alohida `createApi`. Bitta server uchun bitta, qolgani `injectEndpoints` bilan.
+
+:::mashq m11-12-a | Mahsulotlar API'si | react
+`api` ga endpoint'lar yozing (`/api/`):
+
+- `mahsulotlar` query: argument `tur`, `mahsulotlar?tur=...`, tur bo'lmasa hammasi
+- `narxOzgar` mutation: `{ id, narx }`, `PATCH mahsulotlar/:id`
+- narx o'zgargach ro'yxat o'zi yangilansin
+--- kod
+import { configureStore } from "@reduxjs/toolkit";
+import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { Provider } from "react-redux";
+
+const api = createApi({
+  baseQuery: fetchBaseQuery({ baseUrl: "/api/" }),
+  endpoints: (b) => ({}),
+});
+const store = configureStore({ reducer: { [api.reducerPath]: api.reducer }, middleware: (d) => d().concat(api.middleware) });
+
+function Royxat() {
+  return <ul></ul>;
+}
+export default () => <Provider store={store}><Royxat /></Provider>;
+--- yechim
+import { configureStore } from "@reduxjs/toolkit";
+import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { Provider } from "react-redux";
+
+const api = createApi({
+  baseQuery: fetchBaseQuery({ baseUrl: "/api/" }),
+  tagTypes: ["Mahsulot"],
+  endpoints: (b) => ({
+    mahsulotlar: b.query({ query: (tur) => ({ url: "mahsulotlar", params: tur ? { tur } : undefined }), providesTags: ["Mahsulot"] }),
+    narxOzgar: b.mutation({ query: ({ id, narx }) => ({ url: "mahsulotlar/" + id, method: "PATCH", body: { narx } }), invalidatesTags: ["Mahsulot"] }),
+  }),
+});
+const store = configureStore({ reducer: { [api.reducerPath]: api.reducer }, middleware: (d) => d().concat(api.middleware) });
+
+function Royxat() {
+  const { data = [] } = api.useMahsulotlarQuery("kitob");
+  const [ozgar] = api.useNarxOzgarMutation();
+  return <ul>{data.map((m) => <li key={m.id}>{m.nomi}: <b>{m.narx}</b> <button onClick={() => ozgar({ id: m.id, narx: m.narx + 1000 })}>+1000</button></li>)}</ul>;
+}
+export default () => <Provider store={store}><Royxat /></Provider>;
+--- test
+const E12 = api.endpoints;
+$teng("Query", async () => [(await store.dispatch(E12.mahsulotlar.initiate("uy"))).data.map((m) => m.nomi), (await store.dispatch(E12.mahsulotlar.initiate())).data.length], [["Choynak"], 6]);
+$teng("Mutation va yangilanish", async () => { await store.dispatch(E12.narxOzgar.initiate({ id: 6, narx: 1 })); await $kut(150); return E12.mahsulotlar.select("uy")(store.getState()).data[0].narx; }, 1);
+--- maslahat
+`tagTypes`, `providesTags`, `invalidatesTags`: uchalasida bir xil nom.
+:::
+
+:::savol m11-12-s1
+Mutatsiya o'tdi, lekin ro'yxat eski. Nimani tekshirasiz?
+- [x] Ro'yxatda `providesTags`, mutatsiyada `invalidatesTags` bormi
+- [ ] `useEffect` qo'shilganmi
+izoh: Teglar mos kelsa, RTK Query o'zi qayta yuklaydi.
+:::

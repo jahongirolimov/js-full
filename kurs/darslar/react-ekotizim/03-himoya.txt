@@ -1,0 +1,186 @@
+Savatni hamma ko'radi, buyurtmalar tarixini faqat kirgan odam, admin panelni faqat admin. Router'da bu bitta o'rovchi route bilan qilinadi.
+
+## Himoyalovchi route
+
+```jsx jonli
+import { createContext, useContext, useState } from "react";
+import { MemoryRouter, Routes, Route, Link, Navigate, Outlet, useLocation, useNavigate } from "react-router";
+
+const AuthC = createContext(null);
+const useAuth = () => useContext(AuthC);
+
+function Himoya({ rol }) {
+  const { odam } = useAuth();
+  const joy = useLocation();
+  if (!odam) return <Navigate to="/kirish" state={{ qayerdan: joy }} replace />;
+  if (rol && odam.rol !== rol) return <h3>403: ruxsat yo'q</h3>;
+  return <Outlet />;
+}
+function Kirish() {
+  const { setOdam } = useAuth(), navigate = useNavigate(), { state } = useLocation();
+  const kir = (rol) => { setOdam({ ism: "Ali", rol }); navigate(state?.qayerdan ?? "/", { replace: true }); };
+  return <><h3>Kirish</h3><button onClick={() => kir("mijoz")}>Mijoz bo'lib</button><button onClick={() => kir("admin")}>Admin bo'lib</button></>;
+}
+
+export default function App() {
+  const [odam, setOdam] = useState(null);
+  return (
+    <AuthC value={{ odam, setOdam }}>
+      <MemoryRouter>
+        <nav><Link to="/">Bosh</Link> <Link to="/buyurtmalar">Buyurtmalar</Link> <Link to="/admin">Admin</Link> {odam && <button onClick={() => setOdam(null)}>Chiqish</button>}</nav>
+        <Routes>
+          <Route path="/" element={<h3>Bosh sahifa</h3>} />
+          <Route path="/kirish" element={<Kirish />} />
+          <Route element={<Himoya />}><Route path="/buyurtmalar" element={<h3>Buyurtmalarim</h3>} /></Route>
+          <Route element={<Himoya rol="admin" />}><Route path="/admin" element={<h3>Admin panel</h3>} /></Route>
+        </Routes>
+      </MemoryRouter>
+    </AuthC>
+  );
+}
+```
+
+"Buyurtmalar" ni bosing: kirish sahifasi chiqadi, kirgach esa **o'sha** sahifaga qaytasiz. `state={{ qayerdan }}` shu uchun.
+
+Himoya uchta holatni ajratadi:
+
+| Holat | Natija |
+|---|---|
+| kirmagan | `/kirish` ga, qaytish manzili bilan |
+| kirgan, ruxsati yo'q | "403", kirishga **yubormaydi** |
+| hammasi joyida | `<Outlet />` |
+
+## Uchinchi holat: hali bilmaymiz
+
+Sahifa yangilanganda "kim kirgan" ligini serverdan so'raysiz. Shu yarim soniyada `odam` hali `null`. Agar darrov `/kirish` ga yuborsangiz, kirgan odam ham har yangilashda chiqib ketadi:
+
+```jsx
+if (holat === "tekshirilmoqda") return <Skelet />;
+if (holat === "mehmon") return <Navigate to="/kirish" ... />;
+```
+
+## Bu haqiqiy himoya emas
+
+Brauzerdagi kodni har kim o'zgartira oladi. Himoyalangan route faqat **qulaylik**: keraksiz sahifani ko'rsatmaydi. Haqiqiy himoya serverda: har so'rovda token va rol tekshiriladi. Admin sahifa ochilib qolsa ham, server ma'lumot bermasligi kerak.
+
+## Qaytish manzili URL'da bo'lsa
+
+Ko'p saytlar `?next=/buyurtmalar` ishlatadi. Uni tekshirmasdan ishlatmang: `?next=https://yomon-sayt.uz` bilan odamni boshqa saytga yuborish mumkin (open redirect). Faqat bitta `/` bilan boshlangan ichki manzilni qabul qiling.
+
+:::sayt GitHub | return_to
+GitHub'dan chiqib, [github.com/settings/profile](https://github.com/settings/profile) ni oching. Kirish sahifasiga o'tkazadi, manzilda esa `return_to=` bilan qaytish joyi turadi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Har sahifa ichida `if (!odam) navigate(...)`. Bitta o'rovchi route yetadi.
+- Menyudan "Admin" ni yashirib, route'ni ochiq qoldirish.
+- `<Navigate>` da `replace` yo'q: "orqaga" bosilsa, aylanib yana kirishga tushadi.
+
+:::mashq m11-03-a | Himoya | react
+`Himoya` ni yozing. `useAuth()` `{ holat, odam }` beradi, `holat`: `"tekshirilmoqda" | "mehmon" | "kirgan"`.
+
+- tekshirilmoqda: `<p>Kuting...</p>`
+- mehmon: `/kirish` ga, `state.qayerdan` da manzil (`pathname`)
+- `rollar` array'i berilgan va `odam.rol` unda yo'q bo'lsa: `<p>Ruxsat yo'q</p>`
+- aks holda `<Outlet />`
+--- kod
+import { createContext, useContext } from "react";
+import { MemoryRouter, Routes, Route, Navigate, Outlet, useLocation } from "react-router";
+
+const AuthC = createContext(null);
+const useAuth = () => useContext(AuthC);
+
+function Himoya({ rollar }) {
+  return <Outlet />;
+}
+
+const Kirish = () => <p>Kirish, keyin {useLocation().state?.qayerdan ?? "-"}</p>;
+
+export default function App({ auth = { holat: "mehmon" }, boshi = "/sirli" }) {
+  return (
+    <AuthC value={auth}>
+      <MemoryRouter initialEntries={[boshi]}>
+        <Routes>
+          <Route path="/kirish" element={<Kirish />} />
+          <Route element={<Himoya />}><Route path="/sirli" element={<p>Sir</p>} /></Route>
+          <Route element={<Himoya rollar={["admin", "muharrir"]} />}><Route path="/admin" element={<p>Panel</p>} /></Route>
+        </Routes>
+      </MemoryRouter>
+    </AuthC>
+  );
+}
+--- yechim
+import { createContext, useContext } from "react";
+import { MemoryRouter, Routes, Route, Navigate, Outlet, useLocation } from "react-router";
+
+const AuthC = createContext(null);
+const useAuth = () => useContext(AuthC);
+
+function Himoya({ rollar }) {
+  const { holat, odam } = useAuth();
+  const { pathname } = useLocation();
+  if (holat === "tekshirilmoqda") return <p>Kuting...</p>;
+  if (holat === "mehmon") return <Navigate to="/kirish" state={{ qayerdan: pathname }} replace />;
+  if (rollar && !rollar.includes(odam.rol)) return <p>Ruxsat yo'q</p>;
+  return <Outlet />;
+}
+
+const Kirish = () => <p>Kirish, keyin {useLocation().state?.qayerdan ?? "-"}</p>;
+
+export default function App({ auth = { holat: "mehmon" }, boshi = "/sirli" }) {
+  return (
+    <AuthC value={auth}>
+      <MemoryRouter initialEntries={[boshi]}>
+        <Routes>
+          <Route path="/kirish" element={<Kirish />} />
+          <Route element={<Himoya />}><Route path="/sirli" element={<p>Sir</p>} /></Route>
+          <Route element={<Himoya rollar={["admin", "muharrir"]} />}><Route path="/admin" element={<p>Panel</p>} /></Route>
+        </Routes>
+      </MemoryRouter>
+    </AuthC>
+  );
+}
+--- test
+const h3 = async (auth, boshi) => { const e = await $chiz(App, { auth, boshi }); const r = e.textContent; e.ochir(); return r; };
+$teng("Mehmon", () => h3({ holat: "mehmon" }, "/sirli"), "Kirish, keyin /sirli");
+$teng("Tekshirilmoqda", () => h3({ holat: "tekshirilmoqda" }, "/sirli"), "Kuting...");
+$teng("Kirgan", () => h3({ holat: "kirgan", odam: { rol: "mijoz" } }, "/sirli"), "Sir");
+$teng("Rol", async () => [await h3({ holat: "kirgan", odam: { rol: "mijoz" } }, "/admin"), await h3({ holat: "kirgan", odam: { rol: "muharrir" } }, "/admin")], ["Ruxsat yo'q", "Panel"]);
+--- maslahat
+Tekshiruv tartibi: kutish, mehmon, rol, `<Outlet />`.
+:::
+
+:::mashq m11-03-b | Xavfsiz qaytish
+React'siz funksiya: `qaytish(next)` ichki manzil bo'lsa o'zini, aks holda `"/"` qaytarsin.
+
+- ichki: `/` bilan boshlanadi, lekin `//` yoki `/\` bilan emas
+- `null`, bo'sh, `https://...`, `javascript:...` uchun `"/"`
+--- kod
+function qaytish(next) {
+  return next;
+}
+--- yechim
+function qaytish(next) {
+  return /^\/(?![/\\])/.test(next ?? "") ? next : "/";
+}
+--- test
+$teng("Ichki", () => ["/", "/buyurtmalar", "/m/5?tur=a"].map(qaytish), ["/", "/buyurtmalar", "/m/5?tur=a"]);
+$teng("Tashqi", () => ["https://yomon.uz", "//yomon.uz", "/\\yomon.uz", "javascript:alert(1)", "", null].map(qaytish), ["/", "/", "/", "/", "/", "/"]);
+--- maslahat
+Brauzer `//yomon.uz` ni boshqa sayt deb tushunadi. `/^\/(?![/\\])/`.
+:::
+
+:::savol m11-03-s1
+Admin route'ini React'da himoyaladik. Server tekshirmasa bo'ladimi?
+- [ ] Ha, sahifa ochilmaydi
+- [x] Yo'q, so'rovni brauzersiz ham yuborish mumkin
+izoh: Haqiqiy tekshiruv faqat serverda. Frontend himoyasi qulaylik uchun.
+:::
+
+:::savol m11-03-s2
+Kirgan odam sahifani yangilasa, bir zumda kirish sahifasiga tushib qolyapti. Sabab?
+- [x] "Hali tekshirilmoqda" holati "mehmon" deb olinyapti
+- [ ] Router sekin
+izoh: Uchinchi holatni alohida ko'rsating.
+:::

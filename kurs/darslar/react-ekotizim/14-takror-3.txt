@@ -1,0 +1,72 @@
+Global holatni takrorlaymiz.
+
+:::mashq m11-14-a | Zustand'ni o'zingiz yozing | react
+`yarat(boshla)` kichik Zustand bo'lsin:
+
+- `boshla(set, get)` boshlang'ich holatni beradi
+- `set(object yoki funksiya)` holatga **birlashtiradi**
+- qaytadigan hook: `useX(selector)`, yana `useX.getState()`
+- komponent faqat selector natijasi o'zgarsa chiziladi
+
+Maslahat: `useSyncExternalStore`.
+--- kod
+import { useSyncExternalStore } from "react";
+
+function yarat(boshla) {
+
+}
+
+const useSon = yarat ? yarat((set) => ({ a: 0, b: 0, oshA: () => set((h) => ({ a: h.a + 1 })), oshB: () => set((h) => ({ b: h.b + 1 })) })) : null;
+
+function A() {
+  console.log("A chizildi");
+  return <button id="a" onClick={useSon((h) => h.oshA)}>{useSon((h) => h.a)}</button>;
+}
+export default () => <><A /><button id="b" onClick={() => useSon.getState().oshB()}>b</button></>;
+--- yechim
+import { useSyncExternalStore } from "react";
+
+function yarat(boshla) {
+  let holat;
+  const obuna = new Set();
+  const get = () => holat;
+  const set = (x) => {
+    holat = { ...holat, ...(typeof x === "function" ? x(holat) : x) };
+    obuna.forEach((f) => f());
+  };
+  const subscribe = (f) => { obuna.add(f); return () => obuna.delete(f); };
+  holat = boshla(set, get);
+  const useX = (tanla = (h) => h) => useSyncExternalStore(subscribe, () => tanla(holat));
+  useX.getState = get;
+  return useX;
+}
+
+const useSon = yarat((set) => ({ a: 0, b: 0, oshA: () => set((h) => ({ a: h.a + 1 })), oshB: () => set((h) => ({ b: h.b + 1 })) }));
+
+function A() {
+  console.log("A chizildi");
+  return <button id="a" onClick={useSon((h) => h.oshA)}>{useSon((h) => h.a)}</button>;
+}
+export default () => <><A /><button id="b" onClick={() => useSon.getState().oshB()}>b</button></>;
+--- test
+$logda("a o'zgarsa A chiziladi", () => $bos("#a"), ["A chizildi"]);
+$teng("Qiymat", () => document.querySelector("#a").textContent, "1");
+$logda("b o'zgarsa A chizilmaydi", () => $bos("#b"), []);
+$teng("Birlashtirildi", () => { const { a, b } = useSon.getState(); return [a, b]; }, [1, 1]);
+--- maslahat
+`useSyncExternalStore(subscribe, () => tanla(holat))`.
+:::
+
+:::savol m11-14-s1
+Jamoada 15 kishi, holat murakkab, har o'zgarishni kuzatish kerak. Nima mos?
+- [x] Redux Toolkit
+- [ ] Har kim o'zi xohlaganini ishlatsin
+izoh: Qat'iy tartib va DevTools katta jamoada foyda beradi.
+:::
+
+:::savol m11-14-s2
+RTK Query va TanStack Query'ni bitta loyihada ishlatish?
+- [ ] Yaxshi, kesh ko'payadi
+- [x] Yomon, ikki kesh bir-biridan bexabar
+izoh: Bittasini tanlang.
+:::

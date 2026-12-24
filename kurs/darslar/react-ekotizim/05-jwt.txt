@@ -1,0 +1,178 @@
+Login qildingiz. Keyingi so'rovda server sizni qanday taniydi? HTTP hech narsani eslab qolmaydi, shuning uchun har so'rov bilan "bu men" degan belgi yuboriladi. Ko'p ishlatiladigani **JWT** (JSON Web Token).
+
+## JWT ichida nima bor
+
+Nuqta bilan ajratilgan uch qism: sarlavha, ma'lumot, imzo.
+
+```js ishlat
+const ichi = { sub: "42", ism: "Ali", rol: "mijoz", exp: 1798761600 };
+const b64 = (o) => btoa(JSON.stringify(o)).replace(/=/g, "");
+const token = `${b64({ alg: "HS256", typ: "JWT" })}.${b64(ichi)}.imzo-shu-yerda`;
+console.log(token);
+
+// Har kim o'qiy oladi, parol kerak emas:
+const oqildi = JSON.parse(atob(token.split(".")[1]));
+console.log(oqildi.ism, new Date(oqildi.exp * 1000).toISOString());
+```
+
+- Ma'lumot **shifrlanmagan**, faqat kodlangan. Parol, karta raqami yozilmaydi.
+- **Imzo** serverdagi maxfiy kalit bilan qilinadi. Kimdir `rol` ni `admin` ga o'zgartirsa, imzo mos kelmaydi va server rad etadi.
+- `exp` tugash vaqti, **soniyada**.
+
+## Nega ikkita token
+
+| | Access token | Refresh token |
+|---|---|---|
+| Vazifasi | har so'rovda yuboriladi | faqat yangi access olish |
+| Yashash vaqti | qisqa: 5-15 daqiqa | uzoq: kunlar, haftalar |
+| O'g'irlansa | tez o'ladi | server uni bekor qila oladi |
+
+Yo'li:
+
+1. Login: server ikkalasini beradi.
+2. So'rov: `Authorization: Bearer <access>`.
+3. Bir kun `401` keladi: access eskirgan.
+4. Refresh bilan yangi access so'raladi, birinchi so'rov **takrorlanadi**. Odam hech narsa sezmaydi.
+5. Refresh ham o'tmasa: kirish sahifasiga.
+
+O'quv serverida access atigi **1 soniya** yashaydi:
+
+```jsx jonli
+import { useState } from "react";
+
+let t = {};
+const yubor = async (m, tana) => { const j = await fetch(m, { method: "POST", body: JSON.stringify(tana) }); if (!j.ok) throw new Error((await j.json()).xato); return j.json(); };
+const kut = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function hisobot() {
+  let j = await fetch("/api/hisobot", { headers: { Authorization: "Bearer " + t.access } });
+  console.log("hisobot:", j.status);
+  if (j.status === 401) {
+    t = await yubor("/api/sessiya/yangila", { refresh: t.refresh });
+    console.log("yangilandi:", t.access);
+    j = await fetch("/api/hisobot", { headers: { Authorization: "Bearer " + t.access } });
+    console.log("qayta:", j.status);
+  }
+  return j.json();
+}
+
+export default function App() {
+  const [r, setR] = useState(null);
+  async function yur() {
+    t = await yubor("/api/sessiya", { login: "ali", parol: "qadam123" });
+    await hisobot();
+    await kut(1100); // access eskirdi
+    setR(await hisobot());
+  }
+  return <><button onClick={yur}>Boshlash</button><pre>{JSON.stringify(r)}</pre></>;
+}
+```
+
+## Qayerda saqlash
+
+| Joy | XSS | Izoh |
+|---|---|---|
+| `localStorage` | o'g'irlanadi | sahifadagi istalgan skript o'qiydi |
+| JS o'zgaruvchisi (xotira) | qiyinroq | yangilansa yo'qoladi |
+| `HttpOnly` cookie | JS umuman o'qiy olmaydi | CSRF haqida o'ylash kerak |
+
+Tavsiya etiladigani: **refresh** `HttpOnly; Secure; SameSite` cookie'da (uni server qo'yadi), **access** xotirada. Sahifa yangilansa, refresh orqali yangi access olinadi. Ko'p o'quv loyihalarida hammasi `localStorage` da turadi: ishlaydi, lekin kamchiligini bilib turing.
+
+## Chiqish
+
+Tokenni brauzerdan o'chirish yetmaydi. Server ham refresh'ni bekor qilishi kerak. Keyin keshni ham tozalang: navbatdagi odam oldingisining ma'lumotini ko'rmasin.
+
+:::sayt jwt.io | Token ichini ko'rish
+[jwt.io](https://www.jwt.io/) ga namuna token qo'ysangiz, qismlari rang bilan ajratib ko'rsatiladi. Haqiqiy ish tokenini begona saytga **qo'ymang**: uni olgan odam siz nomingizdan kira oladi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Frontend'da tokendagi `rol` ga ishonib, xavfsizlik qurish. U faqat ko'rinish uchun, qarorni server qiladi.
+- `exp` ni `Date.now()` bilan solishtirish: biri soniya, biri millisoniya.
+- `401` va `403` ni aralashtirish: `401` kim ekaning noma'lum, `403` bilaman, lekin ruxsating yo'q. Refresh faqat `401` da.
+
+:::mashq m11-05-a | Tokenni o'qish
+- `tokenOqi(token)`: o'rta qismdagi object. JWT `base64url` ishlatadi: `-` va `_` ni `+` va `/` ga aylantiring. O'zbekcha harflar buzilmasin (UTF-8). Buzuq token `null`
+- `eskirdimi(token, hozir)`: `hozir` millisoniyada. `exp` yo'q bo'lsa `false`, token buzuq bo'lsa `true`
+--- kod
+function tokenOqi(token) {
+
+}
+function eskirdimi(token, hozir = Date.now()) {
+
+}
+--- yechim
+function tokenOqi(token) {
+  try {
+    const b = atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"));
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(b, (x) => x.charCodeAt(0))));
+  } catch {
+    return null;
+  }
+}
+function eskirdimi(token, hozir = Date.now()) {
+  const t = tokenOqi(token);
+  if (!t) return true;
+  return t.exp !== undefined && hozir >= t.exp * 1000;
+}
+--- test
+const yasa = (o) => "h." + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") + ".i";
+$teng("O'qish", () => tokenOqi(yasa({ sub: "1", ism: "Ali" })), { sub: "1", ism: "Ali" });
+$teng("UTF-8 va base64url", () => tokenOqi(yasa({ ism: "Gʻulom ҳ ???>>>" })).ism, "Gʻulom ҳ ???>>>");
+$teng("Buzuq", () => [tokenOqi("abc"), tokenOqi(""), tokenOqi(null)], [null, null, null]);
+$teng("Eskirish", () => [eskirdimi(yasa({ exp: 100 }), 99999), eskirdimi(yasa({ exp: 100 }), 100000), eskirdimi(yasa({}), 1), eskirdimi("buzuq", 1)], [false, true, false, true]);
+--- maslahat
+`atob` baytlar beradi, matnga `TextDecoder` aylantiradi.
+:::
+
+:::mashq m11-05-b | O'zi yangilanadigan so'rov
+`mijozYasa({ kir, yangila, sorov })` `{ kirish(), ol(manzil) }` qaytarsin:
+
+- `kirish()`: `kir()` dan `{ access, refresh }` ni oladi va eslab qoladi
+- `ol(manzil)`: `sorov(manzil, access)` `{ status, data }` beradi. `200` da `data` qaytadi
+- `401` da `yangila(refresh)` yangi juftlik beradi, so'rov **bir marta** takrorlanadi
+- yangilash ham yiqilsa yoki ikkinchi javob ham `200` bo'lmasa, `Error("Qayta kiring")`
+--- kod
+function mijozYasa({ kir, yangila, sorov }) {
+
+}
+--- yechim
+function mijozYasa({ kir, yangila, sorov }) {
+  let t = {};
+  return {
+    async kirish() { t = await kir(); },
+    async ol(manzil) {
+      let j = await sorov(manzil, t.access);
+      if (j.status === 401) {
+        try { t = await yangila(t.refresh); } catch { throw new Error("Qayta kiring"); }
+        j = await sorov(manzil, t.access);
+      }
+      if (j.status !== 200) throw new Error("Qayta kiring");
+      return j.data;
+    },
+  };
+}
+--- test
+const muhit5 = (yaroqli, yiqil) => { const iz = []; let y = yaroqli, n = 1; return [iz, mijozYasa({ kir: async () => ({ access: "a1", refresh: "r1" }), yangila: async (r) => { iz.push("yangila " + r); if (yiqil) throw new Error("x"); n++; return { access: "a" + n, refresh: "r" + n }; }, sorov: async (m, a) => { iz.push(`${m} ${a}`); return a === y ? { status: 200, data: "ok" } : { status: 401 }; } })]; };
+$teng("Oddiy", async () => { const [iz, m] = muhit5("a1"); await m.kirish(); return [await m.ol("/x"), iz]; }, ["ok", ["/x a1"]]);
+$teng("Yangilab takrorlaydi", async () => { const [iz, m] = muhit5("a2"); await m.kirish(); return [await m.ol("/x"), await m.ol("/y"), iz]; }, ["ok", "ok", ["/x a1", "yangila r1", "/x a2", "/y a2"]]);
+$teng("Refresh yaroqsiz", async () => { const [iz, m] = muhit5("a2", true); await m.kirish(); return m.ol("/x").catch((e) => [e.message, iz.length]); }, ["Qayta kiring", 2]);
+$teng("Cheksiz aylanmaydi", async () => { const [iz, m] = muhit5("a9"); await m.kirish(); return m.ol("/x").catch((e) => [e.message, iz.length]); }, ["Qayta kiring", 3]);
+--- maslahat
+Yangi juftlikni to'liq saqlang: refresh ham almashishi mumkin.
+:::
+
+:::savol m11-05-s1
+JWT ichidagi `rol: "admin"` ni frontend'da o'zgartirsam, admin bo'lamanmi?
+- [ ] Ha
+- [x] Yo'q, imzo mos kelmaydi va server rad etadi
+izoh: Imzoni faqat serverdagi maxfiy kalit bilan yasash mumkin.
+:::
+
+:::savol m11-05-s2
+Refresh token uchun eng xavfsiz joy?
+- [x] `HttpOnly` cookie
+- [ ] `localStorage`
+izoh: `HttpOnly` cookie'ni sahifadagi JavaScript, demak XSS ham, o'qiy olmaydi.
+:::

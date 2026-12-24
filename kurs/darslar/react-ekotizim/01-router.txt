@@ -1,0 +1,208 @@
+React ilovasi bitta HTML sahifa. Lekin foydalanuvchi `/mahsulot/5` ni do'stiga yuborsin, "orqaga" tugmasi ishlasin, sahifa yangilansa o'sha joyda qolsin. Buni **React Router** qiladi: manzil o'zgarsa, sahifani yuklamasdan kerakli komponentni ko'rsatadi.
+
+```terminal
+npm i react-router
+```
+
+React Router 8 ga Node 22.22 va React 19.2.7 yoki yangisi kerak. Eski darslarda `react-router-dom` paketi uchraydi: 8-versiyada hammasi `react-router` da.
+
+## Birinchi yo'llar
+
+```jsx jonli
+import { MemoryRouter, Routes, Route, NavLink } from "react-router";
+
+const Bosh = () => <h2>Bosh sahifa</h2>;
+const Aloqa = () => <h2>Aloqa: +998 90 123 45 67</h2>;
+
+export default function App() {
+  return (
+    <MemoryRouter> {/* loyihada: BrowserRouter */}
+      <nav style={{ display: "flex", gap: 12 }}>
+        <NavLink to="/" style={({ isActive }) => ({ fontWeight: isActive ? "bold" : "normal" })}>Bosh</NavLink>
+        <NavLink to="/aloqa" style={({ isActive }) => ({ fontWeight: isActive ? "bold" : "normal" })}>Aloqa</NavLink>
+      </nav>
+      <Routes>
+        <Route path="/" element={<Bosh />} />
+        <Route path="/aloqa" element={<Aloqa />} />
+        <Route path="*" element={<h2>404: bunday sahifa yo'q</h2>} />
+      </Routes>
+    </MemoryRouter>
+  );
+}
+```
+
+Bu yerda `MemoryRouter` ishlatamiz, chunki natija oynasining o'z manzil qatori yo'q. Loyihangizda `main.jsx` da `<BrowserRouter>` turadi, qolgani bir xil.
+
+- `Link` va `NavLink`: `<a>` o'rniga. Oddiy `<a href>` butun sahifani qayta yuklaydi va state yo'qoladi. `NavLink` faol bo'lsa `active` class'ini oladi.
+- `path="*"`: hech biri mos kelmasa.
+
+## Ichma-ich yo'llar: Outlet
+
+Menyu hamma sahifada bir xil. Uni **layout** ga chiqaramiz, almashadigan joyga `<Outlet />`:
+
+```jsx jonli
+import { MemoryRouter, Routes, Route, Link, Outlet, useParams } from "react-router";
+
+const mahsulotlar = [{ id: 1, nomi: "Quloqchin" }, { id: 2, nomi: "Klaviatura" }];
+
+function Qobiq() {
+  return (
+    <>
+      <header style={{ background: "#e8f5f3", padding: 8 }}><Link to="/">Do'kon</Link> | <Link to="/mahsulot">Mahsulotlar</Link></header>
+      <main><Outlet /></main>
+    </>
+  );
+}
+function Royxat() {
+  return <ul>{mahsulotlar.map((m) => <li key={m.id}><Link to={`/mahsulot/${m.id}`}>{m.nomi}</Link></li>)}</ul>;
+}
+function Mahsulot() {
+  const { id } = useParams(); // doim satr
+  const m = mahsulotlar.find((x) => x.id === Number(id));
+  return m ? <h2>{m.nomi}</h2> : <p>Topilmadi</p>;
+}
+
+export default function App() {
+  return (
+    <MemoryRouter>
+      <Routes>
+        <Route element={<Qobiq />}>
+          <Route index element={<h2>Xush kelibsiz</h2>} />
+          <Route path="mahsulot">
+            <Route index element={<Royxat />} />
+            <Route path=":id" element={<Mahsulot />} />
+          </Route>
+        </Route>
+      </Routes>
+    </MemoryRouter>
+  );
+}
+```
+
+- `:id` o'zgaruvchan qism, `useParams()` beradi.
+- `index`: ota manzilning o'zi ochilganda.
+- `path` siz ota `Route`: faqat umumiy ko'rinish.
+
+`/mahsulot/1` dan `/mahsulot/2` ga o'tganda komponent **o'sha**, faqat `id` o'zgaradi. Effect bog'liqligiga `id` ni yozing.
+
+## Internetga chiqarganda
+
+`BrowserRouter` bilan `/mahsulot/5` ni yangilasangiz, server shu nomli **faylni** qidiradi va 404 beradi. Vercel yoki Netlify'da "hamma manzilni `index.html` ga" qoidasi kerak. GitHub Pages'da eng oson yo'l `HashRouter`: manzil `/#/mahsulot/5` bo'ladi.
+
+:::sayt YouTube | To'xtamaydigan video
+Video ko'rayotganda pastga kichraytirib, boshqa sahifaga o'ting: manzil o'zgaradi, video esa to'xtamaydi. Sahifa qayta yuklanmagani uchun shunday. Do'koningizda savat ham shu sababli saqlanib turadi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `useParams().id === m.id`: satr va son. `Number(id)`.
+- `<Link>` ni Router'dan tashqarida ishlatish: "useHref() may be used only in the context of a Router".
+- Ichki yo'lni `/` bilan boshlash: `path="/:id"` ota manzilni inkor qiladi. `path=":id"`.
+
+:::mashq m11-01-a | Yo'llar | react
+`App` ga `boshi` (boshlang'ich manzil) keladi. Yo'llar:
+
+- `/` `<h2>Bosh</h2>`
+- `/kitob/:kod` `<h2>` da `kitoblar[kod]`, yo'q bo'lsa `Kitob topilmadi`
+- boshqa hammasi `<h2>404</h2>`
+- tepada `/` va `/kitob/js` ga `NavLink`, hamma sahifada
+--- kod
+import { MemoryRouter, Routes, Route, NavLink, Outlet, useParams } from "react-router";
+
+const kitoblar = { js: "JavaScript asoslari", react: "React amalda" };
+
+export default function App({ boshi = "/" }) {
+  return (
+    <MemoryRouter initialEntries={[boshi]}>
+      <Routes>
+        <Route path="/" element={<h2>Bosh</h2>} />
+      </Routes>
+    </MemoryRouter>
+  );
+}
+--- yechim
+import { MemoryRouter, Routes, Route, NavLink, Outlet, useParams } from "react-router";
+
+const kitoblar = { js: "JavaScript asoslari", react: "React amalda" };
+
+function Qobiq() {
+  return <><nav><NavLink to="/">Bosh</NavLink> <NavLink to="/kitob/js">JS</NavLink></nav><Outlet /></>;
+}
+function Kitob() {
+  const { kod } = useParams();
+  return <h2>{kitoblar[kod] ?? "Kitob topilmadi"}</h2>;
+}
+
+export default function App({ boshi = "/" }) {
+  return (
+    <MemoryRouter initialEntries={[boshi]}>
+      <Routes>
+        <Route element={<Qobiq />}>
+          <Route path="/" element={<h2>Bosh</h2>} />
+          <Route path="/kitob/:kod" element={<Kitob />} />
+          <Route path="*" element={<h2>404</h2>} />
+        </Route>
+      </Routes>
+    </MemoryRouter>
+  );
+}
+--- test
+const y1 = async (boshi) => { const e = await $chiz(App, { boshi }); const r = [e.querySelector("h2")?.textContent, e.querySelectorAll("nav a").length]; e.ochir(); return r; };
+$teng("Bosh", () => y1("/"), ["Bosh", 2]);
+$teng("Kitob", async () => [await y1("/kitob/react"), await y1("/kitob/xx")], [["React amalda", 2], ["Kitob topilmadi", 2]]);
+$teng("404", () => y1("/yoq/narsa"), ["404", 2]);
+$teng("Bosib o'tish", async () => { const e = await $chiz(App, {}); await $bos(e.querySelectorAll("nav a")[1]); const r = [e.querySelector("h2").textContent, e.querySelector("a.active")?.textContent]; e.ochir(); return r[0]; }, "JavaScript asoslari");
+--- maslahat
+Menyu uchun `path` siz `<Route element={<Qobiq />}>`, ichida `<Outlet />`.
+:::
+
+:::mashq m11-01-b | Profil bo'limlari | react
+`/profil/:ism` ichida ikki bo'lim: index `<p>Haqida ISM</p>`, `sozlama` `<p>Sozlama</p>`. Tepadagi `<h2>ISM</h2>` va ikki `Link` bo'lim almashsa ham turaveradi. Havolalar **nisbiy** (`to="."`, `to="sozlama"`).
+--- kod
+import { MemoryRouter, Routes, Route, Link, Outlet, useParams } from "react-router";
+
+export default function App({ boshi = "/profil/ali" }) {
+  return <MemoryRouter initialEntries={[boshi]}><Routes></Routes></MemoryRouter>;
+}
+--- yechim
+import { MemoryRouter, Routes, Route, Link, Outlet, useParams } from "react-router";
+
+function Profil() {
+  const { ism } = useParams();
+  return <><h2>{ism}</h2><Link to=".">Haqida</Link> <Link to="sozlama">Sozlama</Link><Outlet /></>;
+}
+function Haqida() {
+  return <p>Haqida {useParams().ism}</p>;
+}
+
+export default function App({ boshi = "/profil/ali" }) {
+  return (
+    <MemoryRouter initialEntries={[boshi]}>
+      <Routes>
+        <Route path="/profil/:ism" element={<Profil />}>
+          <Route index element={<Haqida />} />
+          <Route path="sozlama" element={<p>Sozlama</p>} />
+        </Route>
+      </Routes>
+    </MemoryRouter>
+  );
+}
+--- test
+$teng("Bo'limlar", async () => { const e = await $chiz(App, { boshi: "/profil/laylo" }), q = () => [e.querySelector("h2").textContent, e.querySelector("p").textContent]; const a = q(); await $bos(e.querySelectorAll("a")[1]); const b = q(); await $bos(e.querySelectorAll("a")[0]); const r = [a, b, q()]; e.ochir(); return r; }, [["laylo", "Haqida laylo"], ["laylo", "Sozlama"], ["laylo", "Haqida laylo"]]);
+--- maslahat
+Bolalar `Profil` route'ining ichida, u esa `<Outlet />` chizadi.
+:::
+
+:::savol m11-01-s1
+Ilova ichida `<a href="/savat">` yozilsa nima bo'ladi?
+- [x] Butun sahifa qayta yuklanadi, state yo'qoladi
+- [ ] Ishlamaydi
+izoh: `<Link to="/savat">` faqat kerakli qismini almashtiradi.
+:::
+
+:::savol m11-01-s2
+`/mahsulot/5` ni yangilaganda Vercel 404 beryapti. Sabab?
+- [x] Server shu manzilda fayl qidiryapti, hammasini `index.html` ga yo'naltirish kerak
+- [ ] React Router buzilgan
+izoh: Yo'llarni brauzerdagi JavaScript biladi, avval `index.html` yuklanishi kerak.
+:::
