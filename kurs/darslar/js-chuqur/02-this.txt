@@ -1,0 +1,124 @@
+`this` funksiya **qanday chaqirilganiga** qarab belgilanadi, qayerda yozilganiga emas. To'rt qoidani bilsangiz, adashmaysiz.
+
+## To'rt qoida
+
+```js ishlat
+"use strict";
+function kim() {
+  return this === undefined ? "undefined" : this.ism;
+}
+const ali = { ism: "Ali", kim };
+
+console.log(kim());                    // 1. oddiy chaqiruv: undefined
+console.log(ali.kim());                // 2. nuqtadan oldingi object
+console.log(kim.call({ ism: "Vali" })); // 3. call, apply, bind: o'zimiz beramiz
+
+class User { constructor(ism) { this.ism = ism; } }
+console.log(new User("Laylo").ism);    // 4. new: yangi yaratilgan object
+```
+
+## Arrow funksiya
+
+O'z `this` i yo'q, tashqaridagini oladi. Shuning uchun method ichidagi callback uchun qulay, method'ning o'zi uchun esa yaramaydi:
+
+```js ishlat
+const guruh = {
+  nomi: "N9",
+  azolar: ["Ali", "Laylo"],
+  royxat() {
+    return this.azolar.map((a) => `${this.nomi}: ${a}`); // arrow tashqi this ni oldi
+  },
+};
+console.log(guruh.royxat());
+```
+
+## call, apply, bind
+
+```js ishlat
+function salomla(belgi, soni) {
+  return `Salom, ${this.ism}${belgi.repeat(soni)}`;
+}
+const ali = { ism: "Ali" };
+
+console.log(salomla.call(ali, "!", 2));    // argumentlar vergul bilan
+console.log(salomla.apply(ali, ["?", 3])); // argumentlar array'da
+const aliga = salomla.bind(ali, "!");      // chaqirmaydi, yangi funksiya beradi
+console.log(aliga(1));
+```
+
+## this yo'qolishi
+
+Method'ni callback qilib bersangiz, nuqta yo'qoladi:
+
+```js ishlat
+const soat = {
+  vaqt: "12:00",
+  korsat() { console.log(this?.vaqt); },
+};
+setTimeout(soat.korsat, 10);        // undefined: nuqtasiz chaqiriladi
+setTimeout(() => soat.korsat(), 20); // 12:00
+setTimeout(soat.korsat.bind(soat), 30); // 12:00
+```
+
+Hodisalarda ham shu: `tugma.addEventListener("click", obj.method)` ichida `this` object emas, tugma bo'ladi.
+
+:::mashq m13-02-a | Yo'qolgan this
+`ishgaTushir` callback'ni oddiy chaqiradi, shuning uchun `hisob.qosh` ishlamayapti. **Faqat oxirgi qatorni** tuzating.
+--- kod
+const ishgaTushir = (fn) => { fn(); fn(); };
+
+const hisob = {
+  son: 0,
+  qosh() { this.son++; },
+};
+
+ishgaTushir(hisob.qosh);
+--- yechim
+const ishgaTushir = (fn) => { fn(); fn(); };
+
+const hisob = {
+  son: 0,
+  qosh() { this.son++; },
+};
+
+ishgaTushir(() => hisob.qosh());
+--- test
+$teng("Ikki marta oshdi", () => hisob.son, 2);
+$manba("qosh o'zgarmadi", /this\.son\+\+/, "Methodga tegmang");
+--- maslahat
+`() => hisob.qosh()` yoki `hisob.qosh.bind(hisob)`.
+:::
+
+:::mashq m13-02-b | bind ni o'zingiz yozing
+`bogla(fn, obyekt, ...boshi)` funksiya qaytarsin: chaqirilganda `fn` ishlaydi, `this` `obyekt` bo'ladi, argumentlar esa avval `boshi`, keyin yangilari. `bind` ishlatmang.
+--- kod
+function bogla(fn, obyekt, ...boshi) {
+
+}
+--- yechim
+function bogla(fn, obyekt, ...boshi) {
+  return (...qolgan) => fn.apply(obyekt, [...boshi, ...qolgan]);
+}
+--- test
+function tf(a, b) { return [this.x, a, b]; }
+$teng("this va argumentlar", () => bogla(tf, { x: 1 })(2, 3), [1, 2, 3]);
+$teng("Oldindan berilgan argument", () => bogla(tf, { x: 5 }, "a")("b"), [5, "a", "b"]);
+$mansiz("bind siz", /\.bind\(/, "call yoki apply bilan yozing");
+--- maslahat
+`fn.apply(obyekt, [...boshi, ...qolgan])`.
+:::
+
+:::savol m13-02-s1
+`const f = user.ismOl; f();` da `this` nima (strict)?
+- [ ] `user`
+- [x] `undefined`
+izoh: Chaqiruvda nuqta yo'q. Faqat chaqirilish usuli muhim.
+:::
+
+:::savol m13-02-s2
+`call` va `bind` farqi?
+- [x] `call` darrov chaqiradi, `bind` yangi funksiya qaytaradi
+- [ ] Farqi yo'q
+- [ ] `bind` faqat class bilan ishlaydi
+izoh: `apply` ham darrov chaqiradi, argumentlarni array qilib oladi.
+:::

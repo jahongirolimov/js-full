@@ -1,0 +1,177 @@
+Loyiha ochildi, lekin unda fayl ko'p. Aslida siz deyarli faqat `src` papkasida ishlaysiz.
+
+## Nima qayerda
+
+```matn
+mening-saytim/
+  node_modules/     yuklangan kutubxonalar, tegmaysiz
+  public/           o'zgarishsiz beriladigan fayllar (favicon)
+  src/
+    main.jsx        React'ni ishga tushiradi, kam o'zgaradi
+    App.jsx         asosiy komponent, ishni shu yerdan boshlaysiz
+    App.css         App uchun uslub
+    index.css       butun sayt uchun uslub
+    assets/         rasmlar
+  index.html        yagona HTML sahifa
+  package.json      loyiha pasporti: nomi, buyruqlari, kutubxonalari
+  package-lock.json kutubxonalarning aniq versiyalari, qo'lda tegmaysiz
+  vite.config.js    Vite sozlamalari
+  .gitignore        GitHub'ga yuklanmaydigan narsalar
+```
+
+React TS da `.jsx` o'rniga `.tsx` bo'ladi va `tsconfig` fayllari qo'shiladi, ular TypeScript sozlamalari.
+
+## Sahifa qanday chiqadi
+
+1. Brauzer `index.html` ni ochadi. Unda deyarli hech narsa yo'q, faqat `<div id="root"></div>`.
+2. `main.jsx` shu `root` ni topadi va ichiga `<App />` ni joylaydi.
+3. Ko'rinadigan hamma narsa `App.jsx` dan chiqadi.
+
+## Birinchi o'zgarish
+
+`src/App.jsx` ni oching, **hammasini o'chirib**, shuni yozing:
+
+:::tanlov
+== React JS
+```jsx
+import { useState } from "react";
+
+function App() {
+  const [son, setSon] = useState(0);
+
+  return (
+    <main>
+      <h1>Mening saytim</h1>
+      <button onClick={() => setSon(son + 1)}>Bosildi: {son}</button>
+    </main>
+  );
+}
+
+export default App;
+```
+== React TS
+```tsx
+import { useState } from "react";
+
+function App() {
+  const [son, setSon] = useState(0); // turi o'zi aniqlanadi: number
+
+  return (
+    <main>
+      <h1>Mening saytim</h1>
+      <button onClick={() => setSon(son + 1)}>Bosildi: {son}</button>
+    </main>
+  );
+}
+
+export default App;
+```
+:::
+
+Faylni saqlang va brauzerga qarang: sahifa o'zi yangilandi. Bu **HMR** deyiladi. Aynan shu kodni shu yerda ham sinab ko'ring:
+
+```jsx jonli
+import { useState } from "react";
+
+function App() {
+  const [son, setSon] = useState(0);
+
+  return (
+    <main>
+      <h1>Mening saytim</h1>
+      <button onClick={() => setSon(son + 1)}>Bosildi: {son}</button>
+    </main>
+  );
+}
+
+export default App;
+```
+
+Endi `src/index.css` ni ham tozalab, o'zingiznikini yozing:
+
+```css
+body {
+  margin: 0;
+  padding: 24px;
+  font-family: system-ui, sans-serif;
+}
+```
+
+`App.css` va `assets` dagi rasmlar endi ishlatilmaydi, ularni o'chirsangiz bo'ladi. `App.jsx` da ularga `import` qolmagan bo'lsin.
+
+## Birinchi o'z komponentingiz
+
+`src` ichida `components` papkasini, unda `Karta` faylini yarating:
+
+:::tanlov
+== React JS
+`src/components/Karta.jsx`
+
+```jsx
+function Karta({ nomi, narx }) {
+  return (
+    <article>
+      <h2>{nomi}</h2>
+      <p>{narx} so'm</p>
+    </article>
+  );
+}
+
+export default Karta;
+```
+== React TS
+`src/components/Karta.tsx`
+
+```tsx
+type KartaProps = {
+  nomi: string;
+  narx: number;
+};
+
+function Karta({ nomi, narx }: KartaProps) {
+  return (
+    <article>
+      <h2>{nomi}</h2>
+      <p>{narx} so'm</p>
+    </article>
+  );
+}
+
+export default Karta;
+```
+:::
+
+`App` da ishlating:
+
+```jsx
+import Karta from "./components/Karta";
+
+// return ichida:
+<Karta nomi="Daftar" narx={12000} />
+```
+
+- Komponent nomi va fayl nomi **katta harf** bilan boshlanadi.
+- `./` "shu papkadan" degani.
+
+:::reja rq-03
+- rq-03-1 | `App` tozalandi, o'z sarlavham chiqdi
+- rq-03-2 | Tugma bosilganda son oshadi
+- rq-03-3 | `Karta` komponentini yaratib, ikki marta ishlatdim
+- rq-03-4 | Keraksiz fayllar o'chirildi, konsolda xato yo'q
+:::
+
+:::savol rq-03-s1
+Yangi komponentni qayerga yozasiz?
+- [ ] `node_modules` ichiga
+- [x] `src` ichiga
+- [ ] `public` ichiga
+izoh: Vite `src` dagi kodni yig'adi. `node_modules` ni npm boshqaradi, u yerdagi o'zgarishlar yo'qoladi.
+:::
+
+:::savol rq-03-s2
+`index.html` deyarli bo'sh, lekin sahifa to'la. Nega?
+- [x] React mazmunni `root` ichiga JavaScript bilan chizadi
+- [ ] Brauzer eski nusxani ko'rsatyapti
+- [ ] CSS chizyapti
+izoh: Shu sababli JavaScript'da xato bo'lsa, React sahifasi butunlay oq bo'lib qolishi mumkin.
+:::

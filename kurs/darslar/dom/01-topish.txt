@@ -1,0 +1,141 @@
+Brauzer HTML'ni o'qib, xotirada **DOM** (Document Object Model) quradi. Bu elementlar daraxti va JavaScript aynan u bilan gaplashadi: topadi, o'zgartiradi, qo'shadi.
+
+## Daraxt
+
+```html
+<ul id="savat">
+  <li class="mahsulot">Non</li>
+  <li class="mahsulot arzon">Sut</li>
+</ul>
+```
+
+`ul` ota (parent), ikki `li` uning bolalari (children), o'zaro esa aka-uka (siblings).
+
+## Elementni topish
+
+```html jonli
+<h1>Savat</h1>
+<ul id="savat">
+  <li class="mahsulot">Non</li>
+  <li class="mahsulot arzon">Sut</li>
+  <li class="mahsulot">Tuxum</li>
+</ul>
+
+<script>
+  const sarlavha = document.querySelector("h1");        // teg bo'yicha
+  const savat = document.querySelector("#savat");       // id bo'yicha
+  const arzon = document.querySelector(".arzon");       // class bo'yicha
+  const hammasi = document.querySelectorAll(".mahsulot"); // hammasi
+
+  console.log(sarlavha.textContent);
+  console.log(arzon.textContent);
+  console.log(hammasi.length);
+
+  arzon.style.color = "green";
+</script>
+```
+
+Qavs ichiga CSS selector yoziladi. CSS'da nima ishlasa, bu yerda ham ishlaydi: `"#savat li"`, `"li:first-child"`, `"input[type=email]"`.
+
+| | Topsa | Topmasa |
+|---|---|---|
+| `querySelector` | birinchi element | `null` |
+| `querySelectorAll` | hammasi (NodeList) | bo'sh ro'yxat |
+
+## Ro'yxat ustida yurish
+
+`NodeList` arrayga o'xshaydi, lekin array emas: `forEach` bor, `map` va `filter` yo'q. Kerak bo'lsa, arrayga aylantiring:
+
+```js
+const matnlar = [...document.querySelectorAll("li")].map((li) => li.textContent);
+```
+
+## Qarindoshlar
+
+| Yozuv | Nimani beradi |
+|---|---|
+| `el.parentElement` | otasi |
+| `el.children` | bolalari |
+| `el.nextElementSibling` | keyingi aka-ukasi |
+| `el.closest(".karta")` | yuqoriga qarab, birinchi mos kelgani |
+| `el.querySelector("p")` | faqat shu element ichidan qidiradi |
+
+## Ko'p uchraydigan xatolar
+
+- `querySelector("savat")`: `#` tushib qolgan, u `<savat>` tegini qidiradi va `null` qaytaradi.
+- `Cannot read properties of null`: element topilmagan. Nomini tekshiring yoki skript HTML'dan oldin ulanganmi, qarang.
+- `<script>` ni `</body>` dan oldin qo'ying yoki `<head>` da `defer` bilan yozing. Aks holda skript ishlaganda elementlar hali yo'q bo'ladi.
+
+Eski kodda `getElementById` va `getElementsByClassName` uchraydi. Ishlaydi, lekin yangi kodda `querySelector` yetarli.
+
+:::mashq m4-01-a | Uch elementni toping | dom
+`index.html` ni oching va qarang. Uch o'zgaruvchi yarating:
+
+- `sarlavha`: `h1` elementi
+- `narx`: `id` si `narx` bo'lgan element
+- `rasmlar`: `galereya` ichidagi hamma `li`
+--- html
+<h1>Velosiped</h1>
+<p id="narx">2 500 000 so'm</p>
+<ul class="galereya">
+  <li>Old tomoni</li>
+  <li>Yon tomoni</li>
+</ul>
+<ul class="menyu"><li>Bosh sahifa</li></ul>
+--- kod
+const sarlavha = null;
+const narx = null;
+const rasmlar = null;
+--- yechim
+const sarlavha = document.querySelector("h1");
+const narx = document.querySelector("#narx");
+const rasmlar = document.querySelectorAll(".galereya li");
+--- test
+$rost("sarlavha topildi", () => sarlavha === document.querySelector("h1"), "querySelector(\"h1\")");
+$rost("narx topildi", () => narx === document.querySelector("#narx"), "id uchun # yoziladi");
+$teng("Faqat galereyadagi 2 ta li", () => rasmlar?.length, 2);
+--- maslahat
+Ichma-ich qidirish: `".galereya li"`.
+:::
+
+:::mashq m4-01-b | Narxlar yig'indisi | dom
+Sahifadagi hamma `.narx` elementlaridagi sonlarni qo'shib, natijani `#jami` ga yozing.
+--- html
+<ul>
+  <li>Non <b class="narx">4000</b></li>
+  <li>Sut <b class="narx">12000</b></li>
+  <li>Tuxum <b class="narx">18000</b></li>
+</ul>
+<p>Jami: <b id="jami">0</b></p>
+--- kod
+const narxlar = document.querySelectorAll(".narx");
+
+--- yechim
+const narxlar = document.querySelectorAll(".narx");
+let jami = 0;
+narxlar.forEach((el) => {
+  jami += Number(el.textContent);
+});
+document.querySelector("#jami").textContent = jami;
+--- test
+$teng("Jami 34000", () => document.querySelector("#jami").textContent, "34000");
+$mansiz("Son qo'lda yozilmagan", /34000/, "Yig'indini kod hisoblasin");
+--- maslahat
+`textContent` doim string. Qo'shishdan oldin `Number(...)` qiling, aks holda matnlar ulanib ketadi.
+:::
+
+:::savol m4-01-s1
+`document.querySelector(".yoq")` hech narsa topmasa, nima qaytaradi?
+- [ ] `undefined`
+- [x] `null`
+- [ ] bo'sh ro'yxat
+izoh: Bo'sh ro'yxatni `querySelectorAll` qaytaradi.
+:::
+
+:::savol m4-01-s2
+`document.querySelectorAll("li").map(...)` nega xato beradi?
+- [ ] `li` topilmagani uchun
+- [x] NodeList'da `map` yo'q, avval arrayga aylantirish kerak
+- [ ] `map` faqat sonlar bilan ishlaydi
+izoh: `[...royxat].map(...)` yoki `Array.from(royxat, fn)`.
+:::

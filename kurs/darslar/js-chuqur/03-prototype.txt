@@ -1,0 +1,127 @@
+`[1, 2].map(...)` yozasiz, lekin arrayning ichida `map` yo'q. U qayerdan keladi? **Prototype** zanjiridan.
+
+## Zanjir
+
+Har object'ning "ota" si bor. Xususiyat o'zida topilmasa, JavaScript otasidan, keyin bobosidan qidiradi:
+
+```js ishlat
+const hayvon = {
+  nafas() { return `${this.ism} nafas oladi`; },
+};
+const mushuk = Object.create(hayvon); // otasi: hayvon
+mushuk.ism = "Mosh";
+
+console.log(mushuk.nafas()); // o'zida yo'q, otasidan topildi
+console.log(Object.getPrototypeOf(mushuk) === hayvon);
+console.log(Object.hasOwn(mushuk, "ism"), Object.hasOwn(mushuk, "nafas"));
+```
+
+Array uchun zanjir: `[1, 2]` → `Array.prototype` → `Object.prototype` → `null`.
+
+```js ishlat
+const a = [1, 2];
+console.log(Object.getPrototypeOf(a) === Array.prototype);
+console.log(Object.hasOwn(Array.prototype, "map"));
+console.log(Object.getPrototypeOf(Object.prototype)); // zanjir oxiri
+```
+
+## class ichida nima bor
+
+`class` shu mexanizmning chiroyli yozuvi. Method'lar har nusxada emas, bitta umumiy `prototype` da turadi:
+
+```js ishlat
+class User {
+  constructor(ism) { this.ism = ism; }
+  salom() { return `Men ${this.ism}`; }
+}
+const a = new User("Ali");
+const b = new User("Laylo");
+
+console.log(a.salom === b.salom); // true: bitta funksiya
+console.log(Object.getPrototypeOf(a) === User.prototype);
+console.log(typeof User); // class ham funksiya
+```
+
+Eski kodda xuddi shu narsa funksiya bilan yozilgan:
+
+```js ishlat
+function User(ism) { this.ism = ism; }
+User.prototype.salom = function () { return "Men " + this.ism; };
+console.log(new User("Ali").salom());
+```
+
+`new` to'rt ish qiladi: bo'sh object yaratadi, uni `prototype` ga ulaydi, funksiyani `this` shu object bo'lgan holda chaqiradi va uni qaytaradi.
+
+> `Array.prototype` ga o'zingizdan method qo'shmang. Butun dasturga, jumladan kutubxonalarga ta'sir qiladi.
+
+## for...in tuzog'i
+
+`for...in` otasidan kelgan kalitlarni ham aylanadi. `Object.keys` va `Object.entries` faqat o'zinikini beradi, shularni ishlating.
+
+:::mashq m13-03-a | Umumiy method
+`mashinaYarat(nomi)` har safar yangi funksiya yaratmasin: `signal` umumiy `mashinaProto` da tursin. `mashinaYarat("Nexia").signal()` `"Nexia: bi-bip"` qaytarsin.
+--- kod
+const mashinaProto = {
+
+};
+
+function mashinaYarat(nomi) {
+  return { nomi, signal() { return `${this.nomi}: bi-bip`; } };
+}
+--- yechim
+const mashinaProto = {
+  signal() {
+    return `${this.nomi}: bi-bip`;
+  },
+};
+
+function mashinaYarat(nomi) {
+  const m = Object.create(mashinaProto);
+  m.nomi = nomi;
+  return m;
+}
+--- test
+$teng("Signal", () => mashinaYarat("Nexia").signal(), "Nexia: bi-bip");
+$teng("Funksiya umumiy", () => mashinaYarat("A").signal === mashinaYarat("B").signal, true);
+$teng("O'zida faqat nomi", () => Object.keys(mashinaYarat("A")), ["nomi"]);
+--- maslahat
+`Object.create(mashinaProto)` yangi object yaratadi va otasini belgilaydi.
+:::
+
+:::mashq m13-03-b | new ni o'zingiz yozing
+`yangi(Fn, ...args)` `new Fn(...args)` kabi ishlasin. `new` va `Reflect` ishlatmang. Agar `Fn` o'zi object qaytarsa, o'sha qaytsin.
+--- kod
+function yangi(Fn, ...args) {
+
+}
+--- yechim
+function yangi(Fn, ...args) {
+  const obyekt = Object.create(Fn.prototype);
+  const natija = Fn.apply(obyekt, args);
+  return typeof natija === "object" && natija !== null ? natija : obyekt;
+}
+--- test
+function TU(ism) { this.ism = ism; }
+TU.prototype.salom = function () { return "Men " + this.ism; };
+$teng("Maydon va method", () => yangi(TU, "Ali").salom(), "Men Ali");
+$teng("instanceof ishlaydi", () => yangi(TU, "Ali") instanceof TU, true);
+$teng("Object qaytarsa, o'sha", () => yangi(function () { return { a: 1 }; }), { a: 1 });
+$mansiz("new siz", /\bnew\s|Reflect/);
+--- maslahat
+To'rt qadam: `Object.create(Fn.prototype)`, `Fn.apply(...)`, natijani tekshirish, qaytarish.
+:::
+
+:::savol m13-03-s1
+`obj.toString()` ishladi, lekin siz uni yozmagansiz. Qayerdan keldi?
+- [x] `Object.prototype` dan
+- [ ] Brauzer qo'shib qo'ydi
+- [ ] Xato
+izoh: Deyarli har object zanjirining oxirida `Object.prototype` turadi.
+:::
+
+:::savol m13-03-s2
+1000 ta `new User()` yaratildi. `salom` method'i xotirada nechta?
+- [ ] 1000
+- [x] 1
+izoh: U `User.prototype` da turadi va hammasi shunga murojaat qiladi.
+:::

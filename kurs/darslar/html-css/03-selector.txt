@@ -1,0 +1,181 @@
+Selector elementni topadigan yozuv. Bir marta o'rgansangiz, uch joyda ishlaydi: CSS'da, `querySelector` da va brauzer testlarida.
+
+## Asosiy selectorlar
+
+| Yozuv | Nimani topadi |
+|---|---|
+| `p` | hamma `<p>` |
+| `.karta` | `class="karta"` |
+| `#menyu` | `id="menyu"` |
+| `[type="email"]` | shu atributi bor element |
+| `.karta p` | `.karta` ichidagi har qanday `p` |
+| `.karta > p` | faqat bevosita farzandi |
+| `h2 + p` | `h2` dan keyin darrov kelgan `p` |
+| `h2 ~ p` | `h2` dan keyingi hamma `p`, bitta ota ichida |
+| `.a.b` | ikkala class'i ham bor |
+| `h1, h2` | ikkalasidan biri |
+
+## Holat: pseudo-class
+
+```html jonli
+<style>
+  button { padding: 10px 18px; border: 0; border-radius: 8px; background: teal; color: white; }
+  button:hover { background: darkslategray; }
+  button:focus-visible { outline: 3px solid orange; }
+  button:disabled { opacity: .4; }
+
+  li:nth-child(odd) { background: #eef6f5; }
+  li:first-child { font-weight: bold; }
+  li:not(:last-child) { border-bottom: 1px solid #cde; }
+  li { padding: 6px 10px; list-style: none; }
+</style>
+
+<button>Ustimga boring</button>
+<button disabled>O'chirilgan</button>
+<ul><li>Bir</li><li>Ikki</li><li>Uch</li><li>To'rt</li></ul>
+```
+
+`Tab` tugmasini bosing: `:focus-visible` hoshiyasi klaviatura bilan yurganda chiqadi. Uni o'chirib tashlamang, aks holda klaviatura ishlatadigan odam qayerdaligini bilmaydi.
+
+## :has va :is
+
+`:has()` otani farzandiga qarab tanlaydi. Ilgari buning uchun JavaScript kerak edi:
+
+```html jonli
+<style>
+  label { display: block; padding: 12px; margin-bottom: 8px; border: 2px solid #ddd; border-radius: 10px; }
+  label:has(input:checked) { border-color: teal; background: #e8f5f3; }
+</style>
+<label><input type="radio" name="tarif" checked> Oddiy</label>
+<label><input type="radio" name="tarif"> Premium</label>
+```
+
+`:is(h1, h2, h3) a` esa `h1 a, h2 a, h3 a` ning qisqasi.
+
+## Pseudo-element: ::before va ::after
+
+HTML'ga tegmasdan bezak qo'shadi. `content` bo'lishi shart, bo'sh bo'lsa ham:
+
+```html jonli
+<style>
+  .majburiy::after { content: " *"; color: crimson; }
+  a[href^="https"]::after { content: " ↗"; }
+  ::placeholder { color: darkgray; }
+</style>
+<p><span class="majburiy">Ism</span></p>
+<a href="https://react.dev">React sayti</a>
+```
+
+## Qaysi qoida yutadi
+
+Ikki qoida bitta xususiyatga tegsa:
+
+1. **Aniqroq** selector yutadi: `#id` > `.class` > `teg`.
+2. Teng bo'lsa, **keyin yozilgani** yutadi.
+3. `style="..."` atributi oddiy qoidalardan kuchli, `!important` undan ham kuchli.
+
+```html jonli
+<style>
+  p { color: gray; }
+  .ogoh { color: orange; }
+  #birinchi { color: teal; }
+  .ogoh { color: crimson; }
+</style>
+<p id="birinchi" class="ogoh">id yutadi: teal</p>
+<p class="ogoh">keyingi class yutadi: crimson</p>
+```
+
+Aniqlikni uchta son deb hisoblang: (id, class, teg). `#menyu .a li` = (1, 1, 1), `.menyu .a li` = (0, 2, 1). Chapdan solishtiriladi. Pseudo-class class kabi, pseudo-element teg kabi hisoblanadi.
+
+Amalda faqat class ishlating, shunda jang bo'lmaydi.
+
+## Meros
+
+`color`, `font-family`, `line-height` kabi matn xususiyatlari farzandga o'tadi. `margin`, `border`, `padding` o'tmaydi. Shuning uchun shrift `body` ga bir marta yoziladi. Formadagi `button` va `input` esa o'z shriftini ishlatadi, ularga `font: inherit` bering.
+
+:::sayt GitHub | Havola va holat
+GitHub'da fayllar ro'yxatida sichqonchani qator ustiga olib borsangiz, fon o'zgaradi. Shunday effekt uchun JavaScript shart emas: `tr:hover` yetadi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `.karta .faol` bilan `.karta.faol` ni adashtirish. Bo'sh joy "ichida" degani.
+- `p:first-child`: "birinchi p" emas, "otasining birinchi farzandi bo'lgan p". Birinchi `p` kerak bo'lsa, `p:first-of-type`.
+- Ishlamagan qoidaga `!important` qo'yish. Keyingi safar uni ham yengish kerak bo'ladi.
+
+:::mashq m3-03-a | Menyu holatlari | css
+HTML'ga tegmasdan yozing:
+
+- `.menyu` ichidagi hamma `a` rangi `gray`
+- `faol` class'i borining rangi `teal`
+- oxirgi `li` dan boshqa hamma `li` da `margin-right: 12px`
+- `a[target]` dan keyin `" ↗"` chiqsin
+--- html
+<ul class="menyu">
+  <li><a href="#" class="faol">Bosh</a></li>
+  <li><a href="#">Kurslar</a></li>
+  <li><a href="#" target="_blank">Blog</a></li>
+</ul>
+--- kod
+.menyu { display: flex; list-style: none; padding: 0; }
+
+--- yechim
+.menyu { display: flex; list-style: none; padding: 0; }
+.menyu a { color: gray; }
+.menyu .faol { color: teal; }
+.menyu li:not(:last-child) { margin-right: 12px; }
+.menyu a[target]::after { content: " ↗"; }
+--- test
+const us = (s, x, p) => getComputedStyle(document.querySelectorAll(".menyu " + s)[x], p);
+$teng("Havolalar kulrang", () => us("a", 1).color, "rgb(128, 128, 128)");
+$teng("Faol havola teal", () => us("a", 0).color, "rgb(0, 128, 128)");
+$teng("Oraliqlar", () => [0, 1, 2].map((i) => us("li", i).marginRight), ["12px", "12px", "0px"]);
+$teng("Belgi faqat tashqi havolada", () => [1, 2].map((i) => us("a", i, "::after").content.replace(/^none$|^normal$/, "")), ["", '" ↗"']);
+--- maslahat
+`.menyu a` (0,1,1) aniqligi `.faol` (0,1,0) dan katta. Shuning uchun `.menyu .faol` yozing.
+:::
+
+:::mashq m3-03-b | To'g'ri selector | js
+Obyektdagi har kalitga mos selector yozing:
+
+- `majburiy`: `required` atributi bor `input` lar
+- `bevosita`: `.royxat` ning **bevosita** farzandi bo'lgan `li` lar
+- `juft`: jadval tanasidagi (`tbody`) juft qatorlar
+- `boshKirilmagan`: `faol` class'i **yo'q** `.tab` lar
+--- kod
+const s = {
+  majburiy: "",
+  bevosita: "",
+  juft: "",
+  boshKirilmagan: "",
+};
+--- yechim
+const s = {
+  majburiy: "input[required]",
+  bevosita: ".royxat > li",
+  juft: "tbody tr:nth-child(even)",
+  boshKirilmagan: ".tab:not(.faol)",
+};
+--- test
+const toza = (x) => x.replace(/\s+/g, "").replace(/['"]/g, "");
+$rost("majburiy", () => ["input[required]", "input:required"].includes(toza(s.majburiy)), "Atribut selectori: input[...]");
+$teng("bevosita", () => toza(s.bevosita), ".royxat>li");
+$rost("juft", () => /^tbody>?tr:nth-child\((even|2n)\)$/.test(toza(s.juft)), "nth-child(even)");
+$teng("faol emas", () => toza(s.boshKirilmagan), ".tab:not(.faol)");
+--- maslahat
+`>` bevosita farzand, `:not(...)` inkor.
+:::
+
+:::savol m3-03-s1
+`#menyu a { color: red }` va undan keyin `.faol { color: blue }`. `#menyu` ichidagi `<a class="faol">` qaysi rangda?
+- [x] red
+- [ ] blue
+izoh: `id` li selector aniqroq. Tartib faqat aniqlik teng bo'lganda hal qiladi.
+:::
+
+:::savol m3-03-s2
+`.tab.faol` va `.tab .faol` farqi?
+- [x] Birinchisi ikkala class'i bor bitta element, ikkinchisi `.tab` ichidagi `.faol`
+- [ ] Farqi yo'q
+izoh: Bo'sh joy "ichida joylashgan" degan ma'noni beradi.
+:::

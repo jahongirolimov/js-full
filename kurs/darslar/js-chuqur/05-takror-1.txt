@@ -1,0 +1,93 @@
+Hoisting, `this`, prototype va class: bitta mashqda bir nechtasi uchraydi.
+
+| Savol | Javob |
+|---|---|
+| `this` kim? | nuqtadan oldin nima turibdi? |
+| Xususiyat qayerdan keldi? | o'zidan, bo'lmasa prototype zanjiridan |
+| `new` nima qiladi? | object, ulash, chaqirish, qaytarish |
+
+:::mashq m13-05-a | Hodisalar markazi
+`Markaz` class'ini yozing. Ko'p kutubxonalar ichida shu bor:
+
+- `on(nom, fn)`: tinglovchi qo'shadi va uni **o'chiradigan funksiya** qaytaradi
+- `emit(nom, malumot)`: shu nomdagi hamma tinglovchini chaqiradi
+- `once(nom, fn)`: faqat bir marta ishlaydigan tinglovchi
+--- kod
+class Markaz {
+
+}
+--- yechim
+class Markaz {
+  #tinglovchilar = new Map();
+
+  on(nom, fn) {
+    if (!this.#tinglovchilar.has(nom)) this.#tinglovchilar.set(nom, new Set());
+    this.#tinglovchilar.get(nom).add(fn);
+    return () => this.#tinglovchilar.get(nom).delete(fn);
+  }
+  emit(nom, malumot) {
+    for (const fn of [...(this.#tinglovchilar.get(nom) ?? [])]) fn(malumot);
+  }
+  once(nom, fn) {
+    const ochir = this.on(nom, (m) => {
+      ochir();
+      fn(m);
+    });
+    return ochir;
+  }
+}
+--- test
+$teng("on va emit", () => { const r = [], m = new Markaz(); m.on("a", (x) => r.push(x)); m.on("a", (x) => r.push(x * 10)); m.emit("a", 1); m.emit("b", 2); return r; }, [1, 10]);
+$teng("O'chirish", () => { const r = [], m = new Markaz(); const o = m.on("a", (x) => r.push(x)); m.emit("a", 1); o(); m.emit("a", 2); return r; }, [1]);
+$teng("once", () => { const r = [], m = new Markaz(); m.once("a", (x) => r.push(x)); m.emit("a", 1); m.emit("a", 2); return r; }, [1]);
+$teng("Tinglovchisiz emit xato bermaydi", () => { new Markaz().emit("yoq"); return "ok"; }, "ok");
+--- maslahat
+`Map` ichida har nom uchun `Set`. `once` ni `on` ustiga quring.
+:::
+
+:::mashq m13-05-b | Zanjirli so'rov
+`tanla(arr)` jQuery'ga o'xshash object qaytarsin: `.qayer(fn)`, `.tartib(kalit)`, `.ol(n)` zanjir bo'lib ulanadi, `.natija()` array beradi. Asl array o'zgarmasin.
+
+```
+tanla(users).qayer((u) => u.yosh > 18).tartib("yosh").ol(2).natija()
+```
+--- kod
+function tanla(arr) {
+
+}
+--- yechim
+function tanla(arr) {
+  let joriy = [...arr];
+  return {
+    qayer(fn) {
+      joriy = joriy.filter(fn);
+      return this;
+    },
+    tartib(kalit) {
+      joriy = joriy.toSorted((a, b) => (a[kalit] > b[kalit] ? 1 : a[kalit] < b[kalit] ? -1 : 0));
+      return this;
+    },
+    ol(n) {
+      joriy = joriy.slice(0, n);
+      return this;
+    },
+    natija() {
+      return joriy;
+    },
+  };
+}
+--- test
+const tu = [{ i: "a", y: 30 }, { i: "b", y: 15 }, { i: "c", y: 22 }, { i: "d", y: 40 }];
+$teng("To'liq zanjir", () => tanla(tu).qayer((u) => u.y > 18).tartib("y").ol(2).natija().map((u) => u.i), ["c", "a"]);
+$teng("Matn bo'yicha tartib", () => tanla([{ n: "Olma" }, { n: "Anor" }]).tartib("n").natija().map((x) => x.n), ["Anor", "Olma"]);
+$teng("Asl array joyida", () => { tanla(tu).tartib("y").natija(); return tu.map((u) => u.i).join(""); }, "abcd");
+--- maslahat
+Zanjir siri: har method oxirida `return this`.
+:::
+
+:::savol m13-05-s1
+`setTimeout(user.salom, 100)` da `this` yo'qoldi. Qaysi yechim to'g'ri?
+- [x] `setTimeout(() => user.salom(), 100)`
+- [ ] `setTimeout(user.salom(), 100)`
+izoh: Ikkinchisi darrov chaqirib yuboradi.
+:::

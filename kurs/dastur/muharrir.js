@@ -17,6 +17,20 @@ function yukla() {
 }
 const telefon = () => matchMedia("(pointer: coarse) and (max-width: 900px)").matches;
 
+/** Oddiy maydonda Enter bosilganda abzasni saqlaydi, Tab esa ikki bo'shliq qo'yadi. */
+export function abzas(e) {
+  const m = e.target;
+  if (e.key === "Tab" && !e.shiftKey && !e.metaKey && !e.ctrlKey && m.selectionStart !== m.value.length) {
+    e.preventDefault();
+    m.setRangeText("  ", m.selectionStart, m.selectionEnd, "end");
+  } else if (e.key === "Enter") {
+    const a = m.value.slice(0, m.selectionStart), boshi = /^[ \t]*/.exec(a.slice(a.lastIndexOf("\n") + 1))[0];
+    e.preventDefault();
+    m.setRangeText("\n" + boshi + (/[{[(]$/.test(a) ? "  " : ""), m.selectionStart, m.selectionEnd, "end");
+  } else return;
+  m.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
 export function muharrir(joy, { kod, tur, ozgardi, tekshir }) {
   const m = document.createElement("textarea");
   m.className = "oddiy-muharrir";
@@ -28,12 +42,7 @@ export function muharrir(joy, { kod, tur, ozgardi, tekshir }) {
   m.oninput = () => ozgardi(m.value);
   m.onkeydown = (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); tekshir(); }
-    else if (e.key === "Enter") {
-      const a = m.value.slice(0, m.selectionStart), boshi = /^[ \t]*/.exec(a.slice(a.lastIndexOf("\n") + 1))[0];
-      e.preventDefault();
-      m.setRangeText("\n" + boshi + (/[{[(]$/.test(a) ? "  " : ""), m.selectionStart, m.selectionEnd, "end");
-      ozgardi(m.value);
-    }
+    else abzas(e);
   };
   joy.replaceChildren(m);
   let ed = null, yopildi = false;
@@ -41,8 +50,8 @@ export function muharrir(joy, { kod, tur, ozgardi, tekshir }) {
     yukla().then((mo) => {
       if (yopildi) return;
       const fokus = document.activeElement === m;
-      const til = tur === "ts" || tur === "react" ? "typescript" : "javascript";
-      const model = mo.editor.createModel(m.value, til, mo.Uri.parse(`file:///${Date.now()}/index.${tur === "react" ? "tsx" : tur === "ts" ? "ts" : "js"}`));
+      const til = { ts: "typescript", react: "typescript", html: "html", css: "css" }[tur] || "javascript";
+      const model = mo.editor.createModel(m.value, til, mo.Uri.parse(`file:///${Date.now()}/index.${{ react: "tsx", ts: "ts", html: "html", css: "css" }[tur] || "js"}`));
       joy.replaceChildren();
       ed = mo.editor.create(joy, { model, theme: "vs-dark", automaticLayout: true, minimap: { enabled: false }, fontSize: 15, tabSize: 2, scrollBeyondLastLine: false, wordWrap: "on", padding: { top: 12 }, fixedOverflowWidgets: true });
       ed.onDidChangeModelContent(() => ozgardi(ed.getValue()));

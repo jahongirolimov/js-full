@@ -1,0 +1,64 @@
+Getter, iterator, Proxy va formatlashni birga ishlatamiz.
+
+| Kerak | Qurol |
+|---|---|
+| hisoblanadigan maydon | getter |
+| `for...of` bilan aylanish | `Symbol.iterator`, generator |
+| yozishni nazorat qilish | setter yoki `Proxy` |
+| object bo'yicha kesh | `WeakMap` |
+
+:::mashq m13-10-a | Memoize
+`eslab(fn)` funksiya qaytarsin: bir xil argumentlar bilan qayta chaqirilsa, `fn` ishlamasin, eski natija qaytsin. Argumentlar oddiy qiymatlar. `kesh.size` o'rniga funksiyada `soni` getteri bo'lsin: `fn` necha marta haqiqatan ishlagani.
+--- kod
+function eslab(fn) {
+
+}
+--- yechim
+function eslab(fn) {
+  const kesh = new Map();
+  let soni = 0;
+  const yangi = (...args) => {
+    const kalit = JSON.stringify(args);
+    if (!kesh.has(kalit)) {
+      soni++;
+      kesh.set(kalit, fn(...args));
+    }
+    return kesh.get(kalit);
+  };
+  Object.defineProperty(yangi, "soni", { get: () => soni });
+  return yangi;
+}
+--- test
+$teng("Bir marta hisoblanadi", () => { const f = eslab((a, b) => a + b); return [f(1, 2), f(1, 2), f(2, 1), f.soni]; }, [3, 3, 3, 2]);
+$teng("undefined natija ham eslanadi", () => { const f = eslab(() => undefined); f(1); f(1); return f.soni; }, 1);
+$teng("1 va '1' farq qiladi", () => { const f = eslab((x) => typeof x); return [f(1), f("1")]; }, ["number", "string"]);
+--- maslahat
+Kalit: `JSON.stringify(args)`. Tekshirish `has` bilan, qiymatga qarab emas.
+:::
+
+:::mashq m13-10-b | Betma-bet generator
+`betlar(arr, n)` generatori arrayni `n` tadan bo'lib bersin.
+
+```
+[...betlar([1, 2, 3, 4, 5], 2)] // [[1, 2], [3, 4], [5]]
+```
+--- kod
+function* betlar(arr, n) {
+
+}
+--- yechim
+function* betlar(arr, n) {
+  for (let i = 0; i < arr.length; i += n) yield arr.slice(i, i + n);
+}
+--- test
+$teng("5 ta, 2 tadan", () => [...betlar([1, 2, 3, 4, 5], 2)], [[1, 2], [3, 4], [5]]);
+$teng("Bo'sh", () => [...betlar([], 3)], []);
+$teng("n katta", () => [...betlar([1], 10)], [[1]]);
+:::
+
+:::savol m13-10-s1
+Generatorning arraydan ustunligi qachon seziladi?
+- [x] Ro'yxat juda katta yoki cheksiz bo'lib, hammasi kerak bo'lmaganda
+- [ ] Doim tezroq
+izoh: Qiymatlar so'ralgandagina hisoblanadi.
+:::

@@ -1,0 +1,176 @@
+Sahifadagi har element to'rtburchak quti. CSS'dagi "nega bu yerda turibdi" degan savollarning ko'pi shu qutining to'rt qatlamidan kelib chiqadi.
+
+## To'rt qatlam
+
+1. **content**: matn yoki rasm
+2. **padding**: ichki bo'shliq, fon rangi shu yerda ham ko'rinadi
+3. **border**: hoshiya
+4. **margin**: tashqi bo'shliq, doim shaffof
+
+```html jonli
+<style>
+  * { box-sizing: border-box; }
+  .quti { width: 200px; padding: 20px; border: 5px solid teal; margin: 30px; background: #e8f5f3; }
+</style>
+<div class="quti">Raqamlarni o'zgartiring</div>
+<p id="olcham"></p>
+<script>
+  const q = document.querySelector(".quti");
+  olcham.textContent = "Eni: " + q.offsetWidth + "px";
+</script>
+```
+
+`* { box-sizing: border-box; }` qatorini o'chiring: eni 200 emas, 250 bo'ladi. Sababi: o'z holicha `width` faqat content ni o'lchaydi, padding va border ustiga qo'shiladi. `border-box` da `width` hammasini qamraydi. Shuning uchun u deyarli har loyihaning birinchi qatorida turadi.
+
+## Qisqa yozuv
+
+| Yozuv | Ma'nosi |
+|---|---|
+| `padding: 10px` | to'rt tomon |
+| `padding: 10px 20px` | tepa-past, chap-o'ng |
+| `padding: 10px 20px 30px` | tepa, yonlar, past |
+| `padding: 1px 2px 3px 4px` | soat yo'nalishida: tepa, o'ng, past, chap |
+
+## display
+
+```html jonli
+<style>
+  span, div, b { background: #ffe3b3; padding: 6px; border: 1px solid orange; }
+  b { display: inline-block; width: 90px; }
+</style>
+<span>span</span> <span>yonma-yon</span>
+<div>div butun qatorni oladi</div>
+<b>90px</b> <b>90px</b>
+<div hidden>ko'rinmaydi</div>
+```
+
+| `display` | O'zini tutishi |
+|---|---|
+| `block` | yangi qator, butun en; `width`, `height` ishlaydi |
+| `inline` | matn ichida; `width` va `height` **ishlamaydi** |
+| `inline-block` | yonma-yon turadi, o'lcham ham qabul qiladi |
+| `none` | umuman yo'q, joy ham olmaydi |
+| `flex`, `grid` | farzandlarini joylashtiradi, keyingi darslarda |
+
+`visibility: hidden` esa ko'rinmaydi, lekin joyi qoladi.
+
+## O'lchov birliklari
+
+| Birlik | Nimaga nisbatan | Qachon |
+|---|---|---|
+| `px` | aniq | hoshiya, kichik oraliq |
+| `rem` | sahifaning asosiy shrifti, odatda 16px | shrift, oraliq |
+| `em` | shu elementning shrifti | tugma ichidagi padding |
+| `%` | otasining eni | ustunlar |
+| `vw`, `vh`, `dvh` | ekran eni, bo'yi | to'liq ekran |
+| `ch` | bitta belgi eni | matn eni, masalan `max-width: 65ch` |
+
+Markazga qo'yish: `max-width: 600px; margin: 0 auto;`. Ikki yondagi `auto` qolgan joyni teng bo'ladi.
+
+## Margin qo'shilib ketishi
+
+Ustma-ust turgan ikki blokning margin'lari qo'shilmaydi, kattasi olinadi: `30px` va `20px` orasida 50 emas, **30px** bo'ladi. Buni margin collapse deyishadi. Flex va grid ichida bunday bo'lmaydi, shuning uchun u yerda `gap` ishlatish oson.
+
+## Sig'magan matn
+
+```html jonli
+<style>
+  p { width: 180px; border: 1px solid #ccc; padding: 6px; }
+  .bir { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ikki { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+</style>
+<p class="bir">Juda uzun mahsulot nomi bir qatorga sig'maydi</p>
+<p class="ikki">Ikki qatorgacha ko'rinadi, undan keyingi qismi uch nuqta bilan kesiladi, chunki karta bo'yi bir xil turishi kerak</p>
+```
+
+:::sayt YouTube | Uzun nomlar
+Videolar ro'yxatida uzun nom bir necha qatordan keyin uch nuqta bilan kesiladi va kartalar tekis turadi. Yuqoridagi `line-clamp` aynan shu natijani beradi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `width: 100%` va `padding` birga, `border-box` yo'q: element otasidan chiqib ketadi va yon tomonga surish paydo bo'ladi.
+- `span` ga `height` berib, nega ishlamayapti deb o'ylash. `inline-block` kerak.
+- Matnli qutiga aniq `height` berish. Matn ko'paysa, toshib chiqadi. `min-height` ishlating.
+
+:::mashq m3-04-a | Karta qutisi | css
+`.karta` ga:
+
+- hamma narsa ichiga kiradigan o'lcham usuli
+- eni `240px`, ichki bo'shliq tepa-pastdan `16px`, yonlardan `20px`
+- hoshiya `2px solid teal`, burchaklari `12px`
+- yotiq bo'yicha markazda tursin
+
+`.karta .nom` bir qatorda qolsin, sig'magani uch nuqta bilan kesilsin.
+--- html
+<div class="karta">
+  <h3 class="nom">Simsiz quloqchin, shovqinni kesadigan, qora</h3>
+  <p>320 000 so'm</p>
+</div>
+--- kod
+.karta {
+
+}
+
+.karta .nom {
+
+}
+--- yechim
+.karta {
+  box-sizing: border-box;
+  width: 240px;
+  padding: 16px 20px;
+  border: 2px solid teal;
+  border-radius: 12px;
+  margin: 0 auto;
+}
+
+.karta .nom {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+--- test
+const kr = document.querySelector(".karta"), nm = document.querySelector(".nom");
+$teng("To'liq eni 240px", () => kr.offsetWidth, 240);
+$teng("Padding", () => getComputedStyle(kr).padding, "16px 20px");
+$teng("Hoshiya", () => [getComputedStyle(kr).borderTopWidth, getComputedStyle(kr).borderTopStyle, getComputedStyle(kr).borderTopLeftRadius], ["2px", "solid", "12px"]);
+$rost("Markazda", () => { const o = kr.parentElement.getBoundingClientRect(), k = kr.getBoundingClientRect(); return Math.abs((k.left - o.left) - (o.right - k.right)) < 2; }, "margin: 0 auto");
+$teng("Nom bir qatorda kesiladi", () => [getComputedStyle(nm).whiteSpace.includes("nowrap"), getComputedStyle(nm).overflowX, getComputedStyle(nm).textOverflow], [true, "hidden", "ellipsis"]);
+--- maslahat
+Uch nuqta uchun uchalasi birga kerak: `white-space`, `overflow`, `text-overflow`.
+:::
+
+:::mashq m3-04-b | Quti hisobi
+`eni(q)` qutining ekrandagi to'liq enini qaytarsin (margin kirmaydi). `q = { width, padding, border, borderBox }`. `borderBox` `true` bo'lsa, `width` ning o'zi to'liq en.
+--- kod
+function eni(q) {
+
+}
+--- yechim
+function eni(q) {
+  if (q.borderBox) return q.width;
+  return q.width + 2 * q.padding + 2 * q.border;
+}
+--- test
+$teng("Oddiy hisob", () => eni({ width: 200, padding: 20, border: 5, borderBox: false }), 250);
+$teng("border-box", () => eni({ width: 200, padding: 20, border: 5, borderBox: true }), 200);
+$teng("Paddingsiz", () => eni({ width: 100, padding: 0, border: 1, borderBox: false }), 102);
+--- maslahat
+Padding ham, border ham ikki tomonda bor.
+:::
+
+:::savol m3-04-s1
+Ustma-ust ikki blok: birinchisida `margin-bottom: 40px`, ikkinchisida `margin-top: 10px`. Oraliq qancha?
+- [ ] 50px
+- [x] 40px
+- [ ] 10px
+izoh: Tik margin'lar qo'shilib ketadi, kattasi qoladi.
+:::
+
+:::savol m3-04-s2
+`<span style="width: 200px">` nega kengaymaydi?
+- [x] `span` inline, unda `width` ishlamaydi
+- [ ] `span` ga style yozib bo'lmaydi
+izoh: `display: inline-block` yoki `block` bering.
+:::

@@ -1,0 +1,210 @@
+Tailwind va Bootstrap tayyor class'lar beradi, lekin yondashuvi har xil: Bootstrap **tayyor tugma** beradi, Tailwind esa tugmani yasaydigan **mayda bo'laklarni**. React loyihalarida ikkalasi ham uchraydi, yangi loyihalarda ko'pincha Tailwind.
+
+## G'oya
+
+:::tanlov
+== Oddiy CSS
+```html
+<button class="tugma">Saqlash</button>
+
+<style>
+  .tugma { padding: 8px 16px; border-radius: 8px; background: teal; color: white; }
+  .tugma:hover { background: darkslategray; }
+</style>
+```
+== Tailwind
+```html
+<button class="px-4 py-2 rounded-lg bg-teal-600 text-white hover:bg-teal-800">
+  Saqlash
+</button>
+```
+== Bootstrap
+```html
+<button class="btn btn-primary">Saqlash</button>
+```
+:::
+
+## Tailwind v4 ni Vite'ga o'rnatish
+
+```terminal
+npm install tailwindcss @tailwindcss/vite
+```
+
+`vite.config.js`:
+
+```js
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+});
+```
+
+`src/index.css` ning birinchi qatori:
+
+```css
+@import "tailwindcss";
+```
+
+Tamom. Eski darslardagi `tailwind.config.js` va `@tailwind base;` qatorlari 3-versiyaga tegishli, 4-versiyada shart emas.
+
+VS Code'ga **Tailwind CSS IntelliSense** kengaytmasini o'rnating: class nomlarini to'ldiradi va ustiga borsangiz CSS'ini ko'rsatadi.
+
+## Lug'at
+
+Son 0.25rem ga ko'paytiriladi: `p-4` = `1rem` = 16px.
+
+| Class | CSS |
+|---|---|
+| `p-4`, `px-4`, `mt-2` | padding, yon padding, tepa margin |
+| `flex items-center justify-between gap-3` | flex qatori |
+| `grid grid-cols-3` | uch teng ustun |
+| `w-full max-w-md mx-auto` | to'liq en, chegara, markaz |
+| `text-lg font-bold text-gray-600` | shrift |
+| `rounded-xl shadow-md border` | burchak, soya, hoshiya |
+| `w-[137px]` | aynan shu qiymat |
+
+Oldiga holat yoki ekran qo'yiladi:
+
+| Yozuv | Qachon |
+|---|---|
+| `hover:bg-teal-800` | sichqoncha ustida |
+| `focus-visible:ring-2` | klaviatura bilan tanlanganda |
+| `md:grid-cols-3` | `768px` dan keng ekranda |
+| `dark:bg-gray-900` | qorong'i rejimda |
+
+Mobile first: `grid-cols-1 md:grid-cols-2 lg:grid-cols-3` = telefonda 1, keyin 2, keyin 3 ustun.
+
+## O'z ranglaringiz
+
+```css
+@import "tailwindcss";
+
+@theme {
+  --color-asosiy: #0f766e;
+  --font-sarlavha: "Lora", serif;
+}
+```
+
+Endi `bg-asosiy`, `text-asosiy`, `font-sarlavha` class'lari bor.
+
+## Class nomini bo'lak-bo'lak yasamang
+
+Tailwind fayllaringizni **matn sifatida** o'qib, uchragan class'larni yig'adi. Shuning uchun `"bg-" + rang + "-500"` topilmaydi. To'liq nomlarni yozing:
+
+```js ishlat
+const ranglar = {
+  yashil: "bg-green-600 text-white",
+  qizil: "bg-red-600 text-white",
+};
+
+function belgiClass(tur, katta) {
+  return ["rounded-full px-3", ranglar[tur], katta && "text-lg"].filter(Boolean).join(" ");
+}
+
+console.log(belgiClass("yashil"));
+console.log(belgiClass("qizil", true));
+```
+
+Takrorlanish ko'paysa, yangi class emas, **komponent** yasang: `<Tugma tur="qizil">`. React'da bu tabiiy yo'l.
+
+## Bootstrap 5
+
+```terminal
+npm install bootstrap
+```
+
+`src/main.jsx` ga: `import "bootstrap/dist/css/bootstrap.min.css"`.
+
+| Kerak | Class |
+|---|---|
+| markazdagi quti | `container` |
+| to'r, jami 12 ustun | `row`, ichida `col-12 col-md-6 col-lg-4` |
+| tugma | `btn btn-primary`, `btn btn-outline-danger` |
+| karta | `card`, `card-body`, `card-title` |
+| oraliq | `mt-3`, `p-2`, `d-flex`, `gap-2` |
+
+`col-md-6` = `768px` dan boshlab 12 dan 6 ustun, ya'ni yarmi. React'da modal va menyu uchun `react-bootstrap` paketi bor: u Bootstrap'ning o'z JavaScript'i o'rniga React komponentlarini beradi.
+
+## Qaysi biri?
+
+| Vaziyat | Tanlov |
+|---|---|
+| o'z dizayningiz bor | Tailwind yoki CSS Modules |
+| ichki panel tez kerak, ko'rinishi muhim emas | Bootstrap |
+| CSS'ni endi o'rganyapsiz | avval oddiy CSS |
+
+:::sayt Tailwind CSS | O'z saytidan o'rganish
+`tailwindcss.com` sahifasida istalgan elementga `F12` bilan qarang: class'lari aynan shu darsdagi kabi yozilgan. Hujjatlar qidiruvi (`Ctrl+K`) class nomini eng tez topadi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Class ishlamayapti: `@import "tailwindcss"` yo'q, yoki plagin `vite.config` ga qo'shilmagan. O'zgartirgandan keyin serverni qayta ishga tushiring.
+- `sm:` ni "faqat telefon" deb o'ylash. `sm:` = `640px` **va undan keng**. Telefon uchun old qo'shimchasiz yoziladi.
+- Bootstrap va Tailwind'ni birga ulash. Ikkalasida ham `container`, `p-4` kabi nomlar bor va ma'nosi har xil.
+
+:::mashq m3-15-a | Class yig'uvchi
+`cx(...)` rost qiymatli class'larni bitta satrga yig'sin. Argument satr, `false`/`null`/`undefined` yoki `{ class: shart }` object bo'lishi mumkin.
+
+`cx("p-4", false, { "font-bold": true, hidden: false })` → `"p-4 font-bold"`
+--- kod
+function cx(...qismlar) {
+
+}
+--- yechim
+function cx(...qismlar) {
+  return qismlar
+    .filter(Boolean)
+    .flatMap((q) => (typeof q === "object" ? Object.keys(q).filter((k) => q[k]) : q))
+    .join(" ");
+}
+--- test
+$teng("Oddiy satrlar", () => cx("p-4", "m-2"), "p-4 m-2");
+$teng("Yolg'on qiymatlar tushib qoladi", () => cx("p-4", false, null, undefined, ""), "p-4");
+$teng("Object", () => cx("p-4", { "font-bold": true, hidden: false }), "p-4 font-bold");
+$teng("Bo'sh", () => cx(), "");
+--- maslahat
+React loyihalarida buni `clsx` paketi bajaradi. `typeof q === "object"` bilan object'ni ajrating, `null` ni oldinroq tashlang.
+:::
+
+:::mashq m3-15-b | Tailwind sonlari
+`oqi(cls)` Tailwind oraliq class'ini object'ga aylantirsin. `p` padding, `m` margin. Yo'nalish: `t`, `b`, `l`, `r`, `x`, `y` yoki bo'sh. Son 4 pikselga ko'paytiriladi.
+
+- `oqi("p-4")` → `{ tur: "padding", yon: "", px: 16 }`
+- `oqi("mx-2")` → `{ tur: "margin", yon: "x", px: 8 }`
+- mos kelmasa `null`
+--- kod
+function oqi(cls) {
+
+}
+--- yechim
+function oqi(cls) {
+  const m = cls.match(/^([pm])([tblrxy]?)-(\d+(?:\.\d+)?)$/);
+  if (!m) return null;
+  return { tur: m[1] === "p" ? "padding" : "margin", yon: m[2], px: Number(m[3]) * 4 };
+}
+--- test
+$teng("p-4", () => oqi("p-4"), { tur: "padding", yon: "", px: 16 });
+$teng("mx-2", () => oqi("mx-2"), { tur: "margin", yon: "x", px: 8 });
+$teng("pt-0.5", () => oqi("pt-0.5"), { tur: "padding", yon: "t", px: 2 });
+$teng("Boshqa class", () => oqi("flex"), null);
+--- maslahat
+RegExp guruhlari: harf, ixtiyoriy yo'nalish, son.
+:::
+
+:::savol m3-15-s1
+`text-sm md:text-lg` qanday o'qiladi?
+- [x] Kichik shrift, 768px dan keng ekranda katta
+- [ ] Faqat o'rta ekranda kichik
+izoh: Old qo'shimchasiz class hamma ekran uchun asos.
+:::
+
+:::savol m3-15-s2
+`` `bg-${rang}-500` `` nega ishlamasligi mumkin?
+- [x] Tailwind faylni matn sifatida o'qiydi, to'liq nomni topa olmaydi
+- [ ] Template string taqiqlangan
+izoh: To'liq class nomlarini object ichida saqlang.
+:::

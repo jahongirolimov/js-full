@@ -1,0 +1,149 @@
+**Promise** bu hali kelmagan natija uchun va'da. Pochta kvitansiyasiga o'xshaydi: posilka hali yo'q, lekin qo'lingizda uni olish huquqi bor.
+
+## Nega kerak bo'ldi
+
+Avval natija callback bilan olinardi. Uch ish ketma-ket kelsa, kod o'ngga qarab "piramida" bo'lib ketadi:
+
+```js
+userOl(1, (user) => {
+  buyurtmaOl(user.id, (buyurtma) => {
+    narxOl(buyurtma.id, (narx) => {
+      console.log(narx); // xatolarni qayerda ushlaymiz?
+    });
+  });
+});
+```
+
+## Promise holatlari
+
+| Holat | Ma'nosi |
+|---|---|
+| `pending` | hali kutilmoqda |
+| `fulfilled` | bajarildi, qiymat bor |
+| `rejected` | xato bo'ldi, sababi bor |
+
+Holat faqat bir marta o'zgaradi va qaytmaydi.
+
+```js ishlat
+function pishir(taom) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (taom === "tosh") reject(new Error("Toshni pishirib bo'lmaydi"));
+      else resolve(taom + " tayyor");
+    }, 200);
+  });
+}
+
+pishir("osh")
+  .then((natija) => console.log(natija))
+  .catch((xato) => console.log("Xato:", xato.message))
+  .finally(() => console.log("Oshxona yopildi"));
+```
+
+`"osh"` ni `"tosh"` ga almashtirib ham ko'ring (**O'zgartirib ko'rish** tugmasi).
+
+## Zanjir
+
+`then` ichidan qaytgan qiymat keyingi `then` ga boradi. Promise qaytarsangiz, u tugashi kutiladi:
+
+```js ishlat
+const kut = (ms, qiymat) => new Promise((r) => setTimeout(() => r(qiymat), ms));
+
+kut(100, 5)
+  .then((n) => n * 2)            // 10
+  .then((n) => kut(100, n + 1))  // promise: kutiladi
+  .then((n) => console.log(n))   // 11
+  .catch((e) => console.log(e)); // zanjirdagi istalgan xato shu yerga tushadi
+```
+
+## Bir nechtasini birga
+
+```js ishlat
+const kut = (ms, q) => new Promise((r) => setTimeout(() => r(q), ms));
+
+Promise.all([kut(200, "profil"), kut(100, "rasmlar")])
+  .then((r) => console.log("all:", r)); // tartib saqlanadi
+
+Promise.race([kut(200, "sekin"), kut(100, "tez")])
+  .then((r) => console.log("race:", r));
+
+Promise.allSettled([kut(50, "bor"), Promise.reject(new Error("yo'q"))])
+  .then((r) => console.log("allSettled:", r.map((x) => x.status)));
+```
+
+| | Qachon tugaydi | Qayerda kerak |
+|---|---|---|
+| `all` | hammasi bajarilsa, bittasi xato bo'lsa darrov xato | hammasi shart bo'lganda |
+| `allSettled` | hammasi tugagach, natijasi qanday bo'lmasin | qisman natija ham foydali bo'lsa |
+| `race` | birinchisi tugasa (xato bo'lsa ham) | vaqt chegarasi |
+| `any` | birinchi **muvaffaqiyatli** | zaxira serverlar |
+
+:::sayt Booking | Bir qidiruv, ko'p manba
+Mehmonxona sahifasida narx, sharhlar va xarita bor. O'zingiz shunday sahifa yozsangiz, uchalasini `Promise.allSettled` bilan so'rang: sharhlar kelmay qolsa ham, narx ko'rinaversin.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `then` ichida `return` ni unutish: keyingi `then` ga `undefined` boradi.
+- `catch` yozmaslik: konsolda `Uncaught (in promise)` chiqadi.
+- `.then(fn())`: funksiya darrov chaqiriladi. `.then(fn)` yozing.
+
+:::mashq m5-02-a | kut funksiyasi
+`kut(ms, qiymat)` Promise qaytarsin: `ms` dan keyin `qiymat` bilan bajarilsin. `ms` manfiy bo'lsa, `Error("Vaqt manfiy")` bilan rad etilsin.
+--- kod
+function kut(ms, qiymat) {
+
+}
+--- yechim
+function kut(ms, qiymat) {
+  return new Promise((resolve, reject) => {
+    if (ms < 0) return reject(new Error("Vaqt manfiy"));
+    setTimeout(() => resolve(qiymat), ms);
+  });
+}
+--- test
+$rost("Promise qaytaradi", () => kut(1) instanceof Promise, "return new Promise(...)");
+$teng("Qiymat keladi", () => kut(20, "ok"), "ok");
+$rost("Haqiqatan kutadi", async () => { const t = Date.now(); await kut(60); return Date.now() - t >= 50; }, "setTimeout ishlating");
+$teng("Manfiy vaqt", () => kut(-1).then(() => "o'tdi", (e) => e.message), "Vaqt manfiy");
+--- maslahat
+`new Promise((resolve, reject) => { ... })`. Muvaffaqiyatda `resolve`, xatoda `reject`.
+:::
+
+:::mashq m5-02-b | Vaqt chegarasi
+`chegara(promise, ms)` yozing: `promise` `ms` ichida ulgursa, uning natijasi qaytsin, ulgurmasa `Error("Vaqt tugadi")`.
+--- kod
+function chegara(promise, ms) {
+
+}
+--- yechim
+function chegara(promise, ms) {
+  let id;
+  const taymer = new Promise((_, reject) => {
+    id = setTimeout(() => reject(new Error("Vaqt tugadi")), ms);
+  });
+  return Promise.race([promise, taymer]).finally(() => clearTimeout(id));
+}
+--- test
+const tk = (ms, q) => new Promise((r) => setTimeout(() => r(q), ms));
+$teng("Ulgurdi", () => chegara(tk(10, "bor"), 200), "bor");
+$teng("Ulgurmadi", () => chegara(tk(300, "bor"), 30).catch((e) => e.message), "Vaqt tugadi");
+$teng("Asl xato o'zgarmaydi", () => chegara(Promise.reject(new Error("Asl")), 100).catch((e) => e.message), "Asl");
+--- maslahat
+Ikkinchi Promise yarating, u `ms` dan keyin rad etilsin. Ikkalasini `Promise.race` ga bering.
+:::
+
+:::savol m5-02-s1
+`Promise.all` ga berilgan 3 ta so'rovdan bittasi xato berdi. Natija?
+- [ ] 2 ta natija keladi
+- [x] Butun `all` rad etiladi
+- [ ] Xato bergani `undefined` bo'ladi
+izoh: Qisman natija kerak bo'lsa, `allSettled`.
+:::
+
+:::savol m5-02-s2
+`.then((x) => { x * 2 }).then((y) => console.log(y))` nima chiqaradi?
+- [ ] ikki baravar son
+- [x] `undefined`
+izoh: `{ }` bor, `return` yo'q.
+:::

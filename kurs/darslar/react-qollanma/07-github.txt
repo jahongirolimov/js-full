@@ -1,0 +1,113 @@
+**Git** loyihangizning har bir bosqichini eslab qoladi, **GitHub** esa uni internetda saqlaydi. Kompyuter buzilsa ham kod qoladi, ish beruvchi ham aynan GitHub profilingizni ko'radi.
+
+## 1. Git'ni o'rnatish
+
+:::tanlov
+== Windows
+[git-scm.com](https://git-scm.com/downloads) dan yuklang va tayyor sozlamalar bilan o'rnating. VS Code'ni qayta oching.
+== macOS
+Terminalda shu buyruqni bering. O'rnatilmagan bo'lsa, macOS o'zi o'rnatishni taklif qiladi:
+
+```terminal
+git --version
+```
+== Linux
+```terminal
+sudo apt install git
+```
+:::
+
+Bir marta o'zingizni tanishtiring. Pochta GitHub'dagi bilan bir xil bo'lsin:
+
+```terminal
+git config --global user.name "Ismingiz"
+git config --global user.email "pochtangiz@example.com"
+git config --global init.defaultBranch main
+```
+
+Commit'dagi pochta hammaga ko'rinadi. Yashirmoqchi bo'lsangiz, GitHub'da **Settings › Emails** dagi `noreply` manzilini yozing.
+
+## 2. Birinchi commit
+
+Loyiha papkasida:
+
+```terminal
+git init
+git add .
+git commit -m "Loyiha boshlandi"
+```
+
+| Buyruq | Ma'nosi |
+|---|---|
+| `git init` | shu papkani kuzatishni boshla (bir marta) |
+| `git add .` | hamma o'zgarishni tayyorla |
+| `git commit -m "..."` | shu holatni nom bilan eslab qol |
+
+`node_modules` yuklanmaydi, chunki u `.gitignore` da yozilgan. Uni `npm install` istalgan vaqtda qayta tiklaydi.
+
+## 3. GitHub'ga yuklash
+
+1. [github.com](https://github.com/) da hisob oching.
+2. **+ › New repository**. Nomi `mening-saytim`. README, .gitignore va litsenziya qo'shmang, **Create repository** ni bosing.
+3. GitHub ko'rsatgan manzil bilan (`LOGIN` o'rniga o'zingizniki):
+
+```terminal
+git remote add origin https://github.com/LOGIN/mening-saytim.git
+git push -u origin main
+```
+
+Birinchi safar brauzerda GitHub'ga kirish so'raladi, ruxsat bering. Terminal parol so'rasa, u hisob parolingiz emas: GitHub oddiy parolni qabul qilmaydi, VS Code orqali kiring.
+
+## 4. Har kungi tartib
+
+```terminal
+git status
+git add .
+git commit -m "Savatga o'chirish tugmasi qo'shildi"
+git push
+```
+
+Commit xabarida **nima o'zgargani** yozilsin. `yangi`, `123`, `tuzatdim` kabi nomlar bir haftadan keyin hech narsa aytmaydi. Bitta ish tugasa, bitta commit.
+
+## 5. Boshqa kompyuterda davom etish
+
+```terminal
+git clone https://github.com/LOGIN/mening-saytim.git
+cd mening-saytim
+npm install
+npm run dev
+```
+
+:::sayt GitHub | React'ning o'zi ham shu yerda
+React, Vite va VS Code ham GitHub'da ochiq ishlab chiqiladi. Istalgan birining sahifasida **Commits** ni ochib ko'ring: katta loyiha ham kichik, nomlangan qadamlardan yig'ilgan.
+:::
+
+## Ishlamasa
+
+| Xabar | Yechim |
+|---|---|
+| `not a git repository` | loyiha papkasida emassiz yoki `git init` qilinmagan |
+| `remote origin already exists` | `git remote set-url origin MANZIL` |
+| `rejected ... fetch first` | GitHub'da sizda yo'q o'zgarish bor: `git pull`, keyin `git push` |
+| `src refspec main does not match any` | hali commit yo'q yoki branch nomi `master`: `git branch -M main` |
+
+:::reja rq-07
+- rq-07-1 | Birinchi commit qilindi
+- rq-07-2 | Kod GitHub'da ko'rindi, `node_modules` u yerda yo'q
+- rq-07-3 | Yana kamida 3 ta tushunarli nomli commit qildim
+:::
+
+:::savol rq-07-s1
+`git commit` dan keyin kod GitHub'da ko'rinadimi?
+- [ ] Ha, darrov
+- [x] Yo'q, `git push` kerak
+izoh: Commit o'z kompyuteringizda saqlanadi, push uni GitHub'ga yuboradi.
+:::
+
+:::savol rq-07-s2
+Nega `node_modules` GitHub'ga yuklanmaydi?
+- [x] Juda katta va `npm install` bilan qayta tiklanadi
+- [ ] Unda maxfiy parollar bor
+- [ ] GitHub JavaScript'ni qabul qilmaydi
+izoh: `package.json` va `package-lock.json` da nima kerakligi yozilgan, shuning o'zi yetadi.
+:::

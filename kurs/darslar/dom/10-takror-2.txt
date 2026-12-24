@@ -1,0 +1,131 @@
+Hodisalar, delegation va formalarni birlashtiramiz. Bu masalalar ish suhbatidagi amaliy topshiriqlarga yaqin.
+
+| Eslang | |
+|---|---|
+| Forma | `submit` + `preventDefault()` |
+| Keyin qo'shiladigan elementlar | otasiga bitta tinglovchi, `closest` |
+| `value`, `dataset` | doim string |
+| Begona matn | `textContent` |
+
+:::mashq m4-10-a | Todo ilovasi | dom
+To'liq kichik ilova yozing:
+
+- forma yuborilganda vazifa `#royxat` ga `li` bo'lib qo'shilsin: matni `<span>` da va `<button class="ochir">`
+- bo'sh yoki faqat bo'sh joydan iborat matn qo'shilmasin
+- qo'shilgach, maydon tozalansin
+- `.ochir` bosilsa, vazifa o'chsin
+- `#soni` da vazifalar soni turadi
+--- html
+<form id="forma">
+  <input name="matn" placeholder="Nima qilish kerak?" aria-label="Vazifa">
+  <button>Qo'shish</button>
+</form>
+<ul id="royxat"></ul>
+<p>Vazifalar: <b id="soni">0</b></p>
+--- kod
+const forma = document.querySelector("#forma");
+const royxat = document.querySelector("#royxat");
+const soni = document.querySelector("#soni");
+let vazifalar = [];
+
+function chiz() {
+
+}
+
+--- yechim
+const forma = document.querySelector("#forma");
+const royxat = document.querySelector("#royxat");
+const soni = document.querySelector("#soni");
+let vazifalar = [];
+let keyingiId = 1;
+
+function chiz() {
+  royxat.replaceChildren(...vazifalar.map((v) => {
+    const li = document.createElement("li");
+    li.dataset.id = v.id;
+    const span = document.createElement("span");
+    span.textContent = v.matn;
+    const tugma = document.createElement("button");
+    tugma.className = "ochir";
+    tugma.textContent = "O'chirish";
+    li.append(span, " ", tugma);
+    return li;
+  }));
+  soni.textContent = vazifalar.length;
+}
+
+forma.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const matn = forma.elements.matn.value.trim();
+  if (!matn) return;
+  vazifalar = [...vazifalar, { id: keyingiId++, matn }];
+  forma.reset();
+  chiz();
+});
+
+royxat.addEventListener("click", (e) => {
+  if (!e.target.closest(".ochir")) return;
+  const id = Number(e.target.closest("li").dataset.id);
+  vazifalar = vazifalar.filter((v) => v.id !== id);
+  chiz();
+});
+--- test
+const tf = () => document.querySelector("#forma");
+const tq = (m) => { tf().elements.matn.value = m; tf().requestSubmit(); };
+const tl = () => [...document.querySelectorAll("#royxat li span")].map((x) => x.textContent.trim());
+const ts = () => document.querySelector("#soni").textContent;
+$teng("Uch vazifa qo'shildi", () => { tq("Non"); tq("Sut"); tq("Tuxum"); return [tl(), ts()]; }, [["Non", "Sut", "Tuxum"], "3"]);
+$teng("Maydon tozalandi", () => tf().elements.matn.value, "");
+$teng("Bo'sh matn qo'shilmaydi", () => { tq("   "); return ts(); }, "3");
+$teng("O'rtadagisi o'chdi", () => { document.querySelectorAll("#royxat .ochir")[1].click(); return [tl(), ts()]; }, [["Non", "Tuxum"], "2"]);
+$teng("HTML matn bo'lib chiqadi", () => { tq("<b>x</b>"); return [tl().at(-1), document.querySelector("#royxat b")]; }, ["<b>x</b>", null]);
+--- maslahat
+`vazifalar` arrayini o'zgartiring va har safar `chiz()` chaqiring. Har vazifaga `id` bering, o'chirishda shu kerak.
+:::
+
+:::mashq m4-10-b | Jonli qidiruv | dom
+`#qidiruv` ga yozilgan sari `mamlakatlar` ichidan nomida shu matn borlari `#natija` ga `li` bo'lib chiqsin:
+
+- katta-kichik harf farqi yo'q
+- boshida hammasi ko'rinib tursin
+- topilmasa, bitta `li`: `Topilmadi`
+--- html
+<input id="qidiruv" placeholder="Mamlakat" aria-label="Mamlakat">
+<ul id="natija"></ul>
+--- kod
+const mamlakatlar = ["O'zbekiston", "Qozog'iston", "Turkiya", "Yaponiya", "Koreya"];
+
+--- yechim
+const mamlakatlar = ["O'zbekiston", "Qozog'iston", "Turkiya", "Yaponiya", "Koreya"];
+const qidiruv = document.querySelector("#qidiruv");
+const natija = document.querySelector("#natija");
+
+function chiz() {
+  const soz = qidiruv.value.trim().toLowerCase();
+  const topildi = mamlakatlar.filter((m) => m.toLowerCase().includes(soz));
+  const qatorlar = topildi.length ? topildi : ["Topilmadi"];
+  natija.replaceChildren(...qatorlar.map((q) => {
+    const li = document.createElement("li");
+    li.textContent = q;
+    return li;
+  }));
+}
+
+qidiruv.addEventListener("input", chiz);
+chiz();
+--- test
+const ty = (s) => { const q = document.querySelector("#qidiruv"); q.value = s; q.dispatchEvent(new Event("input", { bubbles: true })); return [...document.querySelectorAll("#natija li")].map((x) => x.textContent); };
+$teng("Boshida hammasi", () => document.querySelectorAll("#natija li").length, 5);
+$teng("ISTON", () => ty("ISTON"), ["O'zbekiston", "Qozog'iston"]);
+$teng("Topilmadi", () => ty("zzz"), ["Topilmadi"]);
+$teng("Tozalanganda yana hammasi", () => ty("").length, 5);
+--- maslahat
+`"".includes("")` `true` beradi, shuning uchun bo'sh qidiruv hammasini qaytaradi.
+:::
+
+:::savol m4-10-s1
+Tugma ichida `<svg>` ikonka bor. Ikonka bosilsa, `e.target` nima bo'ladi?
+- [ ] doim tugma
+- [x] svg yoki uning ichidagi element
+izoh: Shuning uchun `e.target.closest("button")` ishlatiladi.
+:::

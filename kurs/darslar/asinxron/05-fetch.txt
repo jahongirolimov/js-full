@@ -1,0 +1,123 @@
+**API** bu dasturlar gaplashadigan manzillar to'plami. Brauzer so'raydi, server JSON qaytaradi. So'rash uchun `fetch` bor.
+
+> Bu dasturda `/api/...` bilan boshlanadigan **o'quv serveri** bor, u internetsiz ham ishlaydi. VS Code'da haqiqiy manzil yozasiz.
+
+## Birinchi so'rov
+
+```js ishlat
+const javob = await fetch("/api/mahsulotlar/1");
+console.log(javob.status, javob.ok);
+
+const mahsulot = await javob.json(); // tanani o'qish ham asinxron
+console.log(mahsulot);
+```
+
+Ikki `await`: birinchisi javob boshlanishini, ikkinchisi uning to'liq kelishini kutadi.
+
+## So'rov va javob
+
+| So'rovda | Javobda |
+|---|---|
+| manzil (URL) | status kod |
+| usul: `GET`, `POST`... | sarlavhalar |
+| sarlavhalar (headers) | tana (ko'pincha JSON) |
+
+| Status | Ma'nosi | Misol |
+|---|---|---|
+| 2xx | bajarildi | `200` topildi, `201` yaratildi, `204` bajarildi, tana bo'sh |
+| 4xx | so'rov xato | `400` noto'g'ri ma'lumot, `401` kirilmagan, `403` ruxsat yo'q, `404` topilmadi |
+| 5xx | server xatosi | `500` |
+
+## Eng muhim qoida: ok ni tekshiring
+
+`fetch` 404 va 500 da **xato tashlamaydi**. U faqat tarmoq uzilganda xato beradi:
+
+```js ishlat
+async function ol(manzil) {
+  const j = await fetch(manzil);
+  if (!j.ok) throw new Error("Server javobi: " + j.status);
+  return j.json();
+}
+
+for (const m of ["/api/mahsulotlar/2", "/api/mahsulotlar/999", "/api/uzilgan"]) {
+  try {
+    console.log(await ol(m));
+  } catch (e) {
+    console.log(m, "xato:", e.message);
+  }
+}
+```
+
+## Manzilga parametr qo'shish
+
+```js ishlat
+const p = new URLSearchParams({ qidir: "o", tur: "texnika" });
+console.log("/api/mahsulotlar?" + p);
+
+const r = await (await fetch("/api/mahsulotlar?" + p)).json();
+console.log(r.map((m) => m.nomi));
+```
+
+`URLSearchParams` bo'sh joy va `&` kabi belgilarni to'g'ri kodlaydi. Qo'lda ulamang.
+
+:::sayt Istalgan do'kon | Network bo'limi
+Onlayn do'konni oching, `F12` › **Network** › **Fetch/XHR** ni tanlang va mahsulot qidiring. Ketgan so'rovlar, ularning statusi va kelgan JSON shu yerda ko'rinadi. Frontend dasturchi kunining katta qismi shu oynada o'tadi.
+:::
+
+:::mashq m5-05-a | Xavfsiz so'rov
+`jsonOl(manzil)` yozing: javob `ok` bo'lsa JSON'ni qaytarsin, bo'lmasa `Error("Xato: 404")` (haqiqiy status bilan) tashlasin.
+--- kod
+async function jsonOl(manzil) {
+
+}
+--- yechim
+async function jsonOl(manzil) {
+  const javob = await fetch(manzil);
+  if (!javob.ok) throw new Error(`Xato: ${javob.status}`);
+  return javob.json();
+}
+--- test
+$teng("Bor mahsulot", async () => (await jsonOl("/api/mahsulotlar/3")).nomi, "Daftar");
+$teng("404", () => jsonOl("/api/mahsulotlar/999").catch((e) => e.message), "Xato: 404");
+$teng("500", () => jsonOl("/api/xato").catch((e) => e.message), "Xato: 500");
+--- maslahat
+`javob.ok` status 200-299 bo'lsa `true`.
+:::
+
+:::mashq m5-05-b | Qidiruv
+`qidir(soz)` `/api/mahsulotlar` dan `qidir` parametri bilan so'rasin va faqat **sotuvda bor** (`bor: true`) mahsulotlar nomini qaytarsin.
+--- kod
+async function qidir(soz) {
+
+}
+--- yechim
+async function qidir(soz) {
+  const p = new URLSearchParams({ qidir: soz });
+  const javob = await fetch(`/api/mahsulotlar?${p}`);
+  if (!javob.ok) throw new Error(`Xato: ${javob.status}`);
+  const r = await javob.json();
+  return r.filter((m) => m.bor).map((m) => m.nomi);
+}
+--- test
+$teng("choy", () => qidir("choy"), ["Choynak"]);
+$teng("Sotuvda yo'g'i chiqmaydi", () => qidir("ch"), ["Quloqchin", "Choynak"]);
+$teng("Topilmasa", () => qidir("zzz"), []);
+$teng("Maxsus belgi buzmaydi", () => qidir("a&tur=uy"), []);
+--- maslahat
+`new URLSearchParams({ qidir: soz })`, keyin `filter` va `map`.
+:::
+
+:::savol m5-05-s1
+Server 404 qaytardi. `fetch` nima qiladi?
+- [ ] Xato tashlaydi
+- [x] Oddiy javob beradi, `ok` esa `false`
+izoh: Shuning uchun `if (!j.ok)` ni hech qachon unutmang.
+:::
+
+:::savol m5-05-s2
+`401` nimani anglatadi?
+- [x] Avval tizimga kirish kerak
+- [ ] Sahifa topilmadi
+- [ ] Server ishdan chiqdi
+izoh: `403` esa "kirgansiz, lekin ruxsatingiz yo'q".
+:::

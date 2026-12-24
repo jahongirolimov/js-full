@@ -1,0 +1,163 @@
+Loyiha o'sganda CSS'da ikki savol paydo bo'ladi: "bu class qayerda ishlatilgan?" va "nega bu qoida ishlamayapti?". Birinchisiga nomlash qoidasi, ikkinchisiga DevTools javob beradi.
+
+## BEM: nomning uch qismi
+
+`blok__element--holat`
+
+```html jonli
+<style>
+  .karta { border: 1px solid #ccc; border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+  .karta__nom { margin: 0 0 6px; }
+  .karta__tugma { border: 0; padding: 8px 14px; border-radius: 6px; background: teal; color: white; }
+  .karta__tugma--xavfli { background: crimson; }
+  .karta--tanlangan { border-color: teal; background: #e8f5f3; }
+</style>
+<div class="karta karta--tanlangan">
+  <h3 class="karta__nom">Premium</h3>
+  <button class="karta__tugma">Olish</button>
+  <button class="karta__tugma karta__tugma--xavfli">O'chirish</button>
+</div>
+```
+
+| Qism | Ma'nosi | Misol |
+|---|---|---|
+| Blok | mustaqil bo'lak | `karta`, `menyu` |
+| `__element` | blokning ichki qismi | `karta__nom` |
+| `--holat` | ko'rinishi yoki holati | `karta--tanlangan` |
+
+Foydasi: hamma selector bitta class, aniqlik bir xil, jang yo'q. Holat class'i asosiysi **bilan birga** yoziladi, uning o'rniga emas.
+
+`karta__ichi__nom` yozilmaydi: element blokka tegishli, boshqa elementga emas. `karta__nom` yetadi.
+
+React'da **CSS Modules** bu ishni o'zi qiladi: har faylning class nomlari takrorlanmas qilib o'zgartiriladi. Shunda `.nom` deb qisqa yozsangiz ham boshqa komponentga tegmaydi. BEM g'oyasi baribir kerak: tayyor saytlarda ko'p uchraydi.
+
+## Papka tuzilishi
+
+Komponent bilan birga turgan CSS'ni topish oson:
+
+```
+src/
+  uslub/
+    asos.css         reset, o'zgaruvchilar, body
+  komponentlar/
+    Karta/
+      Karta.jsx
+      Karta.module.css
+```
+
+Asosiy reset qisqa bo'ladi:
+
+```css
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+img, video { display: block; max-width: 100%; }
+input, button, textarea, select { font: inherit; }
+```
+
+## DevTools bilan CSS tuzatish
+
+Sahifada `F12`, keyin **Elements**. Elementni bosing, o'ngda **Styles**:
+
+| Ko'rinishi | Ma'nosi |
+|---|---|
+| ustidan chizilgan qoida | boshqa kuchliroq qoida yutgan |
+| sariq uchburchak | xato yozilgan yoki noma'lum xususiyat |
+| qoida umuman yo'q | selector topmagan yoki fayl ulanmagan |
+| kulrang, `i` belgisi | bu yerda ta'sir qilmaydi, sababi yozilgan |
+
+Tartib bilan tekshiring:
+
+1. Class nomi HTML'da aynan shundaymi? Katta-kichik harf ham farq qiladi.
+2. Styles'da qoida bormi?
+3. Chizilgan bo'lsa, kim yutganini tepasidan ko'ring.
+4. **Computed** varag'ida yakuniy qiymat va quti rasmi bor.
+5. `flex` yoki `grid` yonidagi belgini bossangiz, chiziqlar sahifada ko'rinadi.
+6. **Toggle device toolbar** bilan telefon ko'rinishini oching.
+
+Styles'dagi o'zgarish vaqtinchalik: sahifa yangilansa, yo'qoladi. Topgan yechimingizni faylga ko'chiring.
+
+## Hamma brauzerda ishlaydimi?
+
+- `caniuse.com` va MDN: xususiyatni qaysi brauzer qo'llashi. MDN'dagi **Baseline** belgisi keng ishlatsa bo'ladimi, shuni aytadi.
+- CSS notanish qatorni **tashlab ketadi**, qolgani ishlaydi. Shundan foydalanamiz: avval oddiysi, keyin yangisi.
+
+```css
+.fon { background: teal; }                          /* hamma tushunadi */
+.fon { background: linear-gradient(in oklch, teal, blue); } /* tushungani ishlatadi */
+
+@supports (display: grid) {
+  .tor { display: grid; }
+}
+```
+
+Vite bilan yig'ganda eski brauzerlar uchun ba'zi yozuvlarni moslash ham mumkin.
+
+:::sayt Vikipediya | DevTools bilan o'qish
+Istalgan saytda, masalan Vikipediyada `F12` bosib, elementning Styles qismini oching. Boshqa saytning qanday tuzilganini shu yerdan ko'rish mumkin. O'zgartirsangiz, faqat o'z ekraningizda o'zgaradi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `.karta--tanlangan` yolg'iz yozilgan: `.karta` ning hoshiyasi va padding'i yo'q.
+- Styles'da topilgan yechim faylga yozilmagan.
+- Kesh: fayl o'zgardi, brauzer eskisini ko'rsatyapti. `Ctrl+Shift+R` bosing.
+
+:::mashq m3-13-a | BEM nomlari
+`bem(blok, element, holatlar)` class satrini qaytarsin:
+
+- `bem("karta")` → `"karta"`
+- `bem("karta", "nom")` → `"karta__nom"`
+- `bem("karta", "", ["faol"])` → `"karta karta--faol"`
+- `bem("karta", "tugma", ["katta", "xavfli"])` → `"karta__tugma karta__tugma--katta karta__tugma--xavfli"`
+--- kod
+function bem(blok, element = "", holatlar = []) {
+
+}
+--- yechim
+function bem(blok, element = "", holatlar = []) {
+  const asos = element ? `${blok}__${element}` : blok;
+  return [asos, ...holatlar.map((h) => `${asos}--${h}`)].join(" ");
+}
+--- test
+$teng("Blok", () => bem("karta"), "karta");
+$teng("Element", () => bem("karta", "nom"), "karta__nom");
+$teng("Blok holati", () => bem("karta", "", ["faol"]), "karta karta--faol");
+$teng("Element va ikki holat", () => bem("karta", "tugma", ["katta", "xavfli"]), "karta__tugma karta__tugma--katta karta__tugma--xavfli");
+--- maslahat
+Avval asosni toping, keyin har holatga `${asos}--` qo'shing.
+:::
+
+:::mashq m3-13-b | Buzuq uslubni toping | css
+Dizayner so'ragani: `.tugma--asosiy` foni `teal`, matni `white`. Hozir kulrang chiqyapti. Uchta xato bor. `!important` va `#id` ishlatmasdan tuzating.
+--- html
+<div class="panel"><button class="tugma tugma--asosiy">Saqlash</button></div>
+--- kod
+.panel button { background: lightgray; color: black; }
+.tugma { padding: 10px; border: 0 }
+.Tugma--asosiy { background: teal; colour: white; }
+--- yechim
+.tugma { padding: 10px; border: 0; background: lightgray; color: black; }
+.tugma--asosiy { background: teal; color: white; }
+--- test
+const ts = getComputedStyle(document.querySelector(".tugma"));
+$teng("Fon", () => ts.backgroundColor, "rgb(0, 128, 128)");
+$teng("Matn", () => ts.color, "rgb(255, 255, 255)");
+$teng("Padding saqlangan", () => ts.padding, "10px");
+$mansiz("!important va id yo'q", /!important|#[a-z]/i, "Aniqlikni tushiring");
+--- maslahat
+1) harf katta-kichikligi, 2) `colour`, 3) `.panel button` (0,1,1) `.tugma--asosiy` (0,1,0) dan kuchli.
+:::
+
+:::savol m3-13-s1
+Styles panelida qoida ustidan chizilgan. Bu nimani bildiradi?
+- [x] Kuchliroq yoki keyinroq qoida uni yengdi
+- [ ] Fayl yuklanmagan
+izoh: Yutgan qoida ro'yxatda tepada turadi.
+:::
+
+:::savol m3-13-s2
+Brauzer notanish CSS xususiyatini uchratsa?
+- [ ] Butun fayl ishlamaydi
+- [x] Faqat shu qatorni tashlab ketadi
+izoh: Shuning uchun avval oddiy, keyin yangi yozuvni qo'yish xavfsiz.
+:::

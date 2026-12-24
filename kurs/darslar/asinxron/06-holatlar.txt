@@ -1,0 +1,182 @@
+Yangi dasturchi faqat "hammasi yaxshi" holatini yozadi. Tajribalisi to'rttasini: **yuklanmoqda, xato, bo'sh, tayyor**.
+
+## To'rt holat
+
+```html jonli
+<style> .xato { color: crimson; } li { padding: 4px; } </style>
+<button data-m="/api/mahsulotlar?kut=700">Oddiy</button>
+<button data-m="/api/mahsulotlar?qidir=zzz&kut=700">Bo'sh</button>
+<button data-m="/api/xato?kut=700">Xato</button>
+<div id="joy" aria-live="polite"></div>
+
+<script>
+  const joy = document.querySelector("#joy");
+
+  function yozuv(matn, sinf = "") {
+    const p = document.createElement("p");
+    p.textContent = matn;
+    p.className = sinf;
+    joy.replaceChildren(p);
+  }
+
+  async function yukla(manzil) {
+    yozuv("Yuklanmoqda...");
+    try {
+      const j = await fetch(manzil);
+      if (!j.ok) throw new Error(j.status);
+      const r = await j.json();
+      if (r.length === 0) return yozuv("Hech narsa topilmadi. So'zni qisqartirib ko'ring.");
+      joy.replaceChildren(...r.map((m) => {
+        const li = document.createElement("li");
+        li.textContent = m.nomi;
+        return li;
+      }));
+    } catch {
+      yozuv("Ma'lumot kelmadi. Birozdan keyin qayta urining.", "xato");
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const m = e.target.dataset.m;
+    if (m) yukla(m);
+  });
+</script>
+```
+
+Foydalanuvchiga `TypeError: Failed to fetch` ko'rsatilmaydi. Nima bo'lgani va nima qilish kerakligi oddiy tilda yoziladi, texnik xato esa `console.error` ga ketadi.
+
+## Skelet
+
+Katta sahifada "Yuklanmoqda" yozuvi o'rniga bo'lajak kontent shaklidagi kulrang bloklar chiroyliroq. Ular joyni ham egallab turadi, sahifa sakramaydi:
+
+```html jonli
+<style>
+  .skelet { height: 16px; border-radius: 6px; margin: 10px 0; background: linear-gradient(90deg, #e6e6e6 25%, #f5f5f5 50%, #e6e6e6 75%); background-size: 200% 100%; animation: oqim 1.4s infinite; }
+  @keyframes oqim { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+</style>
+<div class="skelet" style="width: 60%"></div>
+<div class="skelet"></div>
+<div class="skelet" style="width: 80%"></div>
+```
+
+:::sayt YouTube | Kulrang bloklar
+Internet sekin bo'lsa, video kartalari o'rnida avval kulrang to'rtburchaklar turadi. Bu aynan skelet: ko'zingiz qayerda nima chiqishini oldindan biladi.
+:::
+
+## Eskirgan javob (race condition)
+
+Odam "a" yozdi, keyin "ab". "a" ning javobi kechikib, "ab" nikidan **keyin** kelsa, ekranda noto'g'ri natija qoladi. Yechim: yangi so'rov eskisini bekor qilsin:
+
+```js ishlat
+let uzgich;
+
+async function qidir(soz, kut) {
+  uzgich?.abort(); // oldingisi kerak emas
+  uzgich = new AbortController();
+  try {
+    const j = await fetch(`/api/mahsulotlar?qidir=${soz}&kut=${kut}`, { signal: uzgich.signal });
+    console.log(soz, "natijasi:", (await j.json()).length);
+  } catch (e) {
+    if (e.name === "AbortError") console.log(soz, "bekor qilindi");
+    else throw e;
+  }
+}
+
+qidir("a", 400); // sekin
+qidir("da", 100); // tez, oldingisini bekor qiladi
+```
+
+:::mashq m5-06-a | To'rt holat | dom
+`yukla(manzil)` ni yozing. `#joy` matni:
+
+- so'rov ketganda: `Yuklanmoqda...`
+- xato bo'lsa (status yoki tarmoq): `Xatolik yuz berdi`
+- bo'sh kelsa: `Hozircha bo'sh`
+- aks holda har mahsulot nomi alohida `li` da
+--- html
+<div id="joy"></div>
+--- kod
+const joy = document.querySelector("#joy");
+
+async function yukla(manzil) {
+
+}
+
+yukla("/api/mahsulotlar");
+--- yechim
+const joy = document.querySelector("#joy");
+
+async function yukla(manzil) {
+  joy.textContent = "Yuklanmoqda...";
+  try {
+    const javob = await fetch(manzil);
+    if (!javob.ok) throw new Error(`Status ${javob.status}`);
+    const r = await javob.json();
+    if (r.length === 0) {
+      joy.textContent = "Hozircha bo'sh";
+      return;
+    }
+    joy.replaceChildren(...r.map((m) => {
+      const li = document.createElement("li");
+      li.textContent = m.nomi;
+      return li;
+    }));
+  } catch (e) {
+    console.error(e);
+    joy.textContent = "Xatolik yuz berdi";
+  }
+}
+
+yukla("/api/mahsulotlar");
+--- test
+const tj = () => document.querySelector("#joy").textContent.trim();
+$teng("Avval yuklanmoqda", async () => { await $kut(150); const p = yukla("/api/mahsulotlar"); const t = tj(); await p; return t; }, "Yuklanmoqda...");
+$teng("6 ta mahsulot", async () => { await yukla("/api/mahsulotlar"); return document.querySelectorAll("#joy li").length; }, 6);
+$teng("Yuklanmoqda yozuvi qolmaydi", () => tj().includes("Yuklanmoqda"), false);
+$teng("Bo'sh", async () => { await yukla("/api/mahsulotlar?qidir=zzz"); return tj(); }, "Hozircha bo'sh");
+$teng("500", async () => { await yukla("/api/xato"); return tj(); }, "Xatolik yuz berdi");
+$teng("Internet uzildi", async () => { await yukla("/api/uzilgan"); return tj(); }, "Xatolik yuz berdi");
+--- maslahat
+`!javob.ok` bo'lsa, o'zingiz `throw` qiling. Shunda tarmoq xatosi ham, 500 ham bitta `catch` ga tushadi.
+:::
+
+:::mashq m5-06-b | Faqat oxirgi javob
+`qidiruvYarat(sorov, chiqar)` funksiya qaytarsin. U har chaqirilganda `sorov(soz)` (Promise) ni yuboradi va javobni `chiqar` ga beradi, lekin **faqat oxirgi** chaqiruvniki bo'lsa. Eskirgan javob tashlab yuborilsin.
+--- kod
+function qidiruvYarat(sorov, chiqar) {
+  return async (soz) => {
+    chiqar(await sorov(soz));
+  };
+}
+--- yechim
+function qidiruvYarat(sorov, chiqar) {
+  let oxirgi = 0;
+  return async (soz) => {
+    const raqam = ++oxirgi;
+    const javob = await sorov(soz);
+    if (raqam === oxirgi) chiqar(javob);
+  };
+}
+--- test
+const ts = (soz) => new Promise((r) => setTimeout(() => r("natija:" + soz), soz === "a" ? 80 : 20));
+$teng("Kechikkan eski javob chiqmaydi", async () => { const r = []; const q = qidiruvYarat(ts, (x) => r.push(x)); q("a"); q("ab"); await $kut(150); return r; }, ["natija:ab"]);
+$teng("Yakka so'rov chiqadi", async () => { const r = []; const q = qidiruvYarat(ts, (x) => r.push(x)); await q("a"); return r; }, ["natija:a"]);
+--- maslahat
+Har chaqiruvga tartib raqami bering. Javob kelganda raqam hali ham oxirgisimi?
+:::
+
+:::savol m5-06-s1
+So'rov xato berdi. Foydalanuvchiga nima ko'rsatasiz?
+- [ ] `TypeError: Failed to fetch`
+- [x] "Ma'lumot kelmadi. Internetni tekshirib, qayta urining"
+- [ ] Hech narsa
+izoh: Texnik matn konsolda qoladi.
+:::
+
+:::savol m5-06-s2
+`AbortController` nima uchun?
+- [x] Kerak bo'lmay qolgan so'rovni bekor qilish uchun
+- [ ] Serverni o'chirish uchun
+- [ ] Xatoni yashirish uchun
+izoh: React'da `useEffect` tozalashida ham shu ishlatiladi.
+:::

@@ -1,0 +1,134 @@
+Xotira o'zi tozalanadi, lekin ba'zan siz to'sqinlik qilib qo'yasiz. Bu darsda xotira, `WeakMap` va object'ni "kuzatadigan" `Proxy`.
+
+## Xotira qanday tozalanadi
+
+Object'ga hech qayerdan yetib bo'lmasa, **garbage collector** uni o'chiradi. Keraksiz havola qolsa, xotira to'lib boradi:
+
+| Sabab | Yechim |
+|---|---|
+| to'xtatilmagan `setInterval` | `clearInterval` |
+| olib tashlangan element tinglovchisi | `removeEventListener` yoki `AbortController` |
+| cheksiz o'sadigan kesh (`Map`) | hajmini cheklash yoki `WeakMap` |
+
+## WeakMap va WeakSet
+
+`WeakMap` kaliti object bo'ladi va uni "ushlab turmaydi": object boshqa joyda kerak bo'lmasa, yozuv ham o'chadi. Shu sababli uni aylanib chiqib bo'lmaydi, `size` ham yo'q.
+
+```js ishlat
+const kesh = new WeakMap();
+function hisobla(user) {
+  if (kesh.has(user)) return kesh.get(user) + " (keshdan)";
+  const natija = `${user.ism}: ${user.ball * 10}`;
+  kesh.set(user, natija);
+  return natija;
+}
+const ali = { ism: "Ali", ball: 5 };
+console.log(hisobla(ali));
+console.log(hisobla(ali));
+```
+
+## Proxy
+
+`Proxy` object oldiga "qorovul" qo'yadi: har o'qish va yozish undan o'tadi.
+
+```js ishlat
+const user = { ism: "Ali", yosh: 20 };
+
+const himoyali = new Proxy(user, {
+  get(obj, kalit) {
+    if (!(kalit in obj)) return `"${String(kalit)}" degan maydon yo'q`;
+    return Reflect.get(obj, kalit);
+  },
+  set(obj, kalit, qiymat) {
+    if (kalit === "yosh" && typeof qiymat !== "number") throw new TypeError("yosh son bo'lsin");
+    console.log(`${kalit}: ${obj[kalit]} → ${qiymat}`);
+    return Reflect.set(obj, kalit, qiymat);
+  },
+});
+
+console.log(himoyali.ismi);
+himoyali.yosh = 21;
+try { himoyali.yosh = "yigirma"; } catch (e) { console.log(e.message); }
+```
+
+`Reflect` xuddi shu amallarning oddiy bajarilishi: qorovul ishini qilib, keyin `Reflect` ga topshiradi.
+
+## Bu nimaga kerak
+
+Vue 3 va MobX shu usulda ishlaydi: ma'lumot o'zgarsa, ekranni o'zi yangilaydi. Kichik nusxasi:
+
+```html jonli
+<button>+1</button>
+<p></p>
+
+<script>
+  function reaktiv(obj, ozgardi) {
+    return new Proxy(obj, {
+      set(o, k, q) {
+        o[k] = q;
+        ozgardi();
+        return true;
+      },
+    });
+  }
+
+  const holat = reaktiv({ son: 0 }, chiz);
+  function chiz() { document.querySelector("p").textContent = "Son: " + holat.son; }
+
+  document.querySelector("button").onclick = () => { holat.son++; }; // chiz() ni o'zimiz chaqirmadik
+  chiz();
+</script>
+```
+
+:::mashq m13-08-a | O'zgarishlar tarixi
+`kuzat(obj, tarix)` Proxy qaytarsin. Har yozishda `tarix` ga `{ kalit, eski, yangi }` qo'shilsin. Qiymat o'zgarmagan bo'lsa, yozilmasin.
+--- kod
+function kuzat(obj, tarix) {
+
+}
+--- yechim
+function kuzat(obj, tarix) {
+  return new Proxy(obj, {
+    set(o, kalit, yangi) {
+      const eski = o[kalit];
+      if (!Object.is(eski, yangi)) tarix.push({ kalit, eski, yangi });
+      return Reflect.set(o, kalit, yangi);
+    },
+  });
+}
+--- test
+$teng("O'zgarish yozildi", () => { const t = [], p = kuzat({ a: 1 }, t); p.a = 2; p.b = 5; return t; }, [{ kalit: "a", eski: 1, yangi: 2 }, { kalit: "b", eski: undefined, yangi: 5 }]);
+$teng("Asl object ham o'zgardi", () => { const o = { a: 1 }; kuzat(o, []).a = 9; return o.a; }, 9);
+$teng("Bir xil qiymat yozilmaydi", () => { const t = []; kuzat({ a: 1 }, t).a = 1; return t.length; }, 0);
+--- maslahat
+`set` `true` qaytarishi kerak. `return Reflect.set(o, kalit, yangi)` shuni qiladi.
+:::
+
+:::mashq m13-08-b | Manfiy indeks
+`aqlli(arr)` Proxy qaytarsin: `a[-1]` oxirgi, `a[-2]` undan oldingi elementni bersin. Qolgan hammasi (`length`, `map`, `a[0]`) oddiy ishlasin.
+--- kod
+function aqlli(arr) {
+
+}
+--- yechim
+function aqlli(arr) {
+  return new Proxy(arr, {
+    get(o, kalit, oluvchi) {
+      if (typeof kalit === "string" && /^-\d+$/.test(kalit)) return o[o.length + Number(kalit)];
+      return Reflect.get(o, kalit, oluvchi);
+    },
+  });
+}
+--- test
+$teng("Manfiy indekslar", () => { const a = aqlli([1, 2, 3]); return [a[-1], a[-3], a[-4]]; }, [3, 1, undefined]);
+$teng("Oddiy ishlar buzilmadi", () => { const a = aqlli([1, 2, 3]); return [a[0], a.length, a.map((x) => x * 2)]; }, [1, 3, [2, 4, 6]]);
+--- maslahat
+Indeks `get` ga **string** bo'lib keladi: `"-1"`. Kalit `Symbol` ham bo'lishi mumkin, avval turini tekshiring.
+:::
+
+:::savol m13-08-s1
+`WeakMap` nima uchun aylanib chiqilmaydi?
+- [x] Ichidagi yozuvlar istalgan payt tozalanishi mumkin
+- [ ] U faqat bitta qiymat saqlaydi
+izoh: Shuning uchun `size` va `forEach` ham yo'q.
+:::

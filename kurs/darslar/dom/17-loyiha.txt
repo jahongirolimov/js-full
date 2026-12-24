@@ -1,0 +1,72 @@
+Loyiha: **Filmlar ilovasi**. VS Code'da, o'zingiz yozasiz. Bu portfoliongizdagi birinchi jiddiy ish bo'ladi.
+
+## Nima chiqadi
+
+Filmlar kartalari, qidiruv, janr va saralash, sevimlilar, film haqida batafsil oyna. Tanlovlar sahifa yangilansa ham saqlanadi.
+
+## Papkalar
+
+```matn
+filmlar/
+  index.html
+  style.css
+  js/
+    malumot.js    kamida 20 ta film
+    xotira.js     localStorage bilan ishlash
+    mantiq.js     qidiruv, saralash, betlash (DOM yo'q)
+    chizish.js    kartalar va modal
+    index.js      hodisalar, hammasini ulash
+```
+
+Fayllarni modul qilib ulang:
+
+```html
+<script type="module" src="js/index.js"></script>
+```
+
+```js
+// mantiq.js
+export function tanla(filmlar, { soz, janr, tartib }) { /* ... */ }
+
+// index.js
+import { tanla } from "./mantiq.js";
+```
+
+> `type="module"` faqat server orqali ishlaydi. Faylni ikki marta bosib emas, **Live Server** bilan oching.
+
+## Qadamlar
+
+1. **Ma'lumot.** `{ id, nomi, yil, janr, baho, rasm, tavsif }`.
+2. **Mantiq.** `tanla` ni yozib, konsolda sinang. Bu yerda `document` bo'lmasin.
+3. **Chizish.** `<template>` dan karta yasang.
+4. **Holat.** Bitta object: `const holat = { soz: "", janr: "hammasi", tartib: "yil", bet: 1 }`. Har hodisa uni o'zgartiradi va `chiz()` ni chaqiradi.
+5. **Sevimlilar** va `localStorage`.
+6. **Modal**: `dialog` bilan batafsil ma'lumot.
+7. **Pagination** yoki "Yana ko'rsatish".
+8. **Bezak**: telefonga moslash, tungi rejim.
+
+Har qadamdan keyin commit qiling.
+
+## Chekka holatlar
+
+- hech narsa topilmasa, tushunarli xabar va "Tozalash" tugmasi
+- rasm yuklanmasa, o'rniga film nomi
+- nomi juda uzun film kartani buzmasin
+- qidiruv o'zgarsa, bet 1 ga qaytsin
+
+## Qiyinroq xohlasangiz
+
+- Tanlovni manzilga yozing: `?janr=drama&bet=2`. Havolani ochgan odam ham shu natijani ko'rsin.
+- Klaviatura: `/` bosilsa, qidiruvga o'tsin.
+
+:::reja m4-17
+- m4-17-1 | Fayllar modullarga ajratildi, `mantiq.js` da `document` yo'q
+- m4-17-2 | Kamida 20 ta film kartasi `template` dan chiqadi
+- m4-17-3 | Qidiruv, janr va saralash birga ishlaydi
+- m4-17-4 | Sevimlilar sahifa yangilansa ham qoladi
+- m4-17-5 | Kartani bosganda `dialog` ochiladi
+- m4-17-6 | Pagination ishlaydi, qidiruvda 1-betga qaytadi
+- m4-17-7 | "Topilmadi" holati bor
+- m4-17-8 | Telefonda ham qulay ko'rinadi
+- m4-17-9 | GitHub'ga yuklandi, README yozildi
+:::

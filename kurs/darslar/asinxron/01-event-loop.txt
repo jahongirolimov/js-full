@@ -1,0 +1,132 @@
+JavaScript bir vaqtda faqat **bitta** ish qiladi. Shunga qaramay, sahifa serverdan javob kutayotganda ham qotib qolmaydi. Siri nimada?
+
+## Sinxron: navbat bilan
+
+```js ishlat
+console.log("1");
+console.log("2");
+console.log("3");
+```
+
+Har qator oldingisi tugashini kutadi. Agar bitta qator 5 soniya ishlasa, tugmalar ham, aylantirish ham 5 soniya qotadi.
+
+## Asinxron: "tayyor bo'lsa, ayt"
+
+```js ishlat
+console.log("1. choy qaynatishga qo'ydim");
+
+setTimeout(() => {
+  console.log("3. choy tayyor");
+}, 300);
+
+console.log("2. nonni kesyapman");
+```
+
+Taymer, serverga so'rov, fayl o'qish kabi ishlarni brauzer chetda bajaradi. JavaScript kutib turmaydi, keyingi qatorga o'tadi. Ish tugagach, sizning funksiyangiz navbatga qo'yiladi.
+
+## Event loop
+
+Uch joy bor:
+
+| Joy | Nima turadi |
+|---|---|
+| **Call stack** | hozir bajarilayotgan funksiyalar |
+| **Microtask navbati** | Promise natijalari (`then`, `await` dan keyingi qism) |
+| **Task navbati** | `setTimeout`, bosishlar va boshqa hodisalar |
+
+Event loop to'xtovsiz shu qoidani takrorlaydi:
+
+1. Stack bo'shaguncha kod bajariladi.
+2. Microtask navbati **butunlay** bo'shatiladi.
+3. Task navbatidan **bitta** ish olinadi va hammasi boshidan.
+
+Natijani oldindan ayting, keyin ishga tushiring:
+
+```js ishlat
+console.log("A");
+setTimeout(() => console.log("D: task"), 0);
+Promise.resolve().then(() => console.log("C: microtask"));
+console.log("B");
+```
+
+`setTimeout` da vaqt 0 bo'lsa ham, u navbatda turadi: avval hozirgi kod (A, B), keyin microtask (C), oxirida task (D). **Qadamma-qadam** tugmasi bilan ham yurib ko'ring.
+
+## Sahifa nega qotadi
+
+```html jonli
+<button id="ogir">Og'ir hisob</button>
+<button id="son">Bosildi: 0</button>
+
+<script>
+  let n = 0;
+  document.querySelector("#son").onclick = (e) => { e.target.textContent = "Bosildi: " + ++n; };
+
+  document.querySelector("#ogir").onclick = () => {
+    const boshi = Date.now();
+    while (Date.now() - boshi < 1500) {} // 1,5 soniya stack band
+    console.log("tugadi");
+  };
+</script>
+```
+
+"Og'ir hisob" ni bosib, darrov ikkinchisini bosing: javob faqat hisob tugagach keladi. Stack band edi, bosish navbatda kutdi.
+
+:::sayt YouTube | Izohlar keyin keladi
+Video sahifasini ochganda video darrov boshlanadi, izohlar esa pastga tushganda yuklanadi. Shu vaqtda video to'xtamaydi va tugmalar ishlayveradi: so'rov chetda ketadi, javob kelgach chiziladi.
+:::
+
+:::mashq m5-01-a | Tartibni toping
+Kodni ishga tushirmasdan o'ylang: qaysi tartibda chiqadi? `javob` arrayiga harflarni to'g'ri tartibda yozing.
+--- kod
+/*
+console.log("a");
+setTimeout(() => console.log("b"), 0);
+Promise.resolve().then(() => console.log("c"));
+setTimeout(() => console.log("d"), 100);
+console.log("e");
+*/
+const javob = [];
+--- yechim
+const javob = ["a", "e", "c", "b", "d"];
+--- test
+$teng("Tartib to'g'ri", () => javob, ["a", "e", "c", "b", "d"]);
+--- maslahat
+Avval oddiy qatorlar, keyin Promise, keyin taymerlar (qisqasi oldin).
+:::
+
+:::mashq m5-01-b | Keyinroq
+`tartib` funksiyasi natijalarni `r` arrayiga yozadi. Uni shunday o'zgartiringki, `"oxiri"` `"boshi"` va `"o'rtasi"` dan keyin tushsin, lekin qatorlar o'rnini almashtirmang.
+--- kod
+function tartib(r) {
+  r.push("boshi");
+  r.push("oxiri");
+  r.push("o'rtasi");
+}
+--- yechim
+function tartib(r) {
+  r.push("boshi");
+  setTimeout(() => r.push("oxiri"), 0);
+  r.push("o'rtasi");
+}
+--- test
+$teng("Tartib", async () => { const r = []; tartib(r); await $kut(50); return r; }, ["boshi", "o'rtasi", "oxiri"]);
+$manba("Qatorlar o'rnida", /boshi[\s\S]*oxiri[\s\S]*rtasi/, "Qatorlarni ko'chirmang, faqat kechiktiring");
+--- maslahat
+`setTimeout(() => ..., 0)` ishni hozirgi koddan keyinga suradi.
+:::
+
+:::savol m5-01-s1
+`setTimeout(f, 0)` va `Promise.resolve().then(g)`: qaysi biri oldin?
+- [ ] `f`
+- [x] `g`
+- [ ] Har safar har xil
+izoh: Microtask navbati taymerlardan oldin butunlay bo'shatiladi. Suhbatlarda ko'p so'raladi.
+:::
+
+:::savol m5-01-s2
+2 soniyalik og'ir sikl ishlayapti. Shu payt tugma bosildi. Nima bo'ladi?
+- [ ] Sikl to'xtab, bosish bajariladi
+- [x] Bosish navbatga tushadi, sikl tugagach bajariladi
+- [ ] Bosish yo'qoladi
+izoh: Stack bo'shamaguncha hech narsa kirmaydi.
+:::

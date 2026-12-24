@@ -1,0 +1,107 @@
+Istalgan sayt uchta tildan yig'iladi. Ularni uyga o'xshatsa bo'ladi: **HTML** devor va xonalar, **CSS** bo'yoq va mebel, **JavaScript** chiroq, eshik va lift, ya'ni harakatlanadigan qism.
+
+## Uchalasini ko'ring
+
+Chapda kod, o'ngda natija. Chapdagi istalgan so'zni o'zgartiring, natija o'zi yangilanadi:
+
+```html jonli
+<h1>Gul do'koni</h1>
+<p>Bugun 12 xil gul bor.</p>
+<button>Buyurtma berish</button>
+```
+
+Bu faqat HTML. Endi CSS qo'shamiz. `<style>` ichidagi `crimson` o'rniga `teal` yozib ko'ring:
+
+```html jonli
+<style>
+  body { font-family: sans-serif; text-align: center; background: #fff5f7; }
+  h1 { color: crimson; }
+  button { background: crimson; color: white; border: 0; padding: 12px 20px; border-radius: 8px; }
+</style>
+
+<h1>Gul do'koni</h1>
+<p>Bugun 12 xil gul bor.</p>
+<button>Buyurtma berish</button>
+```
+
+Endi JavaScript. Tugmani bosing:
+
+```html jonli
+<style>
+  body { font-family: sans-serif; text-align: center; }
+  button { background: crimson; color: white; border: 0; padding: 12px 20px; border-radius: 8px; }
+</style>
+
+<h1>Gul do'koni</h1>
+<p id="xabar">Savat bo'sh.</p>
+<button>Savatga qo'shish</button>
+
+<script>
+  let soni = 0;
+  const xabar = document.querySelector("#xabar");
+  const tugma = document.querySelector("button");
+
+  tugma.onclick = () => {
+    soni = soni + 1;
+    xabar.textContent = "Savatda " + soni + " ta gul.";
+  };
+</script>
+```
+
+Hozir JavaScript qismini to'liq tushunishingiz shart emas. Muhimi: tugma bosildi, son oshdi, ekrandagi yozuv o'zgardi. Kurs davomida shu uch qadamga ko'p qaytamiz.
+
+## Saytni ochganda nima bo'ladi
+
+1. Brauzerga manzil yozasiz, masalan `wikipedia.org`.
+2. Brauzer internet orqali shu saytning **serveriga** (doim yoniq turadigan kompyuterga) so'rov yuboradi.
+3. Server HTML, CSS va JavaScript fayllarini qaytaradi.
+4. Brauzer ularni o'qib, sahifani chizadi va JavaScript'ni ishga tushiradi.
+
+| So'z | Ma'nosi |
+|---|---|
+| frontend | brauzerda ko'rinadigan qism, shu kursda o'rganasiz |
+| backend | serverda ishlaydigan qism: ma'lumotlar bazasi, to'lovlar |
+| React | JavaScript kutubxonasi, katta interfeyslarni bo'laklab yig'ishga yordam beradi |
+
+:::sayt YouTube | Uch til bitta sahifada
+Video ostidagi "Yoqdi" tugmasini eslang. Tugmaning o'zi va yozuvi **HTML**, dumaloq shakli va rangi **CSS**, bosganda belgining to'lib qolishi va sonning o'zgarishi **JavaScript**.
+:::
+
+:::mashq m0-02-a | Birinchi sahifangiz | html
+O'zingiz haqingizda kichik sahifa yozing. Unda shular bo'lsin:
+
+- `<h1>` ichida ismingiz
+- `<p>` ichida bir gap
+- `<button>` ichida `Bog'lanish`
+
+Natija pastda o'zi yangilanib turadi.
+--- kod
+<h1></h1>
+
+--- yechim
+<h1>Ali</h1>
+<p>Men dasturlashni o'rganyapman.</p>
+<button>Bog'lanish</button>
+--- test
+$rost("h1 da ism bor", () => document.querySelector("h1")?.textContent.trim().length > 0, "<h1> va </h1> orasiga ismingizni yozing");
+$rost("p da gap bor", () => document.querySelector("p")?.textContent.trim().length > 0, "<p>...</p> qo'shing");
+$teng("Tugmada Bog'lanish yozilgan", () => document.querySelector("button")?.textContent.trim(), "Bog'lanish");
+--- maslahat
+Har bir element ochiladi va yopiladi: `<p>matn</p>`. Yopilishida `/` bor.
+:::
+
+:::savol m0-02-s1
+Tugma bosilganda sonni oshirish qaysi tilning ishi?
+- [ ] HTML
+- [ ] CSS
+- [x] JavaScript
+izoh: HTML tuzilish, CSS ko'rinish, JavaScript esa harakat va mantiq.
+:::
+
+:::savol m0-02-s2
+Server nima?
+- [x] So'rovlarga javob berib, sayt fayllarini yuboradigan kompyuter
+- [ ] Brauzerning boshqa nomi
+- [ ] Dasturlash tili
+izoh: Brauzer so'raydi, server javob beradi. Buni asinxron modulda o'zingiz sinab ko'rasiz.
+:::

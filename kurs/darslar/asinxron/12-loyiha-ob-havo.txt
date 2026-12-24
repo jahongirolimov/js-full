@@ -1,0 +1,35 @@
+Loyiha: **Ob-havo va namoz vaqtlari**. Haqiqiy, ochiq API bilan birinchi ilovangiz. VS Code'da yozasiz.
+
+## API
+
+Ikkalasi ham ro'yxatdan o'tishni talab qilmaydi. Boshlashdan oldin hujjatini ochib, javob ko'rinishini tekshiring, chunki tashqi API vaqt o'tib o'zgarishi mumkin.
+
+| API | Nima beradi |
+|---|---|
+| [open-meteo.com](https://open-meteo.com/en/docs) | ob-havo, koordinata bo'yicha |
+| [aladhan.com](https://aladhan.com/prayer-times-api) | namoz vaqtlari, shahar yoki koordinata bo'yicha |
+
+## Qadamlar
+
+1. `api.js`: ikki funksiya, `obHavo(kenglik, uzunlik)` va `namozVaqtlari(kenglik, uzunlik)`. Avval natijani konsolda ko'ring.
+2. Shaharlar ro'yxati: Toshkent (41.31, 69.24), Samarqand (39.65, 66.96), Buxoro (39.77, 64.42), Nukus (42.46, 59.60) va o'zingizniki.
+3. Tanlangan shahar bo'yicha ikkalasini `Promise.allSettled` bilan birga oling. Bittasi kelmasa, ikkinchisi baribir ko'rinsin.
+4. Keyingi namozgacha qolgan vaqtni har soniyada yangilang. O'tib ketgan vaqtni emas, **keyingisini** toping.
+5. Oxirgi shaharni `localStorage` da saqlang.
+6. "Mening joyim" tugmasi: `navigator.geolocation.getCurrentPosition(...)`. Odam ruxsat bermasa ham sahifa ishlasin.
+
+## O'ylab ko'ring
+
+- Xuftondan keyin "keyingi namoz" ertangi bomdod bo'ladi.
+- Shaharni tez-tez almashtirsa, eski javob yangisini bosib ketmasin.
+- Internet yo'q bo'lsa, oxirgi ma'lumotni "eskirgan bo'lishi mumkin" degan yozuv bilan ko'rsating.
+
+:::reja m5-12
+- m5-12-1 | `api.js` alohida, `ok` tekshirilgan
+- m5-12-2 | Ikki so'rov birga ketadi, bittasi yiqilsa ham sahifa ishlaydi
+- m5-12-3 | Yuklanmoqda va xato holatlari bor
+- m5-12-4 | Keyingi namozgacha vaqt har soniyada yangilanadi
+- m5-12-5 | Tanlangan shahar eslab qolinadi
+- m5-12-6 | Joylashuvga ruxsat berilmasa ham ishlaydi
+- m5-12-7 | GitHub'ga yuklandi va internetga chiqarildi
+:::

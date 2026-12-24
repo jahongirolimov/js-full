@@ -2,7 +2,8 @@ import { marked } from "../vendor/marked.esm.js";
 import { ajrat } from "./ajrat.js";
 import { xotira } from "./xotira.js";
 import { ishgaTushir, toxtat } from "./ishga.js";
-import { muharrir } from "./muharrir.js";
+import { muharrir, abzas } from "./muharrir.js";
+import { qadamOyna } from "./qadam.js";
 
 const sahifa = document.querySelector("#sahifa");
 const DARS = new URL("../darslar/", import.meta.url);
@@ -25,17 +26,38 @@ function boya(kod) {
     return t;
   });
 }
+const nusxaTugma = '<button class="kichik ikkinchi" data-nusxa>Nusxa olish</button>';
 marked.use({ renderer: {
   code({ text, lang = "" }) {
-    const ish = /\bishlat\b/.test(lang), js = /^(js|ts|jsx|tsx)\b/.test(lang);
-    return `<div class="misol"><pre tabindex="0"><code>${js ? boya(text) : xav(text)}</code></pre>${ish ? `<div class="misol-tugma"><button class="kichik" data-ishlat>Ishga tushirish</button><button class="kichik ikkinchi" data-ozgartir>O'zgartirib ko'rish</button></div><pre class="chiqish" hidden aria-live="polite"></pre>` : ""}</div>`;
+    const til = lang.split(/\s/)[0], js = /^(js|ts|jsx|tsx)$/.test(til);
+    if (/\bjonli\b/.test(lang)) return `<div class="jonli" data-tur="${js ? "react" : "html"}"><div class="jonli-kod"><p class="jonli-bosh">Kod <span>o'zgartirib ko'ring</span></p><textarea class="oddiy-muharrir" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Jonli misol kodi" rows="${Math.min(26, text.split("\n").length + 1)}">${xav(text)}</textarea></div><div class="jonli-natija"><p class="jonli-bosh">Natija <button class="kichik ikkinchi" data-tikla-jonli>Boshlang'ich holat</button></p><div class="oyna"></div><pre class="chiqish" hidden aria-live="polite"></pre></div></div>`;
+    if (til === "terminal") return `<div class="misol terminal"><p class="jonli-bosh">Terminal ${nusxaTugma}</p><pre tabindex="0"><code>${xav(text)}</code></pre></div>`;
+    const ish = /\bishlat\b/.test(lang);
+    return `<div class="misol"><pre tabindex="0"><code>${js ? boya(text) : xav(text)}</code></pre><div class="misol-tugma">${ish ? '<button class="kichik" data-ishlat>Ishga tushirish</button><button class="kichik ikkinchi" data-qadam>Qadamma-qadam</button><button class="kichik ikkinchi" data-ozgartir>O\'zgartirib ko\'rish</button>' : til && til !== "matn" ? nusxaTugma : ""}</div>${ish ? '<pre class="chiqish" hidden aria-live="polite"></pre><div class="qadam-joy" hidden></div>' : ""}</div>`;
   },
   table(token) {
     const qat = (c, t) => `<${t}>${this.parser.parseInline(c.tokens)}</${t}>`;
     return `<div class="jadval" tabindex="0"><table><thead><tr>${token.header.map((c) => qat(c, "th")).join("")}</tr></thead><tbody>${token.rows.map((r) => `<tr>${r.map((c) => qat(c, "td")).join("")}</tr>`).join("")}</tbody></table></div>`;
   },
 } });
-const md = (s) => marked.parse(s);
+// Nazariyadagi maxsus bloklar: ":::sayt YouTube | Qidiruv" (haqiqiy saytdan misol) va ":::tanlov" (Windows / macOS, JS / TS kabi varaqlar)
+function md(s) {
+  let r = "", oxir = 0;
+  for (const m of s.matchAll(/^:::(sayt|tanlov)[ \t]*(.*)\n([\s\S]*?)\n:::$/gm)) {
+    r += marked.parse(s.slice(oxir, m.index)) + (m[1] === "sayt" ? saytHtml(m[2], m[3]) : tanlovHtml(m[3]));
+    oxir = m.index + m[0].length;
+  }
+  return r + marked.parse(s.slice(oxir));
+}
+function saytHtml(bosh, ich) {
+  const [sayt, nomi = ""] = bosh.split("|").map((x) => x.trim());
+  return `<aside class="sayt"><p class="sayt-bosh"><b>${xav(sayt)}</b> ${xav(nomi)}</p>${marked.parse(ich)}</aside>`;
+}
+function tanlovHtml(ich) {
+  const v = ich.split(/^== /m).slice(1).map((x) => { const i = x.indexOf("\n"); return { nom: x.slice(0, i).trim(), matn: x.slice(i + 1) }; });
+  const tanlangan = Math.max(0, v.findIndex((x) => x.nom === xotira.soz("tanlov:" + v.map((y) => y.nom).join())));
+  return `<div class="tanlov" data-kalit="${xav("tanlov:" + v.map((x) => x.nom).join())}"><div role="tablist">${v.map((x, i) => `<button role="tab" aria-selected="${i === tanlangan}" data-tanla="${i}">${xav(x.nom)}</button>`).join("")}</div>${v.map((x, i) => `<div role="tabpanel" ${i === tanlangan ? "" : "hidden"}>${marked.parse(x.matn)}</div>`).join("")}</div>`;
+}
 
 async function darsOl(meta) {
   if (!kesh.has(meta.id)) {
@@ -51,8 +73,10 @@ const tayyormi = (id) => xotira.mashqTayyor(id) || xotira.savolTogri(id) || xoti
 const hisob = (d) => ({ jami: d.birliklar.length, qilindi: d.birliklar.filter(tayyormi).length });
 const tugadi = (d) => { const h = hisob(d); return h.jami > 0 && h.qilindi === h.jami; };
 
+const navbat = () => [...xotira.navbatdagilar(), ...xotira.xatoSavollar()].filter((id) => darslar.some((d) => d.birliklar.includes(id)));
+
 function navYangila() {
-  const n = xotira.navbatdagilar().filter((id) => darslar.some((d) => d.birliklar.includes(id))).length;
+  const n = navbat().length;
   document.querySelector("#navTakror").innerHTML = "Takrorlash" + (n ? ` <span class="son">${n}</span>` : "");
 }
 
@@ -79,7 +103,7 @@ function modulHtml(m, davom) {
   const j = m.darslar.reduce((s, d) => { const h = hisob(d); s.q += h.qilindi; s.j += h.jami; return s; }, { q: 0, j: 0 });
   return `<li class="modul"><details ${davom.modul === m ? "open" : ""}><summary><span class="modul-nomi">${xav(m.nomi)}</span><span class="holat">${j.q} / ${j.j}</span></summary>
     <progress max="${j.j}" value="${j.q}" aria-label="${xav(m.nomi)} natijasi"></progress><p>${xav(m.tavsif)}</p>
-    <ol class="darslar">${m.darslar.map((d) => { const h = hisob(d); return `<li><a href="#/dars/${d.id}" class="${d === davom ? "joriy" : ""}"><span class="belgicha ${tugadi(d) ? "bor" : ""}" aria-hidden="true"></span><span>${xav(d.nomi)}${d.tur === "takror" ? ' <em class="tur">takrorlash</em>' : d.tur === "loyiha" ? ' <em class="tur">loyiha</em>' : ""}</span><span class="hisob">${tugadi(d) ? "tayyor" : `${h.qilindi}/${h.jami}`}</span></a></li>`; }).join("")}</ol></details></li>`;
+    <ol class="darslar">${m.darslar.map((d) => { const h = hisob(d); return `<li><a href="#/dars/${d.id}" class="${d === davom ? "joriy" : ""}"><span class="belgicha ${tugadi(d) ? "bor" : ""}" aria-hidden="true"></span><span>${xav(d.nomi)}${d.tur === "takror" ? ' <em class="tur">takrorlash</em>' : d.tur === "loyiha" ? ' <em class="tur">loyiha</em>' : d.tur === "qollanma" ? ' <em class="tur">VS Code\'da</em>' : ""}</span><span class="hisob">${tugadi(d) ? "tayyor" : `${h.qilindi}/${h.jami}`}</span></a></li>`; }).join("")}</ol></details></li>`;
 }
 
 // ---------- dars ----------
@@ -88,7 +112,7 @@ async function darsSahifa(id, qism) {
   if (!meta) return topilmadi();
   const d = await darsOl(meta);
   xotira.oxirgi = id;
-  const qismlar = [{ k: "oqish", nomi: meta.tur === "dars" ? "Nazariya" : meta.tur === "loyiha" ? "Topshiriq" : "Eslatma", tayyor: () => null }];
+  const qismlar = [{ k: "oqish", nomi: meta.tur === "dars" ? "Nazariya" : meta.tur === "qollanma" ? "Qo'llanma" : meta.tur === "loyiha" ? "Topshiriq" : "Eslatma", tayyor: () => null }];
   d.mashqlar.forEach((m, i) => qismlar.push({ k: m.id, nomi: `Mashq ${i + 1}`, mashq: m, tayyor: () => xotira.mashqTayyor(m.id) }));
   if (d.savollar.length) qismlar.push({ k: "savollar", nomi: "Savollar", tayyor: () => d.savollar.every((s) => xotira.savolTogri(s.id)) });
   const n = Math.max(0, qismlar.findIndex((q) => q.k === qism));
@@ -116,54 +140,104 @@ function bosqichQur(joy, bosqichlar) {
   joy.append(b);
 }
 function misollarUla(joy) {
-  joy.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-ishlat],[data-ozgartir]");
+  joy.querySelectorAll(".jonli").forEach(jonliUla);
+  joy.addEventListener("click", async (e) => {
+    const b = e.target.closest("button");
     if (!b) return;
-    const q = b.closest(".misol"), kod = q.querySelector("code").textContent;
-    if (b.hasAttribute("data-ozgartir")) { xotira.kodSaqla("maydon", kod); location.hash = "#/maydon"; return; }
-    const ch = q.querySelector(".chiqish");
-    ch.hidden = false; ch.textContent = "";
-    ishgaTushir({ kod }, (m) => {
-      if (m.tur === "log") ch.textContent += m.matn + "\n";
-      if (m.tur === "xato") ch.textContent += `${m.nom}: ${m.xabar}\n${m.izoh}\n`;
-      if (m.tur === "tugadi" && !ch.textContent) ch.textContent = "(konsolga hech narsa chiqmadi)";
-    });
+    if (b.hasAttribute("data-tanla")) {
+      const t = b.closest(".tanlov");
+      // Bir xil tanlov (masalan Windows / macOS) darsning hamma joyida birga almashadi
+      joy.querySelectorAll(".tanlov").forEach((x) => {
+        if (x.dataset.kalit !== t.dataset.kalit) return;
+        x.querySelectorAll("[role=tab]").forEach((y) => y.setAttribute("aria-selected", y.dataset.tanla === b.dataset.tanla));
+        x.querySelectorAll("[role=tabpanel]").forEach((y, i) => { y.hidden = i !== +b.dataset.tanla; });
+      });
+      xotira.sozSaqla(t.dataset.kalit, b.textContent);
+      return;
+    }
+    const q = b.closest(".misol"), kod = q?.querySelector("code")?.textContent;
+    if (!q) return;
+    if (b.hasAttribute("data-nusxa")) {
+      try { await navigator.clipboard.writeText(kod); b.textContent = "Nusxa olindi"; }
+      catch { b.textContent = "Qo'lda belgilab oling"; }
+      setTimeout(() => { b.textContent = "Nusxa olish"; }, 1500);
+    }
+    if (b.hasAttribute("data-ozgartir")) { xotira.kodSaqla("maydon", kod); location.hash = "#/maydon"; }
+    if (b.hasAttribute("data-qadam")) qadamOyna(q.querySelector(".qadam-joy"), kod, boya);
+    if (b.hasAttribute("data-ishlat")) {
+      const ch = q.querySelector(".chiqish");
+      ch.hidden = false; ch.textContent = "";
+      ishgaTushir({ kod }, chiqaruvchi(ch, true));
+    }
   });
+}
+const chiqaruvchi = (ch, boshHam) => (m) => {
+  if (m.tur === "log") ch.textContent += m.matn + "\n";
+  if (m.tur === "xato") ch.textContent += `${m.nom}: ${m.xabar}\n${m.izoh}\n`;
+  if (m.tur === "tugadi" && !ch.textContent && boshHam) ch.textContent = "(konsolga hech narsa chiqmadi)";
+  if (ch.textContent) ch.hidden = false;
+};
+// Yozilgan sari natijasi yangilanadigan misol. Ekranga yaqinlashganda birinchi marta ishga tushadi.
+function jonliUla(j) {
+  const m = j.querySelector("textarea"), oyna = j.querySelector(".oyna"), ch = j.querySelector(".chiqish"), asl = m.value;
+  let soat;
+  const boyla = () => { m.style.minHeight = Math.min(m.scrollHeight, 720) + "px"; }; // uzun qatorlar bo'linsa ham kod to'liq ko'rinsin
+  boyla();
+  const yur = () => { ch.hidden = true; ch.textContent = ""; ishgaTushir({ kod: m.value, tur: j.dataset.tur, oyna }, chiqaruvchi(ch)); };
+  m.oninput = () => { boyla(); clearTimeout(soat); soat = setTimeout(yur, 600); };
+  m.onkeydown = abzas;
+  j.querySelector("[data-tikla-jonli]").onclick = () => { m.value = asl; yur(); };
+  new IntersectionObserver((x, k) => { if (x.some((y) => y.isIntersecting)) { k.disconnect(); yur(); } }, { rootMargin: "200px" }).observe(j);
 }
 
 // ---------- mashq ----------
-const FAYL = { js: "index.js", ts: "index.ts", dom: "index.js", react: "App.tsx" };
+const FAYL = { js: "index.js", ts: "index.ts", dom: "index.js", react: "App.tsx", html: "index.html", css: "style.css" };
 function mashqQur(joy, m, { bajarildi, yangidan = false, maydon = false }) {
-  const oyna = m.tur === "dom" || m.tur === "react";
+  const oyna = ["dom", "react", "html", "css"].includes(m.tur);
+  // Shu mashqdagi tayyor fayllar: o'quvchi ularni ko'radi, lekin o'zgartirmaydi
+  const tayyorFayl = [m.html && m.tur !== "html" && ["index.html", m.html], m.css && m.tur !== "css" && ["style.css", m.css]].filter(Boolean);
   const kalit = yangidan ? null : m.id;
-  let urinish = 0;
+  const jonliKalit = oyna ? "jonli:oyna" : "jonli:js";
+  let urinish = 0, soat = null;
   joy.innerHTML = `<div class="ish ${maydon ? "maydon" : ""}">
     ${maydon ? "" : `<section class="shart matn"><h2>${xav(m.nomi)}</h2>${md(m.shart)}
       <ul class="testlar" hidden></ul>
       <div class="yordam">${m.maslahat ? '<button class="kichik ikkinchi" data-a="maslahat">Maslahat</button>' : ""}<button class="kichik ikkinchi" data-a="yechim">Yechimni ko'rish</button></div>
       <div class="yordam-matn" aria-live="polite"></div></section>`}
     <section class="stol" aria-label="Kod muharriri">
-      <div class="stol-tepa"><span class="fayl">${FAYL[m.tur]}</span>
+      <div class="stol-tepa"><span class="fayllar" role="tablist"><button role="tab" class="fayl" data-fayl="-1" aria-selected="true">${FAYL[m.tur]}</button>${tayyorFayl.map(([n], i) => `<button role="tab" class="fayl" data-fayl="${i}" aria-selected="false">${n} <small>tayyor</small></button>`).join("")}</span>
         <button class="stol-tugma" data-a="qaytadan">Qaytadan</button>
+        ${m.tur === "js" ? '<button class="stol-tugma" data-a="qadam">Qadamma-qadam</button>' : ""}
+        <label class="stol-jonli"><input type="checkbox" data-jonli ${xotira.soz(jonliKalit, oyna) ? "checked" : ""}/> Jonli natija</label>
         <button class="stol-tugma" data-a="ishlat">Ishga tushirish</button>
         ${maydon ? "" : '<button class="stol-tugma asosiy" data-a="tekshir" title="Ctrl / Cmd + Enter">Tekshirish</button>'}</div>
       <div class="kod"></div>
-      ${oyna ? '<div class="oyna" aria-label="Sahifa natijasi"></div>' : ""}
+      ${tayyorFayl.map(([, k], i) => `<pre class="tayyor-fayl" data-korsat="${i}" tabindex="0" hidden>${xav(k)}</pre>`).join("")}
+      ${oyna ? `<div class="oyna-tepa"><span>Natija</span><button class="stol-tugma" data-a="telefon" aria-pressed="false">Telefon kengligi</button></div><div class="oyna" aria-label="Sahifa natijasi"></div>` : ""}
       <div class="konsol" role="log" aria-label="Konsol" tabindex="0"><p class="konsol-bosh">Konsol</p></div>
-    </section></div>`;
+    </section><div class="qadam-joy keng" hidden></div></div>`;
   const konsol = $(".konsol", joy), testlar = $(".testlar", joy), yordam = $(".yordam-matn", joy);
   const ed = (joriyMuharrir = muharrir($(".kod", joy), {
     kod: (kalit && xotira.kod(kalit)) ?? m.kod, tur: m.tur,
-    ozgardi: (k) => kalit && xotira.kodSaqla(kalit, k),
+    ozgardi(k) {
+      if (kalit) xotira.kodSaqla(kalit, k);
+      clearTimeout(soat);
+      if ($("[data-jonli]", joy).checked) soat = setTimeout(() => joy.isConnected && yur(false), 700);
+    },
     tekshir: () => yur(!maydon),
   }));
   const yoz = (sinf, matn) => { const p = document.createElement("pre"); p.className = sinf; p.textContent = matn; konsol.append(p); konsol.scrollTop = konsol.scrollHeight; };
 
+  $("[data-jonli]", joy).onchange = (e) => { xotira.sozSaqla(jonliKalit, e.target.checked); if (e.target.checked) yur(false); };
+  if (oyna && xotira.soz(jonliKalit, true)) yur(false);
+
   function yur(tekshir) {
+    clearTimeout(soat);
     konsol.innerHTML = '<p class="konsol-bosh">Konsol</p>';
     ed.xato(null);
     const natija = [];
     let xato = false;
+    if (tekshir && /IntersectionObserver/.test(m.yechim)) $(".oyna", joy)?.scrollIntoView({ block: "nearest" }); // kuzatuvchi faqat ekranda turgan oynada ishlaydi
     if (testlar && tekshir) { testlar.hidden = false; testlar.innerHTML = "<li>Tekshirilmoqda…</li>"; }
     ishgaTushir({ kod: ed.ol(), test: tekshir ? m.test : "", tur: m.tur, html: m.html, css: m.css, oyna: $(".oyna", joy) }, (x) => {
       if (x.tur === "log") yoz("log " + x.daraja, x.matn);
@@ -182,52 +256,92 @@ function mashqQur(joy, m, { bajarildi, yangidan = false, maydon = false }) {
     });
   }
   joy.onclick = (e) => {
+    const fayl = e.target.closest("[data-fayl]");
+    if (fayl) {
+      joy.querySelectorAll("[data-fayl]").forEach((x) => x.setAttribute("aria-selected", x === fayl));
+      $(".kod", joy).hidden = fayl.dataset.fayl !== "-1";
+      joy.querySelectorAll("[data-korsat]").forEach((x) => { x.hidden = x.dataset.korsat !== fayl.dataset.fayl; });
+    }
     const a = e.target.closest("[data-a]")?.dataset.a;
+    if (a === "telefon") { const t = $(".oyna", joy).classList.toggle("telefon"); e.target.setAttribute("aria-pressed", t); }
+    if (a === "qadam") { const q = $(".qadam-joy", joy); qadamOyna(q, ed.ol(), boya).then(() => q.scrollIntoView({ block: "nearest", behavior: "smooth" })); }
     if (a === "ishlat") yur(false);
     if (a === "tekshir") yur(true);
     if (a === "qaytadan" && confirm("Yozgan kodingiz o'chib, boshlang'ich holatga qaytadi. Davom etamizmi?")) { ed.qoy(m.kod); if (kalit) xotira.kodOchir(kalit); }
     if (a === "maslahat") yordam.innerHTML = md(m.maslahat);
     if (a === "yechim") {
       if (urinish < 3 && !xotira.mashqTayyor(m.id) && !confirm(`Hali ${urinish} marta tekshirdingiz. O'zingiz topsangiz, yaxshiroq eslab qolasiz. Baribir ko'rsatilsinmi?`)) return;
-      yordam.innerHTML = `<h3>Yechimlardan biri</h3><div class="misol"><pre tabindex="0"><code>${boya(m.yechim)}</code></pre></div><p>O'qib chiqing, keyin yopib, o'zingiz qayta yozing.</p>`;
+      yordam.innerHTML = `<h3>Yechimlardan biri</h3><div class="misol"><pre tabindex="0"><code>${/^(html|css)$/.test(m.tur) ? xav(m.yechim) : boya(m.yechim)}</code></pre></div><p>O'qib chiqing, keyin yopib, o'zingiz qayta yozing.</p>`;
     }
   };
 }
 
 // ---------- savollar ----------
+// Savol faqat birinchi bosishda topilsa bajarilgan bo'ladi. Xato bosilsa, izoh ochiladi va javoblar
+// aralashtirilib qayta so'raladi, savol ertasi kuni Takrorlashda ham qaytadi.
+const aralash = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 function savollarQur(joy, savollar, bajarildi) {
-  joy.innerHTML = `<div class="savollar matn">${savollar.map((s, i) => `<fieldset data-i="${i}"><legend>${i + 1}-savol</legend>${md(s.matn)}${s.javoblar.map((j, k) => `<button class="javob" data-k="${k}">${marked.parseInline(j.matn)}</button>`).join("")}<div class="javob-izoh" aria-live="polite"></div></fieldset>`).join("")}</div>`;
-  const ochil = (f, s) => {
-    f.querySelectorAll(".javob").forEach((b, k) => { b.disabled = true; if (s.javoblar[k].togri) b.classList.add("togri"); });
-    f.querySelector(".javob-izoh").innerHTML = md("**To'g'ri.** " + s.izoh);
+  joy.innerHTML = `<div class="savollar matn">${savollar.map((s, i) => `<fieldset data-i="${i}"><legend>${savollar.length > 1 ? `${i + 1}-savol` : "Savol"}</legend>${md(s.matn)}<div class="javoblar"></div><div class="javob-izoh" aria-live="polite"></div></fieldset>`).join("")}</div>`;
+  const javoblar = (f, s, tartib) => { $(".javoblar", f).innerHTML = tartib.map((j) => `<button class="javob" data-k="${s.javoblar.indexOf(j)}">${marked.parseInline(j.matn)}</button>`).join(""); $(".javob-izoh", f).innerHTML = ""; };
+  const ochil = (f, s, matn) => {
+    f.querySelectorAll(".javob").forEach((b) => { b.disabled = true; if (s.javoblar[b.dataset.k].togri) b.classList.add("togri"); });
+    $(".javob-izoh", f).innerHTML = md(matn + " " + s.izoh);
   };
-  joy.querySelectorAll("fieldset").forEach((f) => xotira.savolTogri(savollar[f.dataset.i].id) && ochil(f, savollar[f.dataset.i]));
+  joy.querySelectorAll("fieldset").forEach((f) => {
+    const s = savollar[f.dataset.i];
+    javoblar(f, s, s.javoblar);
+    if (xotira.savolTogri(s.id) && !s.qayta) ochil(f, s, "**To'g'ri.**");
+  });
   joy.onclick = (e) => {
+    const f = e.target.closest("fieldset"), s = f && savollar[f.dataset.i];
+    if (e.target.closest("[data-qayta]")) return javoblar(f, s, aralash(s.javoblar));
     const b = e.target.closest(".javob");
     if (!b) return;
-    const f = b.closest("fieldset"), s = savollar[f.dataset.i];
-    if (s.javoblar[b.dataset.k].togri) { xotira.savolSaqla(s.id); ochil(f, s); bajarildi(); }
-    else { b.classList.add("xato"); b.disabled = true; f.querySelector(".javob-izoh").innerHTML = "<p>Bu emas. Yana o'ylab ko'ring.</p>"; }
+    if (s.javoblar[b.dataset.k].togri) { xotira.savolSaqla(s.id); ochil(f, s, "**To'g'ri.**"); bajarildi(s); }
+    else {
+      b.classList.add("xato");
+      xotira.savolXato(s.id);
+      s.xatoBerdi = true;
+      ochil(f, s, "**Bu emas.**");
+      $(".javob-izoh", f).append(el('<button class="kichik ikkinchi" data-qayta>Izohni o\'qidim, qayta javob beraman</button>'));
+    }
   };
 }
 
 // ---------- takrorlash, maydon, natijalar ----------
+let otkazilgan = []; // "Keyinroq" bosilganlar shu safar navbat oxiriga tushadi
 async function takrorSahifa() {
-  const navbat = xotira.navbatdagilar().filter((id) => darslar.some((d) => d.birliklar.includes(id)));
-  if (!navbat.length) {
-    sahifa.innerHTML = `<div class="bosh-holat"><h1>Takrorlash</h1><p>Hozir takrorlanadigan mashq yo'q. Bajargan mashqlaringiz 1, 3, 7, 21 va 60 kundan keyin shu yerga qaytib keladi, shunda mavzular esdan chiqmaydi.</p><a class="tugma" href="#/">Darslarga qaytish</a></div>`;
+  const hammasi = navbat();
+  otkazilgan = otkazilgan.filter((id) => hammasi.includes(id));
+  if (!hammasi.length) {
+    sahifa.innerHTML = `<div class="bosh-holat"><h1>Takrorlash</h1><p>Hozir takrorlanadigan narsa yo'q. Bajargan mashqlaringiz 1, 3, 7, 21 va 60 kundan keyin, xato javob bergan savollaringiz esa ertasi kuni shu yerga qaytadi. Shunda mavzular esdan chiqmaydi.</p><a class="tugma" href="#/">Darslarga qaytish</a></div>`;
     return;
   }
-  const meta = darslar.find((d) => d.birliklar.includes(navbat[0]));
-  const m = (await darsOl(meta)).mashqlar.find((x) => x.id === navbat[0]);
-  sahifa.innerHTML = `<div class="dars-bosh"><p class="ustki">Takrorlash, navbatda ${navbat.length} ta</p><h1>${xav(meta.nomi)}</h1><p>Kodni yoddan, boshidan yozing.</p></div><div id="qism"></div><div class="keyingi"><button class="tugma ikkinchi-katta" id="keyin">Keyingi mashq</button></div>`;
+  const id = [...hammasi.filter((x) => !otkazilgan.includes(x)), ...otkazilgan][0];
+  const meta = darslar.find((d) => d.birliklar.includes(id));
+  const dars = await darsOl(meta);
+  const m = dars.mashqlar.find((x) => x.id === id), s = dars.savollar.find((x) => x.id === id);
+  sahifa.innerHTML = `<div class="dars-bosh"><p class="ustki">Takrorlash, navbatda ${hammasi.length} ta</p><h1>${xav(meta.nomi)}</h1><p>${m ? "Kodni yoddan, boshidan yozing." : "Bu savolda avval xato qilgansiz."} <a href="#/dars/${meta.id}">Darsni qayta o'qish</a></p></div><div id="qism"></div><div class="keyingi"><button class="tugma ikkinchi-katta" id="keyin">${hammasi.length > 1 ? "Keyinroq qaytaman, keyingisi" : "Bosh sahifa"}</button></div>`;
   let otdi = false;
-  mashqQur($("#qism"), m, { yangidan: true, bajarildi: (id) => { if (!otdi) { otdi = true; xotira.takrorlandi(id); navYangila(); } } });
-  $("#keyin").onclick = () => (otdi ? takrorSahifa() : confirm("Bu mashq hali yechilmadi, u navbatda qoladi. Bosh sahifaga qaytamizmi?") && (location.hash = "#/"));
+  const tugma = $("#keyin");
+  const boldi = () => { otdi = true; navYangila(); tugma.textContent = navbat().length ? "Keyingisi" : "Tugatish"; tugma.classList.remove("ikkinchi-katta"); };
+  if (m) mashqQur($("#qism"), m, { yangidan: true, bajarildi: (x) => { if (!otdi) { xotira.takrorlandi(x); boldi(); } } });
+  else savollarQur($("#qism"), [{ ...s, qayta: true }], (x) => { if (!x.xatoBerdi) xotira.savolTuzaldi(id); boldi(); });
+  tugma.onclick = () => {
+    if (!otdi) { otkazilgan = [...otkazilgan.filter((x) => x !== id), id]; if (hammasi.length < 2) { location.hash = "#/"; return; } }
+    toxtat(); joriyMuharrir?.yop(); joriyMuharrir = null;
+    takrorSahifa();
+  };
 }
-function maydonSahifa() {
-  sahifa.innerHTML = `<div class="dars-bosh"><h1>Maydon</h1><p>Istalgan JavaScript kodini sinab ko'ring. Yozganingiz saqlanib qoladi.</p></div><div id="qism"></div>`;
-  mashqQur($("#qism"), { id: "maydon", tur: "js", kod: 'console.log("Salom!");\n', test: "" }, { maydon: true, bajarildi() {} });
+const MAYDON = {
+  js: { nomi: "JavaScript", kod: 'console.log("Salom!");\n' },
+  html: { nomi: "HTML sahifa", kod: '<style>\n  h1 { color: teal; }\n</style>\n\n<h1>Salom!</h1>\n<button>Bos</button>\n\n<script>\n  document.querySelector("button").onclick = () => console.log("bosildi");\n</script>\n' },
+  react: { nomi: "React", kod: 'import { useState } from "react";\n\nexport default function App() {\n  const [son, setSon] = useState(0);\n  return <button onClick={() => setSon(son + 1)}>Bosildi: {son}</button>;\n}\n' },
+};
+function maydonSahifa(tur) {
+  if (!MAYDON[tur]) tur = "js";
+  sahifa.innerHTML = `<div class="dars-bosh"><h1>Maydon</h1><p>Istalgan kodni sinab ko'ring. Yozganingiz saqlanib qoladi.</p><nav class="qismlar" aria-label="Maydon turi">${Object.entries(MAYDON).map(([k, x]) => `<a href="#/maydon/${k}" ${k === tur ? 'aria-current="step"' : ""}>${x.nomi}</a>`).join("")}</nav></div><div id="qism"></div>`;
+  mashqQur($("#qism"), { id: tur === "js" ? "maydon" : "maydon-" + tur, tur, kod: MAYDON[tur].kod, test: "" }, { maydon: true, bajarildi() {} });
 }
 function natijaSahifa() {
   const b = darslar.flatMap((d) => d.birliklar), n = b.filter(tayyormi).length;
@@ -259,7 +373,7 @@ async function yonalt() {
     if (!nom) boshSahifa();
     else if (nom === "dars") await darsSahifa(a, b);
     else if (nom === "takror") await takrorSahifa();
-    else if (nom === "maydon") maydonSahifa();
+    else if (nom === "maydon") maydonSahifa(a);
     else if (nom === "natija") natijaSahifa();
     else topilmadi();
   } catch (e) {

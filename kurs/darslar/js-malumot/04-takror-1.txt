@@ -1,4 +1,4 @@
-Array methodlari va 1-modulni birlashtiramiz. Methodlarni ketma-ket ulash (**chaining**) ishda har kuni kerak bo'ladi.
+Array methodlari va JavaScript asoslarini birlashtiramiz. Methodlarni ketma-ket ulash (**chaining**) ishda har kuni kerak bo'ladi.
 
 ```js ishlat
 const natija = ["  olma", "NON ", "", " sut "]
@@ -90,5 +90,5 @@ izoh: Zanjirning oxiridagi method nima qaytarsa, natija shu. `push` uzunlik bera
 - [x] `0` va `10`
 - [ ] `10` va `10`
 - [ ] `0` va `0`
-izoh: 1-moduldan: `??` faqat `null` va `undefined` ga qaraydi, `||` esa hamma falsy ga.
+izoh: JavaScript asoslaridan: `??` faqat `null` va `undefined` ga qaraydi, `||` esa hamma falsy ga.
 :::

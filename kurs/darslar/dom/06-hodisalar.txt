@@ -1,0 +1,178 @@
+Bosish, yozish, aylantirish: brauzer bularning har biri haqida **hodisa** (event) yuboradi. Siz qaysi biriga quloq solishni aytasiz.
+
+## addEventListener
+
+```html jonli
+<input placeholder="Biror narsa yozing">
+<button>Bosing</button>
+<p id="natija"></p>
+
+<script>
+  const input = document.querySelector("input");
+  const natija = document.querySelector("#natija");
+
+  document.querySelector("button").addEventListener("click", () => {
+    natija.textContent = "Bosildi";
+  });
+
+  input.addEventListener("input", (e) => {
+    natija.textContent = e.target.value.length + " ta belgi";
+  });
+
+  input.addEventListener("keydown", (e) => {
+    console.log("tugma:", e.key);
+  });
+</script>
+```
+
+| Hodisa | Qachon |
+|---|---|
+| `click` | bosilganda |
+| `input` | maydonda har bir o'zgarishda |
+| `change` | tanlov yakunlanganda (select, checkbox) |
+| `submit` | forma yuborilganda |
+| `keydown` | klaviatura tugmasi bosilganda |
+| `focus`, `blur` | maydonga kirganda, chiqqanda |
+| `pointerenter`, `pointerleave` | ustiga borganda, ketganda |
+| `scroll`, `resize` | aylantirganda, oyna o'lchami o'zgarganda |
+
+## Hodisa obyekti
+
+Funksiyaga `e` keladi, unda hodisa haqida hamma narsa bor:
+
+| Yozuv | Nima |
+|---|---|
+| `e.target` | hodisa aynan qayerda bo'ldi |
+| `e.currentTarget` | tinglovchi qaysi elementga ulangan |
+| `e.key` | bosilgan tugma: `"Enter"`, `"Escape"`, `"a"` |
+| `e.preventDefault()` | brauzerning odatiy ishini to'xtatadi (havola ochilishi, forma yuborilishi) |
+
+## Bubbling: hodisa yuqoriga ko'tariladi
+
+Ichkaridagi elementni bossangiz, hodisa otasiga, bobosiga ham boradi. Tugmani, keyin sariq joyni bosing:
+
+```html jonli
+<style>
+  .tashqi { padding: 24px; background: #fff3bf; }
+</style>
+
+<div class="tashqi">
+  <button>Ichkaridagi tugma</button>
+</div>
+
+<script>
+  document.querySelector("button").addEventListener("click", () => console.log("1. tugma"));
+  document.querySelector(".tashqi").addEventListener("click", (e) => {
+    console.log("2. quti. target:", e.target.tagName);
+  });
+</script>
+```
+
+`e.stopPropagation()` ko'tarilishni to'xtatadi. Kam ishlating: boshqa joydagi kod shu hodisani kutayotgan bo'lishi mumkin.
+
+## Tinglovchini olib tashlash
+
+```js
+function bos() { console.log("bir marta"); }
+tugma.addEventListener("click", bos);
+tugma.removeEventListener("click", bos); // aynan o'sha funksiya kerak
+
+tugma.addEventListener("click", bos, { once: true }); // o'zi bir martadan keyin o'chadi
+```
+
+:::sayt YouTube | Klaviatura tugmalari
+Video ochiq turganda `K` bossangiz to'xtaydi, `M` bossangiz ovoz o'chadi. Buning asosi `document` ga ulangan bitta `keydown` tinglovchisi va `e.key` ni tekshirish.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `addEventListener("click", bos())`: qavs bilan funksiya **hozir** chaqiriladi. To'g'risi `bos` yoki `() => bos(5)`.
+- `"onclick"` yozish: hodisa nomi `"click"`, `on` siz.
+- `e.keyCode`: eskirgan, `e.key` yozing.
+
+:::mashq m4-06-a | Hisoblagich | dom
+Uch tugmani ulang: `#qosh` sonni 1 ga oshiradi, `#ayir` kamaytiradi, `#nol` nolga qaytaradi. Son 0 dan pastga tushmasin.
+--- html
+<button id="ayir">-</button>
+<b id="son">0</b>
+<button id="qosh">+</button>
+<button id="nol">Tozalash</button>
+--- kod
+let son = 0;
+
+--- yechim
+let son = 0;
+const joy = document.querySelector("#son");
+
+function qoy(yangi) {
+  son = Math.max(0, yangi);
+  joy.textContent = son;
+}
+
+document.querySelector("#qosh").addEventListener("click", () => qoy(son + 1));
+document.querySelector("#ayir").addEventListener("click", () => qoy(son - 1));
+document.querySelector("#nol").addEventListener("click", () => qoy(0));
+--- test
+const tb = (id, n = 1) => { for (let i = 0; i < n; i++) document.querySelector(id).click(); return document.querySelector("#son").textContent; };
+$teng("Uch marta +", () => tb("#qosh", 3), "3");
+$teng("Bir marta -", () => tb("#ayir"), "2");
+$teng("0 dan pastga tushmaydi", () => tb("#ayir", 5), "0");
+$teng("Pastga urinishdan keyin + darrov ishlaydi", () => tb("#qosh"), "1");
+$teng("Tozalash", () => { tb("#qosh", 4); return tb("#nol"); }, "0");
+--- maslahat
+Uchala tugma ham bitta `qoy(yangi)` funksiyasini chaqirsin. Pastki chegara: `Math.max(0, yangi)`.
+:::
+
+:::mashq m4-06-b | Belgilar soni | dom
+Xabar maydoni ostida nechta belgi qolganini ko'rsating:
+
+- `#qoldi` da `50 - uzunlik` chiqsin
+- 50 dan oshsa, `#qoldi` ga `kop` class'i qo'shilsin va tugma `disabled` bo'lsin
+- maydon bo'sh bo'lsa ham tugma `disabled` bo'lsin
+--- html
+<textarea id="xabar" rows="3" cols="40"></textarea>
+<p id="qoldi">50</p>
+<button id="yubor" disabled>Yuborish</button>
+--- css
+.kop { color: crimson; font-weight: bold; }
+--- kod
+const CHEGARA = 50;
+const xabar = document.querySelector("#xabar");
+
+--- yechim
+const CHEGARA = 50;
+const xabar = document.querySelector("#xabar");
+const qoldi = document.querySelector("#qoldi");
+const yubor = document.querySelector("#yubor");
+
+xabar.addEventListener("input", () => {
+  const n = xabar.value.length;
+  qoldi.textContent = CHEGARA - n;
+  qoldi.classList.toggle("kop", n > CHEGARA);
+  yubor.disabled = n === 0 || n > CHEGARA;
+});
+--- test
+const tyz = (m) => { const x = document.querySelector("#xabar"); x.value = m; x.dispatchEvent(new Event("input", { bubbles: true })); const q = document.querySelector("#qoldi"); return [q.textContent, q.classList.contains("kop"), document.querySelector("#yubor").disabled]; };
+$teng("5 belgi", () => tyz("salom"), ["45", false, false]);
+$teng("Aynan 50", () => tyz("a".repeat(50)), ["0", false, false]);
+$teng("51 belgi", () => tyz("a".repeat(51)), ["-1", true, true]);
+$teng("Tozalanganda", () => tyz(""), ["50", false, true]);
+--- maslahat
+Hammasini bitta `input` tinglovchisida hisoblang. `disabled` ga shartning o'zini bersa bo'ladi.
+:::
+
+:::savol m4-06-s1
+`tugma.addEventListener("click", salom())` da nima noto'g'ri?
+- [x] `salom` darrov chaqiriladi, bosilganda emas
+- [ ] `click` o'rniga `onclick` kerak
+- [ ] Hech narsa
+izoh: Funksiyaning o'zi beriladi: `salom`.
+:::
+
+:::savol m4-06-s2
+Havola bosilganda sahifa ochilib ketmasligi uchun?
+- [ ] `e.stopPropagation()`
+- [x] `e.preventDefault()`
+- [ ] `return`
+izoh: `stopPropagation` faqat hodisaning yuqoriga ko'tarilishini to'xtatadi.
+:::

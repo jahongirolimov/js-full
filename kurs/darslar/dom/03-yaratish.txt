@@ -1,0 +1,190 @@
+Lenta, savat, izohlar: ularning hammasi ma'lumotdan JavaScript yordamida yasaladi.
+
+## createElement va append
+
+```html jonli
+<ul id="royxat"></ul>
+
+<script>
+  const royxat = document.querySelector("#royxat");
+  const mahsulotlar = ["Non", "Sut", "Tuxum"];
+
+  for (const nom of mahsulotlar) {
+    const li = document.createElement("li"); // 1. yaratish (hali sahifada yo'q)
+    li.textContent = nom;                    // 2. to'ldirish
+    royxat.append(li);                       // 3. sahifaga qo'yish
+  }
+</script>
+```
+
+| Method | Qayerga qo'yadi |
+|---|---|
+| `ota.append(el)` | ichiga, oxiriga |
+| `ota.prepend(el)` | ichiga, boshiga |
+| `el.before(yangi)` / `el.after(yangi)` | yoniga |
+| `el.replaceWith(yangi)` | o'rniga |
+| `el.remove()` | o'chiradi |
+| `ota.replaceChildren(...yangilar)` | ichini tozalab, yangilarini qo'yadi |
+
+## template: murakkab karta uchun
+
+Karta ichida ko'p element bo'lsa, tuzilishini HTML'da yozib qo'yish qulay. `<template>` ichidagi narsa ekranda ko'rinmaydi, undan nusxa olinadi:
+
+```html jonli
+<style>
+  .karta { border: 1px solid #ddd; border-radius: 10px; padding: 12px; margin: 8px 0; }
+</style>
+
+<div id="joy"></div>
+
+<template id="qolip">
+  <article class="karta">
+    <h3></h3>
+    <p></p>
+    <button>O'chirish</button>
+  </article>
+</template>
+
+<script>
+  const joy = document.querySelector("#joy");
+  const qolip = document.querySelector("#qolip");
+
+  function kartaYasa(m) {
+    const karta = qolip.content.cloneNode(true).firstElementChild;
+    karta.querySelector("h3").textContent = m.nomi;
+    karta.querySelector("p").textContent = m.narx + " so'm";
+    karta.querySelector("button").onclick = () => karta.remove();
+    return karta;
+  }
+
+  const malumot = [{ nomi: "Daftar", narx: 12000 }, { nomi: "Ruchka", narx: 3000 }];
+  joy.append(...malumot.map(kartaYasa));
+</script>
+```
+
+## Asosiy g'oya: ma'lumot, keyin chizish
+
+Ro'yxatni ekrandan emas, **arraydan** boshqaring. Array o'zgaradi, keyin `chiz()` uni qaytadan ekranga chiqaradi:
+
+```html jonli
+<button id="qosh">Qo'shish</button>
+<ul id="joy"></ul>
+
+<script>
+  let ishlar = ["Kod yozish"];
+  const joy = document.querySelector("#joy");
+
+  function chiz() {
+    joy.replaceChildren(...ishlar.map((ish) => {
+      const li = document.createElement("li");
+      li.textContent = ish;
+      return li;
+    }));
+  }
+
+  document.querySelector("#qosh").onclick = () => {
+    ishlar = [...ishlar, "Ish " + (ishlar.length + 1)];
+    chiz();
+  };
+  chiz();
+</script>
+```
+
+React ham aynan shu g'oya ustiga qurilgan, faqat `chiz` ni o'zi chaqiradi va faqat o'zgargan joyni yangilaydi.
+
+:::sayt Telegram | Yangi xabar
+Veb-versiyada yangi xabar kelganda sahifa qayta yuklanmaydi, ro'yxat oxiriga bitta blok qo'shiladi. Siz yozsangiz: `royxat.append(xabarYasa(xabar))`.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Element yaratildi, lekin `append` esdan chiqdi: ekranda ko'rinmaydi.
+- Bitta elementni ikki joyga `append` qilish: u ko'payib qolmaydi, ko'chib o'tadi. Nusxa kerak bo'lsa `cloneNode(true)`.
+- `chiz()` da eskisini tozalamaslik: ro'yxat ikki marta chiqadi.
+
+:::mashq m4-03-a | Izohlar ro'yxati | dom
+`izohlar` arrayidan `#izohlar` ichiga har biri uchun bitta `li` yarating. `li` matni `Ali: Zo'r video` ko'rinishida bo'lsin.
+--- html
+<h2>Izohlar</h2>
+<ul id="izohlar"></ul>
+--- kod
+const izohlar = [
+  { ism: "Ali", matn: "Zo'r video" },
+  { ism: "Laylo", matn: "Rahmat!" },
+  { ism: "Sardor", matn: "Davomi qachon?" },
+];
+const joy = document.querySelector("#izohlar");
+
+--- yechim
+const izohlar = [
+  { ism: "Ali", matn: "Zo'r video" },
+  { ism: "Laylo", matn: "Rahmat!" },
+  { ism: "Sardor", matn: "Davomi qachon?" },
+];
+const joy = document.querySelector("#izohlar");
+
+for (const izoh of izohlar) {
+  const li = document.createElement("li");
+  li.textContent = `${izoh.ism}: ${izoh.matn}`;
+  joy.append(li);
+}
+--- test
+$teng("Uchta li, matni to'g'ri", () => [...document.querySelectorAll("#izohlar > li")].map((x) => x.textContent.trim()), ["Ali: Zo'r video", "Laylo: Rahmat!", "Sardor: Davomi qachon?"]);
+--- maslahat
+Uch qadam: `createElement("li")`, `textContent`, `joy.append(li)`.
+:::
+
+:::mashq m4-03-b | Qayta chizish | dom
+`chiz(royxat)` ni yozing. U `#joy` ichini tozalab, har nom uchun `li` chiqarsin. Ro'yxat bo'sh bo'lsa, bitta `<p>` da `Hech narsa topilmadi` chiqsin.
+--- html
+<div id="joy"></div>
+--- kod
+const joy = document.querySelector("#joy");
+
+function chiz(royxat) {
+
+}
+
+chiz(["Olma", "Nok"]);
+--- yechim
+const joy = document.querySelector("#joy");
+
+function chiz(royxat) {
+  if (royxat.length === 0) {
+    const p = document.createElement("p");
+    p.textContent = "Hech narsa topilmadi";
+    joy.replaceChildren(p);
+    return;
+  }
+  joy.replaceChildren(...royxat.map((nom) => {
+    const li = document.createElement("li");
+    li.textContent = nom;
+    return li;
+  }));
+}
+
+chiz(["Olma", "Nok"]);
+--- test
+const tl = () => [...document.querySelectorAll("#joy li")].map((x) => x.textContent);
+$teng("Ikki marta chaqirilsa ham takrorlanmaydi", () => { chiz(["A", "B"]); chiz(["A", "B"]); return tl(); }, ["A", "B"]);
+$teng("Yangi ro'yxat eskisini almashtiradi", () => { chiz(["C"]); return tl(); }, ["C"]);
+$teng("Bo'sh ro'yxat", () => { chiz([]); return [tl().length, joy.querySelector("p")?.textContent]; }, [0, "Hech narsa topilmadi"]);
+$teng("Bo'shdan keyin yana to'ladi", () => { chiz(["D"]); return [tl(), joy.querySelector("p")]; }, [["D"], null]);
+--- maslahat
+`joy.replaceChildren(...elementlar)` avval tozalaydi, keyin qo'yadi.
+:::
+
+:::savol m4-03-s1
+`const li = document.createElement("li")` dan keyin sahifada nima ko'rinadi?
+- [ ] Bo'sh qator
+- [x] Hech narsa, element hali sahifaga qo'yilmagan
+izoh: `append`, `prepend` yoki `after` bilan daraxtga ulanadi.
+:::
+
+:::savol m4-03-s2
+Nega ro'yxatni ekrandan emas, arraydan boshqargan ma'qul?
+- [x] Qidiruv, saralash va saqlash uchun bitta ishonchli manba bo'ladi
+- [ ] Array tezroq yoziladi
+- [ ] DOM'ni o'qib bo'lmaydi
+izoh: "Ma'lumot o'zgaradi, ko'rinish undan qayta chiziladi" React'ning ham asosiy g'oyasi.
+:::

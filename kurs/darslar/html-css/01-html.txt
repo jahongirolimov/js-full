@@ -1,0 +1,177 @@
+JavaScript va React sahifadagi HTML bilan ishlaydi. Teg to'g'ri tanlangan bo'lsa, kod ham soddalashadi: tugma o'zi klaviaturada ishlaydi, sarlavhani qidiruv tizimi tushunadi, elementni topish oson bo'ladi.
+
+## Semantik teglar
+
+`<div>` hech narsa anglatmaydi, faqat quti. Quyidagilar esa o'z ma'nosini aytib turadi:
+
+| Teg | Nima uchun |
+|---|---|
+| `<header>` | tepa qism: logo, menyu |
+| `<nav>` | asosiy havolalar |
+| `<main>` | sahifaning o'ziga xos qismi, bitta bo'ladi |
+| `<section>` | sarlavhasi bor bo'lim |
+| `<article>` | alohida o'qilsa ham tushunarli narsa: maqola, mahsulot kartasi |
+| `<aside>` | yonidagi qo'shimcha |
+| `<footer>` | pastki qism |
+
+```html jonli
+<header>
+  <strong>Kitobxon</strong>
+  <nav><a href="#yangi">Yangi</a> <a href="#aloqa">Aloqa</a></nav>
+</header>
+
+<main>
+  <h1>Kitob do'koni</h1>
+  <section id="yangi">
+    <h2>Yangi kitoblar</h2>
+    <article>
+      <h3>O'tkan kunlar</h3>
+      <p>Abdulla Qodiriy</p>
+    </article>
+  </section>
+</main>
+
+<footer id="aloqa"><p>Aloqa: +998 90 000 00 00</p></footer>
+```
+
+Ko'rinishi oddiy, chunki ko'rinish CSS ishi. HTML faqat **bu nima** degan savolga javob beradi.
+
+Sarlavhalar tartib bilan boradi: `h1` bitta, ichida `h2`, uning ichida `h3`. Kattaligi uchun tanlamang, kattalikni CSS beradi.
+
+## Havola yoki tugma?
+
+- Boshqa manzilga olib borsa: `<a href="...">`.
+- Shu sahifada biror ish qilsa (ochish, o'chirish, qo'shish): `<button>`.
+
+`<div onclick>` ham bosiladi, lekin `Tab` bilan unga yetib bo'lmaydi va `Enter` ishlamaydi. `<button>` da bularning hammasi tayyor.
+
+## Rasm, audio, video
+
+```html jonli
+<style> img { max-width: 100%; height: auto; } </style>
+
+<figure>
+  <img
+    src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='120'><rect width='320' height='120' fill='teal'/><circle cx='160' cy='60' r='36' fill='gold'/></svg>"
+    alt="Yashil fonda sariq quyosh" width="320" height="120">
+  <figcaption>Rasm ostidagi izoh</figcaption>
+</figure>
+```
+
+- `alt`: rasm ochilmasa yoki odam ekranni eshitib o'qisa, shu matn ishlaydi. Rasm shunchaki bezak bo'lsa, `alt=""`.
+- `width` va `height`: brauzer joyni oldindan ajratadi, rasm yuklanganda matn sakramaydi.
+- `loading="lazy"`: pastdagi rasm unga yaqinlashganda yuklanadi.
+- Audio va video: `<video src="film.mp4" controls></video>`, `<audio src="qoshiq.mp3" controls></audio>`. `controls` bo'lmasa, tugmalar ko'rinmaydi.
+
+## Jadval
+
+Jadval faqat jadval ma'lumoti uchun: qator va ustuni bor narsa.
+
+```html jonli
+<style>
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border-bottom: 1px solid #ddd; padding: 8px; text-align: left; }
+</style>
+<table>
+  <caption>Haftalik mashqlar</caption>
+  <thead>
+    <tr><th scope="col">Kun</th><th scope="col">Daqiqa</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Dushanba</td><td>40</td></tr>
+    <tr><td>Seshanba</td><td>25</td></tr>
+  </tbody>
+</table>
+```
+
+:::sayt Vikipediya | Sarlavhalardan mundarija
+Vikipediya maqolasida mundarijadagi nomlar matn ichidagi bo'lim sarlavhalari bilan bir xil. Sarlavhalar tartibli bo'lsa, bunday mundarijani JavaScript'da ham `querySelectorAll("h2, h3")` bilan yig'ish mumkin.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Bitta sahifada bir xil `id` ikki marta. `querySelector("#x")` faqat birinchisini topadi.
+- `<p>` ichiga `<div>` yoki `<ul>` qo'yish. Brauzer `<p>` ni o'zi yopib yuboradi va tuzilish buziladi.
+- `<br><br>` bilan oraliq ochish. Oraliq `margin` bilan beriladi.
+
+:::mashq m3-01-a | Maqola sahifasi | html
+Semantik teglar bilan sahifa yozing:
+
+- `<header>` ichida `<nav>`, unda kamida 2 ta havola
+- `<main>` ichida bitta `<h1>` va bitta `<article>`
+- `<article>` ichida `<h2>` va `<p>`
+- oxirida `<footer>`
+--- kod
+<header>
+
+</header>
+
+--- yechim
+<header>
+  <nav>
+    <a href="#bosh">Bosh sahifa</a>
+    <a href="#maqola">Maqola</a>
+  </nav>
+</header>
+<main id="bosh">
+  <h1>Mening blogim</h1>
+  <article id="maqola">
+    <h2>Birinchi hafta</h2>
+    <p>JavaScript o'rganishni boshladim.</p>
+  </article>
+</main>
+<footer><p>2026</p></footer>
+--- test
+$rost("nav header ichida, 2 ta havola", () => document.querySelectorAll("header nav a[href]").length >= 2, "<a> larda href bo'lsin");
+$teng("Bitta main va bitta h1", () => [document.querySelectorAll("main").length, document.querySelectorAll("main h1").length], [1, 1]);
+$rost("article ichida h2 va matnli p", () => !!document.querySelector("main article h2")?.textContent.trim() && !!document.querySelector("main article p")?.textContent.trim(), "article main ichida tursin");
+$rost("footer main dan tashqarida", () => document.querySelector("footer") && !document.querySelector("main footer"), "</main> dan keyin yozing");
+--- maslahat
+Tashqi skeletdan boshlang: header, main, footer. Keyin ichini to'ldiring.
+:::
+
+:::mashq m3-01-b | Narxlar jadvali | html
+Jadval yozing: `caption`, `thead` da ikkita `th` (**Mahsulot**, **Narx**), `tbody` da 2 qator:
+
+| Mahsulot | Narx |
+|---|---|
+| Non | 4000 |
+| Sut | 12000 |
+--- kod
+<table>
+
+</table>
+--- yechim
+<table>
+  <caption>Narxlar</caption>
+  <thead>
+    <tr><th scope="col">Mahsulot</th><th scope="col">Narx</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Non</td><td>4000</td></tr>
+    <tr><td>Sut</td><td>12000</td></tr>
+  </tbody>
+</table>
+--- test
+const tm = (s) => [...document.querySelectorAll(s)].map((e) => e.textContent.trim());
+$rost("caption bor", () => !!document.querySelector("table caption")?.textContent.trim(), "<caption>Narxlar</caption>");
+$teng("Ustun nomlari", () => tm("thead th"), ["Mahsulot", "Narx"]);
+$teng("Qatorlar", () => [...document.querySelectorAll("tbody tr")].map((r) => [...r.cells].map((c) => c.textContent.trim())), [["Non", "4000"], ["Sut", "12000"]]);
+--- maslahat
+Har qator `<tr>`. Sarlavha katagi `<th>`, oddiy katak `<td>`.
+:::
+
+:::savol m3-01-s1
+"O'chirish" bosilganda ro'yxatdan qator yo'qoladi. Qaysi teg?
+- [x] `<button>`
+- [ ] `<a href="#">`
+- [ ] `<div>`
+izoh: Shu sahifada ish bajaradi, demak tugma. Klaviatura bilan ham ishlaydi.
+:::
+
+:::savol m3-01-s2
+`<img>` da `width` va `height` yozish nimaga kerak?
+- [x] Rasm yuklanguncha joyi ajratiladi, sahifa sakramaydi
+- [ ] Rasm fayli kichrayadi
+izoh: Fayl hajmi o'zgarmaydi. Brauzer nisbatni oldindan bilib, joy qoldiradi.
+:::

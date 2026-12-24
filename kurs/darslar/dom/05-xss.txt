@@ -1,0 +1,106 @@
+`innerHTML` matnni **HTML deb o'qiydi**. Qulay, lekin foydalanuvchi yozgan matnga ishlatilsa, saytga begona kod kirib qoladi.
+
+## Farqi
+
+```html jonli
+<p id="a"></p>
+<p id="b"></p>
+
+<script>
+  const matn = "<b>Salom</b>";
+  document.querySelector("#a").textContent = matn; // matnning o'zi
+  document.querySelector("#b").innerHTML = matn;   // HTML bo'lib o'qiladi
+</script>
+```
+
+## Hujum qanday bo'ladi
+
+Tasavvur qiling, kimdir izoh maydoniga oddiy gap o'rniga HTML yozdi. Bu misolda "hujum" faqat yozuv chiqaradi:
+
+```html jonli
+<h3>Izohlar</h3>
+<div id="izoh"></div>
+<p id="ogoh"></p>
+
+<script>
+  const izoh = `Zo'r! <img src="yoq" onerror="document.querySelector('#ogoh').textContent = 'Begona kod ishladi!'">`;
+
+  document.querySelector("#izoh").innerHTML = izoh; // xavfli
+  // document.querySelector("#izoh").textContent = izoh; // xavfsiz
+</script>
+```
+
+Birinchi qatorni izohga olib, ikkinchisini oching. Endi kod ishlamaydi, u oddiy matn bo'lib ko'rinadi.
+
+Bu hujum **XSS** (Cross-Site Scripting) deyiladi. Haqiqiy saytda bunday kod boshqa odamning nomidan so'rov yuborishi yoki uning ma'lumotini o'g'irlashi mumkin.
+
+## Qoida
+
+| Matn qayerdan | Nima ishlatiladi |
+|---|---|
+| foydalanuvchi, forma, server, manzil satri | `textContent` |
+| kodda o'zingiz yozgan, ichida o'zgaruvchi yo'q | `innerHTML` mumkin |
+| HTML kerak, lekin ichida begona matn bor | element yarating va `textContent` bilan to'ldiring |
+
+> Serverdan kelgan ma'lumot ham begona hisoblanadi: uni bir paytlar boshqa foydalanuvchi yozgan.
+
+React matnni o'zi xavfsiz chiqaradi. U yerda xavf faqat `dangerouslySetInnerHTML` da qoladi, nomi ham shuning uchun qo'rqinchli.
+
+## innerHTML ning yana bir muammosi
+
+`joy.innerHTML += "<li>yangi</li>"` ichidagi hamma elementni o'chirib, qaytadan yaratadi. Ularga ulangan hodisalar va yozilayotgan matn yo'qoladi. O'rniga `append`.
+
+:::sayt Wikipedia | Tahrirlash
+Wikipedia'da maqolani istalgan odam tahrirlaydi, lekin matnga `<script>` yozsa ham, u ishlamaydi, oddiy matn bo'lib ko'rinadi. Begona matn qabul qiladigan har bir sayt shunday himoyalanishi shart.
+:::
+
+:::mashq m4-05-a | Xavfli izohni tuzating | dom
+`izohQosh` hozir `innerHTML` ishlatadi. Uni xavfsiz qiling: ism `<b>` ichida, matn undan keyin chiqsin, lekin foydalanuvchi yozgan HTML ishlamasin.
+--- html
+<ul id="izohlar"></ul>
+--- kod
+const joy = document.querySelector("#izohlar");
+
+function izohQosh(ism, matn) {
+  joy.innerHTML += `<li><b>${ism}</b> ${matn}</li>`;
+}
+
+izohQosh("Ali", "Zo'r dars!");
+izohQosh("Begona", "<i>men HTML yozdim</i>");
+--- yechim
+const joy = document.querySelector("#izohlar");
+
+function izohQosh(ism, matn) {
+  const li = document.createElement("li");
+  const b = document.createElement("b");
+  b.textContent = ism;
+  li.append(b, " ", matn);
+  joy.append(li);
+}
+
+izohQosh("Ali", "Zo'r dars!");
+izohQosh("Begona", "<i>men HTML yozdim</i>");
+--- test
+$teng("Oddiy izoh", () => { joy.replaceChildren(); izohQosh("Ali", "Salom"); return [joy.querySelector("li b").textContent, joy.querySelector("li").textContent.replace(/\s+/g, " ").trim()]; }, ["Ali", "Ali Salom"]);
+$teng("Matndagi HTML ishlamaydi", () => { joy.replaceChildren(); izohQosh("X", "<i>a</i>"); return [joy.querySelector("i"), joy.textContent.includes("<i>a</i>")]; }, [null, true]);
+$teng("Ismdagi HTML ham ishlamaydi", () => { joy.replaceChildren(); izohQosh("<u>X</u>", "a"); return joy.querySelector("u"); }, null);
+$mansiz("innerHTML yo'q", /innerHTML/, "createElement va textContent ishlating");
+--- maslahat
+`append` ga string bersangiz, u matn bo'lib qo'shiladi va xavfsiz: `li.append(b, " ", matn)`.
+:::
+
+:::savol m4-05-s1
+Serverdan kelgan foydalanuvchi ismini ekranga qanday chiqarasiz?
+- [ ] `el.innerHTML = user.ism`
+- [x] `el.textContent = user.ism`
+- [ ] Farqi yo'q
+izoh: Ismni foydalanuvchining o'zi yozgan, ichida istalgan narsa bo'lishi mumkin.
+:::
+
+:::savol m4-05-s2
+XSS nima?
+- [ ] CSS'ning yangi versiyasi
+- [x] Saytga begona skript kiritib, boshqa foydalanuvchi brauzerida ishlatish
+- [ ] Server o'chib qolishi
+izoh: Eng ko'p sababi: begona matnni tozalamasdan HTML sifatida chiqarish.
+:::

@@ -1,0 +1,131 @@
+Narx, sana va ko'plikni qo'lda bezash xato manbai. Brauzer hamma tilning qoidasini biladi: `Intl`.
+
+## Son va pul
+
+```js ishlat
+const n = 1250000.5;
+console.log(new Intl.NumberFormat("ru-RU").format(n));
+console.log(new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n));
+console.log(new Intl.NumberFormat("en-US", { notation: "compact" }).format(n)); // 1.3M
+console.log(new Intl.NumberFormat("en-US", { style: "percent" }).format(0.256));
+```
+
+`uz-UZ` ham yozsa bo'ladi, lekin ko'rinishi brauzer versiyasiga qarab farq qilishi mumkin. Saytda bitta formatni tanlab, bir joyda saqlang:
+
+```js
+const pul = new Intl.NumberFormat("uz-UZ", { maximumFractionDigits: 0 });
+export const som = (n) => `${pul.format(n)} so'm`;
+```
+
+> Formatlangan matnni saqlamang va hisoblamang. Ma'lumotda son turadi, bezash faqat ekranga chiqarishda.
+
+## Sana
+
+```js ishlat
+const d = new Date("2026-12-25T14:30:00Z");
+console.log(new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "Asia/Tashkent" }).format(d));
+console.log(new Intl.DateTimeFormat("ru-RU", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Tashkent" }).format(d));
+
+const nisbiy = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+console.log(nisbiy.format(-1, "day"), "|", nisbiy.format(3, "hour"));
+```
+
+Serverda vaqtni UTC da (`toISOString()`) saqlang, foydalanuvchiga esa uning mintaqasida ko'rsating.
+
+## Saralash
+
+```js ishlat
+const r = ["fayl10", "fayl2", "Fayl1"];
+console.log([...r].sort());                    // 10 2 dan oldin!
+console.log([...r].sort(new Intl.Collator("en", { numeric: true }).compare));
+```
+
+## Tagged template
+
+Template literal oldiga funksiya qo'yilsa, u matn bo'laklarini va qiymatlarni alohida oladi:
+
+```js ishlat
+function belgila(matnlar, ...qiymatlar) {
+  return matnlar.reduce((j, m, i) => j + m + (i < qiymatlar.length ? `[${qiymatlar[i]}]` : ""), "");
+}
+const ism = "Ali", ball = 90;
+console.log(belgila`${ism} imtihondan ${ball} oldi`);
+```
+
+`styled-components` va `graphql` kutubxonalari shu yozuvdan foydalanadi.
+
+## Kichik, lekin foydali yozuvlar
+
+```js ishlat
+let sozlama = { til: null, hajm: 0 };
+sozlama.til ??= "uz";  // faqat null yoki undefined bo'lsa
+sozlama.hajm ||= 10;   // falsy bo'lsa (0 ham!)
+console.log(sozlama);
+
+const son = 1_000_000; // o'qish uchun chiziqcha
+console.log(son, 2n ** 64n); // BigInt: juda katta butun son
+
+try { JSON.parse("{"); } catch { console.log("catch (e) shart emas"); }
+console.log(Object.groupBy([1, 2, 3, 4], (x) => (x % 2 ? "toq" : "juft")));
+```
+
+:::sayt Google Maps | Har kimga o'z tilida
+Bir xil masofani kimdir kilometrda, kimdir milda ko'radi. Ma'lumot bitta (metr), ko'rinish foydalanuvchining tiliga qarab o'zgaradi. `Intl.NumberFormat` da ham birliklar bor: `{ style: "unit", unit: "kilometer" }`.
+:::
+
+:::mashq m13-09-a | Qancha oldin
+`oldin(sekund)` shunday matn qaytarsin:
+
+- 60 dan kam: `hozirgina`
+- 1 soatdan kam: `5 daqiqa oldin`
+- 1 kundan kam: `3 soat oldin`
+- aks holda: `2 kun oldin`
+
+Pastga yaxlitlang.
+--- kod
+function oldin(sekund) {
+
+}
+--- yechim
+function oldin(sekund) {
+  if (sekund < 60) return "hozirgina";
+  if (sekund < 3600) return `${Math.floor(sekund / 60)} daqiqa oldin`;
+  if (sekund < 86400) return `${Math.floor(sekund / 3600)} soat oldin`;
+  return `${Math.floor(sekund / 86400)} kun oldin`;
+}
+--- test
+$teng("30 soniya", () => oldin(30), "hozirgina");
+$teng("Aynan 1 daqiqa", () => oldin(60), "1 daqiqa oldin");
+$teng("59 daqiqa 59 soniya", () => oldin(3599), "59 daqiqa oldin");
+$teng("3,5 soat", () => oldin(12600), "3 soat oldin");
+$teng("2 kun", () => oldin(180000), "2 kun oldin");
+--- maslahat
+Kichigidan boshlab tekshiring va `Math.floor` ishlating.
+:::
+
+:::mashq m13-09-b | Xavfsiz HTML
+`html` tagged template yozing: siz yozgan qism o'zgarmaydi, `${...}` qiymatlaridagi `&`, `<`, `>`, `"` belgilari `&amp;`, `&lt;`, `&gt;`, `&quot;` ga almashadi.
+--- kod
+function html(matnlar, ...qiymatlar) {
+
+}
+--- yechim
+function html(matnlar, ...qiymatlar) {
+  const belgilar = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
+  const toza = (q) => String(q).replace(/[&<>"]/g, (b) => belgilar[b]);
+  return matnlar.reduce((j, m, i) => j + m + (i < qiymatlar.length ? toza(qiymatlar[i]) : ""), "");
+}
+--- test
+$teng("Qiymat tozalanadi", () => html`<p>${"<b>a</b>"}</p>`, "<p>&lt;b&gt;a&lt;/b&gt;</p>");
+$teng("Bir nechta qiymat", () => html`${1} & ${"x & y"}`, "1 & x &amp; y");
+$teng("Qiymatsiz", () => html`<br>`, "<br>");
+--- maslahat
+`matnlar` doim `qiymatlar` dan bitta ko'p bo'ladi.
+:::
+
+:::savol m13-09-s1
+`a ||= 5` va `a ??= 5`: `a = 0` bo'lsa?
+- [x] Birinchisi 5 qiladi, ikkinchisi 0 qoldiradi
+- [ ] Ikkalasi ham 5
+izoh: `??` faqat `null` va `undefined` ni "yo'q" deb biladi.
+:::

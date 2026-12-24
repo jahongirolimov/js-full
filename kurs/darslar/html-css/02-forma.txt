@@ -1,0 +1,168 @@
+React'dagi mashqlarning katta qismi formalar: kirish, qidiruv, filtr. Maydonlar HTML'da to'g'ri yozilsa, tekshiruvning yarmi tayyor bo'ladi.
+
+## Maydon va uning nomi
+
+```html jonli
+<style> label { display: block; margin-bottom: 12px; } input, select, textarea { display: block; padding: 8px; font: inherit; } </style>
+
+<form>
+  <label>Ism
+    <input name="ism" autocomplete="given-name" required>
+  </label>
+
+  <label for="pochta">Email</label>
+  <input id="pochta" name="pochta" type="email" placeholder="ali@misol.uz">
+
+  <button>Yuborish</button>
+</form>
+```
+
+"Ism" so'zining **o'zini** bosing: kursor maydonga tushadi. Bu `label` ning ishi. Uni ikki xil bog'lash mumkin: maydonni ichiga olish yoki `for` va `id` ni bir xil qilish.
+
+`placeholder` label o'rnini bosmaydi: yozishni boshlasangiz, u yo'qoladi va odam maydon nima haqida ekanini unutadi.
+
+## Har maydonning uchta nomi
+
+| Atribut | Kim ishlatadi |
+|---|---|
+| `id` | `label`, CSS, JavaScript |
+| `name` | yuborilgan ma'lumotdagi kalit, `FormData` ham shuni o'qiydi |
+| `value` | qiymatning o'zi |
+
+## type to'g'ri bo'lsa, telefon klaviaturasi ham mos chiqadi
+
+| `type` | Natija |
+|---|---|
+| `email` | klaviaturada `@`, brauzer tekshiruvi |
+| `tel` | raqamlar klaviaturasi, tekshiruv yo'q |
+| `number` | faqat son, `min`, `max`, `step` |
+| `password` | yashirin matn |
+| `date` | taqvim |
+| `search` | qidiruv maydoni |
+| `file` | fayl tanlash, `accept="image/*"` |
+| `range` | surgich |
+
+Telefon va karta raqami uchun `number` ishlatmang: `+998` dagi `+` va boshidagi nol yo'qoladi.
+
+## Tanlash maydonlari
+
+```html jonli
+<form>
+  <fieldset>
+    <legend>Yetkazish</legend>
+    <label><input type="radio" name="tur" value="kuryer" checked> Kuryer</label>
+    <label><input type="radio" name="tur" value="ozim"> O'zim olaman</label>
+  </fieldset>
+
+  <label><input type="checkbox" name="sovga"> Sovg'a qadog'ida</label>
+
+  <p><label>Shahar
+    <select name="shahar">
+      <option value="">Tanlang</option>
+      <option value="tosh">Toshkent</option>
+      <option value="sam">Samarqand</option>
+    </select>
+  </label></p>
+
+  <p><label>Izoh <textarea name="izoh" rows="3"></textarea></label></p>
+</form>
+<p id="natija"></p>
+
+<script>
+  const forma = document.querySelector("form");
+  const chiqar = () => {
+    natija.textContent = JSON.stringify(Object.fromEntries(new FormData(forma)));
+  };
+  forma.addEventListener("input", chiqar);
+  chiqar();
+</script>
+```
+
+Tanlang va pastdagi yozuvni kuzating. E'tibor bering: checkbox belgilanmasa, `FormData` da **umuman bo'lmaydi**, belgilansa `"on"` bo'ladi.
+
+Radio tugmalar `name` i bir xil bo'lsa bitta guruh bo'ladi va faqat bittasi tanlanadi.
+
+## Tugmaning turi
+
+Forma ichidagi `<button>` o'z holicha `type="submit"`: bosilsa, forma yuboriladi. Shunchaki tugma kerak bo'lsa, `type="button"` yozing.
+
+:::sayt Google | Bitta maydonli forma
+Google bosh sahifasida so'z yozib `Enter` bossangiz, tugmani bosmasdan ham qidiradi. Oddiy `<form>` ham aynan shunday: `Enter` formani yuboradi. O'z qidiruvingizni ham forma ichiga oling.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `name` yozilmagan: maydon `FormData` ga tushmaydi.
+- "Parolni ko'rsatish" tugmasi bosilganda forma yuborilib ketdi: `type="button"` yozilmagan.
+- `label for="ism"`, lekin maydonda `name="ism"` bor, `id` yo'q. `for` faqat `id` ga bog'lanadi.
+
+:::mashq m3-02-a | Ro'yxatdan o'tish | html
+Forma yozing. Har maydonning `label` i bo'lsin:
+
+- `ism`: matn, majburiy
+- `email`: `type="email"`, majburiy
+- `parol`: `type="password"`, kamida 8 belgi, majburiy
+- `rozi`: checkbox, majburiy
+- yuborish tugmasi
+--- kod
+<form>
+
+</form>
+--- yechim
+<form>
+  <label>Ism <input name="ism" required></label>
+  <label>Email <input name="email" type="email" required></label>
+  <label>Parol <input name="parol" type="password" minlength="8" required></label>
+  <label><input name="rozi" type="checkbox" required> Shartlarga roziman</label>
+  <button>Ro'yxatdan o'tish</button>
+</form>
+--- test
+const el = (n) => document.querySelector(`form [name="${n}"]`);
+const hammasi = ["ism", "email", "parol", "rozi"];
+$teng("Maydonlar bor", () => hammasi.filter((n) => !el(n)), []);
+$teng("Hammasida label bor", () => hammasi.filter((n) => !el(n)?.labels?.length), []);
+$teng("Hammasi majburiy", () => hammasi.filter((n) => !el(n)?.required), []);
+$teng("Turlari", () => ["email", "parol", "rozi"].map((n) => el(n).type), ["email", "password", "checkbox"]);
+$teng("Parol kamida 8 belgi", () => el("parol").minLength, 8);
+$rost("Yuborish tugmasi", () => document.querySelector("form button")?.type === "submit", "Forma ichida <button> bo'lsin");
+--- maslahat
+Eng oson bog'lash: maydonni `<label>` ichiga oling.
+:::
+
+:::mashq m3-02-b | To'lov turi | html
+`fieldset` va `legend` bilan radio guruh yozing: qiymatlari `naqd` va `karta`, nomi `tolov`. `karta` oldindan tanlangan bo'lsin.
+--- kod
+<form>
+
+</form>
+--- yechim
+<form>
+  <fieldset>
+    <legend>To'lov turi</legend>
+    <label><input type="radio" name="tolov" value="naqd"> Naqd</label>
+    <label><input type="radio" name="tolov" value="karta" checked> Karta</label>
+  </fieldset>
+</form>
+--- test
+$teng("Ikkita radio", () => [...document.querySelectorAll("fieldset input[type=radio][name=tolov]")].map((r) => r.value), ["naqd", "karta"]);
+$teng("karta tanlangan", () => new FormData(document.querySelector("form")).get("tolov"), "karta");
+$teng("Bittasi tanlansa, ikkinchisi o'chadi", () => { document.querySelector("[value=naqd]").click(); return [...document.querySelectorAll("[name=tolov]")].filter((r) => r.checked).length; }, 1);
+$rost("legend va label lar", () => !!document.querySelector("legend")?.textContent.trim() && [...document.querySelectorAll("[name=tolov]")].every((r) => r.labels.length), "Har radio <label> ichida bo'lsin");
+--- maslahat
+Oldindan tanlash: `checked`.
+:::
+
+:::savol m3-02-s1
+Forma ichidagi `<button>+1</button>` bosilganda sahifa yangilanib ketdi. Nega?
+- [x] Forma ichidagi tugma o'z holicha `submit`
+- [ ] `<button>` doim sahifani yangilaydi
+izoh: `type="button"` yozilsa, tugma formani yubormaydi.
+:::
+
+:::savol m3-02-s2
+Belgilanmagan checkbox `FormData` da qanday ko'rinadi?
+- [ ] `false`
+- [ ] `""`
+- [x] Umuman ko'rinmaydi
+izoh: Shuning uchun uni `el.checked` yoki `fd.has("nom")` bilan tekshiring.
+:::

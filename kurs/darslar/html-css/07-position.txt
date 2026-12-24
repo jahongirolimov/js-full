@@ -1,0 +1,159 @@
+Ba'zi narsalar oddiy oqimdan chiqishi kerak: savatdagi raqamcha, modal oyna, tepada yopishib turadigan menyu. Buni `position` qiladi.
+
+## Beshta qiymat
+
+| Qiymat | Qayerga nisbatan | Joyi qoladimi |
+|---|---|---|
+| `static` | oddiy oqim, `top` ishlamaydi | ha |
+| `relative` | o'zining odatdagi joyi | ha |
+| `absolute` | eng yaqin `static` bo'lmagan ota | **yo'q** |
+| `fixed` | ekran | yo'q |
+| `sticky` | oqimda, chegaraga yetganda yopishadi | ha |
+
+## Raqamcha: relative + absolute
+
+```html jonli
+<style>
+  .savat { position: relative; display: inline-block; font-size: 40px; }
+  .soni {
+    position: absolute; top: -6px; right: -10px;
+    background: crimson; color: white; font-size: 14px;
+    min-width: 22px; line-height: 22px; text-align: center; border-radius: 99px;
+  }
+</style>
+<div class="savat">🛒<span class="soni">3</span></div>
+```
+
+`.savat` dagi `position: relative` ni o'chiring: raqamcha sahifaning burchagiga uchib ketadi, chunki u endi boshqa ota qidiradi. Bu eng ko'p uchraydigan xato.
+
+## Butun otani qoplash: inset
+
+`inset: 0` = `top: 0; right: 0; bottom: 0; left: 0`. Modal foni shunday yasaladi:
+
+```html jonli
+<style>
+  .fon { position: fixed; inset: 0; background: rgb(0 0 0 / .5); display: grid; place-items: center; }
+  .modal { background: white; padding: 24px; border-radius: 12px; }
+  .fon[hidden] { display: none; }
+</style>
+<button id="och">Modalni ochish</button>
+<div class="fon" hidden><div class="modal"><p>Ishonchingiz komilmi?</p><button id="yop">Yopish</button></div></div>
+<script>
+  const fon = document.querySelector(".fon");
+  och.onclick = () => (fon.hidden = false);
+  yop.onclick = () => (fon.hidden = true);
+</script>
+```
+
+`.fon[hidden]` qatori bekor emas: `display: grid` yozilsa, `hidden` atributining `display: none` i yutqazadi.
+
+## Yopishadigan sarlavha: sticky
+
+```html jonli
+<style>
+  .royxat { height: 150px; overflow: auto; border: 1px solid #ccc; }
+  h4 { position: sticky; top: 0; margin: 0; padding: 8px; background: teal; color: white; }
+  p { padding: 0 8px; }
+</style>
+<div class="royxat">
+  <h4>A</h4><p>Abbos</p><p>Aziza</p><p>Alisher</p>
+  <h4>B</h4><p>Bekzod</p><p>Barno</p><p>Botir</p>
+  <h4>D</h4><p>Dilnoza</p><p>Davron</p><p>Doston</p>
+</div>
+```
+
+Ichini suring. `sticky` ishlashi uchun `top` yozilishi shart.
+
+## Kim ustida: z-index
+
+Ustma-ust tushganda keyin yozilgan element tepada bo'ladi. `z-index` buni o'zgartiradi, lekin faqat `position` i `static` bo'lmagan elementda (va flex, grid farzandlarida).
+
+`z-index` **qatlamlar guruhi** ichida solishtiriladi (stacking context). Otasi o'z guruhini yaratgan bo'lsa (`z-index`, `opacity` 1 dan kichik, `transform` bilan), ichidagi `z-index: 9999` ham shu guruhdan chiqa olmaydi:
+
+```html jonli
+<style>
+  .a, .b { position: relative; padding: 20px; color: white; }
+  .a { z-index: 1; background: teal; height: 60px; }
+  .a div { position: absolute; z-index: 9999; top: 40px; left: 40px; background: orange; padding: 20px; }
+  .b { z-index: 2; background: slateblue; }
+</style>
+<div class="a">z-index: 1<div>Ichida 9999</div></div>
+<div class="b">z-index: 2, baribir ustida</div>
+```
+
+Shuning uchun React'da modallar portal bilan `body` oxiriga chiqariladi: hech qaysi otaning guruhiga tushib qolmasin.
+
+:::sayt Telegram Web | Sana yozuvi
+Chatni yuqoriga surganda kun yozuvi ("Kecha", "12-may") tepada turib qoladi va keyingi kun kelganda almashadi. `position: sticky` aynan shunday harakat beradi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `sticky` ishlamayapti: `top` yo'q, yoki otalaridan birida `overflow: hidden` bor.
+- Butun sahifani `absolute` bilan terish. Matn uzaysa, hammasi ustma-ust tushadi. Joylashtirish uchun flex va grid.
+- `z-index: 99999` poygasi. Avval qaysi ota guruh yaratganini toping.
+
+:::mashq m3-07-a | Chegirma yorlig'i | css
+- `.chegirma` karta ustining **o'ng tepa** burchagidan `8px` ichkarida tursin
+- `.tepa` sahifa surilganda ekran tepasida yopishib qolsin va kartalar **ustida** tursin
+--- html
+<header class="tepa">Do'kon</header>
+<div class="karta"><div class="rasm"></div><span class="chegirma">-20%</span></div>
+<div style="height:900px"></div>
+--- kod
+.tepa { background: white; padding: 12px; }
+.rasm { height: 120px; background: #cde; }
+.chegirma { background: crimson; color: white; padding: 4px 8px; }
+
+--- yechim
+.tepa { background: white; padding: 12px; position: sticky; top: 0; z-index: 1; }
+.rasm { height: 120px; background: #cde; }
+.karta { position: relative; }
+.chegirma { background: crimson; color: white; padding: 4px 8px; position: absolute; top: 8px; right: 8px; }
+--- test
+const q = (s) => document.querySelector(s), g = (s) => q(s).getBoundingClientRect();
+$teng("Yorliq o'ng tepada, 8px", () => [Math.round(g(".chegirma").top - g(".karta").top), Math.round(g(".karta").right - g(".chegirma").right)], [8, 8]);
+$rost("Surganda tepada qoladi", async () => { scrollTo(0, 300); await $kut(60); const t = g(".tepa").top; scrollTo(0, 0); return Math.abs(t) < 1; }, "position: sticky; top: 0");
+$rost("Kartadan ustun", () => { const s = getComputedStyle(q(".tepa")); return s.position !== "static" && +s.zIndex >= 1; }, "z-index: 1");
+--- maslahat
+`absolute` ota qidiradi. `.karta` ga `position: relative` bering.
+:::
+
+:::mashq m3-07-b | Modal oynasi | css
+- `.fon` butun ekranni qoplasin, foni `rgb(0 0 0 / 0.5)`
+- `.modal` aynan markazda tursin
+- `.yop` modalning o'ng tepa burchagida: `top: 8px; right: 8px`
+--- html
+<p>Sahifa matni</p>
+<div class="fon"><div class="modal"><button class="yop">×</button><h3>Xabar</h3><p>Saqlandi</p></div></div>
+--- kod
+.modal { background: white; padding: 32px; border-radius: 12px; }
+
+--- yechim
+.modal { background: white; padding: 32px; border-radius: 12px; position: relative; }
+.fon { position: fixed; inset: 0; background: rgb(0 0 0 / 0.5); display: flex; justify-content: center; align-items: center; }
+.yop { position: absolute; top: 8px; right: 8px; }
+--- test
+const g2 = (s) => document.querySelector(s).getBoundingClientRect();
+$rost("Fon butun ekranda", () => { const f = g2(".fon"); return getComputedStyle(document.querySelector(".fon")).position === "fixed" && f.top === 0 && f.left === 0 && Math.abs(f.height - innerHeight) < 1 && Math.abs(f.width - document.documentElement.clientWidth) < 1; }, "position: fixed; inset: 0");
+$rost("Yarim shaffof fon", () => /0\.5\)/.test(getComputedStyle(document.querySelector(".fon")).backgroundColor), "rgb(0 0 0 / 0.5)");
+$rost("Modal markazda", () => { const f = g2(".fon"), m = g2(".modal"); return Math.abs((f.left + f.right) / 2 - (m.left + m.right) / 2) < 2 && Math.abs((f.top + f.bottom) / 2 - (m.top + m.bottom) / 2) < 2; }, "fon flex yoki grid bo'lsin");
+$teng("Yopish tugmasi", () => [Math.round(g2(".yop").top - g2(".modal").top), Math.round(g2(".modal").right - g2(".yop").right)], [8, 8]);
+--- maslahat
+`.fon` da `display: grid; place-items: center` ham bo'ladi.
+:::
+
+:::savol m3-07-s1
+`position: absolute` element qaysi otaga qarab joylashadi?
+- [ ] Doim bevosita otasiga
+- [x] `position` i `static` bo'lmagan eng yaqin otaga
+- [ ] Doim ekranga
+izoh: Topilmasa, sahifaning boshlang'ich blokiga nisbatan turadi.
+:::
+
+:::savol m3-07-s2
+Modalda `z-index: 9999`, lekin menyu ustida ko'rinyapti. Eng ko'p uchraydigan sabab?
+- [x] Modalning otasi pastroq qatlam guruhida
+- [ ] 9999 juda katta son
+izoh: `z-index` faqat o'z guruhi ichida solishtiriladi. Modalni `body` oxiriga chiqaring.
+:::

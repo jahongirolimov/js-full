@@ -1,0 +1,102 @@
+Loyiha bir marta ochiladi, keyin har kuni bir xil tartib takrorlanadi.
+
+## Ishni boshlash va tugatish
+
+```terminal
+npm run dev
+```
+
+1. VS Code'da loyiha papkasini oching.
+2. Terminalda shu buyruqni bering va brauzerda `localhost` manzilini oching.
+3. Kod yozing, saqlang, natijaga qarang.
+4. Tugatganda terminalda `Ctrl + C` bosing.
+
+Terminal yopilsa yoki kompyuter o'chsa, sayt ham to'xtaydi. Bu normal, keyingi safar yana `npm run dev`.
+
+> `npm run dev` ishlab turganda shu terminalga boshqa buyruq yozib bo'lmaydi. `+` tugmasi bilan ikkinchi terminal oching.
+
+## package.json ni o'qish
+
+```json
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "oxlint",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
+```
+
+| Buyruq | Qachon |
+|---|---|
+| `npm run dev` | kod yozayotganda |
+| `npm run lint` | ehtimoliy xatolarni topish uchun |
+| `npm run build` | internetga chiqarishdan oldin, tayyor sayt `dist` papkasiga yig'iladi |
+| `npm run preview` | yig'ilgan `dist` ni o'z kompyuteringizda ko'rish uchun |
+
+React TS loyihasida `build` avval turlarni ham tekshiradi. Shuning uchun `dev` da ishlagan kod `build` da xato berishi mumkin.
+
+## Kutubxona qo'shish
+
+```terminal
+npm install react-router
+```
+
+U `node_modules` ga yuklanadi va `package.json` ga yoziladi. Keyin kodda `import` qilasiz. Keraksiz bo'lsa:
+
+```terminal
+npm uninstall react-router
+```
+
+Kutubxonani tanlashdan oldin [npmjs.com](https://www.npmjs.com/) da qarang: oxirgi marta qachon yangilangan, haftasiga necha marta yuklanadi, hujjati bormi.
+
+## Yangi narsa qo'shish tartibi
+
+Masalan, saytga "savat" kerak:
+
+1. **Bo'laklang.** Ekranda qaysi komponentlar bor? `Savat`, `SavatQatori`, `Jami`.
+2. **Ma'lumotni o'ylang.** Nima o'zgaradi? Savatdagi mahsulotlar ro'yxati. Demak, state shu.
+3. **Avval qotirilgan holda chizing.** Ma'lumotni kod ichida yozib qo'ying, ko'rinishi to'g'ri bo'lsin.
+4. **State qo'shing**, keyin tugmalarni ulang.
+5. **Chekka holatlar.** Savat bo'sh bo'lsa-chi? Son 0 ga tushsa-chi?
+6. Ishlasa, **commit** qiling (7-qo'llanma).
+
+## Papkalar kattalashganda
+
+```matn
+src/
+  components/   ko'p joyda ishlatiladigan: Tugma, Karta, Modal
+  pages/        sahifalar: BoshSahifa, Savat
+  hooks/        o'z hooklaringiz: useSavat
+  api/          serverga so'rovlar
+  assets/       rasmlar
+```
+
+Birdaniga hammasini ochmang. `components` ichida 7-8 tadan ko'p fayl to'planganda bo'lsangiz yetadi.
+
+:::reja rq-04
+- rq-04-1 | Loyihani `Ctrl + C` bilan to'xtatib, qayta ishga tushirdim
+- rq-04-2 | `npm run build` va `npm run preview` ni sinadim
+- rq-04-3 | Bitta kutubxona o'rnatib, `package.json` da ko'rdim
+:::
+
+:::savol rq-04-s1
+`npm install axios` dan keyin nima o'zgaradi?
+- [x] `node_modules` ga yuklanadi va `package.json` ga yoziladi
+- [ ] Faqat brauzer o'zgaradi
+- [ ] Kodga `import` o'zi qo'shiladi
+izoh: `import` ni o'zingiz yozasiz.
+:::
+
+:::savol rq-04-s2
+Internetga qaysi papka chiqadi?
+- [ ] `src`
+- [ ] `node_modules`
+- [x] `dist`
+izoh: `npm run build` kodni siqib, brauzer tushunadigan tayyor fayllarni `dist` ga yig'adi.
+:::

@@ -1,0 +1,190 @@
+**Canvas** bu piksellar bilan rasm chizadigan maydon. Grafiklar, rasm tahrirlash va o'yinlar shunda qilinadi.
+
+## Birinchi chizma
+
+```html jonli
+<canvas width="320" height="180" style="border: 1px solid #ccc"></canvas>
+
+<script>
+  const c = document.querySelector("canvas").getContext("2d");
+
+  c.fillStyle = "teal";
+  c.fillRect(20, 20, 100, 60); // x, y, eni, bo'yi
+
+  c.beginPath();
+  c.arc(200, 60, 36, 0, Math.PI * 2); // markaz, radius, burchak
+  c.fillStyle = "tomato";
+  c.fill();
+
+  c.strokeStyle = "#333";
+  c.lineWidth = 3;
+  c.beginPath();
+  c.moveTo(20, 140);
+  c.lineTo(300, 120);
+  c.stroke();
+
+  c.fillStyle = "#222";
+  c.font = "18px sans-serif";
+  c.fillText("Salom, canvas!", 20, 170);
+</script>
+```
+
+`(0, 0)` chap **yuqori** burchak, `y` pastga qarab oshadi. Chizilgan narsa oddiy piksel bo'lib qoladi: uni topib, rangini o'zgartirib bo'lmaydi, tozalab, qayta chiziladi.
+
+## Harakat: requestAnimationFrame
+
+Kino kabi: o'chir, siljit, chiz, takrorla. `requestAnimationFrame` brauzer ekranni yangilashidan oldin sizni chaqiradi:
+
+```html jonli
+<canvas width="320" height="180" style="border: 1px solid #ccc"></canvas>
+
+<script>
+  const canvas = document.querySelector("canvas");
+  const c = canvas.getContext("2d");
+  const shar = { x: 50, y: 50, r: 14, vx: 130, vy: 90 }; // tezlik: soniyasiga piksel
+  let oldingi = performance.now();
+
+  function kadr(hozir) {
+    const dt = Math.min((hozir - oldingi) / 1000, 0.05); // o'tgan vaqt, soniyada
+    oldingi = hozir;
+
+    shar.x += shar.vx * dt;
+    shar.y += shar.vy * dt;
+    if (shar.x < shar.r || shar.x > canvas.width - shar.r) shar.vx *= -1;
+    if (shar.y < shar.r || shar.y > canvas.height - shar.r) shar.vy *= -1;
+    shar.x = Math.max(shar.r, Math.min(canvas.width - shar.r, shar.x));
+    shar.y = Math.max(shar.r, Math.min(canvas.height - shar.r, shar.y));
+
+    c.clearRect(0, 0, canvas.width, canvas.height);
+    c.beginPath();
+    c.arc(shar.x, shar.y, shar.r, 0, Math.PI * 2);
+    c.fillStyle = "tomato";
+    c.fill();
+    requestAnimationFrame(kadr);
+  }
+  requestAnimationFrame(kadr);
+</script>
+```
+
+Nega `dt` ga ko'paytiramiz? Ba'zi ekran soniyasiga 60, ba'zisi 144 marta yangilanadi. Vaqtga ko'paytirilsa, tezlik hammasida bir xil.
+
+## Kichik o'yin
+
+Sichqoncha yoki barmoq bilan savatni suring, tushayotgan olmalarni tuting:
+
+```html jonli
+<canvas width="320" height="260" style="border: 1px solid #ccc; touch-action: none"></canvas>
+
+<script>
+  const canvas = document.querySelector("canvas");
+  const c = canvas.getContext("2d");
+  const savat = { x: 130, y: 236, eni: 60, boyi: 14 };
+  let olma = yangiOlma(), ball = 0, jon = 3, oldingi = performance.now();
+
+  function yangiOlma() { return { x: 20 + Math.random() * 280, y: -10, tezlik: 110 + Math.random() * 60 }; }
+
+  canvas.addEventListener("pointermove", (e) => {
+    savat.x = Math.max(0, Math.min(canvas.width - savat.eni, e.offsetX - savat.eni / 2));
+  });
+  canvas.addEventListener("pointerdown", () => {
+    if (jon === 0) { ball = 0; jon = 3; olma = yangiOlma(); }
+  });
+
+  function kadr(hozir) {
+    const dt = Math.min((hozir - oldingi) / 1000, 0.05);
+    oldingi = hozir;
+    if (jon > 0) {
+      olma.y += olma.tezlik * dt;
+      const tutildi = olma.y > savat.y && olma.x > savat.x && olma.x < savat.x + savat.eni;
+      if (tutildi) { ball++; olma = yangiOlma(); }
+      else if (olma.y > canvas.height) { jon--; olma = yangiOlma(); }
+    }
+    c.clearRect(0, 0, canvas.width, canvas.height);
+    c.fillStyle = "saddlebrown";
+    c.fillRect(savat.x, savat.y, savat.eni, savat.boyi);
+    c.fillStyle = "crimson";
+    c.beginPath(); c.arc(olma.x, olma.y, 9, 0, 7); c.fill();
+    c.fillStyle = "#222";
+    c.font = "16px sans-serif";
+    c.fillText(jon ? `Ball: ${ball}  Jon: ${jon}` : `Tugadi! Ball: ${ball}. Bosing`, 10, 22);
+    requestAnimationFrame(kadr);
+  }
+  requestAnimationFrame(kadr);
+</script>
+```
+
+Har o'yin shu uch qismdan iborat: **kirish** (sichqoncha, klaviatura), **yangilash** (joylashuv, to'qnashuv, ball), **chizish**.
+
+:::sayt Figma | Brauzer ichidagi muharrir
+Figma'dagi minglab shakl alohida HTML element emas, bitta katta `canvas` ga chiziladi. DevTools'da **Elements** ni ochsangiz, chizma o'rnida `<canvas>` ni ko'rasiz.
+:::
+
+:::mashq m13-12-a | To'qnashuv
+`tegdi(a, b)` ikki to'rtburchak ustma-ust tushganini aytsin. Har biri `{ x, y, eni, boyi }`. Faqat chetlari tegib tursa, `false`.
+--- kod
+function tegdi(a, b) {
+
+}
+--- yechim
+function tegdi(a, b) {
+  return a.x < b.x + b.eni && a.x + a.eni > b.x && a.y < b.y + b.boyi && a.y + a.boyi > b.y;
+}
+--- test
+const tq = (x, y, eni = 10, boyi = 10) => ({ x, y, eni, boyi });
+$teng("Ustma-ust", () => tegdi(tq(0, 0), tq(5, 5)), true);
+$teng("Uzoqda", () => tegdi(tq(0, 0), tq(50, 0)), false);
+$teng("Faqat x bo'yicha", () => tegdi(tq(0, 0), tq(5, 50)), false);
+$teng("Chetlari tegib turibdi", () => tegdi(tq(0, 0), tq(10, 0)), false);
+$teng("Biri ichida", () => tegdi(tq(0, 0, 100, 100), tq(40, 40)), true);
+--- maslahat
+To'rt shart: a ning chapi b ning o'ngidan chaproq, a ning o'ngi b ning chapidan o'ngroq, bo'yi uchun ham shunday.
+:::
+
+:::mashq m13-12-b | Ustunli diagramma | dom
+`ustunlar(qiymatlar)` canvas'ga ustunlar chizsin (`canvas` 200 x 100):
+
+- avval maydonni tozalang
+- har ustun eni `200 / soni`, eng kattasi 100 balandlikda, qolgani unga nisbatan
+- ustunlar **pastdan** yuqoriga o'sadi, rangi `teal`
+--- html
+<canvas width="200" height="100" style="border: 1px solid #ccc"></canvas>
+--- kod
+const canvas = document.querySelector("canvas");
+const c = canvas.getContext("2d");
+
+function ustunlar(qiymatlar) {
+
+}
+
+ustunlar([3, 6, 4, 8]);
+--- yechim
+const canvas = document.querySelector("canvas");
+const c = canvas.getContext("2d");
+
+function ustunlar(qiymatlar) {
+  c.clearRect(0, 0, canvas.width, canvas.height);
+  const eni = canvas.width / qiymatlar.length;
+  const eng = Math.max(...qiymatlar);
+  c.fillStyle = "teal";
+  qiymatlar.forEach((q, i) => {
+    const boyi = (q / eng) * canvas.height;
+    c.fillRect(i * eni, canvas.height - boyi, eni, boyi);
+  });
+}
+
+ustunlar([3, 6, 4, 8]);
+--- test
+const tn = (x, y) => c.getImageData(x, y, 1, 1).data[3] > 0;
+$teng("[5, 10]: chapi yarim, o'ngi to'liq", () => { ustunlar([5, 10]); return [tn(50, 20), tn(50, 80), tn(150, 5)]; }, [false, true, true]);
+$teng("Qayta chizganda eskisi tozalanadi", () => { ustunlar([10, 10]); ustunlar([10, 5]); return [tn(150, 20), tn(50, 20)]; }, [false, true]);
+$teng("Rangi teal", () => { ustunlar([1]); return [...c.getImageData(100, 50, 1, 1).data.slice(0, 3)]; }, [0, 128, 128]);
+--- maslahat
+`y` pastga oshadi: ustun `canvas.height - boyi` dan boshlanadi.
+:::
+
+:::savol m13-12-s1
+Animatsiya uchun nega `setInterval` emas, `requestAnimationFrame`?
+- [x] Ekran yangilanishiga mos ishlaydi va yashirin varaqda to'xtaydi
+- [ ] Yozilishi qisqa
+izoh: Batareya ham kam sarflanadi, harakat ham silliq chiqadi.
+:::

@@ -1,4 +1,5 @@
-// Kodni ishga tushirish: js va ts worker ichida, dom va react iframe ichida.
+// Kodni ishga tushirish: js va ts worker ichida, html, css, dom va react iframe ichida.
+import { belgila, qoriqla, xatoQatori } from "./izla.js";
 const BAZA = new URL("./", import.meta.url).href;
 const TS_URL = "https://cdn.jsdelivr.net/npm/typescript@5.9.3/lib/typescript.js";
 const VAQT = 4000;
@@ -52,27 +53,58 @@ async function ogir(kod, tur) {
   return r.outputText;
 }
 
-let joriy = null;
-export function toxtat() { joriy?.(); joriy = null; }
+// Har bir natija oynasi alohida to'xtatiladi: bitta darsda bir nechta jonli misol yonma-yon turadi
+const ochiqlar = new Map();
+export function toxtat(kalit) {
+  if (kalit === undefined) { [...ochiqlar.keys()].forEach((k) => toxtat(k)); return; }
+  ochiqlar.get(kalit)?.();
+  ochiqlar.delete(kalit);
+}
+
+const YOZUV = "Yozilishida xato bor: qavs, qo'shtirnoq yoki vergul tushib qolgan bo'lishi mumkin.";
+// Sahifa ichidagi <script> larga ham sikl qo'riqchisi qo'yiladi
+const skriptlar = (html) => html.replace(/(<script(?![^>]*\bsrc=)[^>]*>)([\s\S]*?)(<\/script>)/gi, (m, a, k, z) => { try { return a + qoriqla(k) + z; } catch { return m; } });
 
 export async function ishgaTushir({ kod, test = "", tur = "js", html = "", css = "", oyna }, yubor) {
-  toxtat();
+  const kalit = oyna || "worker";
+  toxtat(kalit);
   let bekor = false;
-  joriy = () => { bekor = true; };
+  ochiqlar.set(kalit, () => { bekor = true; });
+  if (tur === "html") return ramka({ kod: "", manba: kod, test, tur }, { html: skriptlar(kod), css, oyna }, yubor);
+  if (tur === "css") return ramka({ kod: "", manba: kod, test, tur }, { html, css: kod, oyna }, yubor);
   let tayyor = kod;
-  if (tur !== "js") {
-    try { tayyor = await ogir(kod, tur); }
-    catch (e) {
-      const yozuv = e.name === "SyntaxError";
-      yubor({ tur: "xato", nom: e.name, xabar: e.message, qator: e.qator ?? null, izoh: yozuv ? "Yozilishida xato bor: qavs, qo'shtirnoq yoki vergul tushib qolgan bo'lishi mumkin." : "TypeScript yuklanmadi. Internetni tekshirib, qayta bosing." });
-      return yubor({ tur: "tugadi", otdi: 0, jami: 1 });
-    }
+  try {
+    if (tur === "dom") tayyor = qoriqla(kod);
+    else if (tur !== "js") tayyor = await ogir(kod, tur);
+  } catch (e) {
     if (bekor) return;
+    yubor({ tur: "xato", nom: e.name, xabar: e.message, qator: e.qator ?? e.loc?.line ?? null, izoh: e.name === "SyntaxError" ? YOZUV : "TypeScript yuklanmadi. Internetni tekshirib, qayta bosing." });
+    return yubor({ tur: "tugadi", otdi: 0, jami: 1 });
   }
+  if (bekor) return;
   const yuk = { kod: tayyor, manba: kod, test, tur };
-  if (tur === "js" || tur === "ts") worker(yuk, yubor);
+  if (tur === "js" || tur === "ts") worker(yuk, (m) => yubor(m.tur === "xato" && m.nom === "SyntaxError" && !m.qator && tur === "js" ? { ...m, qator: xatoQatori(kod) } : m));
   else ramka(yuk, { html, css, oyna }, yubor);
 }
+
+/** Kodni yozib olib yuritadi: { qadamlar, loglar, xato, toldi } */
+export function qadamla(kod) {
+  toxtat("qadam");
+  let tayyor;
+  try { tayyor = belgila(kod); }
+  catch (e) { return Promise.resolve({ qadamlar: [], loglar: [], xato: { nom: "SyntaxError", xabar: e.message, izoh: YOZUV, qator: e.loc?.line } }); }
+  return new Promise((ok) => {
+    const w = new Worker(BAZA + "ishchi.js");
+    const tugat = (r) => { clearTimeout(soat); w.terminate(); ok(r); };
+    const yiqildi = (nom, xabar) => tugat({ qadamlar: [], loglar: [], xato: { nom, xabar, izoh: "" } });
+    const soat = setTimeout(() => yiqildi("Vaqt tugadi", "Kod juda uzoq ishladi"), VAQT + 3000);
+    w.onmessage = (e) => { if (e.data.tur === "qadamlar") tugat(e.data); };
+    w.onerror = (e) => yiqildi("Xato", e.message || "Ishga tushmadi");
+    w.postMessage({ qadam: true, kod: tayyor, asinxron: ASINXRON.test(kod) });
+    ochiqlar.set("qadam", () => { clearTimeout(soat); w.terminate(); });
+  });
+}
+const ASINXRON = /setTimeout|setInterval|fetch|Promise|async|queueMicrotask/;
 
 function worker(yuk, yubor) {
   if (yuk.tur === "ts") yuk.kod = "var exports = {};\n" + yuk.kod;
@@ -89,35 +121,40 @@ function worker(yuk, yubor) {
     if (e.data.tur === "tugadi") {
       clearTimeout(soat);
       // setTimeout va fetch natijalari ham konsolga chiqishi uchun biroz kutiladi
-      soat = setTimeout(yop, /setTimeout|setInterval|fetch|Promise|async/.test(yuk.manba) ? 10000 : 50);
+      soat = setTimeout(yop, ASINXRON.test(yuk.manba) ? 10000 : 50);
     }
   };
   w.onerror = (e) => { yop(); yubor({ tur: "xato", nom: "Xato", xabar: e.message || "Ishga tushmadi", izoh: "", qator: null }); yubor({ tur: "tugadi", otdi: 0, jami: 1 }); };
   w.postMessage(yuk);
-  joriy = yop;
+  ochiqlar.set("worker", yop);
 }
 
-const IFRAME_KOD = `
-const ombor = () => { const m = new Map(); return { getItem: (k) => m.has(String(k)) ? m.get(String(k)) : null, setItem: (k, v) => void m.set(String(k), String(v)), removeItem: (k) => void m.delete(String(k)), clear: () => m.clear(), key: (i) => [...m.keys()][i] ?? null, get length() { return m.size; } }; };
+// Sahifadan oldin ishlaydi: konsol, xatolar va xotira o'quvchining <script> laridan oldin tayyor turadi
+const IFRAME_BOSH = `
+{ const ombor = () => { const m = new Map(); return { getItem: (k) => m.has(String(k)) ? m.get(String(k)) : null, setItem: (k, v) => void m.set(String(k), String(v)), removeItem: (k) => void m.delete(String(k)), clear: () => m.clear(), key: (i) => [...m.keys()][i] ?? null, get length() { return m.size; } }; };
 for (const n of ["localStorage", "sessionStorage"]) Object.defineProperty(window, n, { value: ombor() });
-const yubor = (m) => parent.postMessage({ qadam: true, ...m }, "*");
-const xatoYubor = (e) => yubor({ tur: "xato", nom: e?.name || "Xato", xabar: String(e?.message ?? e), izoh: Sinov.izohla(e), qator: null });
-addEventListener("error", (e) => xatoYubor(e.error || e.message));
+window.$yubor = (m) => parent.postMessage({ qadam: true, ...m }, "*");
+const yoz = (daraja) => (...a) => $yubor({ tur: "log", daraja, matn: a.map((x) => Sinov.korinish(x)).join(" ") });
+window.console = { ...console, log: yoz("log"), info: yoz("log"), warn: yoz("warn"), error: yoz("error") };
+const xatoYubor = (e) => $yubor({ tur: "xato", nom: e?.name || "Xato", xabar: String(e?.message ?? e), izoh: Sinov.izohla(e), qator: null });
+addEventListener("error", (e) => { if (e.error || e.message) xatoYubor(e.error || e.message); });
 addEventListener("unhandledrejection", (e) => xatoYubor(e.reason));
 addEventListener("submit", (e) => e.preventDefault());
+addEventListener("click", (e) => { const a = e.target.closest?.("a[href]"); if (!a) return; const h = a.getAttribute("href"); e.preventDefault(); if (h.length > 1 && h[0] === "#") document.getElementById(h.slice(1))?.scrollIntoView({ behavior: "smooth" }); });
 let t0 = 0, qurol = false;
-const $qoriqchi = () => { if (!qurol) { qurol = true; t0 = performance.now(); setTimeout(() => { qurol = false; }); } else if (performance.now() - t0 > 2000) throw new Error("Sikl 2 soniyadan oshdi: cheksiz sikl bo'lishi mumkin"); };
+window.$qoriqchi = () => { if (!qurol) { qurol = true; t0 = performance.now(); setTimeout(() => { qurol = false; }); } else if (performance.now() - t0 > 2000) throw new Error("Sikl 2 soniyadan oshdi: cheksiz sikl bo'lishi mumkin"); }; }
+`;
+const IFRAME_KOD = `
 const modul = { exports: {} };
 const require = (n) => { const m = window.__react?.[n]; if (!m) throw new Error('"' + n + '" moduli bu yerda mavjud emas'); return m; };
-const $kut = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const keyin = async () => {
   const App = modul.exports.default;
   if (!App || !window.__react) return;
   const ildiz = document.getElementById("root") || document.body.appendChild(Object.assign(document.createElement("div"), { id: "root" }));
   window.__react["react-dom/client"].createRoot(ildiz).render(window.__react.react.createElement(App));
-  await $kut(50);
+  await new Promise((r) => setTimeout(r, 50));
 };
-Sinov.ishlat(YUK, yubor, { keyin, nomlar: { exports: modul.exports, module: modul, require, $qoriqchi, $kut } });
+Sinov.ishlat(YUK, $yubor, { keyin, nomlar: { exports: modul.exports, module: modul, require } });
 `;
 
 function ramka(yuk, { html, css, oyna }, yubor) {
@@ -127,9 +164,10 @@ function ramka(yuk, { html, css, oyna }, yubor) {
   f.title = "Natija";
   const eshit = (e) => { if (e.source === f.contentWindow && e.data?.qadam) yubor(e.data); };
   addEventListener("message", eshit);
-  f.srcdoc = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>body{font:16px system-ui;margin:16px}${xavfsiz(css)}</style><body>${html}
-<script src="${BAZA}sinov.js"><\/script>${yuk.tur === "react" ? `<script src="${new URL("../vendor/react.js", BAZA)}"><\/script>` : ""}
-<script>{const YUK = ${xavfsiz(JSON.stringify(yuk)).replace(/<!--/g, "<\\!--")};${IFRAME_KOD}}<\/script>`;
+  const react = yuk.tur === "react";
+  f.srcdoc = `<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><script src="${BAZA}sinov.js"><\/script><script src="${BAZA}server.js"><\/script><script>${IFRAME_BOSH}<\/script><style>body{font:16px system-ui;margin:16px}</style><style>${xavfsiz(css)}</style></head><body>${html}
+${react ? `<script src="${new URL("../vendor/react.js", BAZA)}"><\/script>` : ""}
+<script>{const YUK = ${xavfsiz(JSON.stringify(yuk)).replace(/<!--/g, "<\\!--")};${IFRAME_KOD}}<\/script></body></html>`;
   oyna.replaceChildren(f);
-  joriy = () => { removeEventListener("message", eshit); f.remove(); };
+  ochiqlar.set(oyna, () => { removeEventListener("message", eshit); f.remove(); });
 }

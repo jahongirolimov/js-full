@@ -1,0 +1,103 @@
+Event loop, Promise va `async / await` ni birga mustahkamlaymiz.
+
+| Eslang | |
+|---|---|
+| Tartib | oddiy kod, microtask (Promise), task (taymer) |
+| Mustaqil ishlar | `Promise.all` |
+| Bittasi yiqilsa ham davom | `Promise.allSettled` |
+| `forEach` va `await` | birga ishlamaydi, `for...of` yozing |
+
+:::mashq m5-04-a | Ketma-ket yuborish
+`navbat(ishlar)` funksiyalar arrayini oladi, har biri Promise qaytaradi. Ularni **birma-bir** (oldingisi tugagach) bajarib, natijalar arrayini qaytaring.
+--- kod
+async function navbat(ishlar) {
+
+}
+--- yechim
+async function navbat(ishlar) {
+  const natija = [];
+  for (const ish of ishlar) {
+    natija.push(await ish());
+  }
+  return natija;
+}
+--- test
+$teng("Natijalar tartibda", () => navbat([async () => 1, async () => { await $kut(20); return 2; }, async () => 3]), [1, 2, 3]);
+$teng("Bir vaqtda faqat bittasi", async () => { let o = 0, k = 0; const ish = async () => { k = Math.max(k, ++o); await $kut(10); o--; }; await navbat([ish, ish, ish]); return k; }, 1);
+$teng("Bo'sh array", () => navbat([]), []);
+--- maslahat
+`for (const ish of ishlar)` ichida `await ish()`.
+:::
+
+:::mashq m5-04-b | Qisman natija
+`yukla(manbalar)` Promise'lar arrayini oladi. `{ tayyor: [...], xato: n }` qaytarsin: muvaffaqiyatlilar qiymati va xatolar soni.
+--- kod
+async function yukla(manbalar) {
+
+}
+--- yechim
+async function yukla(manbalar) {
+  const r = await Promise.allSettled(manbalar);
+  return {
+    tayyor: r.filter((x) => x.status === "fulfilled").map((x) => x.value),
+    xato: r.filter((x) => x.status === "rejected").length,
+  };
+}
+--- test
+$teng("Ikki bor, bir xato", () => yukla([Promise.resolve("a"), Promise.reject(new Error("x")), Promise.resolve("b")]), { tayyor: ["a", "b"], xato: 1 });
+$teng("Hammasi xato", () => yukla([Promise.reject(new Error("x"))]), { tayyor: [], xato: 1 });
+$teng("Bo'sh", () => yukla([]), { tayyor: [], xato: 0 });
+--- maslahat
+`allSettled` har biri uchun `{ status, value }` yoki `{ status, reason }` beradi.
+:::
+
+:::mashq m5-04-c | Svetofor | dom
+`svetofor()` ranglarni navbat bilan yoqsin: `qizil` 60 ms, `sariq` 30 ms, `yashil` 60 ms, keyin tugasin. Yongan chiroqda `yoniq` class'i bo'ladi, bir vaqtda faqat bittasi yonadi, oxirida hammasi o'chadi.
+--- html
+<div class="chiroq" id="qizil"></div>
+<div class="chiroq" id="sariq"></div>
+<div class="chiroq" id="yashil"></div>
+--- css
+.chiroq { width: 60px; height: 60px; border-radius: 50%; background: #ddd; margin: 6px; }
+#qizil.yoniq { background: crimson; } #sariq.yoniq { background: gold; } #yashil.yoniq { background: seagreen; }
+--- kod
+const kut = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function svetofor() {
+
+}
+
+svetofor();
+--- yechim
+const kut = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function svetofor() {
+  for (const [id, ms] of [["qizil", 60], ["sariq", 30], ["yashil", 60]]) {
+    const chiroq = document.querySelector("#" + id);
+    chiroq.classList.add("yoniq");
+    await kut(ms);
+    chiroq.classList.remove("yoniq");
+  }
+}
+
+svetofor();
+--- test
+$teng("Ranglar navbat bilan yonadi", async () => {
+  await $kut(300);
+  const tarix = [];
+  const kuz = new MutationObserver(() => { const y = [...document.querySelectorAll(".yoniq")].map((x) => x.id).join("+"); if (y && tarix.at(-1) !== y) tarix.push(y); });
+  kuz.observe(document.body, { subtree: true, attributes: true });
+  await svetofor(); await $kut(20); kuz.disconnect();
+  return tarix;
+}, ["qizil", "sariq", "yashil"]);
+$teng("Oxirida hammasi o'chgan", () => document.querySelectorAll(".yoniq").length, 0);
+--- maslahat
+`for...of` ichida: class qo'shish, `await kut(ms)`, class olish.
+:::
+
+:::savol m5-04-s1
+`const user = userOl(); console.log(user.ism)` `undefined` chiqardi. `userOl` `async`. Sabab?
+- [x] `await` yozilmagan, `user` hali Promise
+- [ ] `ism` xato yozilgan
+izoh: Promise'da `ism` degan maydon yo'q.
+:::

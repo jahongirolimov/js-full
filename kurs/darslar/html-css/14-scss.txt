@@ -1,0 +1,206 @@
+SCSS CSS'ga qo'shimcha imkoniyat beradi va yig'ish paytida oddiy CSS'ga aylanadi. Brauzer SCSS'ni tushunmaydi, unga tayyor CSS boradi. Ko'p tayyor loyihalarda uchraydi, shuning uchun o'qiy olish kerak.
+
+## O'rnatish
+
+Vite loyihasida bitta buyruq yetadi, sozlash kerak emas:
+
+```terminal
+npm install -D sass
+```
+
+Keyin faylni `.scss` deb nomlang va import qiling: `import "./uslub.scss"`. CSS Modules bilan: `Karta.module.scss`.
+
+:::sayt Sass Playground | O'rnatmasdan sinash
+`sass-lang.com/playground` sahifasida chapga SCSS yozsangiz, o'ngda hosil bo'lgan CSS chiqadi. Pastdagi misollarni o'sha yerda tekshirib ko'ring.
+:::
+
+## Nesting: ichma-ich yozish
+
+:::tanlov
+== SCSS
+```scss
+.karta {
+  padding: 16px;
+
+  &__nom { font-weight: bold; }
+  &:hover { background: #eee; }
+  &--faol { border-color: teal; }
+
+  p { margin: 0; }
+}
+```
+== Chiqadigan CSS
+```css
+.karta { padding: 16px; }
+.karta__nom { font-weight: bold; }
+.karta:hover { background: #eee; }
+.karta--faol { border-color: teal; }
+.karta p { margin: 0; }
+```
+:::
+
+`&` ota selectorning o'zi. Uch qavatdan chuqur kirmang: selector og'irlashadi va o'qish qiyin bo'ladi.
+
+## Oddiy CSS ham endi shunday
+
+Nesting brauzerning o'zida ishlaydi, SCSS kerak emas:
+
+```html jonli
+<style>
+  .karta {
+    padding: 16px; border: 2px solid #ccc; border-radius: 10px;
+    &:hover { border-color: teal; }
+    & p { margin: 0; color: gray; }
+  }
+</style>
+<div class="karta"><b>Oddiy CSS nesting</b><p>Ustimga boring</p></div>
+```
+
+Bitta farqi bor: oddiy CSS'da `&__nom` **ishlamaydi**, chunki `&` matn emas, haqiqiy selector.
+
+## O'zgaruvchi, mixin, extend
+
+:::tanlov
+== SCSS
+```scss
+$oraliq: 8px;
+
+@mixin markaz($yonalish: row) {
+  display: flex;
+  flex-direction: $yonalish;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin planshet {
+  @media (min-width: 768px) { @content; }
+}
+
+%tugma { border: 0; padding: $oraliq * 2; }
+
+.saqlash { @extend %tugma; background: teal; }
+.ochirish { @extend %tugma; background: crimson; }
+
+.modal {
+  @include markaz(column);
+  @include planshet { width: 500px; }
+}
+```
+== Chiqadigan CSS
+```css
+.ochirish, .saqlash { border: 0; padding: 16px; }
+.saqlash { background: teal; }
+.ochirish { background: crimson; }
+.modal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+@media (min-width: 768px) {
+  .modal { width: 500px; }
+}
+```
+:::
+
+| Imkoniyat | Nima uchun |
+|---|---|
+| `$nom` | yig'ish paytidagi qiymat |
+| `@mixin` / `@include` | parametrli tayyor bo'lak |
+| `@content` | mixin ichiga o'z qoidangizni berish |
+| `@extend` | bir xil qoidalarni ulashish |
+
+`$rang` va `--rang` farqi: birinchisi yig'ilganda yo'qoladi, ikkinchisi brauzerda yashaydi va JavaScript bilan o'zgaradi. Mavzu uchun `--rang` kerak.
+
+## Fayllarga bo'lish
+
+`_asos.scss` kabi pastki chiziqli fayl o'zi alohida CSS bo'lib chiqmaydi. Uni `@use` bilan ulaysiz:
+
+```scss
+@use "asos";
+@use "rang" as r;
+
+.tugma { background: r.$asosiy; }
+```
+
+Eski darslarda `@import` uchraydi. U eskirgan, yangi kodda `@use` yozing.
+
+## Kerakmi o'zi?
+
+| Vaziyat | Tavsiya |
+|---|---|
+| yangi kichik loyiha | oddiy CSS yoki Tailwind |
+| tayyor SCSS loyiha | SCSS |
+| mixin va hisob-kitob ko'p | SCSS |
+
+## Ko'p uchraydigan xatolar
+
+- `sass` o'rnatilmagan: Vite aniq xabar beradi va o'rnatish buyrug'ini aytadi.
+- Brauzerga `.scss` ni `<link>` bilan ulash. U yig'ilgan CSS'ni kutadi.
+- `@extend` ni uzoq bog'liq bo'lmagan class'larga ishlatish. Hosil bo'lgan selectorlar kutilmagan joyga tegadi, `@mixin` xavfsizroq.
+
+:::mashq m3-14-a | Ichma-ich CSS | css
+Oddiy CSS nesting bilan **bitta** `.menyu { ... }` blokida yozing:
+
+- `.menyu` flex, oraliq `12px`
+- ichidagi `a` rangi `gray`
+- `faol` class'li `a` rangi `teal`
+--- html
+<nav class="menyu"><a class="faol">Bosh</a><a>Darslar</a></nav>
+--- kod
+.menyu {
+
+}
+--- yechim
+.menyu {
+  display: flex;
+  gap: 12px;
+
+  & a {
+    color: gray;
+
+    &.faol { color: teal; }
+  }
+}
+--- test
+const [m1, m2] = document.querySelectorAll(".menyu a");
+$teng("Flex va oraliq", () => { const s = getComputedStyle(document.querySelector(".menyu")); return [s.display, s.columnGap]; }, ["flex", "12px"]);
+$teng("Ranglar", () => [getComputedStyle(m1).color, getComputedStyle(m2).color], ["rgb(0, 128, 128)", "rgb(128, 128, 128)"]);
+$teng("Bitta tashqi blok", () => [...document.styleSheets].flatMap((s) => [...s.cssRules]).filter((r) => r.selectorText?.includes(".menyu")).length, 1);
+--- maslahat
+`&.faol` bo'sh joysiz: "shu elementning o'zida faol class'i bor".
+:::
+
+:::mashq m3-14-b | Nesting nimaga aylanadi
+`och(ota, ichki)` SCSS qoidasini ochsin: `ichki` da `&` bo'lsa, u ota bilan almashsin, bo'lmasa orasiga bo'sh joy qo'yilsin.
+--- kod
+function och(ota, ichki) {
+
+}
+--- yechim
+function och(ota, ichki) {
+  return ichki.includes("&") ? ichki.replaceAll("&", ota) : `${ota} ${ichki}`;
+}
+--- test
+$teng("Element", () => och(".karta", "&__nom"), ".karta__nom");
+$teng("Hover", () => och(".karta", "&:hover"), ".karta:hover");
+$teng("Farzand", () => och(".karta", "p"), ".karta p");
+$teng("Ota boshqa joyda", () => och(".karta", ".tun &"), ".tun .karta");
+$teng("Ikki marta", () => och(".karta", "& + &"), ".karta + .karta");
+--- maslahat
+`replaceAll("&", ota)` hammasini almashtiradi.
+:::
+
+:::savol m3-14-s1
+Sahifa ochiq turganda JavaScript bilan o'zgartirsa bo'ladigan qiymat?
+- [ ] `$rang`
+- [x] `--rang`
+izoh: `$rang` yig'ish paytida oddiy qiymatga aylanadi, brauzerda yo'q.
+:::
+
+:::savol m3-14-s2
+Brauzer `.scss` faylni to'g'ridan-to'g'ri o'qiy oladimi?
+- [ ] Ha
+- [x] Yo'q, avval CSS'ga aylantiriladi
+izoh: Vite `sass` paketi bilan buni o'zi qiladi.
+:::

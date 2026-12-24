@@ -1,0 +1,171 @@
+Ba'zi ishlar hozir emas, biroz keyin yoki qayta-qayta bajarilishi kerak: xabar 3 soniyadan keyin yo'qoladi, soat har soniyada yangilanadi.
+
+## setTimeout va setInterval
+
+```js ishlat
+console.log("1. boshlandi");
+
+const id = setTimeout(() => {
+  console.log("3. yarim soniyadan keyin");
+}, 500);
+
+console.log("2. kutib o'tirmadi");
+```
+
+`setTimeout` kodni to'xtatib turmaydi, faqat "keyinroq chaqir" deb yozib qo'yadi. Vaqt millisekundda: 1000 = 1 soniya.
+
+```js ishlat
+let qoldi = 3;
+const soat = setInterval(() => {
+  console.log(qoldi);
+  qoldi--;
+  if (qoldi === 0) {
+    clearInterval(soat); // to'xtatilmasa, cheksiz davom etadi
+    console.log("Boshladik!");
+  }
+}, 300);
+```
+
+| Boshlash | To'xtatish |
+|---|---|
+| `const id = setTimeout(fn, ms)` | `clearTimeout(id)` |
+| `const id = setInterval(fn, ms)` | `clearInterval(id)` |
+
+## Debounce: foydalanuvchi to'xtashini kutish
+
+Qidiruvda har harfga so'rov yuborish isrof. Oxirgi harfdan keyin 400 ms jim tursa, bir marta yuboramiz. Tez yozib, sonlarni solishtiring:
+
+```html jonli
+<input placeholder="Tez yozing">
+<p>Harflar: <b id="harf">0</b></p>
+<p>So'rovlar: <b id="sorov">0</b></p>
+
+<script>
+  function debounce(fn, ms) {
+    let id;
+    return (...args) => {
+      clearTimeout(id);                     // oldingisini bekor qil
+      id = setTimeout(() => fn(...args), ms); // yangisini qo'y
+    };
+  }
+
+  let harf = 0, sorov = 0;
+  const qidir = debounce(() => {
+    document.querySelector("#sorov").textContent = ++sorov;
+  }, 400);
+
+  document.querySelector("input").addEventListener("input", (e) => {
+    document.querySelector("#harf").textContent = ++harf;
+    qidir(e.target.value);
+  });
+</script>
+```
+
+`id` ni ichki funksiya eslab qoladi. Bu JavaScript asoslaridagi **closure**.
+
+## Throttle: belgilangan vaqtda bir marta
+
+`scroll` soniyada o'nlab marta keladi. Throttle har 200 ms da ko'pi bilan bitta chaqiruv o'tkazadi:
+
+```js
+function throttle(fn, ms) {
+  let oxirgi = 0;
+  return (...args) => {
+    const hozir = Date.now();
+    if (hozir - oxirgi < ms) return;
+    oxirgi = hozir;
+    fn(...args);
+  };
+}
+```
+
+| | Qachon ishlaydi | Qayerda |
+|---|---|---|
+| debounce | harakat **to'xtagach** | qidiruv, avtosaqlash |
+| throttle | harakat **davomida**, oraliq bilan | scroll, sichqoncha harakati |
+
+:::sayt Google | Qidiruv takliflari
+Yozayotganingizda ostida takliflar chiqadi. O'zingiz shunday maydon yasasangiz, debounce qo'ying: "samarqand" so'zi uchun 9 ta emas, bitta so'rov ketadi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `setTimeout(salom(), 1000)`: funksiya darrov chaqiriladi. To'g'risi `setTimeout(salom, 1000)`.
+- Tugma har bosilganda yangi `setInterval` ochish: taymerlar ko'payib, soat tezlashib ketadi. Avval eskisini `clearInterval` qiling.
+- `setInterval` soat uchun aniq emas, kechikib boradi. O'tgan vaqtni `Date.now()` farqidan hisoblang.
+
+:::mashq m4-11-a | Debounce'ni o'zingiz yozing
+`debounce(fn, ms)` funksiya qaytarsin. U ketma-ket chaqirilsa, `fn` faqat oxirgi chaqiruvdan `ms` o'tgach, **bir marta** va oxirgi argumentlar bilan ishlasin.
+--- kod
+function debounce(fn, ms) {
+
+}
+--- yechim
+function debounce(fn, ms) {
+  let id;
+  return (...args) => {
+    clearTimeout(id);
+    id = setTimeout(() => fn(...args), ms);
+  };
+}
+--- test
+$teng("Uch tez chaqiruvdan faqat oxirgisi", async () => { const r = []; const f = debounce((x) => r.push(x), 40); f("a"); f("b"); f("c"); await $kut(100); return r; }, ["c"]);
+$teng("Darrov ishlamaydi", async () => { const r = []; const f = debounce(() => r.push(1), 60); f(); return r.length; }, 0);
+$teng("Orasi uzoq bo'lsa, ikkalasi ham", async () => { const r = []; const f = debounce((x) => r.push(x), 20); f(1); await $kut(80); f(2); await $kut(80); return r; }, [1, 2]);
+$teng("Bir nechta argument", async () => { let r; const f = debounce((a, b) => { r = [a, b]; }, 10); f(1, 2); await $kut(60); return r; }, [1, 2]);
+--- maslahat
+`let id;` tashqi funksiyada tursin. Ichkarida avval `clearTimeout(id)`, keyin yangi `setTimeout`.
+:::
+
+:::mashq m4-11-b | Xabarcha (toast) | dom
+`xabar(matn, ms)` `#xabar` da matnni ko'rsatib, `korinadi` class'ini qo'shsin va `ms` dan keyin class'ni olib tashlasin. Yangi xabar kelsa, vaqt **boshidan** sanalsin.
+--- html
+<button>Saqlash</button>
+<div id="xabar" role="status"></div>
+--- css
+#xabar { opacity: 0; transition: opacity .2s; background: #222; color: white; padding: 10px 16px; border-radius: 8px; width: fit-content; margin-top: 12px; }
+#xabar.korinadi { opacity: 1; }
+--- kod
+const quti = document.querySelector("#xabar");
+
+function xabar(matn, ms) {
+
+}
+
+document.querySelector("button").addEventListener("click", () => xabar("Saqlandi", 1500));
+--- yechim
+const quti = document.querySelector("#xabar");
+let id;
+
+function xabar(matn, ms) {
+  clearTimeout(id);
+  quti.textContent = matn;
+  quti.classList.add("korinadi");
+  id = setTimeout(() => quti.classList.remove("korinadi"), ms);
+}
+
+document.querySelector("button").addEventListener("click", () => xabar("Saqlandi", 1500));
+--- test
+const tk = () => document.querySelector("#xabar").classList.contains("korinadi");
+$teng("Darrov ko'rinadi", () => { xabar("Salom", 100); return [document.querySelector("#xabar").textContent, tk()]; }, ["Salom", true]);
+$teng("Vaqti kelib yo'qoladi", async () => { xabar("A", 60); await $kut(160); return tk(); }, false);
+$teng("Yangi xabar vaqtni yangilaydi", async () => { xabar("A", 150); await $kut(90); xabar("B", 300); await $kut(130); return tk(); }, true);
+--- maslahat
+Taymer `id` si funksiyadan tashqarida tursin va har safar avval `clearTimeout(id)` qiling.
+:::
+
+:::savol m4-11-s1
+Qidiruv maydoni uchun qaysi biri mos?
+- [x] debounce
+- [ ] throttle
+- [ ] setInterval
+izoh: Odam yozib bo'lishini kutamiz, oraliq harflar kerak emas.
+:::
+
+:::savol m4-11-s2
+`setTimeout(fn, 0)` qachon ishlaydi?
+- [ ] Shu zahoti, keyingi qatordan oldin
+- [x] Hozirgi kod tugagandan keyin
+- [ ] Hech qachon
+izoh: Nega shundayligi (event loop) keyingi modulda batafsil.
+:::

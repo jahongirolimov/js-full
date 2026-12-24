@@ -1,0 +1,62 @@
+Loyiha: **Xarajatlar daftari**. O'z serveringiz (JSON Server) bilan to'liq CRUD ilova.
+
+## Tayyorlash
+
+Node.js kerak. O'rnatmagan bo'lsangiz, "React'ni VS Code'da o'rnatish" bo'limidagi birinchi qo'llanmani bajaring.
+
+`db.json`:
+
+```json
+{
+  "xarajatlar": [
+    { "id": "1", "nomi": "Non", "summa": 4000, "tur": "ovqat", "sana": "2026-12-25" }
+  ]
+}
+```
+
+Bir terminalda serverni oching, sahifani esa Live Server bilan:
+
+```terminal
+npx json-server db.json
+```
+
+> Live Server papkadagi har o'zgarishda sahifani yangilaydi. JSON Server `db.json` ga yozganda ham shunday bo'lmasligi uchun `db.json` ni boshqa papkaga, masalan `server/` ga qo'ying va buyruqni o'sha yerda bering.
+
+## Imkoniyatlar
+
+1. Ro'yxat: sana bo'yicha, yangisi tepada.
+2. Qo'shish: forma, tekshiruv bilan.
+3. Tahrirlash: `dialog` ichida shu forma, maydonlar to'ldirilgan holda.
+4. O'chirish: tasdiq so'rab.
+5. Filtr: tur va oy bo'yicha.
+6. Hisobot: jami summa va turlar bo'yicha ustunlar (oddiy `div` lar, kengligi foizda).
+
+## Tuzilish
+
+```matn
+xarajatlar/
+  server/db.json
+  sayt/
+    index.html
+    style.css
+    js/api.js        CRUD so'rovlar
+    js/mantiq.js     filtr, jami, turlar bo'yicha guruhlash
+    js/chizish.js
+    js/index.js
+```
+
+## Sifat
+
+- so'rov ketayotganda tugma `disabled`
+- xato bo'lsa, forma yopilmaydi va yozilgani yo'qolmaydi
+- summa `toLocaleString("uz-UZ")` bilan chiqadi: 1 250 000
+
+:::reja m5-13
+- m5-13-1 | JSON Server ishlayapti, ro'yxat undan keladi
+- m5-13-2 | Qo'shish va tekshiruv
+- m5-13-3 | Tahrirlash modal oynada
+- m5-13-4 | O'chirish tasdiq bilan
+- m5-13-5 | Filtr va hisobot to'g'ri hisoblaydi
+- m5-13-6 | Server o'chiq bo'lsa, tushunarli xabar chiqadi
+- m5-13-7 | GitHub'da README va skrinshot bilan
+:::

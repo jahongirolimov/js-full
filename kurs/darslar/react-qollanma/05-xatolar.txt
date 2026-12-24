@@ -1,0 +1,125 @@
+Xato chiqqanda uch joyga qaraladi. Tartibi ham shu.
+
+## Qayerga qarash kerak
+
+1. **Brauzerdagi qizil oyna.** Vite kod yig'ilmaganini fayl nomi va qatori bilan aytadi.
+2. **DevTools › Console** (`F12`). Kod yig'ildi, lekin ishlaganda xato berdi.
+3. **Terminal.** `npm` va TypeScript xatolari shu yerda.
+
+Uzun xabarning hammasini emas, **birinchi qatorini** va o'z faylingiz nomi turgan qatorni o'qing. `node_modules` li qatorlarni o'tkazib yuboring.
+
+## Xatoni o'zingiz chaqiring
+
+Bu misolda `mahsulot` hali kelmagan. Qizil xabarni o'qing, keyin `mahsulot.nomi` ni `mahsulot?.nomi` ga almashtiring:
+
+```jsx jonli
+// bu misol ataylab xato beradi
+export default function App() {
+  const mahsulot = undefined;
+  return <h1>{mahsulot.nomi}</h1>;
+}
+```
+
+## Ko'p uchraydigan xatolar
+
+| Xabar | Sababi | Yechim |
+|---|---|---|
+| `Failed to resolve import "./Karta"` | yo'l yoki fayl nomi noto'g'ri | katta-kichik harfini ham solishtiring |
+| `Failed to resolve import "axios"` | kutubxona o'rnatilmagan | `npm install axios` |
+| `does not provide an export named` | `import` turi noto'g'ri | `export default` bo'lsa qavssiz, aks holda `{ }` bilan |
+| `Cannot read properties of undefined` | ma'lumot hali kelmagan | `?.` yoki yuklanish holatini tekshiring |
+| `X is not defined` | `import` yozilmagan | faylning tepasiga qo'shing |
+| `Objects are not valid as a React child` | object'ni ekranga chiqaryapsiz | `{user}` emas, `{user.ism}` |
+| `Each child in a list should have a unique "key" prop` | `map` da `key` yo'q | `key={x.id}` |
+| `Too many re-renders` | `onClick={setSon(1)}` | `onClick={() => setSon(1)}` |
+| `Adjacent JSX elements must be wrapped` | `return` da ikkita element | `<>...</>` ichiga oling |
+| `Type 'string' is not assignable to type 'number'` | TS: kutilgan tur boshqa | qiymatni to'g'rilang, `any` qo'ymang |
+
+## Sahifa oppoq
+
+1. Console'ni oching, deyarli doim qizil xato bo'ladi.
+2. Xato yo'qmi? Terminalda `npm run dev` ishlab turibdimi?
+3. `App` da `return` bormi, `export default App` bormi?
+4. Oxirgi ishlagan holatga qaytish uchun `Ctrl/Cmd + Z` ni bosib boring.
+
+## Hech narsa yordam bermasa
+
+Kutubxonalarni tozalab, qayta o'rnating. Avval `Ctrl + C` bilan loyihani to'xtating:
+
+:::tanlov
+== Windows
+PowerShell'da:
+
+```terminal
+Remove-Item -Recurse -Force node_modules
+npm install
+npm run dev
+```
+== macOS
+```terminal
+rm -rf node_modules
+npm install
+npm run dev
+```
+== Linux
+```terminal
+rm -rf node_modules
+npm install
+npm run dev
+```
+:::
+
+> Bu buyruq papkani butunlay o'chiradi. Faqat loyiha papkasida turganingizga ishonch hosil qilib bajaring.
+
+## React Developer Tools
+
+Brauzerning kengaytmalar do'konidan **React Developer Tools** ni o'rnating. DevTools'da **Components** bo'limi paydo bo'ladi: har bir komponentning props va state qiymati jonli ko'rinadi.
+
+:::mashq rq-05-a | Uch xatoni tuzating | react
+Bu komponentda uchta xato bor. Konsoldagi xabarlarni o'qib, birma-bir tuzating. Natijada mahsulot nomi va `Bosildi: 0` tugmasi chiqishi, tugma bosilganda son oshishi kerak.
+--- kod
+export default function App() {
+  const [son, setSon] = useState(0);
+  const mahsulot = { nomi: "Daftar", narx: 12000 };
+
+  return (
+    <main>
+      <h1>{mahsulot}</h1>
+      <button onClick={setSon(son + 1)}>Bosildi: {son}</button>
+    </main>
+  );
+}
+--- yechim
+import { useState } from "react";
+
+export default function App() {
+  const [son, setSon] = useState(0);
+  const mahsulot = { nomi: "Daftar", narx: 12000 };
+
+  return (
+    <main>
+      <h1>{mahsulot.nomi}</h1>
+      <button onClick={() => setSon(son + 1)}>Bosildi: {son}</button>
+    </main>
+  );
+}
+--- test
+$teng("Sarlavhada mahsulot nomi", () => document.querySelector("h1")?.textContent, "Daftar");
+$teng("Boshida 0", () => document.querySelector("button")?.textContent, "Bosildi: 0");
+$teng("Ikki marta bosilganda 2", async () => { const b = document.querySelector("button"); b.click(); await $kut(); b.click(); await $kut(); return b.textContent; }, "Bosildi: 2");
+--- maslahat
+1) `useState` import qilinmagan. 2) Object ekranga chiqmaydi, uning maydonini yozing. 3) `onClick` ga funksiya beriladi, chaqirilgan natija emas.
+:::
+
+:::reja rq-05
+- rq-05-1 | Ataylab import nomini buzib, qizil oynani o'qidim va tuzatdim
+- rq-05-2 | React Developer Tools o'rnatildi, `son` state'ini ko'rdim
+:::
+
+:::savol rq-05-s1
+`import { Karta } from "./Karta"` xato berdi, faylda `export default Karta` yozilgan. Yechim?
+- [x] `import Karta from "./Karta"`
+- [ ] `npm install Karta`
+- [ ] Fayl nomini kichik harf qilish
+izoh: `{ }` faqat nomli export uchun: `export function Karta`.
+:::

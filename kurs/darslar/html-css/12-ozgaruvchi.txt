@@ -1,0 +1,187 @@
+Asosiy rang 40 joyda yozilgan bo'lsa, uni almashtirish azob. CSS o'zgaruvchisi bilan bir joyda o'zgaradi, qorong'i rejim ham deyarli tekin keladi.
+
+## O'zgaruvchi
+
+```html jonli
+<style>
+  :root {
+    --asosiy: teal;
+    --burchak: 10px;
+  }
+  button, .belgi { background: var(--asosiy); color: white; border: 0; border-radius: var(--burchak); padding: 10px 16px; }
+  .xavf { --asosiy: crimson; }
+</style>
+<button>Saqlash</button>
+<button class="xavf">O'chirish</button>
+<span class="belgi">Yangi</span>
+```
+
+- Nomi doim `--` bilan boshlanadi, `var()` bilan o'qiladi.
+- `:root` butun sahifa. O'zgaruvchi **meros** bo'ladi, shuning uchun `.xavf` ichida qayta berilsa, faqat o'sha yerda o'zgaradi.
+- Zaxira: `var(--oraliq, 16px)`. Berilmagan bo'lsa, 16px.
+
+## JavaScript bilan
+
+```html jonli
+<style>
+  .quti { --kattalik: 60px; width: var(--kattalik); height: var(--kattalik); background: teal; margin-top: 14px; }
+</style>
+<input type="range" min="30" max="140" value="60">
+<div class="quti"></div>
+<script>
+  const quti = document.querySelector(".quti");
+  document.querySelector("input").oninput = (e) => {
+    quti.style.setProperty("--kattalik", e.target.value + "px");
+  };
+</script>
+```
+
+O'qish: `getComputedStyle(quti).getPropertyValue("--kattalik")`. JavaScript bitta qiymatni beradi, uni qanday ishlatishni CSS hal qiladi.
+
+## Qorong'i rejim
+
+Ranglarni **vazifasiga** qarab nomlang: `--fon`, `--matn`, `--karta`. `--oq` deb nomlasangiz, qorong'i rejimda "oq" qora bo'lib qoladi.
+
+```html jonli
+<style>
+  :root { --fon: white; --matn: #1a1a1a; --karta: #f2f4f4; color-scheme: light; }
+  :root[data-mavzu="tun"] { --fon: #14181a; --matn: #e8ecec; --karta: #20272a; color-scheme: dark; }
+
+  body { background: var(--fon); color: var(--matn); transition: background .3s; }
+  .karta { background: var(--karta); padding: 16px; border-radius: 10px; }
+</style>
+<div class="karta"><h3>Sozlamalar</h3><input placeholder="Ism"></div>
+<p><button id="almash">Tun / kun</button></p>
+<script>
+  const ildiz = document.documentElement;
+  almash.onclick = () => {
+    ildiz.dataset.mavzu = ildiz.dataset.mavzu === "tun" ? "" : "tun";
+  };
+</script>
+```
+
+`color-scheme` maydon, scrollbar kabi brauzerning o'z elementlarini ham moslaydi.
+
+Uchta manba bor, tartibi shunday:
+
+1. Odam saytda tanlagani, `localStorage` dan.
+2. Tizim sozlamasi: `matchMedia("(prefers-color-scheme: dark)").matches`.
+3. Oddiy kun rejimi.
+
+```js ishlat
+function mavzuTop(saqlangan, tizimTun) {
+  if (saqlangan) return saqlangan; // odam o'zi tanlagan
+  return tizimTun ? "tun" : "kun";
+}
+
+console.log(mavzuTop("kun", true));
+console.log(mavzuTop(null, true));
+console.log(mavzuTop(null, false));
+```
+
+Saqlangan mavzuni `<head>` dagi kichik skript bilan qo'ying. Kechroq qo'yilsa, sahifa ochilganda bir zum oq chaqnaydi.
+
+## Rang bilan ishlash
+
+`color-mix(in srgb, var(--asosiy) 80%, black)` rangni to'qlashtiradi, hover uchun alohida o'zgaruvchi kerak bo'lmaydi.
+
+:::sayt GitHub | Uch tanlov
+GitHub sozlamalarida (Appearance) mavzuni tizimga ergashtirish ham, bittasini doim yoqib qo'yish ham mumkin. O'z saytingizda ham "Tizim, Kun, Tun" uch tanlovi eng qulay.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `var(asosiy)`: `--` tushib qolgan.
+- `width: var(--n)px`: qo'shib bo'lmaydi. `calc(var(--n) * 1px)` yozing.
+- Media query shartida `var()` ishlamaydi: `@media (min-width: var(--x))` xato.
+
+:::mashq m3-12-a | Ikki mavzu | css
+- `:root` da `--fon: white`, `--matn: black`
+- `data-mavzu="tun"` bo'lganda (`html` tegida) `--fon: black`, `--matn: white`
+- `body` shu ikki o'zgaruvchidan fon va rang olsin
+--- html
+<h2>Salom</h2>
+<p>Matn</p>
+--- kod
+:root {
+
+}
+--- yechim
+:root {
+  --fon: white;
+  --matn: black;
+}
+:root[data-mavzu="tun"] {
+  --fon: black;
+  --matn: white;
+}
+body {
+  background: var(--fon);
+  color: var(--matn);
+}
+--- test
+const rn = (m) => { if (m) document.documentElement.dataset.mavzu = m; else delete document.documentElement.dataset.mavzu; const s = getComputedStyle(document.body); const r = [s.backgroundColor, s.color]; delete document.documentElement.dataset.mavzu; return r; };
+$teng("Kun", () => rn(""), ["rgb(255, 255, 255)", "rgb(0, 0, 0)"]);
+$teng("Tun", () => rn("tun"), ["rgb(0, 0, 0)", "rgb(255, 255, 255)"]);
+$manba("var() ishlatilgan", /var\(\s*--fon\s*\)/, "background: var(--fon)");
+--- maslahat
+Selector: `:root[data-mavzu="tun"]`. Unda faqat o'zgaruvchilar almashadi, `body` qoidasi qayta yozilmaydi.
+:::
+
+:::mashq m3-12-b | Mavzu tugmasi | dom
+Tugma bosilganda:
+
+- `html` dagi `data-mavzu` `"kun"` va `"tun"` orasida almashsin
+- `localStorage` ga `mavzu` kaliti bilan saqlansin
+- tugma matni **keyingi** mavzuni aytsin: kunda "Tun rejimi", tunda "Kun rejimi"
+
+Sahifa ochilganda saqlangan mavzu qo'yilsin, yo'q bo'lsa `"kun"`.
+--- html
+<button id="mavzu"></button>
+<p>Matn</p>
+--- css
+html[data-mavzu="tun"] body { background: #14181a; color: white; }
+--- kod
+const tugma = document.querySelector("#mavzu");
+
+function qoy(mavzu) {
+
+}
+
+--- yechim
+const tugma = document.querySelector("#mavzu");
+
+function qoy(mavzu) {
+  document.documentElement.dataset.mavzu = mavzu;
+  localStorage.setItem("mavzu", mavzu);
+  tugma.textContent = mavzu === "tun" ? "Kun rejimi" : "Tun rejimi";
+}
+
+tugma.addEventListener("click", () => {
+  qoy(document.documentElement.dataset.mavzu === "tun" ? "kun" : "tun");
+});
+
+qoy(localStorage.getItem("mavzu") || "kun");
+--- test
+const hol = () => [document.documentElement.dataset.mavzu, document.querySelector("#mavzu").textContent.trim()];
+$teng("Boshida", () => hol(), ["kun", "Tun rejimi"]);
+$teng("Bosilganda", () => { document.querySelector("#mavzu").click(); return [...hol(), localStorage.getItem("mavzu")]; }, ["tun", "Kun rejimi", "tun"]);
+$teng("Yana bosilganda", () => { document.querySelector("#mavzu").click(); return [...hol(), localStorage.getItem("mavzu")]; }, ["kun", "Tun rejimi", "kun"]);
+$manba("Saqlangani o'qiladi", /getItem\(\s*["'`]mavzu["'`]\s*\)/, "localStorage.getItem(\"mavzu\")");
+--- maslahat
+Hamma ishni `qoy` qilsin: tugma ham, sahifa ochilishi ham uni chaqiradi.
+:::
+
+:::savol m3-12-s1
+Rang o'zgaruvchisi uchun qaysi nom yaxshi?
+- [ ] `--oq`
+- [x] `--fon`
+izoh: Vazifa nomi mavzu almashganda ham to'g'ri qoladi.
+:::
+
+:::savol m3-12-s2
+`.karta { --asosiy: red }` berilsa, `--asosiy` qayerda o'zgaradi?
+- [x] `.karta` va uning ichida
+- [ ] Butun sahifada
+izoh: O'zgaruvchi meros orqali pastga o'tadi, yuqoriga chiqmaydi.
+:::

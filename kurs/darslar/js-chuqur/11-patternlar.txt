@@ -1,0 +1,140 @@
+**Design pattern** bu tez-tez uchraydigan masalaning sinalgan yechimi. Ko'pini allaqachon yozgansiz, endi nomini bilib olasiz.
+
+## Module: ichini yashirish
+
+```js ishlat
+const hisoblagich = (() => {
+  let son = 0; // tashqaridan ko'rinmaydi
+  return { qosh: () => ++son, nol: () => (son = 0) };
+})();
+console.log(hisoblagich.qosh(), hisoblagich.qosh());
+```
+
+Hozir buning o'rnini ES modullar egallagan: `export` qilinmagan narsa yashirin.
+
+## Factory: turiga qarab yaratish
+
+```js ishlat
+const turlar = {
+  sms: (m) => ({ yubor: () => `SMS: ${m}` }),
+  email: (m) => ({ yubor: () => `Xat: ${m}` }),
+};
+function xabarYarat(tur, matn) {
+  if (!Object.hasOwn(turlar, tur)) throw new Error("Noma'lum tur: " + tur);
+  return turlar[tur](matn);
+}
+console.log(xabarYarat("sms", "Salom").yubor());
+```
+
+Yangi tur qo'shish uchun faqat `turlar` ga bitta qator yoziladi, `if` lar ko'paymaydi.
+
+## Observer: o'zgarishga obuna
+
+```js ishlat
+function dokonYarat(holat) {
+  const obunachilar = new Set();
+  return {
+    ol: () => holat,
+    qoy(yangi) {
+      holat = { ...holat, ...yangi };
+      obunachilar.forEach((f) => f(holat));
+    },
+    obuna(f) {
+      obunachilar.add(f);
+      return () => obunachilar.delete(f);
+    },
+  };
+}
+const d = dokonYarat({ son: 0 });
+const chiq = d.obuna((h) => console.log("yangilandi:", h.son));
+d.qoy({ son: 1 });
+chiq();
+d.qoy({ son: 2 }); // obunachi yo'q
+console.log(d.ol());
+```
+
+Redux va Zustand'ning yuragi shu 15 qator atrofida.
+
+## Strategy: algoritmni almashtirish
+
+```js ishlat
+const chegirma = {
+  oddiy: (n) => n,
+  talaba: (n) => n * 0.9,
+  vip: (n) => n * 0.8,
+};
+const narx = (summa, tur = "oddiy") => (chegirma[tur] ?? chegirma.oddiy)(summa);
+console.log(narx(1000, "vip"), narx(1000, "yangi"));
+```
+
+## Boshqa ko'p uchraydiganlari
+
+| Nomi | Vazifasi | Qayerda ko'rgansiz |
+|---|---|---|
+| Singleton | butun dasturda bitta nusxa | ES modul (bir marta bajariladi) |
+| Decorator | funksiyani o'rab, imkoniyat qo'shish | `debounce(fn)`, `keshla(fn)` |
+| Adapter | begona ma'lumotni o'zingiznikiga moslash | API javobini o'girish |
+| Middleware | so'rov yo'lidagi qadamlar zanjiri | Redux, Express |
+
+> Pattern'ni masala chiqqanda ishlating, oldindan emas. 20 qatorli dasturga uchta pattern faqat xalaqit beradi.
+
+:::mashq m13-11-a | undo va redo
+`tarixli(boshi)` shunday object qaytarsin: `ol()`, `qoy(yangi)`, `orqaga()`, `oldinga()`. Tarix chekkasida turganda `orqaga` va `oldinga` hech narsa qilmasin. Orqaga qaytib, yangi qiymat yozilsa, "oldinga" yo'li o'chsin.
+--- kod
+function tarixli(boshi) {
+
+}
+--- yechim
+function tarixli(boshi) {
+  let tarix = [boshi];
+  let i = 0;
+  return {
+    ol: () => tarix[i],
+    qoy(yangi) {
+      tarix = [...tarix.slice(0, i + 1), yangi];
+      i++;
+    },
+    orqaga() {
+      i = Math.max(0, i - 1);
+    },
+    oldinga() {
+      i = Math.min(tarix.length - 1, i + 1);
+    },
+  };
+}
+--- test
+$teng("Orqaga va oldinga", () => { const t = tarixli("a"); t.qoy("b"); t.qoy("c"); const r = []; t.orqaga(); r.push(t.ol()); t.orqaga(); r.push(t.ol()); t.oldinga(); r.push(t.ol()); return r; }, ["b", "a", "b"]);
+$teng("Chekkada to'xtaydi", () => { const t = tarixli(1); t.orqaga(); t.orqaga(); const a = t.ol(); t.qoy(2); t.oldinga(); return [a, t.ol()]; }, [1, 2]);
+$teng("Yangi yo'l eskisini o'chiradi", () => { const t = tarixli("a"); t.qoy("b"); t.orqaga(); t.qoy("x"); t.oldinga(); return t.ol(); }, "x");
+--- maslahat
+Bitta array va joriy indeks yetadi. `qoy` da avval `slice(0, i + 1)`.
+:::
+
+:::mashq m13-11-b | Middleware zanjiri
+`zanjir(...qadamlar)` funksiya qaytarsin. Har qadam `(ctx, keyingi)` oladi va `keyingi()` ni chaqirsa, navbatdagi qadam ishlaydi. Chaqirmasa, zanjir to'xtaydi.
+--- kod
+function zanjir(...qadamlar) {
+
+}
+--- yechim
+function zanjir(...qadamlar) {
+  return (ctx) => {
+    const yur = (i) => qadamlar[i]?.(ctx, () => yur(i + 1));
+    return yur(0);
+  };
+}
+--- test
+$teng("Tartib bilan, orqaga ham", () => { const r = []; zanjir((c, k) => { r.push("a1"); k(); r.push("a2"); }, (c, k) => { r.push("b"); k(); })({}); return r; }, ["a1", "b", "a2"]);
+$teng("To'xtatish", () => { const r = []; zanjir((c, k) => { if (c.token) k(); else r.push("401"); }, () => r.push("ichkari"))({}); return r; }, ["401"]);
+$teng("ctx umumiy", () => { const c = {}; zanjir((x, k) => { x.user = "Ali"; k(); }, (x) => { x.salom = "Salom " + x.user; })(c); return c.salom; }, "Salom Ali");
+--- maslahat
+Ichkarida `yur(i)` funksiyasi: `i`-qadamni chaqiradi va unga `() => yur(i + 1)` beradi.
+:::
+
+:::savol m13-11-s1
+Redux store'ga `subscribe` qilish qaysi pattern?
+- [x] Observer
+- [ ] Factory
+- [ ] Singleton
+izoh: O'zgarish bo'lganda hamma obunachi xabar oladi.
+:::

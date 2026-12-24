@@ -1,0 +1,177 @@
+`async / await` Promise'ning qulay yozuvi. Kod yuqoridan pastga, oddiy koddek o'qiladi.
+
+## Bir xil ish, ikki yozuv
+
+```js ishlat
+const kut = (ms, q) => new Promise((r) => setTimeout(() => r(q), ms));
+
+// then bilan
+kut(100, "Ali").then((ism) => console.log("then:", ism));
+
+// await bilan
+async function ishla() {
+  const ism = await kut(100, "Ali");
+  console.log("await:", ism);
+}
+ishla();
+```
+
+- `await` Promise tugaguncha **shu funksiyani** to'xtatib turadi, sahifani emas.
+- `await` faqat `async` funksiya ichida yoki modulning eng tashqi qismida yoziladi.
+- `async` funksiya **doim Promise** qaytaradi, ichida `return 5` yozilsa ham.
+
+## Xatolar: try...catch
+
+```js ishlat
+const buz = () => Promise.reject(new Error("Internet uzildi"));
+
+async function yukla() {
+  console.log("Yuklanmoqda...");
+  try {
+    await buz();
+    console.log("Bu qatorga yetmaydi");
+  } catch (e) {
+    console.log("Xato:", e.message);
+  } finally {
+    console.log("Yuklanish belgisi yopildi");
+  }
+}
+yukla();
+```
+
+## Ketma-ket yoki birga
+
+Eng ko'p uchraydigan sekinlik sababi shu. Vaqtni solishtiring:
+
+```js ishlat
+const kut = (ms, q) => new Promise((r) => setTimeout(() => r(q), ms));
+
+async function ketma() {
+  const t = Date.now();
+  await kut(200); // tugaydi
+  await kut(200); // keyin boshlanadi
+  console.log("ketma-ket:", Math.round((Date.now() - t) / 100) * 100, "ms");
+}
+async function birga() {
+  const t = Date.now();
+  await Promise.all([kut(200), kut(200)]);
+  console.log("birga:", Math.round((Date.now() - t) / 100) * 100, "ms");
+}
+await ketma();
+await birga();
+```
+
+Ikkinchi so'rov birinchisining natijasiga muhtoj bo'lmasa, **birga** yuboring.
+
+## Sikl ichida
+
+```js
+// ketma-ket: har biri oldingisini kutadi
+for (const id of idlar) {
+  await yukla(id);
+}
+
+// birga
+const hammasi = await Promise.all(idlar.map((id) => yukla(id)));
+
+// ISHLAMAYDI: forEach await ni kutmaydi
+idlar.forEach(async (id) => { await yukla(id); });
+console.log("bu qator hammasidan oldin chiqadi");
+```
+
+:::sayt Telegram | Rasmlar yuborish
+10 ta rasm tanlasangiz, har birida alohida yuklanish belgisi ko'rinadi va bittasi xato bo'lsa, qolganlari ketaveradi. O'zingiz yozsangiz: `Promise.allSettled(rasmlar.map(yubor))`.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `await` ni unutish: `const user = userOl()` da `user` ma'lumot emas, `Promise`.
+- `try` ichida `return yukla()` yozish: xato shu `catch` ga tushmaydi. `return await yukla()` kerak.
+- Hammasini ketma-ket `await` qilish.
+
+:::mashq m5-03-a | then dan await ga
+`salomla` ni `async / await` bilan qayta yozing. Natija o'zgarmasin, xato bo'lsa `"Mehmon"` qaytsin.
+--- kod
+function salomla(ismOl) {
+  return ismOl()
+    .then((ism) => ism.toUpperCase())
+    .then((katta) => `Salom, ${katta}`)
+    .catch(() => "Mehmon");
+}
+--- yechim
+async function salomla(ismOl) {
+  try {
+    const ism = await ismOl();
+    return `Salom, ${ism.toUpperCase()}`;
+  } catch {
+    return "Mehmon";
+  }
+}
+--- test
+$teng("Ism bor", () => salomla(async () => "ali"), "Salom, ALI");
+$teng("Xato bo'lsa", () => salomla(async () => { throw new Error("x"); }), "Mehmon");
+$manba("await ishlatilgan", /await\s/, "async / await bilan yozing");
+$mansiz("then yo'q", /\.then\(/, "then o'rniga await");
+--- maslahat
+Funksiya oldiga `async`, ichida `try { const ism = await ismOl(); ... } catch { ... }`.
+:::
+
+:::mashq m5-03-b | Tezlashtiring
+`sahifa(ol)` uch qismni ketma-ket yuklaydi, 3 baravar sekin. Ularni birga yuklang. Natija ko'rinishi o'zgarmasin.
+--- kod
+async function sahifa(ol) {
+  const profil = await ol("profil");
+  const postlar = await ol("postlar");
+  const dostlar = await ol("dostlar");
+  return { profil, postlar, dostlar };
+}
+--- yechim
+async function sahifa(ol) {
+  const [profil, postlar, dostlar] = await Promise.all([ol("profil"), ol("postlar"), ol("dostlar")]);
+  return { profil, postlar, dostlar };
+}
+--- test
+const to = (x) => new Promise((r) => setTimeout(() => r(x + "!"), 60));
+$teng("Natija bir xil", () => sahifa(to), { profil: "profil!", postlar: "postlar!", dostlar: "dostlar!" });
+$rost("Birga ketadi", async () => { let ochiq = 0, kop = 0; await sahifa(async (x) => { kop = Math.max(kop, ++ochiq); await $kut(20); ochiq--; return x; }); return kop === 3; }, "Uchala so'rov bir vaqtda boshlansin: Promise.all");
+--- maslahat
+`const [a, b, c] = await Promise.all([...])`.
+:::
+
+:::mashq m5-03-c | Qayta urinish
+`qayta(fn, marta)`: `fn()` ni chaqiradi, xato bersa yana urinadi, jami ko'pi bilan `marta` marta. Muvaffaqiyatda natijani qaytaradi, oxirgisi ham xato bo'lsa, o'sha xatoni tashlaydi.
+--- kod
+async function qayta(fn, marta) {
+
+}
+--- yechim
+async function qayta(fn, marta) {
+  for (let i = 1; i <= marta; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (i === marta) throw e;
+    }
+  }
+}
+--- test
+$teng("Uchinchisida bo'ldi", async () => { let n = 0; const r = await qayta(async () => { if (++n < 3) throw new Error("yo'q"); return "ok"; }, 5); return [r, n]; }, ["ok", 3]);
+$teng("Birinchisidayoq", async () => { let n = 0; await qayta(async () => { n++; }, 5); return n; }, 1);
+$teng("Hammasi xato", async () => { let n = 0; try { await qayta(async () => { throw new Error("xato" + ++n); }, 3); return "o'tdi"; } catch (e) { return [e.message, n]; } }, ["xato3", 3]);
+--- maslahat
+`for` ichida `try { return await fn(); }`. `await` siz xato `catch` ga tushmaydi.
+:::
+
+:::savol m5-03-s1
+`async function f() { return 5; }` da `f()` nima beradi?
+- [ ] `5`
+- [x] 5 bilan bajarilgan Promise
+izoh: Qiymatni `await f()` yoki `f().then(...)` bilan olasiz.
+:::
+
+:::savol m5-03-s2
+Bir-biriga bog'liq bo'lmagan ikki so'rovni qanday yuborasiz?
+- [x] `await Promise.all([a(), b()])`
+- [ ] `await a(); await b();`
+izoh: Ketma-ket yozilsa, umumiy vaqt ikki baravar oshadi.
+:::

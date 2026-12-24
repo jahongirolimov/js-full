@@ -1,4 +1,4 @@
-1-modulda funksiya asoslarini o'rgandik. Endi ustozingizning dasturidagi ilg'or mavzular: HOF, rekursiya, currying va IIFE.
+JavaScript asoslarida funksiya asoslarini o'rgandik. Endi ustozingizning dasturidagi ilg'or mavzular: HOF, rekursiya, currying va IIFE.
 
 ## Higher order function
 

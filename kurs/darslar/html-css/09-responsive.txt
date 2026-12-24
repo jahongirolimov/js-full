@@ -1,0 +1,169 @@
+Sayt telefonda ham, katta ekranda ham o'qilishi kerak. Yaxshi xabar: HTML o'z holicha moslashuvchan, uni ko'pincha aniq `px` enlar buzadi.
+
+## Birinchi shart
+
+`index.html` ichida shu qator bo'lsin (Vite o'zi qo'shadi):
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+```
+
+Usiz telefon sahifani kompyuter enida chizib, keyin kichraytiradi va harflar mayda chiqadi.
+
+## Mobile first
+
+Avval **telefon** uchun yozamiz, keyin keng ekranda **qo'shamiz**:
+
+```html jonli
+<style>
+  .sahifa { display: grid; gap: 10px; }
+  .sahifa > * { background: #dceeea; padding: 16px; }
+
+  @media (min-width: 500px) {
+    .sahifa { grid-template-columns: 140px 1fr; }
+  }
+</style>
+<div class="sahifa"><aside>Menyu</aside><main>Tor ekranda ustma-ust, 500px dan keng bo'lsa yonma-yon</main></div>
+```
+
+Chegarani ko'rish uchun `500px` ni `200px` ga o'zgartiring yoki brauzer oynasini toraytirib-kengaytiring.
+
+Nega `max-width` emas? Telefon uchun kod oddiyroq: hammasi bir ustun. Uni asos qilsangiz, media query ichida faqat qo'shimchalar qoladi.
+
+Chegarani qurilmaga emas, **dizayningizga** qarab tanlang: oynani asta kengaytiring, qayerda xunuk bo'lsa, o'sha joy chegara. Ko'p ishlatiladiganlari: `640px`, `768px`, `1024px`.
+
+## Media query'siz moslashish
+
+Ko'p narsa so'rovsiz ham bo'ladi:
+
+| Yozuv | Natija |
+|---|---|
+| `max-width: 100%; height: auto` | rasm toshmaydi |
+| `width: min(100%, 900px)` | keng ekranda 900, torda to'liq |
+| `flex-wrap: wrap` | sig'magani pastga |
+| `repeat(auto-fill, minmax(200px, 1fr))` | ustun soni o'zi o'zgaradi |
+| `font-size: clamp(1.5rem, 5vw, 3rem)` | shrift ekran bilan o'sadi, chegaradan chiqmaydi |
+
+```html jonli
+<style>
+  h1 { font-size: clamp(1.4rem, 7vw, 3rem); margin: 0; }
+  .oram { width: min(100%, 420px); margin-inline: auto; background: #eef6f5; padding: 16px; box-sizing: border-box; }
+</style>
+<div class="oram"><h1>Oyna bilan o'sadi</h1><p>Eni 420px dan oshmaydi.</p></div>
+```
+
+## Container query: ota eniga qarab
+
+Karta yon panelda tor, asosiy qismda keng bo'lishi mumkin. Ekran eni bir xil, joyi har xil. Shunda **ota eniga** qaraymiz. React komponentlari uchun juda qulay:
+
+```html jonli
+<style>
+  .joy { container-type: inline-size; margin-bottom: 14px; }
+  .karta { display: grid; gap: 8px; background: #fff3dc; padding: 12px; }
+  .rasm { background: orange; height: 60px; }
+  @container (min-width: 260px) {
+    .karta { grid-template-columns: 90px 1fr; }
+  }
+</style>
+<div class="joy" style="width: 180px"><div class="karta"><div class="rasm"></div><p>Tor joy</p></div></div>
+<div class="joy" style="width: 320px"><div class="karta"><div class="rasm"></div><p>Keng joy</p></div></div>
+```
+
+## Boshqa so'rovlar
+
+- `(hover: hover)`: sichqonchali qurilma. Faqat hover'da chiqadigan tugma telefonda ko'rinmay qoladi, shuning uchun hover effektini shu ichiga yozing.
+- `(prefers-reduced-motion: reduce)`: odam harakatni kamaytirishni so'ragan.
+- `(prefers-color-scheme: dark)`: qorong'i rejim.
+
+JavaScript'da: `matchMedia("(min-width: 768px)").matches`.
+
+:::sayt GitHub | Telefonda yashirin menyu
+GitHub'ni kompyuterda va telefonda oching (yoki DevTools'da telefon ko'rinishiga o'ting). Kompyuterda yonma-yon turgan qismlar telefonda bir ustunga tushadi, menyu esa tugma ortiga yashirinadi. Sizning loyihangizda ham reja shunday bo'ladi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `width: 1200px`. O'rniga `max-width: 1200px; width: 100%`.
+- Media query oddiy qoidadan **oldin** yozilgan: aniqlik teng, keyingisi yutadi va so'rov ishlamaydi.
+- `100vh` telefonda manzil satri ostiga kirib ketadi. `100dvh` ishlating.
+- Barmoq uchun tugma juda mayda. Kamida taxminan 44px bo'lsin.
+
+:::mashq m3-09-a | Uch bosqichli to'r | css
+Mobile first yozing. `.tor`:
+
+- asosda 1 ustun
+- `600px` dan 2 ustun
+- `900px` dan 3 ustun
+
+Oraliq `16px`. Test ekran enini o'zi taqlid qiladi.
+--- html
+<div class="tor"><div>1</div><div>2</div><div>3</div></div>
+--- kod
+.tor > div { background: #cfe8e3; padding: 14px; }
+
+--- yechim
+.tor > div { background: #cfe8e3; padding: 14px; }
+.tor { display: grid; gap: 16px; }
+@media (min-width: 600px) {
+  .tor { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 900px) {
+  .tor { grid-template-columns: repeat(3, 1fr); }
+}
+--- test
+const mq = [...document.styleSheets].flatMap((s) => [...s.cssRules]).filter((r) => r instanceof CSSMediaRule).map((r) => ({ r, asl: r.media.mediaText }));
+const enda = (w) => {
+  for (const { r, asl } of mq) {
+    const min = asl.match(/(?:min-width:\s*|width\s*>=\s*)([\d.]+)px/), max = asl.match(/(?:max-width:\s*|width\s*<=\s*)([\d.]+)px/);
+    r.media.mediaText = (!min || w >= +min[1]) && (!max || w <= +max[1]) ? "all" : "not all";
+  }
+  const n = getComputedStyle(document.querySelector(".tor")).gridTemplateColumns.split(" ").length;
+  mq.forEach(({ r, asl }) => (r.media.mediaText = asl));
+  return n;
+};
+$teng("Telefon: 1 ustun", () => enda(375), 1);
+$teng("Planshet: 2 ustun", () => [enda(600), enda(899)], [2, 2]);
+$teng("Kompyuter: 3 ustun", () => [enda(900), enda(1400)], [3, 3]);
+$teng("Oraliq", () => getComputedStyle(document.querySelector(".tor")).rowGap, "16px");
+$mansiz("Mobile first", /max-width/, "Faqat min-width ishlating");
+--- maslahat
+Katta chegara pastroqda tursin, chunki aniqlik teng bo'lsa keyingisi yutadi.
+:::
+
+:::mashq m3-09-b | Ota eniga moslashuvchan karta | css
+`.joy` container bo'lsin. `.karta` asosda ustun, `.joy` eni `300px` va undan keng bo'lsa qator (`flex-direction: row`) bo'lsin.
+--- html
+<div class="joy" style="width:200px"><div class="karta"><b>Rasm</b><p>Matn</p></div></div>
+<div class="joy" style="width:300px"><div class="karta"><b>Rasm</b><p>Matn</p></div></div>
+--- kod
+.karta { display: flex; background: #fff3dc; }
+
+--- yechim
+.joy { container-type: inline-size; }
+.karta { display: flex; flex-direction: column; background: #fff3dc; }
+@container (min-width: 300px) {
+  .karta { flex-direction: row; }
+}
+--- test
+const kr = document.querySelectorAll(".karta");
+$teng("Tor joyda ustun", () => getComputedStyle(kr[0]).flexDirection, "column");
+$teng("Keng joyda qator", () => getComputedStyle(kr[1]).flexDirection, "row");
+$manba("Container query", /@container/, "@container (min-width: 300px)");
+--- maslahat
+`container-type: inline-size` otaga yoziladi, uning o'ziga emas, ichidagilariga qoida beriladi.
+:::
+
+:::savol m3-09-s1
+Mobile first yondashuvda qaysi so'rov ishlatiladi?
+- [x] `min-width`
+- [ ] `max-width`
+izoh: Asos telefon, keng ekran uchun qo'shib boriladi.
+:::
+
+:::savol m3-09-s2
+`font-size: clamp(16px, 4vw, 32px)`, ekran 1000px. Shrift qancha?
+- [ ] 40px
+- [x] 32px
+- [ ] 16px
+izoh: 4vw = 40px, lekin yuqori chegara 32px.
+:::
