@@ -1,0 +1,145 @@
+Kalkulyator kichik ko'rinadi, lekin holatni to'g'ri tanlashni yaxshi o'rgatadi. VS Code'dagi React loyihangizda yozing, mantiqni avval shu yerda sinab oling.
+
+## Reja
+
+Ekran: natija oynasi, raqamlar, amallar, `C`, `=`. Komponentlar: `Kalkulyator`, `Ekran`, `Tugmalar`.
+
+Holat uchta qiymatdan iborat:
+
+| Qiymat | Misol: `12 + 7` yozilayotganda |
+|---|---|
+| `joriy`: hozir yozilayotgan son, satr | `"7"` |
+| `oldingi`: amal bosilganda saqlangan son | `12` |
+| `amal` | `"+"` |
+
+`joriy` nega satr? `"0."` yoki `"3.0"` yozilayotganda songa aylantirsak, nuqta yo'qoladi.
+
+Mantiqni komponentdan ajratamiz: `bos(holat, tugma)` yangi holat qaytaradi. Shunda uni React'siz ham tekshirsa bo'ladi. Quyidagi mashq aynan shu.
+
+## Ko'rinishi
+
+```jsx jonli
+const tugmalar = ["7", "8", "9", "/", "4", "5", "6", "*", "1", "2", "3", "-", "C", "0", "=", "+"];
+
+export default function Qolip() {
+  return (
+    <div style={{ width: 240 }}>
+      <output style={{ display: "block", textAlign: "right", fontSize: 32, padding: 12, background: "#eef6f5" }}>0</output>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6, marginTop: 6 }}>
+        {tugmalar.map((t) => <button key={t} style={{ padding: 14, fontSize: 18 }}>{t}</button>)}
+      </div>
+    </div>
+  );
+}
+```
+
+:::reja m8-15
+- m8-15-1 | Tugmalar ro'yxatdan chiqadi, 16 marta `<button>` yozilmagan
+- m8-15-2 | Mantiq alohida `bos(holat, tugma)` funksiyasida
+- m8-15-3 | Ketma-ket amallar: `2 + 3 * 4 =` tartib bilan 20
+- m8-15-4 | Nuqta faqat bir marta tushadi, 0 ga bo'lish tushunarli xabar beradi
+- m8-15-5 | Klaviatura: raqamlar, amallar, `Enter`, `Escape` (`onKeyDown`)
+- m8-15-6 | Tarix: oxirgi 5 ta hisob, bosilsa ekranga qaytadi
+- m8-15-7 | Telefonda qulay, tugmalar kamida 44px
+- m8-15-8 | GitHub'da va internetda
+:::
+
+:::mashq m8-15-a | Kalkulyator mantig'i
+`BOSH = { joriy: "0", oldingi: null, amal: null }`. `bos(h, t)` **yangi** holat qaytarsin:
+
+- raqam: `joriy` ga qo'shiladi, `"0"` bo'lsa almashadi
+- `.`: `joriy` da nuqta bo'lmasa qo'shiladi
+- `+ - * /`: kutilayotgan amal bo'lsa avval hisoblanadi, natija `oldingi` ga, `joriy` `"0"` ga, yangi `amal` saqlanadi
+- `=`: hisoblaydi, natija `joriy` da, qolgani `null`. Amal yo'q bo'lsa, o'zgarmaydi
+- `C`: `BOSH`
+--- kod
+const BOSH = { joriy: "0", oldingi: null, amal: null };
+
+function bos(h, t) {
+
+}
+--- yechim
+const BOSH = { joriy: "0", oldingi: null, amal: null };
+const AMAL = { "+": (a, b) => a + b, "-": (a, b) => a - b, "*": (a, b) => a * b, "/": (a, b) => a / b };
+
+const hisobla = (h) => (h.amal ? AMAL[h.amal](h.oldingi, Number(h.joriy)) : Number(h.joriy));
+
+function bos(h, t) {
+  if (t === "C") return BOSH;
+  if (/\d/.test(t)) return { ...h, joriy: h.joriy === "0" ? t : h.joriy + t };
+  if (t === ".") return h.joriy.includes(".") ? h : { ...h, joriy: h.joriy + "." };
+  if (t === "=") return h.amal ? { joriy: String(hisobla(h)), oldingi: null, amal: null } : h;
+  return { joriy: "0", oldingi: hisobla(h), amal: t };
+}
+--- test
+const yz = (s) => [...s].reduce(bos, BOSH);
+$teng("Raqamlar", () => [yz("12").joriy, yz("007").joriy], ["12", "7"]);
+$teng("Qo'shish", () => yz("12+7=").joriy, "19");
+$teng("Ketma-ket", () => yz("2+3*4=").joriy, "20");
+$teng("Nuqta", () => [yz("1..5").joriy, yz(".5+1=").joriy], ["1.5", "1.5"]);
+$teng("Amal bosilganda", () => yz("12+7-"), { joriy: "0", oldingi: 19, amal: "-" });
+$teng("C va yolg'iz =", () => [yz("12+C"), yz("5=").joriy], [{ joriy: "0", oldingi: null, amal: null }, "5"]);
+$teng("Eski holat buzilmaydi", () => { const h = { ...BOSH }; bos(h, "5"); return h.joriy; }, "0");
+--- maslahat
+Amallarni object'da saqlang: `{ "+": (a, b) => a + b, ... }`. Hisoblashni alohida funksiyaga oling, uni `=` ham, yangi amal ham chaqiradi.
+:::
+
+:::mashq m8-15-b | Mantiqni ekranga ulash | react
+Tayyor `bos` funksiyasini React'ga ulang: `output` da `joriy`, tugmalar ro'yxatdan chiqsin.
+--- kod
+import { useState } from "react";
+
+const BOSH = { joriy: "0", oldingi: null, amal: null };
+const AMAL = { "+": (a, b) => a + b, "-": (a, b) => a - b };
+const hisobla = (h) => (h.amal ? AMAL[h.amal](h.oldingi, Number(h.joriy)) : Number(h.joriy));
+function bos(h, t) {
+  if (t === "C") return BOSH;
+  if (/\d/.test(t)) return { ...h, joriy: h.joriy === "0" ? t : h.joriy + t };
+  if (t === "=") return h.amal ? { ...BOSH, joriy: String(hisobla(h)) } : h;
+  return { joriy: "0", oldingi: hisobla(h), amal: t };
+}
+const tugmalar = ["1", "2", "3", "+", "4", "5", "6", "-", "7", "8", "9", "C", "0", "="];
+
+export default function Kalkulyator() {
+  return <output>0</output>;
+}
+--- yechim
+import { useState } from "react";
+
+const BOSH = { joriy: "0", oldingi: null, amal: null };
+const AMAL = { "+": (a, b) => a + b, "-": (a, b) => a - b };
+const hisobla = (h) => (h.amal ? AMAL[h.amal](h.oldingi, Number(h.joriy)) : Number(h.joriy));
+function bos(h, t) {
+  if (t === "C") return BOSH;
+  if (/\d/.test(t)) return { ...h, joriy: h.joriy === "0" ? t : h.joriy + t };
+  if (t === "=") return h.amal ? { ...BOSH, joriy: String(hisobla(h)) } : h;
+  return { joriy: "0", oldingi: hisobla(h), amal: t };
+}
+const tugmalar = ["1", "2", "3", "+", "4", "5", "6", "-", "7", "8", "9", "C", "0", "="];
+
+export default function Kalkulyator() {
+  const [h, setH] = useState(BOSH);
+  return (
+    <>
+      <output>{h.joriy}</output>
+      <div>
+        {tugmalar.map((t) => <button key={t} onClick={() => setH((x) => bos(x, t))}>{t}</button>)}
+      </div>
+    </>
+  );
+}
+--- test
+const kb = async (s) => { for (const t of s) await $bos([...document.querySelectorAll("#root button")].find((b) => b.textContent === t)); return document.querySelector("#root output").textContent; };
+$teng("12 + 30 =", () => kb("12+30="), "42");
+$teng("Davom ettirish", () => kb("-2="), "40");
+$teng("C", () => kb("C"), "0");
+--- maslahat
+Bitta state: butun holat object'i. `setH((x) => bos(x, t))`.
+:::
+
+:::savol m8-15-s1
+Mantiqni `bos(holat, tugma)` ga ajratishning foydasi?
+- [x] React'siz tekshirsa bo'ladi, klaviatura ham shu funksiyani chaqiradi
+- [ ] Tezroq ishlaydi
+izoh: Bunday funksiya keyingi modulda `useReducer` ga o'zgarishsiz tushadi.
+:::

@@ -1,0 +1,229 @@
+React'da uslub berishning bitta "rasmiy" yo'li yo'q. To'rttasini bilsangiz, istalgan loyihaga kira olasiz.
+
+## 1. Oddiy CSS va className
+
+```jsx
+import "./index.css"; // main.jsx da bir marta
+<button className="tugma tugma--asosiy">Saqlash</button>
+```
+
+Class nomlari butun saytga umumiy. Kichik loyihaga yetadi, kattasida nomlar to'qnashadi.
+
+## 2. CSS Modules
+
+Fayl nomi `.module.css` bilan tugasa, Vite class'larni takrorlanmas qiladi:
+
+`Tugma.module.css`
+
+```css
+.tugma { padding: 10px 16px; border: 0; border-radius: 8px; }
+.asosiy { background: teal; color: white; }
+```
+
+`Tugma.jsx`
+
+```jsx
+import s from "./Tugma.module.css";
+
+export default function Tugma({ asosiy, children }) {
+  return <button className={asosiy ? `${s.tugma} ${s.asosiy}` : s.tugma}>{children}</button>;
+}
+```
+
+Brauzerda class `_tugma_1x2y3_1` kabi chiqadi, demak boshqa fayldagi `.tugma` bilan hech qachon urishmaydi. SCSS kerak bo'lsa: `npm install -D sass` va fayl nomi `Tugma.module.scss`.
+
+## 3. Tailwind
+
+```jsx
+<button className="rounded-lg bg-teal-600 px-4 py-2 text-white hover:bg-teal-800">Saqlash</button>
+```
+
+Alohida fayl ham, nom o'ylash ham yo'q. Takrorlanishni komponent yo'qotadi: `<Tugma>` ni bir marta yozasiz.
+
+## 4. style: hisoblanadigan qiymat uchun
+
+```jsx jonli
+import { useState } from "react";
+
+export default function App() {
+  const [foiz, setFoiz] = useState(40);
+  return (
+    <>
+      <input type="range" value={foiz} onChange={(e) => setFoiz(Number(e.target.value))} />
+      <div style={{ background: "#ddd", borderRadius: 99 }}>
+        <div style={{ width: `${foiz}%`, height: 14, borderRadius: 99, background: foiz > 70 ? "seagreen" : "orange" }} />
+      </div>
+    </>
+  );
+}
+```
+
+`style` da `:hover` va media query yozib bo'lmaydi. Faqat JavaScript'dan keladigan qiymat (foiz, rang, joylashuv) uchun ishlating.
+
+O'rtacha yechim: qiymatni CSS o'zgaruvchisi qilib berish: `style={{ "--foiz": foiz + "%" }}`, qolganini CSS qiladi.
+
+## Shartli class
+
+```jsx jonli
+import { useState } from "react";
+
+const cx = (...c) => c.filter(Boolean).join(" ");
+
+export default function App() {
+  const [tanlangan, setTanlangan] = useState("M");
+  return (
+    <>
+      <style>{`
+        .olcham { padding: 8px 14px; margin-right: 6px; border: 2px solid #ccc; border-radius: 8px; background: white; }
+        .olcham:hover { border-color: gray; }
+        .olcham.faol { border-color: teal; background: #e8f5f3; }
+      `}</style>
+      {["S", "M", "L"].map((o) => (
+        <button key={o} className={cx("olcham", o === tanlangan && "faol")} onClick={() => setTanlangan(o)}>{o}</button>
+      ))}
+    </>
+  );
+}
+```
+
+`cx` ning tayyor varianti `clsx` paketi.
+
+## Qaysi biri
+
+| Vaziyat | Tanlov |
+|---|---|
+| tayyor loyiha | undagi usul |
+| yangi loyiha, tez yig'ish | Tailwind |
+| CSS'ni alohida yozishni yoqtirasiz | CSS Modules |
+| qiymat JavaScript'dan | `style` |
+
+Bitta loyihada bittasini tanlang. Ish e'lonlarida `styled-components` ham uchraydi: u CSS'ni JavaScript ichida yozadi. Hozir uning mualliflari yangi loyihada boshqa yechim tanlashni maslahat berishadi.
+
+## Rasm, audio, video
+
+```jsx
+import logo from "./assets/logo.svg";
+<img src={logo} alt="Qadam" width={120} height={40} />
+<video src="/kirish.mp4" controls width={480} />
+```
+
+Import qilingan rasm yig'ishda tekshiriladi, topilmasa darrov xato beradi. `public/` dagi fayl `/nomi` bilan ochiladi. Ro'yxatdagi rasmlarga `loading="lazy"` qo'ying.
+
+:::sayt react.dev | Class nomlariga qarang
+React'ning o'z hujjatlari saytida `F12` bilan istalgan elementni ko'ring: `flex`, `px-5`, `text-primary` kabi mayda class'lar turibdi. Bu Tailwind uslubidagi yozuv.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `style="color: red"`: React xato beradi, object kerak.
+- `className={s.tugma, s.asosiy}`: vergul oxirgisini qaytaradi. Satr qilib qo'shing.
+- `import "./Tugma.css"` ni "faqat shu komponentga" deb o'ylash. U butun saytga ta'sir qiladi.
+
+:::mashq m8-12-a | Tugma turlari | react
+`Tugma` komponenti:
+
+- class doim `tugma`, ustiga `tugma--asosiy` yoki `tugma--xavfli` (`tur` props'i, standart `"asosiy"`)
+- `katta` bo'lsa `tugma--katta`
+- `band` bo'lsa tugma `disabled`, matni o'rniga `Kuting...`
+
+Class'da ortiqcha bo'shliq yoki `undefined` bo'lmasin.
+--- css
+.tugma { padding: 8px 14px; border: 0; border-radius: 8px; color: white; }
+.tugma--asosiy { background: teal; }
+.tugma--xavfli { background: crimson; }
+.tugma--katta { padding: 14px 24px; font-size: 18px; }
+.tugma:disabled { opacity: 0.5; }
+--- kod
+function Tugma({ children }) {
+  return <button>{children}</button>;
+}
+
+export default function App() {
+  return (
+    <>
+      <Tugma>Saqlash</Tugma>
+      <Tugma tur="xavfli" katta>O'chirish</Tugma>
+      <Tugma band>Yuborish</Tugma>
+    </>
+  );
+}
+--- yechim
+function Tugma({ tur = "asosiy", katta, band, children }) {
+  const sinf = ["tugma", `tugma--${tur}`, katta && "tugma--katta"].filter(Boolean).join(" ");
+  return <button className={sinf} disabled={band}>{band ? "Kuting..." : children}</button>;
+}
+
+export default function App() {
+  return (
+    <>
+      <Tugma>Saqlash</Tugma>
+      <Tugma tur="xavfli" katta>O'chirish</Tugma>
+      <Tugma band>Yuborish</Tugma>
+    </>
+  );
+}
+--- test
+const b12 = () => [...document.querySelectorAll("#root button")];
+$teng("Class'lar", () => b12().map((b) => b.className), ["tugma tugma--asosiy", "tugma tugma--xavfli tugma--katta", "tugma tugma--asosiy"]);
+$teng("band", () => [b12()[2].disabled, b12()[2].textContent, b12()[0].disabled], [true, "Kuting...", false]);
+--- maslahat
+`[...].filter(Boolean).join(" ")` yolg'on qiymatlarni tashlab ketadi.
+:::
+
+:::mashq m8-12-b | Parol kuchi | react
+`#parol` ga yozilganda `.chiziq` ning eni va rangi o'zgarsin. Ball: uzunligi 8 va undan ko'p, raqam bor, katta harf bor. Har biri 1 ball.
+
+- eni: ball / 3, foizda (`0%`, `33%`, `67%`, `100%`, yaxlitlab)
+- rang: 0-1 ball `crimson`, 2 ball `orange`, 3 ball `seagreen`
+--- kod
+import { useState } from "react";
+
+export default function App() {
+  return (
+    <>
+      <input id="parol" />
+      <div style={{ background: "#ddd", marginTop: 10 }}>
+        <div className="chiziq" style={{ height: 10 }} />
+      </div>
+    </>
+  );
+}
+--- yechim
+import { useState } from "react";
+
+export default function App() {
+  const [parol, setParol] = useState("");
+  const ball = [parol.length >= 8, /\d/.test(parol), /[A-Z]/.test(parol)].filter(Boolean).length;
+  const rang = ["crimson", "crimson", "orange", "seagreen"][ball];
+  return (
+    <>
+      <input id="parol" value={parol} onChange={(e) => setParol(e.target.value)} />
+      <div style={{ background: "#ddd", marginTop: 10 }}>
+        <div className="chiziq" style={{ height: 10, width: `${Math.round((ball / 3) * 100)}%`, background: rang }} />
+      </div>
+    </>
+  );
+}
+--- test
+const cz = async (p) => { await $yoz("#parol", p); const s = document.querySelector(".chiziq").style; return [s.width, s.background || s.backgroundColor]; };
+$teng("Zaif", () => cz("abc1"), ["33%", "crimson"]);
+$teng("O'rtacha", () => cz("abcdefg1"), ["67%", "orange"]);
+$teng("Kuchli", () => cz("Abcdefg1"), ["100%", "seagreen"]);
+$teng("Bo'sh", () => cz(""), ["0%", "crimson"]);
+--- maslahat
+`[shart1, shart2, shart3].filter(Boolean).length`.
+:::
+
+:::savol m8-12-s1
+CSS Modules asosan nimani hal qiladi?
+- [x] Class nomlarining to'qnashuvini
+- [ ] CSS'ni tezroq yuklashni
+izoh: Har fayldagi class yig'ishda takrorlanmas nom oladi.
+:::
+
+:::savol m8-12-s2
+Hover effektini qayerda yozasiz?
+- [ ] `style={{ hover: ... }}`
+- [x] CSS yoki Tailwind'da
+izoh: `style` atributi holatlarni bilmaydi.
+:::

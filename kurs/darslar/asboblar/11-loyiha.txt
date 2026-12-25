@@ -1,0 +1,83 @@
+Shu paytgacha yozgan ilovangizni (Todo, ob-havo yoki landing) **haqiqiy loyiha** ko'rinishiga keltiramiz: Vite, Git, tekshiruvlar va internetdagi manzil.
+
+## Tartib
+
+1. `npm create vite@latest` bilan `vanilla` loyiha oching.
+2. Kodni bo'ling: `api.js` serverga so'rov, `ui.js` ekranga chiqarish, `main.js` ikkalasini ulaydi.
+3. Har qadamdan keyin commit.
+4. GitHub'ga yuklang, qolgan ishlarni branch va PR bilan qiling.
+
+`main.js` qisqa bo'lsin:
+
+```js
+import "./style.css";
+import { yukla } from "./api.js";
+import { chiz, xatoChiz } from "./ui.js";
+
+try {
+  chiz(await yukla());
+} catch (e) {
+  xatoChiz(e.message);
+}
+```
+
+:::reja m6-11
+- m6-11-1 | Vite loyihasi ochildi, eski kod ko'chirildi
+- m6-11-2 | Kod kamida 3 ta modulga bo'lindi
+- m6-11-3 | `.gitignore` bor, `node_modules` repoda yo'q
+- m6-11-4 | Prettier va ESLint o'rnatildi, `npm run lint` toza
+- m6-11-5 | Kamida 8 ta tushunarli commit
+- m6-11-6 | Bitta imkoniyat branch va pull request orqali qo'shildi
+- m6-11-7 | GitHub Actions har push'da lint va build yurgizadi
+- m6-11-8 | Sayt internetda ochiladi
+- m6-11-9 | README: nima qiladi, havola, rasm, qanday ishga tushiriladi
+:::
+
+## README namunasi
+
+```matn
+# Ob-havo
+
+Shahar bo'yicha 5 kunlik ob-havo.
+
+Sayt: https://...
+
+## Ishga tushirish
+
+npm install
+npm run dev
+```
+
+README'ni notanish odam o'qiydi deb yozing. Eng yaxshi tekshiruv: do'stingiz faqat README bilan ishga tushira oldimi?
+
+:::mashq m6-11-a | Loyihani tekshiruvchi
+`tekshir(fayllar, pkg)` yetishmayotgan narsalar ro'yxatini shu tartibda qaytarsin:
+
+- `"README.md"`, `".gitignore"`, `"package-lock.json"`: `fayllar` da bo'lmasa
+- `"node_modules yuklangan"`: `fayllar` dan biri `node_modules/` bilan boshlansa
+- `"script: lint"`, `"script: build"`: `pkg.scripts` da bo'lmasa
+--- kod
+function tekshir(fayllar, pkg) {
+
+}
+--- yechim
+function tekshir(fayllar, pkg) {
+  const kamchilik = ["README.md", ".gitignore", "package-lock.json"].filter((f) => !fayllar.includes(f));
+  if (fayllar.some((f) => f.startsWith("node_modules/"))) kamchilik.push("node_modules yuklangan");
+  for (const s of ["lint", "build"]) if (!pkg.scripts?.[s]) kamchilik.push("script: " + s);
+  return kamchilik;
+}
+--- test
+$teng("Hammasi joyida", () => tekshir(["README.md", ".gitignore", "package-lock.json"], { scripts: { lint: "eslint .", build: "vite build" } }), []);
+$teng("Kamchiliklar", () => tekshir(["README.md", "package-lock.json", "node_modules/a.js"], { scripts: { build: "vite build" } }), [".gitignore", "node_modules yuklangan", "script: lint"]);
+$teng("scripts umuman yo'q", () => tekshir(["README.md", ".gitignore", "package-lock.json"], {}), ["script: lint", "script: build"]);
+--- maslahat
+`pkg.scripts?.[s]` yo'q object'da ham xato bermaydi.
+:::
+
+:::savol m6-11-s1
+README'da eng muhimi nima?
+- [x] Loyiha nima qiladi va qanday ishga tushiriladi
+- [ ] Har faylning to'liq ro'yxati
+izoh: Birinchi 10 soniyada odam shu ikki savolga javob qidiradi.
+:::

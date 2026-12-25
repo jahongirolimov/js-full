@@ -1,0 +1,60 @@
+Router qismini mustahkamlaymiz: layout, parametr, filtr, himoya.
+
+:::mashq m11-04-a | Kichik do'kon | react
+- `/` ro'yxat: har mahsulot `/m/:id` ga `Link`. `?tur=` bo'lsa filtrlanadi
+- `/m/:id` `<h2>` nomi va `Savatga` tugmasi. Bosilsa, savatga qo'shib `/savat` ga o'tadi
+- `/savat` `<li>` larda nomlar
+- tepada hamma joyda `#soni` savatdagi son
+--- kod
+import { useState } from "react";
+import { MemoryRouter, Routes, Route, Link, Outlet, useNavigate, useParams, useSearchParams } from "react-router";
+
+const mahsulotlar = [{ id: 1, nomi: "Daftar", tur: "kitob" }, { id: 2, nomi: "Choynak", tur: "uy" }, { id: 3, nomi: "Lug'at", tur: "kitob" }];
+
+export default function App({ boshi = "/" }) {
+  const [savat, setSavat] = useState([]);
+  return <MemoryRouter initialEntries={[boshi]}><p>Savat: <b id="soni">{savat.length}</b></p></MemoryRouter>;
+}
+--- yechim
+import { useState } from "react";
+import { MemoryRouter, Routes, Route, Link, Outlet, useNavigate, useParams, useSearchParams } from "react-router";
+
+const mahsulotlar = [{ id: 1, nomi: "Daftar", tur: "kitob" }, { id: 2, nomi: "Choynak", tur: "uy" }, { id: 3, nomi: "Lug'at", tur: "kitob" }];
+
+function Royxat() {
+  const tur = useSearchParams()[0].get("tur");
+  return <ul>{mahsulotlar.filter((m) => !tur || m.tur === tur).map((m) => <li key={m.id}><Link to={"/m/" + m.id}>{m.nomi}</Link></li>)}</ul>;
+}
+function Bitta({ qosh }) {
+  const { id } = useParams(), navigate = useNavigate();
+  const m = mahsulotlar.find((x) => x.id === Number(id));
+  if (!m) return <h2>Topilmadi</h2>;
+  return <><h2>{m.nomi}</h2><button onClick={() => { qosh(m); navigate("/savat"); }}>Savatga</button></>;
+}
+
+export default function App({ boshi = "/" }) {
+  const [savat, setSavat] = useState([]);
+  return (
+    <MemoryRouter initialEntries={[boshi]}>
+      <p>Savat: <b id="soni">{savat.length}</b></p>
+      <Routes>
+        <Route path="/" element={<Royxat />} />
+        <Route path="/m/:id" element={<Bitta qosh={(m) => setSavat((s) => [...s, m])} />} />
+        <Route path="/savat" element={<ul>{savat.map((m, i) => <li key={i}>{m.nomi}</li>)}</ul>} />
+      </Routes>
+    </MemoryRouter>
+  );
+}
+--- test
+$teng("Filtr", async () => { const e = await $chiz(App, { boshi: "/?tur=kitob" }); const r = [...e.querySelectorAll("li")].map((l) => l.textContent); e.ochir(); return r; }, ["Daftar", "Lug'at"]);
+$teng("Xarid yo'li", async () => { const e = await $chiz(App, {}); await $bos(e.querySelectorAll("li a")[1]); const a = e.querySelector("h2").textContent; await $bos(e.querySelector("button")); const r = [a, e.querySelector("#soni").textContent, [...e.querySelectorAll("li")].map((l) => l.textContent)]; e.ochir(); return r; }, ["Choynak", "1", ["Choynak"]]);
+--- maslahat
+Savat state'i Router almashtirmaydigan joyda, `App` da turadi.
+:::
+
+:::savol m11-04-s1
+`/mahsulot/1` dan `/mahsulot/2` ga o'tildi, lekin eski ma'lumot turibdi. Nega?
+- [x] Effect bog'liqligida `id` yo'q
+- [ ] Router komponentni almashtirmagan, bu xato
+izoh: Komponent o'sha, faqat parametr o'zgaradi. Bog'liqlikka `id` ni yozing.
+:::

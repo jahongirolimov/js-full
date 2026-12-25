@@ -1,0 +1,260 @@
+React 18 va 19 kutish bilan ishlashni ancha soddalashtirdi: og'ir hisob yozishni to'xtatmaydi, forma yuborish uchun qo'lda `band` va `xato` state'lari kerak emas.
+
+## useTransition: shoshilinch emas
+
+Yozish darrov, og'ir ro'yxat keyinroq yangilansin:
+
+```jsx jonli
+import { useState, useTransition } from "react";
+
+function Ogir({ n }) {
+  const r = [];
+  for (let i = 0; i < 200; i++) { const t = performance.now(); while (performance.now() - t < 1); r.push(<span key={i}>{n} </span>); }
+  return <p>{r}</p>;
+}
+
+export default function App() {
+  const [varaq, setVaraq] = useState("Bosh");
+  const [kutmoqda, boshla] = useTransition();
+  return (
+    <>
+      {["Bosh", "Og'ir", "Aloqa"].map((v) => <button key={v} disabled={v === varaq} onClick={() => boshla(() => setVaraq(v))}>{v}</button>)}
+      <div style={{ opacity: kutmoqda ? 0.4 : 1 }}>{varaq === "Og'ir" ? <Ogir n="x" /> : <p>{varaq}</p>}</div>
+    </>
+  );
+}
+```
+
+"Og'ir" ni bosib, darrov "Aloqa" ni bosing: kutmasdan o'tadi. Transition ichidagi yangilanish shoshilinch emas, yangi bosish uni to'xtatadi.
+
+## useDeferredValue: qiymatning kechroq nusxasi
+
+`set` sizda bo'lmasa (props'dan keladi), qiymatning o'zini kechiktirasiz:
+
+```jsx jonli
+import { memo, useDeferredValue, useState } from "react";
+
+const Royxat = memo(function Royxat({ soz }) {
+  const r = [];
+  for (let i = 0; i < 80; i++) { const t = performance.now(); while (performance.now() - t < 1); r.push(<li key={i}>{soz || "hammasi"} {i}</li>); }
+  return <ul>{r}</ul>;
+});
+
+export default function App() {
+  const [soz, setSoz] = useState("");
+  const kech = useDeferredValue(soz);
+  return <><input value={soz} onChange={(e) => setSoz(e.target.value)} placeholder="Tez yozing" /><div style={{ opacity: kech === soz ? 1 : 0.5 }}><Royxat soz={kech} /></div></>;
+}
+```
+
+`useDebounce` bilan farqi: debounce belgilangan vaqt kutadi va so'rovni kamaytiradi. `useDeferredValue` kompyuter qanchalik tez bo'lsa, shuncha kutadi, u **chizish** uchun, tarmoq uchun emas.
+
+## Forma amallari: useActionState
+
+`<form action={funksiya}>`: React `FormData` ni o'zi beradi, `preventDefault` kerak emas.
+
+```jsx jonli
+import { useActionState } from "react";
+
+async function yubor(oldingi, malumot) {
+  await new Promise((r) => setTimeout(r, 800)); // server
+  const email = malumot.get("email");
+  if (!email.includes("@")) return { xato: "Email to'liq emas", email };
+  return { xabar: email + " ro'yxatga qo'shildi" };
+}
+
+export default function App() {
+  const [holat, amal, kutmoqda] = useActionState(yubor, {});
+  return (
+    <form action={amal}>
+      <input name="email" defaultValue={holat.email} placeholder="ali@misol.uz" />
+      <button disabled={kutmoqda}>{kutmoqda ? "Yuborilmoqda..." : "Obuna"}</button>
+      {holat.xato && <p role="alert">{holat.xato}</p>}
+      {holat.xabar && <p>{holat.xabar}</p>}
+    </form>
+  );
+}
+```
+
+Uch state (`band`, `xato`, `natija`) o'rniga bitta hook. Funksiya oldingi holatni va `FormData` ni oladi, yangi holatni qaytaradi. Amal tugagach, uncontrolled maydonlar tozalanadi, shuning uchun xatoda `defaultValue` bilan qaytaramiz.
+
+`useFormStatus` (`react-dom` dan) forma ichidagi alohida `Tugma` komponentiga "hozir yuborilyaptimi" ni aytadi.
+
+## useOptimistic: natijani kutmasdan ko'rsatish
+
+```jsx jonli
+import { useOptimistic, useState, startTransition } from "react";
+
+const server = (y) => new Promise((ok, yoq) => setTimeout(() => (Math.random() < 0.3 ? yoq(new Error()) : ok(y)), 900));
+
+export default function App() {
+  const [yoqdi, setYoqdi] = useState(false);
+  const [korinadi, taxmin] = useOptimistic(yoqdi);
+  const [xato, setXato] = useState("");
+
+  const bos = () => startTransition(async () => {
+    taxmin(!yoqdi);            // darrov
+    try { const y = await server(!yoqdi); startTransition(() => { setYoqdi(y); setXato(""); }); }
+    catch { setXato("Saqlanmadi"); } // o'zi eskisiga qaytadi
+  });
+  return <><button onClick={bos} style={{ fontSize: 28 }}>{korinadi ? "♥" : "♡"}</button> {xato}</>;
+}
+```
+
+Bir necha marta bosing: taxminan har uchinchisida server rad etadi va yurakcha o'zi qaytadi.
+
+## use: Promise va context'ni o'qish
+
+```jsx jonli
+import { Suspense, use } from "react";
+
+const vada = fetch("/api/mahsulotlar?bet=1&soni=3&kut=900").then((j) => j.json()); // komponentdan tashqarida
+
+function Royxat() {
+  const r = use(vada); // tayyor bo'lguncha Suspense kutadi
+  return <ul>{r.map((m) => <li key={m.id}>{m.nomi}</li>)}</ul>;
+}
+export default function App() {
+  return <Suspense fallback={<p>Yuklanmoqda...</p>}><Royxat /></Suspense>;
+}
+```
+
+`use` boshqa hook'lardan farqli, `if` ichida ham ishlaydi. Promise'ni **chizish paytida yaratmang**: har safar yangi bo'lib, cheksiz kutadi. Uni odatda Next.js yoki kesh kutubxonasi beradi.
+
+Yana qulayliklar: `ref` oddiy props bo'ldi, `<title>` va `<meta>` ni istalgan komponentda yozsangiz, React ularni `<head>` ga ko'chiradi.
+
+:::sayt Instagram | Kutmasdan
+Internet sekin bo'lsa ham yurakcha bosilishi bilan qizaradi. Agar server rad etsa, keyin qaytadi. Bu optimistik yangilash: ko'p hollarda amal muvaffaqiyatli bo'ladi, shuning uchun kutdirmagan ma'qul.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `<input>` qiymatini transition ichida yangilash: yozganingiz kech ko'rinadi. Maydon shoshilinch, ro'yxat emas.
+- To'lov kabi muhim amalda optimistik yangilash. Odam "to'landi" deb o'ylab chiqib ketadi.
+- `useActionState` ni `react-dom` dan izlash. U `react` da.
+
+:::mashq m9-13-a | Obuna formasi | react
+`useActionState` bilan:
+
+- `yubor(email)` props'i Promise qaytaradi yoki xato tashlaydi
+- kutishda tugma `disabled`, matni `Kuting...`
+- muvaffaqiyatda `role="status"` da `Rahmat, EMAIL`
+- xatoda `role="alert"` da xato xabari
+--- kod
+import { useActionState } from "react";
+
+const standart = async () => {};
+
+export default function Obuna({ yubor = standart }) {
+  return (
+    <form>
+      <input name="email" />
+      <button>Obuna</button>
+    </form>
+  );
+}
+--- yechim
+import { useActionState } from "react";
+
+const standart = async () => {};
+
+export default function Obuna({ yubor = standart }) {
+  const [h, amal, kutmoqda] = useActionState(async (oldingi, d) => {
+    const email = d.get("email");
+    try {
+      await yubor(email);
+      return { ok: email };
+    } catch (e) {
+      return { xato: e.message, email };
+    }
+  }, {});
+  return (
+    <form action={amal}>
+      <input name="email" defaultValue={h.email} />
+      <button disabled={kutmoqda}>{kutmoqda ? "Kuting..." : "Obuna"}</button>
+      {h.ok && <p role="status">Rahmat, {h.ok}</p>}
+      {h.xato && <p role="alert">{h.xato}</p>}
+    </form>
+  );
+}
+--- test
+const f13 = async (yubor, email) => { const e = await $chiz(Obuna, { yubor }); e.querySelector("input").value = email; e.querySelector("button").click(); await $kut(30); const b = e.querySelector("button"), a = [b.disabled, b.textContent]; await $kut(150); const r = [a, e.querySelector("[role=status]")?.textContent ?? null, e.querySelector("[role=alert]")?.textContent ?? null, b.disabled]; e.ochir(); return r; };
+$teng("Muvaffaqiyat", () => f13(async () => { await $kut(80); }, "a@b.uz"), [[true, "Kuting..."], "Rahmat, a@b.uz", null, false]);
+$teng("Xato", () => f13(async () => { await $kut(80); throw new Error("Band"); }, "x@y.uz"), [[true, "Kuting..."], null, "Band", false]);
+--- maslahat
+`useActionState(async (oldingi, formData) => yangiHolat, {})`.
+:::
+
+:::mashq m9-13-b | Optimistik ro'yxat | react
+Izoh yuborilganda darrov ro'yxatda `yuborilmoqda` class'i bilan ko'rinsin. `saqla(matn)` tugagach, oddiy qatorga aylansin. Xato bo'lsa, yo'qolsin.
+--- css
+.yuborilmoqda { opacity: 0.5; }
+--- kod
+import { useOptimistic, useState } from "react";
+
+const standart = async (m) => m;
+
+export default function Izohlar({ saqla = standart }) {
+  const [izohlar, setIzohlar] = useState(["Birinchi"]);
+
+  async function yubor(d) {
+    const matn = await saqla(d.get("matn"));
+    setIzohlar((x) => [...x, matn]);
+  }
+
+  return (
+    <>
+      <ul>{izohlar.map((x) => <li key={x}>{x}</li>)}</ul>
+      <form action={yubor}><input name="matn" /><button>Yuborish</button></form>
+    </>
+  );
+}
+--- yechim
+import { useOptimistic, useState } from "react";
+
+const standart = async (m) => m;
+
+export default function Izohlar({ saqla = standart }) {
+  const [izohlar, setIzohlar] = useState(["Birinchi"]);
+  const [korinadigan, qoshTaxmin] = useOptimistic(
+    izohlar.map((matn) => ({ matn })),
+    (r, matn) => [...r, { matn, kutmoqda: true }],
+  );
+
+  async function yubor(d) {
+    const yangi = d.get("matn");
+    qoshTaxmin(yangi);
+    try {
+      const matn = await saqla(yangi);
+      setIzohlar((x) => [...x, matn]);
+    } catch {}
+  }
+
+  return (
+    <>
+      <ul>{korinadigan.map((x) => <li key={x.matn} className={x.kutmoqda ? "yuborilmoqda" : ""}>{x.matn}</li>)}</ul>
+      <form action={yubor}><input name="matn" /><button>Yuborish</button></form>
+    </>
+  );
+}
+--- test
+const i13 = async (saqla) => { const e = await $chiz(Izohlar, { saqla }), q = () => [...e.querySelectorAll("li")].map((l) => [l.textContent, l.classList.contains("yuborilmoqda")]); e.querySelector("input").value = "Zo'r"; e.querySelector("button").click(); await $kut(30); const a = q(); await $kut(150); const r = [a, q()]; e.ochir(); return r; };
+$teng("Darrov ko'rinadi, keyin tasdiqlanadi", () => i13(async (m) => { await $kut(80); return m; }), [[["Birinchi", false], ["Zo'r", true]], [["Birinchi", false], ["Zo'r", false]]]);
+$teng("Xatoda yo'qoladi", () => i13(async () => { await $kut(80); throw new Error("x"); }), [[["Birinchi", false], ["Zo'r", true]], [["Birinchi", false]]]);
+--- maslahat
+`useOptimistic(holat, (hozirgi, yangi) => ...)`. Amal tugasa, taxmin o'zi tashlab yuboriladi.
+:::
+
+:::savol m9-13-s1
+Qidiruv serverga so'rov yuboradi. So'rovlarni nima kamaytiradi?
+- [x] `useDebounce`
+- [ ] `useDeferredValue`
+izoh: `useDeferredValue` chizishni kechiktiradi, har qiymat uchun so'rov baribir ketishi mumkin.
+:::
+
+:::savol m9-13-s2
+Qaysi amalda optimistik yangilash xavfli?
+- [ ] Yurakcha bosish
+- [x] Pul o'tkazish
+izoh: Natijasi muhim va qaytarib bo'lmaydigan amalda serverni kuting.
+:::

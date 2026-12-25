@@ -23,6 +23,7 @@ Oddiy markdown va shu maxsus bloklar:
 | Blok | Nima chiqadi |
 |---|---|
 | ` ```js ishlat ` | "Ishga tushirish" va "Qadamma-qadam" tugmalari |
+| ` ```ts ishlat ` | turlari haqiqiy kompilyator bilan tekshiriladi, keyin ishga tushadi |
 | ` ```html jonli ` | o'zgartirsa bo'ladigan sahifa, natijasi yonida (`<style>` va `<script>` ham ishlaydi) |
 | ` ```jsx jonli ` | o'zgartirsa bo'ladigan React komponenti (`export default`) |
 | ` ```terminal ` | terminal buyrug'i, nusxa olish tugmasi bilan |
@@ -42,6 +43,12 @@ boshlang'ich kod
 to'liq yechim
 --- test
 tekshiruvlar
+--- turlar    (faqat ts va react: tur tekshiruvlari)
+//: Tekshiruv nomi | maslahat
+type _1 = $Rost<$Teng<typeof narx, number>>;
+//: Satr berilsa xato
+// @ts-expect-error
+narxQoy("5");
 --- maslahat  (ixtiyoriy)
 :::
 
@@ -57,7 +64,7 @@ izoh: nega shunday
 :::
 ```
 
-Turlari: `js` (standart), `ts`, `html` (o'quvchi HTML yozadi), `css` (HTML `--- html` da tayyor turadi), `dom` (`index.html` qismi `--- html` da), `react` (TSX, `export default` komponent chiqariladi).
+Turlari: `js` (standart), `ts`, `html` (o'quvchi HTML yozadi), `css` (HTML `--- html` da tayyor turadi), `dom` (`index.html` qismi `--- html` da), `react` (`export default` komponent chiqariladi; `--- turlar` bo'lsa TSX, bo'lmasa JSX).
 
 ## Test funksiyalari
 
@@ -70,6 +77,9 @@ Turlari: `js` (standart), `ts`, `html` (o'quvchi HTML yozadi), `css` (HTML `--- 
 | `$manba(nom, /re/, maslahat)` | kodda bor (izohlar hisobga olinmaydi) |
 | `$mansiz(nom, /re/, maslahat)` | kodda yo'q |
 | `$kut(ms)` | kutish |
+| `await $bos(selector yoki element)` | bosish (dom, react) |
+| `await $yoz(selector yoki element, qiymat)` | maydonga yozish yoki tanlash (dom, react) |
+| `await $chiz(Komponent, props)` | komponentni alohida chizib, elementini qaytaradi; `el.qayta(props)`, `el.ochir()` (react) |
 
 Testlar o'quvchi o'zgaruvchilarini to'g'ridan-to'g'ri ko'radi.
 
@@ -82,4 +92,4 @@ Qaysi repolar o'rganilgani va mavzular qayerdan olingani: [MANBALAR.md](MANBALAR
 
 ## Tashqi kutubxonalar
 
-`vendor/`: marked (MIT), React (MIT), acorn (MIT). CDN dan: monaco-editor 0.52.2 va typescript 5.9.3 (jsDelivr).
+`vendor/`: marked (MIT), React (MIT), acorn (MIT). `vendor/kutub/`: React ekotizimi darslari uchun react-router, zustand, zod, react-hook-form, axios, TanStack Query, Redux Toolkit va Testing Library (hammasi MIT), `vosita/kutubxona.mjs` yig'adi. Ular `react` turidagi kodda import qilinsa, o'zi yuklanadi. `vitest` ning `test`, `expect`, `vi.fn` qismlari ham bor. Router'da `MemoryRouter` yoki `createMemoryRouter` ishlating: natija oynasida haqiqiy manzil yo'q. CDN dan: monaco-editor 0.52.2 va typescript 5.9.3 (jsDelivr).

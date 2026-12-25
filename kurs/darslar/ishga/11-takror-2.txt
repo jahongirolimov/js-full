@@ -1,0 +1,49 @@
+Tezlik, a11y, Next.js va deploy'ni takrorlaymiz.
+
+:::mashq m12-11-a | Qayerda ishlaydi
+Next.js'da `joy(x)` `"server"`, `"client"` yoki `"ikkalasi"` qaytarsin. `x`: komponent nimalarni ishlatishi (array).
+
+- `"useState"`, `"useEffect"`, `"onClick"`, `"window"`, `"localStorage"` → client kerak
+- `"async"`, `"cookies"`, `"baza"`, `"maxfiyKalit"` → server kerak
+- ikkala turdan ham bor: `Error("Bo'lib yuboring")`
+- hech biri: `"ikkalasi"`
+--- kod
+function joy(x) {
+  return "server";
+}
+--- yechim
+function joy(x) {
+  const c = x.some((y) => ["useState", "useEffect", "onClick", "window", "localStorage"].includes(y));
+  const s = x.some((y) => ["async", "cookies", "baza", "maxfiyKalit"].includes(y));
+  if (c && s) throw new Error("Bo'lib yuboring");
+  return c ? "client" : s ? "server" : "ikkalasi";
+}
+--- test
+$teng("Client", () => [joy(["useState", "matn"]), joy(["onClick"])], ["client", "client"]);
+$teng("Server", () => [joy(["async", "baza"]), joy(["maxfiyKalit"])], ["server", "server"]);
+$teng("Ikkalasi", () => joy(["matn", "rasm"]), "ikkalasi");
+$teng("Bo'lish kerak", () => { try { return joy(["baza", "onClick"]); } catch (e) { return e.message; } }, "Bo'lib yuboring");
+--- maslahat
+Ikki `some`, keyin shartlar.
+:::
+
+:::savol m12-11-s1
+Sahifaning tepasidagi katta rasmga `loading="lazy"` qo'yildi. Natija?
+- [x] LCP yomonlashadi, rasm kech yuklanadi
+- [ ] Sayt tezlashadi
+izoh: `lazy` faqat pastda, ekrandan tashqaridagi rasmlarga.
+:::
+
+:::savol m12-11-s2
+Next.js'da `Date.now()` client komponentda chizish paytida ishlatildi va hydration xatosi chiqdi. Nega?
+- [x] Server va brauzer har xil matn chizdi
+- [ ] `Date` Next.js'da yo'q
+izoh: Vaqtni effect ichida yoki serverdan props qilib bering.
+:::
+
+:::savol m12-11-s3
+Mac'da ishlaydi, Vercel'da "Module not found: ./button". Fayl nomi `Button.tsx`. Sabab?
+- [x] Linux'da katta va kichik harf farqlanadi
+- [ ] Vercel faylni yo'qotgan
+izoh: Import va fayl nomi harfma-harf bir xil bo'lsin.
+:::

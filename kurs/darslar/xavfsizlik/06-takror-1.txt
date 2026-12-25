@@ -1,0 +1,53 @@
+Begona matn, begona sayt, begona origin: hammasini aralashtirib takrorlaymiz.
+
+| Belgi | Sabab | Birinchi qadam |
+|---|---|---|
+| izohda `alert` chiqdi | XSS | `innerHTML` ni olib tashlash |
+| o'zi bosmagan o'tkazma | CSRF | `SameSite`, `Origin` tekshiruvi |
+| "blocked by CORS policy" | ruxsat sarlavhasi yo'q | server sozlamasi |
+| boshqaning buyurtmasi ochildi | ruxsat tekshirilmagan | server egasini tekshirsin |
+
+:::mashq m15-06-a | Xavfli qatorlarni topish
+`tekshir(kod)` React kodi satridan topilgan muammolarni qaytarsin (shu tartibda, har biri bir marta):
+
+- `dangerouslySetInnerHTML` → `"xss"`
+- `.innerHTML =` yoki `.innerHTML +=` → `"xss"`
+- `eval(` yoki `new Function(` → `"eval"`
+- `localStorage.setItem(` ichida `token` yoki `parol` so'zi (o'sha qatorda) → `"maxfiy"`
+- `Math.random(` va o'sha qatorda `token` → `"tasodif"`
+--- kod
+function tekshir(kod) {
+  return [];
+}
+--- yechim
+function tekshir(kod) {
+  const qoidalar = [
+    ["xss", /dangerouslySetInnerHTML|\.innerHTML\s*\+?=(?!=)/],
+    ["eval", /\beval\s*\(|new\s+Function\s*\(/],
+    ["maxfiy", /localStorage\.setItem\(.*(token|parol)/i],
+    ["tasodif", /token.*Math\.random\(|Math\.random\(.*token/i],
+  ];
+  return qoidalar.filter(([, r]) => kod.split("\n").some((q) => r.test(q))).map(([n]) => n);
+}
+--- test
+$teng("xss", () => [tekshir(`<p dangerouslySetInnerHTML={{ __html: x }} />`), tekshir(`el.innerHTML += x`), tekshir(`if (el.innerHTML === "") ok()`)], [["xss"], ["xss"], []]);
+$teng("maxfiy", () => [tekshir(`localStorage.setItem("accessToken", t)`), tekshir(`localStorage.setItem("mavzu", m);\nconst token = 1;`)], [["maxfiy"], []]);
+$teng("Hammasi", () => tekshir(`eval(x)\nel.innerHTML = y\nconst token = Math.random()\nlocalStorage.setItem("parol", p)`), ["xss", "eval", "maxfiy", "tasodif"]);
+$teng("Toza", () => tekshir(`el.textContent = matn;\nconst x = Math.random();`), []);
+--- maslahat
+Kodni qatorlarga bo'ling va har qoidani har qatorda sinang.
+:::
+
+:::savol m15-06-s1
+Cookie'da `HttpOnly` bor. XSS endi xavfsizmi?
+- [ ] Ha
+- [x] Yo'q, kod sahifa ichidan foydalanuvchi nomidan so'rov yubora oladi
+izoh: Cookie o'g'irlanmaydi, lekin sahifada ishlayotgan begona kod baribir ish qila oladi.
+:::
+
+:::savol m15-06-s2
+`mode: "no-cors"` qo'ydim, xato yo'qoldi, lekin javob bo'sh. Nega?
+- [x] Bu rejimda javobni o'qib bo'lmaydi
+- [ ] Server bo'sh javob beryapti
+izoh: CORS xatosi serverda yoki proxy orqali hal qilinadi.
+:::

@@ -1,0 +1,99 @@
+Union, funksiya turlari, `as const` va generics'ni birga ishlatamiz.
+
+| Kerak | Yozuv |
+|---|---|
+| bir nechta variant | `"a" \| "b"` |
+| har variantda boshqa ma'lumot | belgisi bor union |
+| ro'yxatdan tur | `(typeof X)[number]` |
+| callback | `(id: number) => void` |
+| kirgan tur chiqsin | `<T>(x: T): T` |
+
+:::mashq m7-09-a | Hodisalar markazi | ts
+Hodisa nomi va ma'lumoti turi bog'langan markaz yozing.
+
+`markazYasa<H>()` ikki metod qaytarsin: `tingla(nom, ish)` va `yubor(nom, malumot)`. `H` hodisalar xaritasi, masalan `{ kirdi: string; savat: number }`.
+--- kod
+function markazYasa<H>() {
+  return {
+    tingla(nom: string, ish: (m: any) => void) {},
+    yubor(nom: string, malumot: any) {},
+  };
+}
+--- yechim
+function markazYasa<H>() {
+  const eshituvchilar: { [K in keyof H]?: ((m: H[K]) => void)[] } = {};
+  return {
+    tingla<K extends keyof H>(nom: K, ish: (m: H[K]) => void) {
+      (eshituvchilar[nom] ??= []).push(ish);
+    },
+    yubor<K extends keyof H>(nom: K, malumot: H[K]) {
+      eshituvchilar[nom]?.forEach((ish) => ish(malumot));
+    },
+  };
+}
+--- test
+$teng("Ishlaydi", () => { const m = markazYasa(), r = []; m.tingla("a", (x) => r.push(x)); m.tingla("a", (x) => r.push(x * 2)); m.yubor("a", 5); m.yubor("b", 1); return r; }, [5, 10]);
+--- turlar
+//: Ma'lumot turi hodisadan keladi
+const mk = markazYasa<{ kirdi: string; savat: number }>();
+mk.tingla("savat", (n) => n.toFixed(1));
+mk.yubor("kirdi", "Ali");
+//: Noto'g'ri ma'lumot xato
+// @ts-expect-error
+mk.yubor("savat", "besh");
+//: Yo'q hodisa xato
+// @ts-expect-error
+mk.tingla("chiqdi", () => {});
+--- maslahat
+`<K extends keyof H>(nom: K, malumot: H[K])`. Saqlash joyi uchun `{ [K in keyof H]?: ... }` yozuvini ishlating yoki `Map<keyof H, ((m: any) => void)[]>` ham bo'ladi.
+:::
+
+:::mashq m7-09-b | Reducer | ts
+React'dagi `useReducer` aynan shunday yoziladi. `Amal` union'ini yozing:
+
+- `{ tur: "qosh"; nomi: string }`
+- `{ tur: "ochir"; id: number }`
+- `{ tur: "tozala" }`
+
+`reducer(holat, amal)` **yangi** array qaytarsin. Yangi `id` = eng katta id + 1.
+--- kod
+type Vazifa = { id: number; nomi: string };
+type Amal = { tur: string };
+
+function reducer(holat: Vazifa[], amal: Amal): Vazifa[] {
+  return holat;
+}
+--- yechim
+type Vazifa = { id: number; nomi: string };
+type Amal = { tur: "qosh"; nomi: string } | { tur: "ochir"; id: number } | { tur: "tozala" };
+
+function reducer(holat: Vazifa[], amal: Amal): Vazifa[] {
+  switch (amal.tur) {
+    case "qosh": return [...holat, { id: Math.max(0, ...holat.map((v) => v.id)) + 1, nomi: amal.nomi }];
+    case "ochir": return holat.filter((v) => v.id !== amal.id);
+    case "tozala": return [];
+  }
+}
+--- test
+$teng("Qo'shish", () => reducer([{ id: 4, nomi: "a" }], { tur: "qosh", nomi: "b" }), [{ id: 4, nomi: "a" }, { id: 5, nomi: "b" }]);
+$teng("O'chirish", () => reducer([{ id: 1, nomi: "a" }, { id: 2, nomi: "b" }], { tur: "ochir", id: 1 }), [{ id: 2, nomi: "b" }]);
+$teng("Tozalash", () => reducer([{ id: 1, nomi: "a" }], { tur: "tozala" }), []);
+--- turlar
+//: Uchta amal
+type _1 = $Rost<$Teng<Amal["tur"], "qosh" | "ochir" | "tozala">>;
+//: ochir uchun id kerak
+// @ts-expect-error
+reducer([], { tur: "ochir" });
+//: qosh uchun nomi kerak
+// @ts-expect-error
+reducer([], { tur: "qosh", id: 1 });
+--- maslahat
+`Math.max(0, ...idlar) + 1` bo'sh ro'yxatda ham ishlaydi.
+:::
+
+:::savol m7-09-s1
+`function f(x: string | null) { if (!x) return; x }`. Oxirgi `x` turi?
+- [x] `string`
+- [ ] `string | null`
+izoh: `null` bo'lganda funksiya chiqib ketgan, TypeScript buni kuzatadi.
+:::

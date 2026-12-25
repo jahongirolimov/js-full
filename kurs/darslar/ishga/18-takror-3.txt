@@ -1,0 +1,100 @@
+Suhbatdan oldingi aralash mashq. Har birini 20 daqiqada, ovoz chiqarib yeching.
+
+:::mashq m12-18-a | throttle
+`throttle(f, ms)`: birinchi chaqiruv darrov ishlaydi, keyin `ms` ichidagilar kutadi. Oraliq tugagach, **oxirgi** argumentlar bilan yana bir marta (agar chaqiruv bo'lgan bo'lsa).
+--- kod
+function throttle(f, ms) {
+  return f;
+}
+--- yechim
+function throttle(f, ms) {
+  let band = false, kutgan = null;
+  const ish = (a) => {
+    f(...a);
+    band = true;
+    setTimeout(() => {
+      band = false;
+      if (kutgan) { const b = kutgan; kutgan = null; ish(b); }
+    }, ms);
+  };
+  return (...a) => { if (band) kutgan = a; else ish(a); };
+}
+--- test
+const k18 = (ms) => new Promise((r) => setTimeout(r, ms));
+$teng("Birinchi va oxirgi", async () => { const r = [], f = throttle((x) => r.push(x), 60); f(1); f(2); f(3); const a = [...r]; await k18(100); return [a, r]; }, [[1], [1, 3]]);
+$teng("Bitta chaqiruv takrorlanmaydi", async () => { const r = [], f = throttle((x) => r.push(x), 30); f(1); await k18(90); return r; }, [1]);
+$teng("Keyin yana darrov", async () => { const r = [], f = throttle((x) => r.push(x), 30); f(1); await k18(60); f(2); return r; }, [1, 2]);
+--- maslahat
+`band` bayrog'i va `kutgan` argumentlar. Oxirgi kutgan ishlagandan keyin ham oraliq qayta boshlanadi.
+:::
+
+:::mashq m12-18-b | Chuqur tenglik
+`teng(a, b)`: oddiy qiymatlar, ichma-ich object va array. `NaN` `NaN` ga teng. `[]` va `{}` teng emas. Kalitlar tartibi muhim emas. `Date` vaqti bo'yicha.
+--- kod
+function teng(a, b) {
+  return a === b;
+}
+--- yechim
+function teng(a, b) {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== "object" || typeof b !== "object" || !a || !b) return false;
+  if (Object.getPrototypeOf(a) !== Object.getPrototypeOf(b)) return false;
+  if (a instanceof Date) return a.getTime() === b.getTime();
+  const k = Object.keys(a);
+  return k.length === Object.keys(b).length && k.every((x) => Object.hasOwn(b, x) && teng(a[x], b[x]));
+}
+--- test
+$teng("Teng", () => [teng({ a: [1, { b: 2 }], c: null }, { c: null, a: [1, { b: 2 }] }), teng(NaN, NaN), teng([], []), teng(new Date(5), new Date(5))], [true, true, true, true]);
+$teng("Teng emas", () => [teng([], {}), teng({ a: undefined }, { b: undefined }), teng([1, 2], [1]), teng(null, {}), teng(1, "1"), teng(new Date(5), new Date(6))], [false, false, false, false, false, false]);
+--- maslahat
+`{ a: undefined }` va `{ b: undefined }`: kalit borligini `Object.hasOwn` bilan tekshiring.
+:::
+
+:::mashq m12-18-c | Avtoto'ldirish | react
+Keng tarqalgan jonli vazifa. `Taklif({ yukla })`:
+
+- yozish 60 ms to'xtagach `yukla(soz)` chaqiriladi (bo'sh so'zda yo'q)
+- natijalar `<li>`, bosilsa maydonga yoziladi va ro'yxat yopiladi (qayta so'ralmaydi)
+- eskirgan javob ko'rinmaydi
+--- kod
+import { useEffect, useState } from "react";
+
+export default function Taklif({ yukla = async (s) => [s + "1", s + "2"] }) {
+  const [soz, setSoz] = useState("");
+  return <><input value={soz} onChange={(e) => setSoz(e.target.value)} /><ul></ul></>;
+}
+--- yechim
+import { useEffect, useState } from "react";
+
+export default function Taklif({ yukla = async (s) => [s + "1", s + "2"] }) {
+  const [maydon, setMaydon] = useState({ soz: "", qidir: false });
+  const [r, setR] = useState([]);
+
+  useEffect(() => {
+    if (!maydon.qidir || !maydon.soz) { setR([]); return; }
+    let kerak = true;
+    const id = setTimeout(() => yukla(maydon.soz).then((x) => { if (kerak) setR(x); }), 60);
+    return () => { kerak = false; clearTimeout(id); };
+  }, [maydon, yukla]);
+
+  return (
+    <>
+      <input value={maydon.soz} onChange={(e) => setMaydon({ soz: e.target.value, qidir: true })} />
+      <ul>{r.map((x) => <li key={x} onClick={() => setMaydon({ soz: x, qidir: false })}>{x}</li>)}</ul>
+    </>
+  );
+}
+--- test
+$teng("To'liq yo'l", async () => { const c = [], yukla = async (s) => { c.push(s); return [s + "1", s + "2"]; }; const e = await $chiz(Taklif, { yukla }), i = e.querySelector("input"), l = () => [...e.querySelectorAll("li")].map((x) => x.textContent); await $yoz(i, "o"); await $yoz(i, "ol"); await $kut(110); const a = l(); await $bos(e.querySelectorAll("li")[1]); await $kut(110); const r = [a, i.value, l(), c]; e.ochir(); return r; }, [["ol1", "ol2"], "ol2", [], ["ol"]]);
+$teng("Eskirgan javob", async () => { const yukla = async (s) => { await $kut(s === "a" ? 200 : 10); return [s]; }; const e = await $chiz(Taklif, { yukla }), i = e.querySelector("input"); await $yoz(i, "a"); await $kut(90); await $yoz(i, "ab"); await $kut(260); const r = e.querySelector("ul").textContent; e.ochir(); return r; }, "ab");
+$teng("Tozalansa yopiladi", async () => { const e = await $chiz(Taklif, {}), i = e.querySelector("input"); await $yoz(i, "a"); await $kut(110); await $yoz(i, ""); await $kut(20); const r = e.querySelectorAll("li").length; e.ochir(); return r; }, 0);
+--- maslahat
+Tanlangan so'z yana qidirilmasligi uchun "odam yozdimi yoki tanladimi" ni ham eslang.
+:::
+
+:::savol m12-18-s1
+Throttle qayerda to'g'ri?
+- [x] Sahifa surilganda joyni hisoblash
+- [ ] Qidiruv so'rovi
+izoh: Surishda muntazam yangilanish kerak. Qidiruvda esa yozib bo'lgach bitta so'rov: debounce.
+:::

@@ -1,0 +1,246 @@
+State'dagi array yoki object'ni **o'zgartirmaymiz, almashtiramiz**. React'da yangilarni eng ko'p qiynaydigan joy shu, lekin yozuvlar bor-yo'g'i to'rtta.
+
+## Nega
+
+Tugmani bosing. Konsolda ro'yxat uzayadi, ekranda yo'q:
+
+```jsx jonli
+import { useState } from "react";
+
+export default function App() {
+  const [r, setR] = useState(["non"]);
+
+  function xato() {
+    r.push("sut");
+    setR(r); // xuddi o'sha array
+    console.log(r.length);
+  }
+  return (
+    <>
+      <button onClick={xato}>push (xato)</button>
+      <button onClick={() => setR([...r, "sut"])}>yangi array (to'g'ri)</button>
+      <p>{r.join(", ")}</p>
+    </>
+  );
+}
+```
+
+React eski va yangi qiymatni `Object.is` bilan solishtiradi. Array o'sha-o'sha bo'lsa, "hech narsa o'zgarmadi" deb chizmaydi.
+
+## Array uchun to'rt yozuv
+
+| Ish | Yozuv |
+|---|---|
+| qo'shish | `[...r, yangi]`, boshiga `[yangi, ...r]` |
+| o'chirish | `r.filter((x) => x.id !== id)` |
+| bittasini o'zgartirish | `r.map((x) => (x.id === id ? { ...x, bajarildi: true } : x))` |
+| saralash | `r.toSorted(...)` yoki `[...r].sort(...)` |
+
+`push`, `splice`, `sort`, `reverse` va `r[0] = ...` asl array'ni buzadi.
+
+```jsx jonli
+import { useState } from "react";
+
+let id = 3;
+export default function App() {
+  const [vazifalar, setVazifalar] = useState([
+    { id: 1, nomi: "Dars o'qish", bajarildi: false },
+    { id: 2, nomi: "Mashq qilish", bajarildi: true },
+  ]);
+
+  const almashtir = (id) => setVazifalar((v) => v.map((x) => (x.id === id ? { ...x, bajarildi: !x.bajarildi } : x)));
+  const ochir = (id) => setVazifalar((v) => v.filter((x) => x.id !== id));
+
+  return (
+    <>
+      <button onClick={() => setVazifalar((v) => [...v, { id: id, nomi: "Vazifa " + id++, bajarildi: false }])}>Qo'shish</button>
+      <ul>
+        {vazifalar.map((v) => (
+          <li key={v.id}>
+            <label>
+              <input type="checkbox" checked={v.bajarildi} onChange={() => almashtir(v.id)} />
+              {v.bajarildi ? <s>{v.nomi}</s> : v.nomi}
+            </label>
+            <button onClick={() => ochir(v.id)}>×</button>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+```
+
+## Object
+
+```jsx jonli
+import { useState } from "react";
+
+export default function App() {
+  const [odam, setOdam] = useState({ ism: "Ali", manzil: { shahar: "Buxoro", kocha: "Navoiy" } });
+
+  return (
+    <>
+      <input value={odam.ism} onChange={(e) => setOdam({ ...odam, ism: e.target.value })} />
+      <input value={odam.manzil.shahar} onChange={(e) => setOdam({ ...odam, manzil: { ...odam.manzil, shahar: e.target.value } })} />
+      <pre>{JSON.stringify(odam, null, 2)}</pre>
+    </>
+  );
+}
+```
+
+- `{ ...odam, ism }`: qolganini ko'chir, bittasini almashtir. `setOdam({ ism })` yozilsa, `manzil` **yo'qoladi**: `set` qo'shmaydi, almashtiradi.
+- Ichma-ich bo'lsa, har qavat ko'chiriladi. Uch qavatdan oshsa, ma'lumotni yassiroq qiling: yangilash osonlashadi.
+
+Ko'p qavatdan qochib bo'lmasa, `immer` kutubxonasi bor: `push` kabi yozasiz, u yangi nusxa yasab beradi.
+
+## Bog'liq bo'lsa birga, bo'lmasa alohida
+
+Doim birga o'zgaradigan qiymatlar (`x` va `y`) bitta object'da, mustaqillari alohida `useState` da tursin.
+
+:::sayt Google Docs | Ortga qaytarish
+`Ctrl + Z` oldingi holatga qaytaradi. State'ni almashtirib yursangiz, bunday imkoniyat ancha oson: eski holatlar o'zgarmagan, ularni ro'yxatga yig'ib borish yetadi. O'zgartirib yursangiz, eskisi qolmaydi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `const yangi = [...r]; yangi[0].soni++`: array yangi, ichidagi object esa eski. Uni ham ko'chiring.
+- `setR(r.push(x))`: `push` yangi uzunlikni qaytaradi, state son bo'lib qoladi.
+- State ichida bir xil object'ning ikki nusxasi (`royxat` va `tanlangan`). `tanlanganId` saqlang.
+
+:::mashq m8-09-a | Savat | react
+Yangilash funksiyalarini yozing. Hammasi yangi array yaratsin.
+
+- `qosh(m)`: savatda bor bo'lsa, `soni` 1 ga oshadi, bo'lmasa `soni: 1` bilan qo'shiladi
+- `kamaytir(id)`: 1 ga kamayadi, 0 ga tushsa qator o'chadi
+- `#jami` da umumiy summa
+--- kod
+import { useState } from "react";
+
+const mahsulotlar = [
+  { id: 1, nomi: "Non", narx: 4000 },
+  { id: 2, nomi: "Sut", narx: 12000 },
+];
+
+export default function App() {
+  const [savat, setSavat] = useState([]);
+
+  function qosh(m) {
+
+  }
+  function kamaytir(id) {
+
+  }
+
+  return (
+    <>
+      {mahsulotlar.map((m) => <button key={m.id} className="qosh" onClick={() => qosh(m)}>{m.nomi} +</button>)}
+      <ul>
+        {savat.map((q) => <li key={q.id}>{q.nomi} x{q.soni} <button onClick={() => kamaytir(q.id)}>-</button></li>)}
+      </ul>
+      <p id="jami">0</p>
+    </>
+  );
+}
+--- yechim
+import { useState } from "react";
+
+const mahsulotlar = [
+  { id: 1, nomi: "Non", narx: 4000 },
+  { id: 2, nomi: "Sut", narx: 12000 },
+];
+
+export default function App() {
+  const [savat, setSavat] = useState([]);
+
+  function qosh(m) {
+    setSavat((s) => s.some((q) => q.id === m.id)
+      ? s.map((q) => (q.id === m.id ? { ...q, soni: q.soni + 1 } : q))
+      : [...s, { ...m, soni: 1 }]);
+  }
+  function kamaytir(id) {
+    setSavat((s) => s.map((q) => (q.id === id ? { ...q, soni: q.soni - 1 } : q)).filter((q) => q.soni > 0));
+  }
+
+  return (
+    <>
+      {mahsulotlar.map((m) => <button key={m.id} className="qosh" onClick={() => qosh(m)}>{m.nomi} +</button>)}
+      <ul>
+        {savat.map((q) => <li key={q.id}>{q.nomi} x{q.soni} <button onClick={() => kamaytir(q.id)}>-</button></li>)}
+      </ul>
+      <p id="jami">{savat.reduce((j, q) => j + q.narx * q.soni, 0)}</p>
+    </>
+  );
+}
+--- test
+const qs9 = () => document.querySelectorAll("#root .qosh"), st9 = () => [[...document.querySelectorAll("#root li")].map((l) => l.textContent.replace(/\s*-$/, "")), document.querySelector("#jami").textContent];
+$teng("Qo'shish", async () => { await $bos(qs9()[0]); return st9(); }, [["Non x1"], "4000"]);
+$teng("Yana shu mahsulot", async () => { await $bos(qs9()[0]); await $bos(qs9()[1]); return st9(); }, [["Non x2", "Sut x1"], "20000"]);
+$teng("Kamaytirish", async () => { await $bos("#root li button"); return st9(); }, [["Non x1", "Sut x1"], "16000"]);
+$teng("0 bo'lsa o'chadi", async () => { await $bos("#root li button"); return st9(); }, [["Sut x1"], "12000"]);
+$mansiz("push va splice yo'q", /\.(push|splice)\(/, "Yangi array yarating");
+--- maslahat
+`kamaytir`: avval `map` bilan kamaytiring, keyin `filter` bilan nollarini olib tashlang.
+:::
+
+:::mashq m8-09-b | Ichma-ich sozlama | react
+`almashtir(kanal)` faqat shu kanalni teskarisiga o'zgartirsin, qolgan hamma narsa saqlansin.
+--- kod
+import { useState } from "react";
+
+export default function App() {
+  const [s, setS] = useState({ til: "uz", xabar: { email: true, sms: false, push: false } });
+
+  function almashtir(kanal) {
+
+  }
+
+  return (
+    <>
+      {Object.entries(s.xabar).map(([k, yoqiq]) => (
+        <label key={k}><input type="checkbox" id={k} checked={yoqiq} onChange={() => almashtir(k)} /> {k}</label>
+      ))}
+      <pre>{JSON.stringify(s)}</pre>
+    </>
+  );
+}
+--- yechim
+import { useState } from "react";
+
+export default function App() {
+  const [s, setS] = useState({ til: "uz", xabar: { email: true, sms: false, push: false } });
+
+  function almashtir(kanal) {
+    setS((x) => ({ ...x, xabar: { ...x.xabar, [kanal]: !x.xabar[kanal] } }));
+  }
+
+  return (
+    <>
+      {Object.entries(s.xabar).map(([k, yoqiq]) => (
+        <label key={k}><input type="checkbox" id={k} checked={yoqiq} onChange={() => almashtir(k)} /> {k}</label>
+      ))}
+      <pre>{JSON.stringify(s)}</pre>
+    </>
+  );
+}
+--- test
+const js9 = () => JSON.parse(document.querySelector("#root pre").textContent);
+$teng("sms yoqildi", async () => { await $bos("#sms"); return js9(); }, { til: "uz", xabar: { email: true, sms: true, push: false } });
+$teng("email o'chdi", async () => { await $bos("#email"); return js9(); }, { til: "uz", xabar: { email: false, sms: true, push: false } });
+--- maslahat
+O'zgaruvchi kalit: `[kanal]: !x.xabar[kanal]`. Arrow funksiya object qaytarsa, `({ ... })`.
+:::
+
+:::savol m8-09-s1
+`setOdam({ ism: "Vali" })`, oldingi state `{ ism: "Ali", yosh: 20 }`. Yangi state?
+- [x] `{ ism: "Vali" }`
+- [ ] `{ ism: "Vali", yosh: 20 }`
+izoh: Funksiya komponentda `set` butunlay almashtiradi. `{ ...odam, ism: "Vali" }` kerak.
+:::
+
+:::savol m8-09-s2
+Ro'yxatdagi bitta elementni o'zgartirish uchun nima ishlatiladi?
+- [ ] `r[i].nomi = "yangi"`
+- [x] `r.map(...)` bilan yangi array va yangi object
+- [ ] `r.push(...)`
+izoh: `map` hamma elementni qaytaradi, faqat keraklisini almashtiradi.
+:::

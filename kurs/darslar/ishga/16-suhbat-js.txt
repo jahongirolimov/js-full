@@ -1,0 +1,132 @@
+Junior suhbatida ko'p so'raladigan JavaScript savollari. Har birini avval **ovoz chiqarib** javob bering, keyin o'qing. Yodlamang: bitta misol bilan tushuntira olsangiz yetadi.
+
+## Asoslar
+
+**`==` va `===` farqi?** `===` turi ham bir xilligini talab qiladi. `==` turlarni o'zgartirib solishtiradi. Doim `===`, istisno: `x == null` (`null` va `undefined` ni birga tekshiradi).
+
+**`let`, `const`, `var`?** `var` funksiya doirasida, `let` va `const` blok doirasida. `const` qayta tayinlashni taqiqlaydi, object ichini emas.
+
+**`null` va `undefined`?** `undefined`: qiymat berilmagan. `null`: "yo'q" deb ataylab yozilgan.
+
+**Hoisting?** `function` e'loni kod boshidan ishlaydi. `let`/`const` ga e'londan oldin tegsangiz, `ReferenceError` (temporal dead zone).
+
+## Funksiya va this
+
+**Closure?** Funksiya yaratilgan joyidagi o'zgaruvchilarni eslab qoladi:
+
+```js ishlat
+function hisoblagich() { let n = 0; return () => ++n; }
+const a = hisoblagich(), b = hisoblagich();
+console.log(a(), a(), b());
+```
+
+Ishda: debounce, custom hook, hodisa funksiyasi.
+
+**`this` nimaga teng?** Qanday **chaqirilgani** ga bog'liq: `obj.f()` da `obj`, oddiy `f()` da `undefined` (strict), `new` da yangi object. Strelkali funksiyada o'ziniki yo'q, tashqaridagisi.
+
+**`call`, `apply`, `bind`?** `call` darrov chaqiradi (argumentlar vergul bilan), `apply` array bilan, `bind` yangi funksiya qaytaradi.
+
+**Prototip?** Object'da xossa topilmasa, prototipidan qidiriladi. `class` shu ustidagi qulay yozuv.
+
+## Asinxron
+
+**Event loop?** Avval sinxron kod, keyin hamma microtask (`Promise.then`, `await` dan keyingisi), keyin bitta task (`setTimeout`, bosish), va yana.
+
+```js ishlat
+console.log(1);
+setTimeout(() => console.log(2));
+Promise.resolve().then(() => console.log(3));
+(async () => { console.log(4); await null; console.log(5); })();
+console.log(6);
+```
+
+Javobni oldin ayting, keyin ishga tushiring.
+
+**`Promise.all` va `allSettled`?** `all` bittasi yiqilsa, darrov yiqiladi. `allSettled` hammasini kutib, holatini beradi.
+
+**`async/await` ketma-ketmi, parallelmi?** `await` lar ketma-ket. Bog'liq bo'lmagan so'rovlar uchun `await Promise.all([a(), b()])`.
+
+## Ma'lumot
+
+**Nusxa: yuzaki va chuqur?** `{...o}` birinchi qavatni nusxalaydi. Chuqur: `structuredClone(o)`.
+
+**`map` va `forEach`?** `map` yangi array qaytaradi, `forEach` hech narsa.
+
+**`Map` va object?** `Map` kaliti istalgan tur, `size` bor, tartib aniq, prototipdan kelgan ortiqcha kalit yo'q.
+
+## Brauzer
+
+**Event delegation?** Bitta tinglovchi otada, `e.target.closest(...)` bilan aniqlanadi. Keyin qo'shilgan elementlar ham ishlaydi.
+
+**`localStorage`, `sessionStorage`, cookie?** Birinchisi doimiy, ikkinchisi varaq yopilguncha, cookie serverga har so'rovda ketadi (4 KB atrofida).
+
+**Debounce va throttle?** Debounce to'xtagandan keyin bir marta, throttle belgilangan oraliqda ko'pi bilan bir marta.
+
+:::sayt GitHub: javascript-questions | Yana mashq
+[lydiahallie/javascript-questions](https://github.com/lydiahallie/javascript-questions) da 150 dan ortiq "nima chiqadi" savoli izohi bilan bor. Kuniga beshtadan, javobni ko'rishdan oldin o'zingiz ayting.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Ta'rifni yodlab aytish. "Buni qayerda ishlatgansiz?" deb so'rashadi: loyihangizdan misol tayyorlang.
+- Uzoq gapirish. Avval bir gap, keyin misol, so'ralsa davomi.
+
+:::mashq m12-16-a | bind ni yozing
+`ulash(f, ctx, ...a)` `Function.prototype.bind` kabi ishlasin: `ctx` va boshlang'ich argumentlar bog'lanadi, chaqiruvdagilar davomidan qo'shiladi. `bind` ishlatmang.
+--- kod
+function ulash(f, ctx, ...a) {
+  return f;
+}
+--- yechim
+function ulash(f, ctx, ...a) {
+  return (...b) => f.apply(ctx, [...a, ...b]);
+}
+--- test
+$teng("this", () => ulash(function () { return this.ism; }, { ism: "Ali" })(), "Ali");
+$teng("Argumentlar", () => ulash((a, b, c) => [a, b, c], null, 1)(2, 3), [1, 2, 3]);
+$teng("Usul ajratib olinsa", () => { const s = { n: 5, ol() { return this.n; } }; const f = ulash(s.ol, s); return f.call({ n: 9 }); }, 5);
+$mansiz("bind ishlatilmagan", /\.bind\s*\(/, "bind siz yozing");
+--- maslahat
+`f.apply(ctx, argumentlar)`.
+:::
+
+:::mashq m12-16-b | Promise.all ni yozing
+`hammasi(vadalar)`: natijalar **berilgan tartibda**, bittasi yiqilsa darrov o'sha xato, oddiy qiymat ham bo'lishi mumkin, bo'sh array'da `[]`. `Promise.all` ishlatmang.
+--- kod
+function hammasi(vadalar) {
+
+}
+--- yechim
+function hammasi(vadalar) {
+  return new Promise((ok, yoq) => {
+    const r = [];
+    let qoldi = vadalar.length;
+    if (!qoldi) ok(r);
+    vadalar.forEach((v, i) => Promise.resolve(v).then((x) => { r[i] = x; if (--qoldi === 0) ok(r); }, yoq));
+  });
+}
+--- test
+const kech16 = (ms, x) => new Promise((ok) => setTimeout(ok, ms, x));
+$teng("Tartib", () => hammasi([kech16(40, "a"), kech16(5, "b"), "c"]), ["a", "b", "c"]);
+$teng("Bo'sh", () => hammasi([]), []);
+$teng("Xato", () => hammasi([kech16(50, 1), Promise.reject(new Error("yiqildi"))]).catch((e) => e.message), "yiqildi");
+$teng("Parallel", async () => { const t = Date.now(); await hammasi([kech16(60), kech16(60), kech16(60)]); return Date.now() - t < 150; }, true);
+$mansiz("Promise.all yo'q", /Promise\.all/, "O'zingiz yozing");
+--- maslahat
+Natijani `push` emas, `r[i] = x` bilan joyiga qo'ying. Sanagich nolga tushsa, `ok(r)`.
+:::
+
+:::savol m12-16-s1
+Yuqoridagi event loop misolida tartib qanday?
+- [x] 1, 4, 6, 3, 5, 2
+- [ ] 1, 2, 3, 4, 5, 6
+- [ ] 1, 6, 4, 3, 5, 2
+izoh: `async` funksiya birinchi `await` gacha sinxron ishlaydi. Keyin microtask'lar (3, 5), oxirida `setTimeout`.
+:::
+
+:::savol m12-16-s2
+`const a = { x: { y: 1 } }; const b = { ...a }; b.x.y = 2;` dan keyin `a.x.y`?
+- [x] `2`
+- [ ] `1`
+izoh: Spread yuzaki nusxa: `x` ikkalasida bitta object.
+:::

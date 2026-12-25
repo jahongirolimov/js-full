@@ -1,0 +1,45 @@
+Kirish, kalit va paketlar bo'yicha takrorlash.
+
+:::mashq m15-09-a | Sozlamalarni ajratish
+`.env` satrini o'qib, `ajrat(env)` `{ ochiq, sir, ogoh }` qaytarsin:
+
+- `KALIT=qiymat` qatorlari, `#` va bo'sh qatorlar tashlanadi, qiymatdagi `=` saqlanadi
+- `VITE_` bilan boshlangani `ochiq` ga, qolgani `sir` ga (object)
+- `ogoh`: nomida `SECRET`, `PASSWORD` yoki `PRIVATE` bor `VITE_` kalitlar nomi (array)
+--- kod
+function ajrat(env) {
+  return { ochiq: {}, sir: {}, ogoh: [] };
+}
+--- yechim
+function ajrat(env) {
+  const r = { ochiq: {}, sir: {}, ogoh: [] };
+  for (const q of env.split("\n")) {
+    const s = q.trim();
+    if (!s || s.startsWith("#") || !s.includes("=")) continue;
+    const i = s.indexOf("="), k = s.slice(0, i).trim(), v = s.slice(i + 1).trim();
+    const vite = k.startsWith("VITE_");
+    r[vite ? "ochiq" : "sir"][k] = v;
+    if (vite && /SECRET|PASSWORD|PRIVATE/.test(k)) r.ogoh.push(k);
+  }
+  return r;
+}
+--- test
+$teng("Ajratadi", () => ajrat("# izoh\nVITE_API=https://a.uz/?x=1\n\nDB_URL=postgres://a\nVITE_SECRET_KEY=abc"), { ochiq: { VITE_API: "https://a.uz/?x=1", VITE_SECRET_KEY: "abc" }, sir: { DB_URL: "postgres://a" }, ogoh: ["VITE_SECRET_KEY"] });
+$teng("Bo'sh", () => ajrat("\n#a=b\n"), { ochiq: {}, sir: {}, ogoh: [] });
+--- maslahat
+Birinchi `=` dan bo'ling: `indexOf("=")`.
+:::
+
+:::savol m15-09-s1
+Supabase'ning `anon` kaliti React kodida turibdi. Bu xatomi?
+- [ ] Ha, darrov yashirish kerak
+- [x] Yo'q, lekin bazada kirish qoidalari (RLS) yoqilgan bo'lishi shart
+izoh: Bu kalit ochiq turishga mo'ljallangan. Himoya bazadagi qoidalarda.
+:::
+
+:::savol m15-09-s2
+`npm audit` faqat Vite ichidagi paketda zaiflik topdi. Saytingiz foydalanuvchilariga ta'siri?
+- [x] Odatda yo'q, u faqat ishlab chiqish vositasi
+- [ ] Sayt darrov o'chirilishi kerak
+izoh: Baribir yangilang, lekin `--omit=dev` bilan chiqadigani shoshilinchroq.
+:::

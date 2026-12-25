@@ -22,7 +22,7 @@
       { id: 3, matn: "Mashq qilish", bajarildi: false },
     ],
   });
-  let baza = bosh();
+  let baza = bosh(), sessiya = { raqam: 0, yangila: null, tugaydi: 0 };
   const aslFetch = g.fetch ? g.fetch.bind(g) : null;
   const javob = (malumot, status = 200) => new Response(status === 204 ? null : JSON.stringify(malumot), { status, headers: { "Content-Type": "application/json" } });
   const xato = (status, x) => javob({ xato: x }, status);
@@ -35,6 +35,15 @@
       return tana?.login === "ali" && tana?.parol === "qadam123" ? javob({ token: "token-ali-1", ism: "Ali" }) : xato(401, "Login yoki parol noto'g'ri");
     }
     if (nom === "profil") return sarlavha.get("Authorization") === "Bearer token-ali-1" ? javob({ ism: "Ali", shahar: "Buxoro" }) : xato(401, "Avval tizimga kiring");
+    // Qisqa muddatli access va almashib turadigan refresh token: access 1 soniya yashaydi
+    if (nom === "sessiya") {
+      if (usul !== "POST") return xato(405, "Bu manzil faqat POST qabul qiladi");
+      if (id === "yangila" ? !sessiya.yangila || tana?.refresh !== sessiya.yangila : tana?.login !== "ali" || tana?.parol !== "qadam123") return xato(401, id ? "Refresh token yaroqsiz" : "Login yoki parol noto'g'ri");
+      const n = sessiya.raqam + 1;
+      sessiya = { raqam: n, yangila: "refresh-" + n, tugaydi: Date.now() + 1000 };
+      return javob({ access: "access-" + n, refresh: sessiya.yangila });
+    }
+    if (nom === "hisobot") return sarlavha.get("Authorization") === "Bearer access-" + sessiya.raqam && Date.now() < sessiya.tugaydi ? javob({ savdo: 1250000, buyurtma: 18 }) : xato(401, "Access token eskirgan");
     const r = baza[nom];
     if (!r) return xato(404, "Bunday manzil yo'q");
     if (!id) {
@@ -61,7 +70,14 @@
     return xato(405, "Bu usul ishlamaydi");
   }
 
+  // axios va RTK Query fetch'ga tayyor Request beradi: undan manzil, usul va tanani ajratamiz
+  async function sorovdan(s, soz) {
+    const u = new URL(s.url), tana = s.method === "GET" || s.method === "HEAD" ? undefined : await s.clone().text();
+    return g.fetch(u.pathname + u.search, { method: s.method, headers: s.headers, body: tana || undefined, signal: s.signal, ...soz });
+  }
+
   g.fetch = function (manzil, soz = {}) {
+    if (manzil instanceof Request && new URL(manzil.url).pathname.startsWith("/api/")) return sorovdan(manzil, soz);
     const m = typeof manzil === "object" && manzil?.url ? manzil.url : String(manzil);
     if (!m.startsWith("/api/")) return aslFetch ? aslFetch(manzil, soz) : Promise.reject(new TypeError("Failed to fetch"));
     const url = new URL(m, "http://qadam.local");
@@ -77,5 +93,5 @@
       if (soz.signal?.aborted) uzildi(); else soz.signal?.addEventListener("abort", uzildi, { once: true });
     });
   };
-  g.OquvServer = { tikla() { baza = bosh(); } };
+  g.OquvServer = { tikla() { baza = bosh(); sessiya = { raqam: 0, yangila: null, tugaydi: 0 }; } };
 })(globalThis);

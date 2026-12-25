@@ -1,0 +1,187 @@
+Bitta komponent chizish paytida xato bersa, React **butun ilovani** olib tashlaydi: oq ekran. **Error boundary** (xato chegarasi) zararni bir bo'lakda ushlab qoladi.
+
+## Chegara
+
+```jsx jonli
+import { Component, useState } from "react";
+
+class XatoChegara extends Component {
+  state = { xato: null };
+  static getDerivedStateFromError(xato) {
+    return { xato }; // zaxira ko'rinishga o'tish
+  }
+  componentDidCatch(xato, malumot) {
+    console.log("Hisobotga yuborildi:", xato.message); // log xizmatiga
+  }
+  render() {
+    if (this.state.xato) return (
+      <div role="alert" style={{ background: "mistyrose", padding: 12 }}>
+        Bu qism ochilmadi. <button onClick={() => this.setState({ xato: null })}>Qayta urinish</button>
+      </div>
+    );
+    return this.props.children;
+  }
+}
+
+function Buzuq() {
+  const [buzildi, setBuzildi] = useState(false);
+  if (buzildi) throw new Error("Narx topilmadi"); // ataylab xato beradi
+  return <button onClick={() => setBuzildi(true)}>Meni buzing</button>;
+}
+
+export default function App() {
+  return (
+    <>
+      <p>Menyu ishlayveradi</p>
+      <XatoChegara><Buzuq /></XatoChegara>
+    </>
+  );
+}
+```
+
+Bu hozir class bilan yoziladigan deyarli yagona narsa: funksiya komponentda buning hook'i yo'q. Bir marta yozib, hamma joyda ishlatasiz yoki `react-error-boundary` paketini olasiz:
+
+```jsx
+import { ErrorBoundary } from "react-error-boundary";
+
+<ErrorBoundary fallbackRender={({ error, resetErrorBoundary }) => (
+  <p role="alert">{error.message} <button onClick={resetErrorBoundary}>Qayta</button></p>
+)}>
+  <Hisobot />
+</ErrorBoundary>
+```
+
+## Nimani ushlaydi, nimani yo'q
+
+| Xato qayerda | Ushlaydimi |
+|---|---|
+| chizish paytida, effect ichida | ha |
+| `lazy` fayl yuklanmasa | ha |
+| `onClick` ichida | **yo'q**, `try/catch` |
+| `setTimeout`, `fetch().then` | **yo'q**, `try/catch` va state |
+
+Hodisada chiqqan xato ekranni buzmaydi, shuning uchun uni o'zingiz ko'rsatasiz.
+
+## Qayerga qo'yish
+
+- Butun ilova atrofida bitta: hech qachon oq ekran bo'lmasin.
+- Har sahifa atrofida: biri buzilsa, menyu ishlab turadi.
+- Mustaqil vidjetlar atrofida: tavsiyalar, izohlar, reklama.
+
+Suspense bilan birga: tashqarida xato chegarasi, ichida `Suspense`. Yuklansa ko'rinadi, kutilsa qolip, yiqilsa xabar.
+
+## Class komponentlar
+
+Eski loyihalarda ko'p uchraydi. O'qish uchun jadval:
+
+| Class | Funksiya |
+|---|---|
+| `this.props.nomi` | `({ nomi })` |
+| `state = { son: 0 }`, `this.setState({ son: 1 })` | `useState(0)` |
+| `componentDidMount` | `useEffect(f, [])` |
+| `componentDidUpdate` | `useEffect(f, [a])` |
+| `componentWillUnmount` | effect tozalashi |
+
+`this.setState` hook'dagidan farqli: berilgan kalitlarni eskisiga **qo'shadi**. Yangi kodda class yozmang, faqat xato chegarasi.
+
+:::sayt GitHub | Bir bo'lak yiqilganda
+Ba'zan GitHub sahifasida bitta qism o'rnida "Uh oh! There was an error while loading" degan xabar chiqadi, qolgan sahifa esa ishlab turadi. Yaxshi chegara aynan shunday natija beradi: aniq xabar va qayta urinish.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Chegarani xato beradigan komponentning **ichiga** qo'yish. U faqat bolalarini himoya qiladi.
+- `npm run dev` da xato oynasi ustidan chiqadi va "chegara ishlamadi" deb o'ylash. Uni yopsangiz, ostida zaxira ko'rinish turadi.
+- Foydalanuvchiga `TypeError: undefined...` ni ko'rsatish. Unga oddiy gap, logga texnik xabar.
+
+:::mashq m9-12-a | O'z chegarangiz | react
+`Chegara` class'ini yozing:
+
+- xato chiqsa `zaxira` props'idagi funksiyani chaqiradi: `zaxira(xato, tikla)`
+- `tikla()` bolalarni qayta chizib ko'radi
+- xatoda `onXato(xato)` ham chaqiriladi
+--- kod
+import { Component } from "react";
+
+class Chegara extends Component {
+  render() {
+    return this.props.children;
+  }
+}
+
+let buzuq = true;
+function Vidjet() {
+  if (buzuq) throw new Error("Vidjet yiqildi");
+  return <p id="ok">Ishladi</p>;
+}
+
+export default function App() {
+  return (
+    <>
+      <h2>Sahifa</h2>
+      <Chegara
+        onXato={(e) => console.log("log: " + e.message)}
+        zaxira={(e, tikla) => <p id="zaxira">{e.message} <button onClick={() => { buzuq = false; tikla(); }}>Qayta</button></p>}
+      >
+        <Vidjet />
+      </Chegara>
+    </>
+  );
+}
+--- yechim
+import { Component } from "react";
+
+class Chegara extends Component {
+  state = { xato: null };
+  static getDerivedStateFromError(xato) {
+    return { xato };
+  }
+  componentDidCatch(xato) {
+    this.props.onXato?.(xato);
+  }
+  render() {
+    if (this.state.xato) return this.props.zaxira(this.state.xato, () => this.setState({ xato: null }));
+    return this.props.children;
+  }
+}
+
+let buzuq = true;
+function Vidjet() {
+  if (buzuq) throw new Error("Vidjet yiqildi");
+  return <p id="ok">Ishladi</p>;
+}
+
+export default function App() {
+  return (
+    <>
+      <h2>Sahifa</h2>
+      <Chegara
+        onXato={(e) => console.log("log: " + e.message)}
+        zaxira={(e, tikla) => <p id="zaxira">{e.message} <button onClick={() => { buzuq = false; tikla(); }}>Qayta</button></p>}
+      >
+        <Vidjet />
+      </Chegara>
+    </>
+  );
+}
+--- test
+$teng("Sahifa turibdi, zaxira ko'rindi", () => [document.querySelector("#root h2")?.textContent, document.querySelector("#zaxira")?.textContent.includes("Vidjet yiqildi")], ["Sahifa", true]);
+$teng("Qayta urinish", async () => { await $bos("#zaxira button"); return [document.querySelector("#ok")?.textContent, !!document.querySelector("#zaxira")]; }, ["Ishladi", false]);
+$teng("onXato chaqiriladi", async () => { const r = []; buzuq = true; const e = await $chiz(Chegara, { onXato: (x) => r.push(x.message), zaxira: () => "z", children: require("react").createElement(Vidjet) }); const n = [r, e.textContent]; e.ochir(); return n; }, [["Vidjet yiqildi"], "z"]);
+--- maslahat
+`getDerivedStateFromError` ko'rinishni, `componentDidCatch` logni bajaradi.
+:::
+
+:::savol m9-12-s1
+`onClick` ichida `throw` bo'ldi. Error boundary ushlaydimi?
+- [ ] Ha
+- [x] Yo'q, u chizish va effect xatolari uchun
+izoh: Hodisada `try/catch` yozib, xabarni state orqali ko'rsating.
+:::
+
+:::savol m9-12-s2
+Chegara bo'lmasa, bitta komponent xatosi nimaga olib keladi?
+- [x] Butun React ilovasi ekrandan yo'qoladi
+- [ ] Faqat o'sha komponent yo'qoladi
+izoh: React noto'g'ri ko'rinishdan ko'ra bo'sh ekranni afzal ko'radi.
+:::

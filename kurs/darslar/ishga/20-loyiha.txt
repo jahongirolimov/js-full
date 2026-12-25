@@ -1,0 +1,130 @@
+Kursning yakuniy ishi: musiqa sayti, Next.js'da. O'rganganlaringiz bir joyga yig'iladi. Bir hafta ajrating va uni portfoliongizga qo'ying.
+
+## Nima quramiz
+
+- Bosh sahifa: yangi qo'shiqlar, albomlar
+- Qo'shiq sahifasi: muqova, ijrochi, matni, havola rasmi bilan
+- Qidiruv: URL'da
+- Sevimlilar: cookie'da, server action bilan
+- **Pleyer**: pastda, sahifa almashsa ham to'xtamaydi
+
+Qo'shiqlar: o'zingiz yozgan yoki erkin litsenziyali fayllar. Boshqa birovning qo'shig'ini saytga qo'ymang.
+
+## Tuzilishi
+
+```matn
+src/
+  app/
+    layout.tsx          PleyerProvider va <Pleyer /> shu yerda
+    page.tsx            server: ro'yxat
+    qoshiq/[id]/page.tsx, not-found.tsx
+    qidiruv/page.tsx
+    sevimlilar/page.tsx
+    sitemap.ts
+  components/
+    pleyer/  PleyerProvider.tsx  Pleyer.tsx  IjroTugmasi.tsx   "use client"
+    Yurak.tsx                                                  "use client"
+  lib/  qoshiqlar.ts ("use cache")  sevimli.ts  amallar.ts ("use server")
+```
+
+## Asosiy fikr: layout qayta chizilmaydi
+
+Next.js'da sahifa almashganda `layout.tsx` joyida qoladi. `<audio>` shu yerda tursa, musiqa uzilmaydi:
+
+```tsx
+// src/app/layout.tsx: server komponent bo'lib qoladi
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="uz">
+      <body>
+        <PleyerProvider>      {/* client, lekin children server bo'lib qoladi */}
+          <main>{children}</main>
+          <Pleyer />
+        </PleyerProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+Reducer va audio ishini "Musiqa pleyeri" loyihasidan oling, TypeScript'ga o'tkazing.
+
+Ro'yxatdagi tugma kichik client komponent, qatorning o'zi server:
+
+```tsx
+<li key={q.id}><IjroTugmasi qoshiq={q} /> <Link href={`/qoshiq/${q.id}`}>{q.nomi}</Link></li>
+```
+
+## Haftalik reja
+
+:::reja m12-20
+- m12-20-1 | 1-kun: loyiha, 6 ta qo'shiq, layout, bosh sahifa, Vercel'ga joylandi
+- m12-20-2 | 2-kun: qo'shiq sahifasi, `generateStaticParams`, `not-found`
+- m12-20-3 | 3-kun: pleyer, sahifa almashsa to'xtamaydi, klaviatura
+- m12-20-4 | 4-kun: sevimlilar: server action, optimistik yurakcha
+- m12-20-5 | 5-kun: qidiruv (URL), yuklanish va xato holatlari
+- m12-20-6 | 6-kun: metadata, havola rasmi, sitemap, telefonda qulay, faqat klaviatura bilan tekshirildi
+- m12-20-7 | 7-kun: reducer testlari (Vitest), bitta e2e (Playwright), CI, README
+- m12-20-8 | Lighthouse: Performance va Accessibility 90 dan yuqori
+- m12-20-9 | Uch kishiga ko'rsatildi, fikrlari yozib olindi
+:::
+
+Birinchi kunning o'zida deploy qiling: muammolar bittadan chiqadi, oxirgi kunda yig'ilib emas.
+
+:::sayt Spotify Web | Qaysi qism o'zgaradi
+[open.spotify.com](https://open.spotify.com) da qo'shiq qo'yib, boshqa sahifalarga o'ting: pastdagi pleyer umuman qimirlamaydi, faqat o'rta qism almashadi. Aynan `layout` va `page` farqi.
+:::
+
+:::mashq m12-20-a | Navbat mantig'i
+Aralashtirib ijro etish. `aralash(navbat, joriy, tasodif)` yangi tartib qaytarsin:
+
+- joriy qo'shiq **birinchi** bo'ladi, qolgani Fisher-Yates bilan aralashadi
+- `tasodif()` 0..1 (testda bashorat qilsa bo'lsin), standarti `Math.random`
+- kirgan array o'zgarmaydi
+
+Fisher-Yates: oxirgi elementdan boshlab `i`, `j = floor(tasodif() * (i + 1))`, `i` va `j` almashadi. Joriy olib tashlangan ro'yxatda bajaring.
+--- kod
+function aralash(navbat, joriy, tasodif = Math.random) {
+  return navbat;
+}
+--- yechim
+function aralash(navbat, joriy, tasodif = Math.random) {
+  const r = navbat.toSpliced(joriy, 1);
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(tasodif() * (i + 1));
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  return [navbat[joriy], ...r];
+}
+--- test
+const N20 = ["a", "b", "c", "d"];
+$teng("Joriy birinchi, hammasi bor", () => { const r = aralash(N20, 2); return [r[0], r.toSorted(), N20]; }, ["c", N20, N20]);
+$teng("Bashoratli", () => [aralash(N20, 0, () => 0), aralash(N20, 0, () => 0.99)], [["a", "c", "d", "b"], ["a", "b", "c", "d"]]);
+$teng("Teng taqsimlanadi", () => { const n = {}; for (let i = 0; i < 6000; i++) { const k = aralash(N20, 0).join(""); n[k] = (n[k] ?? 0) + 1; } const v = Object.values(n); return [v.length, v.every((x) => x > 800 && x < 1200)]; }, [6, true]);
+$teng("Bitta", () => aralash(["x"], 0), ["x"]);
+--- maslahat
+`navbat.toSpliced(joriy, 1)` joriysiz nusxa beradi. `sort(() => Math.random() - 0.5)` teng taqsimlamaydi.
+:::
+
+## Kursdan keyin
+
+Siz noldan boshlab, JavaScript, TypeScript, React va Next.js'gacha keldingiz. Endi:
+
+1. Uchta loyiha, rezyume, arizalar. **Tayyor bo'lguncha kutmang**: suhbatlar nimani o'qish kerakligini ko'rsatadi.
+2. Kuniga bitta algoritm masalasi.
+3. Ochiq kodli loyihaga kichik hissa: hujjatdagi xato, tarjima, "good first issue".
+4. Bitta narsani chuqur o'rganing, hammasini yuzaki emas.
+
+:::savol m12-20-s1
+`<audio>` ni `page.tsx` ga qo'ysak nima bo'ladi?
+- [x] Boshqa sahifaga o'tganda musiqa to'xtaydi
+- [ ] Farqi yo'q
+izoh: `page` almashadi, `layout` esa joyida qoladi.
+:::
+
+:::savol m12-20-s2
+Loyihaning qaysi kunida birinchi marta internetga joylaysiz?
+- [x] Birinchi kuni
+- [ ] Hammasi tayyor bo'lgach
+izoh: Joylash muammolari kichikligida topiladi, havolani esa istalgan payt ko'rsatsa bo'ladi.
+:::

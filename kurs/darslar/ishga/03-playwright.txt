@@ -1,0 +1,132 @@
+Vitest bitta komponentni tekshiradi. "Mijoz mahsulotni topib, savatga solib, buyurtma bera oladimi" ni esa **Playwright**: u haqiqiy brauzerni ochib, odam kabi bosadi. Bunga **end-to-end** (e2e) test deyiladi.
+
+## Boshlash
+
+```terminal
+npm init playwright@latest
+npx playwright test
+npx playwright test --ui
+```
+
+Birinchisi sozlama va brauzerlarni o'rnatadi. `--ui` oynasida har qadamni ko'rib, orqaga qaytarsa bo'ladi: o'rganishda shu rejim qulay.
+
+`playwright.config.ts`:
+
+```ts
+import { defineConfig } from "@playwright/test";
+
+export default defineConfig({
+  testDir: "./e2e",
+  use: { baseURL: "http://localhost:5173", trace: "on-first-retry" },
+  webServer: { command: "npm run dev", url: "http://localhost:5173", reuseExistingServer: !process.env.CI },
+});
+```
+
+`webServer` saytni o'zi yurgizib, testdan keyin o'chiradi.
+
+## Test
+
+```ts
+// e2e/hisob.spec.ts
+import { expect, test } from "@playwright/test";
+
+test("hisoblagich oshadi", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Oshirish" }).click();
+  await expect(page.getByText("Son: 1")).toBeVisible();
+});
+```
+
+Testing Library'dan tanish: `getByRole`, `getByLabel`, `getByText`. Farqi: `expect(...)` oldida `await`.
+
+## O'zi kutadi
+
+`click()` element paydo bo'lishini, ko'rinishini va bosiladigan bo'lishini kutadi. `await expect(...).toBeVisible()` ham shart bajarilguncha qayta tekshiradi. Shuning uchun `waitForTimeout(2000)` **yozilmaydi**: sekin kompyuterda yetmaydi, tezida bekorga kutadi.
+
+## Server javobini almashtirish
+
+```ts
+test("server xatosi ko'rsatiladi", async ({ page }) => {
+  await page.route("**/api/mahsulotlar", (r) => r.fulfill({ status: 500 }));
+  await page.goto("/mahsulot");
+  await expect(page.getByRole("alert")).toHaveText(/yuklanmadi/i);
+});
+```
+
+## Yozib olish
+
+```terminal
+npx playwright codegen http://localhost:5173
+```
+
+Brauzer ochiladi, siz bosasiz, u test kodini yozib boradi. Chiqqan kodni tozalab ishlating.
+
+## Nechta e2e test
+
+| Tur | Tezligi | Nechta |
+|---|---|---|
+| funksiya (unit) | millisoniya | ko'p |
+| komponent | o'nlab ms | o'rtacha |
+| e2e | soniyalar | kam, eng muhim yo'llar |
+
+Do'kon uchun uchtasi yetarli boshlanish: kirish, savatdan buyurtmagacha, qidiruv. Ularni GitHub Actions'da har PR'da yuriting.
+
+:::sayt playwright.dev | Trace ko'ruvchi
+Test yiqilsa, `npx playwright show-report` hisobotida **Trace** ni oching: har qadamdagi sahifa surati, konsol va tarmoq. [trace.playwright.dev](https://trace.playwright.dev) ga trace faylini tashlab ham ko'rish mumkin.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `page.locator(".btn-3 > span")`: ko'rinish o'zgarsa, sinadi. Rol va nom bilan qidiring.
+- `expect(await page.getByText("x").isVisible()).toBe(true)`: kutmaydi. `await expect(...).toBeVisible()`.
+- Testlar bitta foydalanuvchi ma'lumotini bo'lishadi va parallel yurganda bir-birini buzadi.
+- "Ba'zan yiqiladi" ni `retry` bilan yashirish. Ko'pincha haqiqiy poyga xatosi turadi.
+
+:::mashq m12-03-a | Kutadigan expect
+Playwright'ning kutadigan tekshiruvini yozing: `kutib(olish, shart, { vaqt = 1000, oraliq = 20 })`:
+
+- `olish()` (async ham bo'lishi mumkin) qiymat beradi, `shart(qiymat)` `true` bo'lguncha qayta uriladi
+- bajarilsa, qiymatni qaytaradi
+- `olish` xato tashlasa ham, vaqt bor bo'lsa davom etadi
+- `vaqt` tugasa: `Error("Kutildi, lekin bo'lmadi: OXIRGI")`, `OXIRGI` oxirgi qiymat yoki xato xabari
+--- kod
+async function kutib(olish, shart, { vaqt = 1000, oraliq = 20 } = {}) {
+  return olish();
+}
+--- yechim
+async function kutib(olish, shart, { vaqt = 1000, oraliq = 20 } = {}) {
+  const tugash = Date.now() + vaqt;
+  let oxirgi;
+  do {
+    try {
+      oxirgi = await olish();
+      if (shart(oxirgi)) return oxirgi;
+    } catch (e) {
+      oxirgi = e.message;
+    }
+    await new Promise((r) => setTimeout(r, oraliq));
+  } while (Date.now() < tugash);
+  throw new Error("Kutildi, lekin bo'lmadi: " + oxirgi);
+}
+--- test
+$teng("Darrov", () => kutib(() => 5, (x) => x === 5), 5);
+$teng("Keyinroq bajariladi", async () => { let n = 0; return kutib(async () => ++n, (x) => x >= 4, { oraliq: 5 }); }, 4);
+$teng("Xatodan keyin ham urinadi", async () => { let n = 0; return kutib(() => { if (n++ < 2) throw new Error("yo'q"); return "bor"; }, Boolean, { oraliq: 5 }); }, "bor");
+$teng("Vaqt tugadi", () => kutib(() => 1, (x) => x === 2, { vaqt: 60, oraliq: 10 }).catch((e) => e.message), "Kutildi, lekin bo'lmadi: 1");
+--- maslahat
+`do { try { ... } catch { ... } await kutish } while (Date.now() < tugash)`.
+:::
+
+:::savol m12-03-s1
+Tugma bosilgach ro'yxat 1 soniyada chiqadi. Testda nima yozasiz?
+- [x] `await expect(page.getByRole("listitem")).toHaveCount(3)`
+- [ ] `await page.waitForTimeout(1500)`
+izoh: `expect` shart bajarilguncha kutadi, ortiqcha ham, kam ham emas.
+:::
+
+:::savol m12-03-s2
+Narx hisoblash funksiyasidagi 20 ta holat qayerda tekshiriladi?
+- [x] Vitest'da, funksiya testida
+- [ ] Playwright'da, har biri uchun brauzer ochib
+izoh: Tez testda ko'p holat, sekin testda eng muhim yo'l.
+:::

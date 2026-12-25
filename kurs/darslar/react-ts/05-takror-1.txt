@@ -1,0 +1,77 @@
+Hozirgacha o'tilgan turlarni birga ishlatamiz.
+
+| Kerak | Yozuv |
+|---|---|
+| bola element | `ReactNode` |
+| bor elementni kengaytirish | `ComponentProps<"button"> & {...}` |
+| keyin to'ladigan state | `useState<T \| null>(null)` |
+| DOM ref | `useRef<HTMLInputElement>(null)` |
+| juftlik qaytarish | `as const` |
+
+:::mashq m10-05-a | Turlangan qidiruv | react
+Butun komponentni turlang, `any` siz. Mantiq tayyor.
+--- kod
+import { useState } from "react";
+
+type Kitob = { id: number; nomi: string; muallif: string };
+
+function Qator({ kitob, onTanla }) {
+  return <li onClick={() => onTanla(kitob)}>{kitob.nomi}</li>;
+}
+
+export default function Qidiruv({ kitoblar = [{ id: 1, nomi: "Atom", muallif: "Klir" }, { id: 2, nomi: "Iqror", muallif: "Tolstoy" }] }) {
+  const [soz, setSoz] = useState("");
+  const [tanlangan, setTanlangan] = useState(null);
+
+  const yozildi = (e) => setSoz(e.target.value);
+
+  return (
+    <>
+      <input value={soz} onChange={yozildi} />
+      <ul>{kitoblar.filter((k) => k.nomi.toLowerCase().includes(soz.toLowerCase())).map((k) => <Qator key={k.id} kitob={k} onTanla={setTanlangan} />)}</ul>
+      <p>{tanlangan?.muallif ?? "-"}</p>
+    </>
+  );
+}
+--- yechim
+import { useState, type ChangeEvent } from "react";
+
+type Kitob = { id: number; nomi: string; muallif: string };
+
+function Qator({ kitob, onTanla }: { kitob: Kitob; onTanla: (k: Kitob) => void }) {
+  return <li onClick={() => onTanla(kitob)}>{kitob.nomi}</li>;
+}
+
+export default function Qidiruv({ kitoblar = [{ id: 1, nomi: "Atom", muallif: "Klir" }, { id: 2, nomi: "Iqror", muallif: "Tolstoy" }] }: { kitoblar?: Kitob[] }) {
+  const [soz, setSoz] = useState("");
+  const [tanlangan, setTanlangan] = useState<Kitob | null>(null);
+
+  const yozildi = (e: ChangeEvent<HTMLInputElement>) => setSoz(e.target.value);
+
+  return (
+    <>
+      <input value={soz} onChange={yozildi} />
+      <ul>{kitoblar.filter((k) => k.nomi.toLowerCase().includes(soz.toLowerCase())).map((k) => <Qator key={k.id} kitob={k} onTanla={setTanlangan} />)}</ul>
+      <p>{tanlangan?.muallif ?? "-"}</p>
+    </>
+  );
+}
+--- turlar
+//: Qator kitobsiz ishlamaydi
+// @ts-expect-error
+<Qator onTanla={() => {}} />;
+//: kitoblar turi
+type _1 = $Rost<$Teng<Parameters<typeof Qidiruv>[0]["kitoblar"], Kitob[] | undefined>>;
+--- test
+$mansiz("any yo'q", /\bany\b/, "any o'rniga aniq tur");
+$teng("Qidiradi va tanlaydi", async () => { await $yoz("#root input", "iq"); await $bos("#root li"); return [document.querySelectorAll("#root li").length, document.querySelector("#root p").textContent]; }, [1, "Tolstoy"]);
+--- maslahat
+To'rt joy: `Qator` props'i, `Qidiruv` props'i, `useState(null)`, `yozildi`.
+:::
+
+:::savol m10-05-s1
+`<Button href="/a" onClick={f}>` ni taqiqlash uchun?
+- [x] Ikki tur birlashmasi, har birida ikkinchisi `never`
+- [ ] Izoh yozib qo'yish
+izoh: `{ href: string; onClick?: never } | { onClick: () => void; href?: never }`.
+:::

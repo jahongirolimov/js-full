@@ -1,0 +1,212 @@
+JSX HTML'ga o'xshaydi, lekin u JavaScript. Farqlarini bir marta bilib olsangiz, xatolarning ko'pi yo'qoladi.
+
+## Jingalak qavs: bu yer JavaScript
+
+```jsx jonli
+export default function Profil() {
+  const ism = "Malika";
+  const yosh = 21;
+  const rasm = "https://react.dev/favicon.ico";
+
+  return (
+    <section>
+      <h2>{ism.toUpperCase()}</h2>
+      <p>Keyingi yil {yosh + 1} yoshga to'ladi.</p>
+      <p>Bugun: {new Date().getFullYear()}-yil</p>
+      <a href={rasm}>Havola</a>
+    </section>
+  );
+}
+```
+
+`{}` ichiga istalgan **ifoda** tushadi: o'zgaruvchi, hisob, funksiya chaqiruvi, `? :`. `if` va `for` tushmaydi, chunki ular qiymat bermaydi. Ularni `return` dan oldin yozasiz.
+
+Atributda ham shunday: `href={rasm}`. Qo'shtirnoq qo'yilsa, `href="{rasm}"` oddiy matn bo'ladi.
+
+## HTML'dan farqi
+
+| HTML | JSX | Nega |
+|---|---|---|
+| `class` | `className` | `class` JavaScript'da band so'z |
+| `for` | `htmlFor` | `for` ham band |
+| `<br>`, `<img>` | `<br />`, `<img />` | hamma teg yopiladi |
+| `onclick="f()"` | `onClick={f}` | funksiyaning o'zi beriladi |
+| `style="color: red"` | `style={{ color: "red" }}` | object beriladi |
+| `<!-- izoh -->` | `{/* izoh */}` | JavaScript izohi |
+| `tabindex`, `maxlength` | `tabIndex`, `maxLength` | camelCase |
+
+`aria-label` va `data-id` esa chiziqcha bilan qoladi.
+
+`style={{ }}` dagi ikki qavs: tashqarisi "JavaScript", ichkarisi object. Xususiyatlar camelCase: `backgroundColor`, `fontSize: 20` (piksel).
+
+## Bitta ota
+
+Komponent bitta narsa qaytaradi. Ortiqcha `<div>` kerak bo'lmasa, **fragment** `<>...</>`:
+
+```jsx jonli
+export default function Juft() {
+  return (
+    <>
+      <h2>Sarlavha</h2>
+      <p>Matn</p>
+    </>
+  );
+}
+```
+
+## Nimalar chiqadi, nimalar chiqmaydi
+
+```jsx jonli
+export default function Qiymatlar() {
+  return (
+    <ul>
+      <li>Son: {42}</li>
+      <li>Nol: {0}</li>
+      <li>true: {true}</li>
+      <li>null: {null}</li>
+      <li>undefined: {undefined}</li>
+      <li>Array: {["a", "b", "c"]}</li>
+    </ul>
+  );
+}
+```
+
+`true`, `false`, `null`, `undefined` ekranga chiqmaydi. `0` esa **chiqadi**, buni eslab qoling. Object'ni to'g'ridan-to'g'ri chiqarib bo'lmaydi, xato beradi: uning kerakli kalitini yozasiz.
+
+## Xavfsiz
+
+Matn doim matn bo'lib chiqadi:
+
+```jsx jonli
+export default function Izoh() {
+  const yozuv = "<img src=x onerror=alert(1)> salom";
+  return <p>{yozuv}</p>;
+}
+```
+
+`innerHTML` dagi XSS muammosi bu yerda yo'q. Istisnosi `dangerouslySetInnerHTML`, nomining o'zi ogohlantirib turibdi.
+
+## Aslida nima
+
+`<h1 className="katta">Salom</h1>` yig'ish paytida oddiy funksiya chaqiruviga aylanadi va natijasi oddiy object: `{ type: "h1", props: { className: "katta", children: "Salom" } }`. React shu object'larni solishtiradi. Demak JSX'ni o'zgaruvchiga solish ham, funksiyadan qaytarish ham mumkin:
+
+```jsx jonli
+export default function App() {
+  const sarlavha = <h2>O'zgaruvchidagi JSX</h2>;
+  return <div style={{ padding: 16, backgroundColor: "#e8f5f3" }}>{sarlavha}</div>;
+}
+```
+
+:::sayt react.dev | HTML'ni JSX'ga aylantirish
+React hujjatlari tayyor HTML uchun [transform.tools/html-to-jsx](https://transform.tools/html-to-jsx) vositasini tavsiya qiladi. HTML'ni chapga tashlasangiz, `class`, `for` va yopilmagan teglar o'zi tuzaladi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- "Adjacent JSX elements must be wrapped": ikkita element yonma-yon qaytarilgan. `<>` ga oling.
+- "Objects are not valid as a React child": `{odam}` yozilgan, `{odam.ism}` kerak.
+- `return` dan keyin yangi qatorda JSX, qavssiz. JavaScript `return;` deb o'qiydi va hech narsa chiqmaydi.
+
+:::mashq m8-02-a | HTML'dan JSX'ga | react
+Bu HTML'ni JSX'ga aylantiring. Natija bir xil bo'lsin.
+
+```html
+<div class="forma">
+  <label for="ism">Ism</label>
+  <input id="ism" maxlength="20">
+  <br>
+  <p style="color: teal; font-size: 20px">Salom</p>
+</div>
+```
+--- kod
+export default function App() {
+  return (
+    <div>
+    </div>
+  );
+}
+--- yechim
+export default function App() {
+  return (
+    <div className="forma">
+      <label htmlFor="ism">Ism</label>
+      <input id="ism" maxLength="20" />
+      <br />
+      <p style={{ color: "teal", fontSize: 20 }}>Salom</p>
+    </div>
+  );
+}
+--- test
+const q2 = (s) => document.querySelector(s);
+$rost("class", () => !!q2("div.forma"), "className ishlating");
+$teng("label maydonga bog'langan", () => q2("label")?.htmlFor, "ism");
+$teng("maxLength", () => q2("#ism")?.maxLength, 20);
+$teng("Uslub", () => [getComputedStyle(q2(".forma p")).color, getComputedStyle(q2(".forma p")).fontSize], ["rgb(0, 128, 128)", "20px"]);
+$rost("br bor", () => !!q2(".forma br"), "<br />");
+--- maslahat
+`style` ga object beriladi: `style={{ color: "teal", fontSize: 20 }}`.
+:::
+
+:::mashq m8-02-b | Ma'lumotdan ekranga | react
+`kitob` object'idan chiqaring:
+
+- `<h2>` da nomi
+- `.muallif` da `Muallif: Abdulla Qodiriy`
+- `.narx` da `45 000 so'm` ko'rinishida (tayyor `pul` funksiyasi bor)
+- `<img>` ning `src` va `alt` i object'dan
+--- kod
+const kitob = {
+  nomi: "O'tkan kunlar",
+  muallif: { ism: "Abdulla Qodiriy" },
+  narx: 45000,
+  rasm: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='80'><rect width='60' height='80' fill='teal'/></svg>",
+};
+const pul = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, " ") + " so'm";
+
+export default function App() {
+  return (
+    <article>
+    </article>
+  );
+}
+--- yechim
+const kitob = {
+  nomi: "O'tkan kunlar",
+  muallif: { ism: "Abdulla Qodiriy" },
+  narx: 45000,
+  rasm: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='80'><rect width='60' height='80' fill='teal'/></svg>",
+};
+const pul = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, " ") + " so'm";
+
+export default function App() {
+  return (
+    <article>
+      <img src={kitob.rasm} alt={kitob.nomi} />
+      <h2>{kitob.nomi}</h2>
+      <p className="muallif">Muallif: {kitob.muallif.ism}</p>
+      <p className="narx">{pul(kitob.narx)}</p>
+    </article>
+  );
+}
+--- test
+const tx = (s) => document.querySelector(s)?.textContent;
+$teng("Matnlar", () => [tx("h2"), tx(".muallif"), tx(".narx")], ["O'tkan kunlar", "Muallif: Abdulla Qodiriy", "45 000 so'm"]);
+$teng("Rasm", () => [document.querySelector("img")?.getAttribute("src") === kitob.rasm, document.querySelector("img")?.alt], [true, "O'tkan kunlar"]);
+$mansiz("Qotirilgan matn yo'q", />\s*45 ?000|>\s*Muallif: Abdulla/, "Qiymatlarni kitob dan oling");
+--- maslahat
+Funksiya ham `{}` ichida chaqiriladi: `{pul(kitob.narx)}`.
+:::
+
+:::savol m8-02-s1
+`<p>{xabarlar.length && "Yangi xabar bor"}</p>`, xabar yo'q. Ekranda nima chiqadi?
+- [ ] Hech narsa
+- [x] `0`
+izoh: `0 && ...` natijasi `0`, React esa `0` ni chiqaradi. `xabarlar.length > 0 && ...` yozing.
+:::
+
+:::savol m8-02-s2
+Nega `class` emas, `className`?
+- [x] JSX bu JavaScript, `class` esa unda band so'z
+- [ ] React o'zining CSS'ini ishlatadi
+izoh: Natijada DOM'da oddiy `class` atributi paydo bo'ladi.
+:::

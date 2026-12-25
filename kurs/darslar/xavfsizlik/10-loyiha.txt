@@ -1,0 +1,150 @@
+Zaif sahifani himoyalaysiz: kod ishlaydi, lekin ichida beshta teshik bor. Avval **o'zingiz** topib ko'ring, keyin tuzating.
+
+## Zaif sahifa
+
+```jsx jonli
+import { useState } from "react";
+
+const BAZA = [{ id: 1, ism: "Ali", matn: "Zo'r!", sayt: "https://misol.uz" }, { id: 2, ism: "<i>Bek</i>", matn: "<b>Salom</b>", sayt: "javascript:void(0)" }];
+
+export default function App() {
+  const [r, setR] = useState(BAZA);
+  const [matn, setMatn] = useState("");
+  const admin = localStorage.getItem("rol") === "admin";
+
+  function qosh() {
+    const token = Math.random().toString(36);                 // 1
+    console.log("yuborildi", { matn, token });                 // 2
+    setR([...r, { id: r.length + 1, ism: "Siz", matn, sayt: "#" }]);
+  }
+  return (
+    <>
+      {r.map((x) => (
+        <div key={x.id}>
+          <a href={x.sayt} target="_blank">{x.ism}</a>:{" "}     {/* 3 */}
+          <span dangerouslySetInnerHTML={{ __html: x.matn }} />  {/* 4 */}
+          {admin && <button>O'chirish</button>}                  {/* 5 */}
+        </div>
+      ))}
+      <input value={matn} onChange={(e) => setMatn(e.target.value)} /><button onClick={qosh}>Yuborish</button>
+    </>
+  );
+}
+```
+
+| № | Teshik | Tuzatish |
+|---|---|---|
+| 1 | bashorat qilinadigan token | `crypto.randomUUID()`, yaxshisi server beradi |
+| 2 | maxfiy narsa konsolda | olib tashlash |
+| 3 | begona havola tekshirilmagan | protokol ruxsat ro'yxati |
+| 4 | XSS | `{x.matn}` |
+| 5 | rol `localStorage` da | faqat ko'rinish, server tekshirsin |
+
+## O'z loyihangizni tekshirish
+
+Do'kon yoki admin panelingizni oling va ro'yxat bo'yicha yuring:
+
+:::reja m15-10
+- m15-10-1 | `dangerouslySetInnerHTML` va `innerHTML` qidirildi, har biri olib tashlandi yoki tozalanadi
+- m15-10-2 | Foydalanuvchi kiritgan havola va rasm manzillari tekshiriladi
+- m15-10-3 | `git log -p` da `.env`, kalit, parol yo'q
+- m15-10-4 | `dist/` ichida maxfiy qiymat qidirildi, topilmadi
+- m15-10-5 | Token qayerda turgani ataylab tanlangan, sababi README'da
+- m15-10-6 | Chiqishda token, kesh va shaxsiy store'lar tozalanadi
+- m15-10-7 | CSP va boshqa sarlavhalar qo'yildi, avval Report-Only bilan
+- m15-10-8 | `npm audit --omit=dev` ko'rildi
+- m15-10-9 | Xato xabarlarida texnik ma'lumot yo'q
+:::
+
+Boshlang'ich sarlavhalar, `vercel.json`:
+
+```json
+{
+  "headers": [{
+    "source": "/(.*)",
+    "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+      { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+      { "key": "Content-Security-Policy-Report-Only", "value": "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'" }
+    ]
+  }]
+}
+```
+
+:::sayt securityheaders.com | O'z saytingizga baho
+[securityheaders.com](https://securityheaders.com) yoki [MDN Observatory](https://developer.mozilla.org/en-US/observatory) ga **o'z** saytingiz manzilini yozing. Qaysi sarlavha yetishmasligini va nimaga kerakligini aytadi.
+:::
+
+:::mashq m15-10-a | Tuzatilgan izohlar | react
+Yuqoridagi g'oyada `Izohlar` ni xavfsiz yozing:
+
+- matn va ism oddiy matn bo'lib chiqadi
+- `sayt` faqat `http:` yoki `https:` bo'lsa `<a>` (`rel="noopener"`), aks holda ism oddiy `<span>` da
+- `O'chirish` tugmasi faqat `foydalanuvchi.rol === "admin"` da. Bosilsa `ochir(id)` kutiladi: `true` bo'lsa ro'yxatdan ketadi, `false` (server rad etdi) bo'lsa qoladi va `role="alert"` da `Ruxsat yo'q`
+--- kod
+import { useState } from "react";
+
+const BAZA = [{ id: 1, ism: "Ali", matn: "Zo'r", sayt: "https://misol.uz/" }, { id: 2, ism: "Bek", matn: "<b>Salom</b>", sayt: "javascript:void(0)" }];
+
+export default function Izohlar({ izohlar = BAZA, foydalanuvchi = null, ochir = async () => true }) {
+  const [r, setR] = useState(izohlar);
+  return (
+    <ul>
+      {r.map((x) => <li key={x.id}><a href={x.sayt}>{x.ism}</a>: <span dangerouslySetInnerHTML={{ __html: x.matn }} /></li>)}
+    </ul>
+  );
+}
+--- yechim
+import { useState } from "react";
+
+const BAZA = [{ id: 1, ism: "Ali", matn: "Zo'r", sayt: "https://misol.uz/" }, { id: 2, ism: "Bek", matn: "<b>Salom</b>", sayt: "javascript:void(0)" }];
+
+function havola(s) {
+  try {
+    const u = new URL(s);
+    return ["http:", "https:"].includes(u.protocol) ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
+export default function Izohlar({ izohlar = BAZA, foydalanuvchi = null, ochir = async () => true }) {
+  const [r, setR] = useState(izohlar);
+  const [xato, setXato] = useState("");
+
+  async function bosildi(id) {
+    if (await ochir(id)) { setR((e) => e.filter((x) => x.id !== id)); setXato(""); }
+    else setXato("Ruxsat yo'q");
+  }
+  return (
+    <>
+      <ul>
+        {r.map((x) => {
+          const h = havola(x.sayt);
+          return (
+            <li key={x.id}>
+              {h ? <a href={h} rel="noopener" target="_blank">{x.ism}</a> : <span>{x.ism}</span>}: <span>{x.matn}</span>
+              {foydalanuvchi?.rol === "admin" && <button onClick={() => bosildi(x.id)}>O'chirish</button>}
+            </li>
+          );
+        })}
+      </ul>
+      {xato && <p role="alert">{xato}</p>}
+    </>
+  );
+}
+--- test
+$teng("Matn va havola", () => { const l = [...document.querySelectorAll("#root li")]; return [l.map((x) => !!x.querySelector("a")), l[1].textContent.includes("<b>Salom</b>"), !!document.querySelector("#root b, #root button")]; }, [[true, false], true, false]);
+$teng("Admin o'chiradi", async () => { const e = await $chiz(Izohlar, { foydalanuvchi: { rol: "admin" } }); await $bos(e.querySelector("button")); await $kut(20); const r = e.querySelectorAll("li").length; e.ochir(); return r; }, 1);
+$teng("Server rad etdi", async () => { const e = await $chiz(Izohlar, { foydalanuvchi: { rol: "admin" }, ochir: async () => false }); await $bos(e.querySelector("button")); await $kut(20); const r = [e.querySelectorAll("li").length, e.querySelector("[role=alert]")?.textContent]; e.ochir(); return r; }, [2, "Ruxsat yo'q"]);
+--- maslahat
+`new URL(s).protocol` ni ruxsat ro'yxati bilan solishtiring.
+:::
+
+:::savol m15-10-s1
+Hamma nuqtani tuzatdingiz. Endi sayt 100% xavfsizmi?
+- [ ] Ha
+- [x] Yo'q, xavfsizlik doimiy ish: paketlar yangilanadi, kod o'zgaradi
+izoh: Shuning uchun ro'yxatni har katta o'zgarishdan keyin takrorlang.
+:::

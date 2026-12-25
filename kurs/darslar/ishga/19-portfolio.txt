@@ -1,0 +1,139 @@
+Birinchi ishga diplom emas, **ko'rsatadigan ishingiz** olib kiradi. Ish beruvchi portfolioga bir necha daqiqa ajratadi: shu vaqtda nimani ko'rishini siz hal qilasiz.
+
+## Nechta loyiha
+
+Uchta yaxshi loyiha o'nta o'quv mashqidan kuchli. Shu kursdan mos keladiganlari:
+
+1. **Do'kon va admin panel** (React ekotizimi moduli): router, kirish, Query, forma, rol.
+2. **Musiqa sayti** Next.js'da (keyingi dars): server komponent, metadata, deploy.
+3. **O'zingizniki**: tanishingizning do'koni, mahalla e'lonlari, o'zingizga kerak vosita. Eng ko'p savol shu haqda bo'ladi, chunki u kursdan emas.
+
+Har biri: internetda ochiladi, telefonda ishlaydi, bo'sh va xato holati bor, README bor.
+
+## README
+
+````matn
+# Do'kon
+
+Bir gap: nima va kim uchun.
+
+[Saytni ochish](https://...)  |  Sinov uchun: demo@misol.uz / demo1234
+
+![Bosh sahifa](rasm.png)
+
+## Imkoniyatlar
+- Filtr va bet URL'da, havolani ulashsa bo'ladi
+- Access token eskirsa, so'rov o'zi takrorlanadi
+
+## Texnologiyalar
+React 19, TypeScript, TanStack Query, Zustand, Vitest
+
+## Ishga tushirish
+npm ci
+cp .env.example .env
+npm run dev
+
+## Qiziq joyi
+Beshta so'rov birdan 401 olganda refresh bir marta ketadi: `src/api/mijoz.ts`
+
+## Keyingi qadam
+- E2E testlar
+````
+
+"Qiziq joyi" bo'limi suhbatdoshga tayyor savol beradi, va u savolga javobni siz bilasiz.
+
+Demo login **faqat sinov ma'lumotlari** bor hisob bo'lsin.
+
+## GitHub profili
+
+- Rasm, ism, bir gap: "Frontend dasturchi, React va TypeScript, Toshkent".
+- **Pinned**: uchta eng yaxshi repo, tavsifi va sayt manzili bilan.
+- Tugallanmagan va boshqalardan ko'chirilgan repo'larni yashiring (private).
+- Commit'lar mazmunli: `savatga promo kod qo'shildi`, `asdf` emas.
+
+## Rezyume: bir bet
+
+```matn
+Ism, telefon, email, GitHub, sayt
+
+Frontend dasturchi: React, TypeScript
+
+Loyihalar
+  Do'kon va admin panel (havola, kod)
+  - 12 sahifa, rolga qarab kirish, access/refresh token
+  - Ro'yxat sahifasi LCP 4.1 s dan 1.9 s ga tushdi (rasm va bo'lib yuklash)
+  - 34 ta test, har PR'da CI
+
+Tajriba / Ta'lim / Tillar
+```
+
+- Har qator: **nima qildim + natija**. "React bilan ishlaganman" emas. Raqam **haqiqiy** bo'lsin, so'rashadi.
+- "HTML 90%, CSS 85%" chiziqlari hech narsa demaydi.
+- Faqat bir-ikki savolga javob bera oladigan texnologiyani yozing.
+- E'londagi so'zlar bilan solishtiring: ular "Redux Toolkit" desa va siz bilsangiz, shunday yozing.
+
+## Qidirish
+
+- LinkedIn, hh.uz, Telegram kanallari, mahalliy IT Park rezidentlari, tanishlar.
+- Har arizaga 2-3 gap: nega aynan shu joy, qaysi loyihangiz mos.
+- Talablarning yarmi mos kelsa ham yuboring.
+- Hisob yuriting: qayerga, qachon, javob. Rad javobi kelsa, "nimani kuchaytirsam bo'ladi" deb so'rang.
+- 20 ta arizaga javob bo'lmasa: rezyume. Suhbatga chaqirib, keyin rad etishsa: suhbatga tayyorgarlik.
+
+:::sayt GitHub | Yaxshi README namunalari
+[github.com/matiassingers/awesome-readme](https://github.com/matiassingers/awesome-readme) da ko'plab yaxshi README yig'ilgan. Uchtasini ochib, birinchi ekranda nima ko'ringanini solishtiring.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Saytga kirish uchun ro'yxatdan o'tish majburiy, demo login yo'q. Ko'pchilik shu yerda yopadi.
+- API kaliti tugagan yoki bepul server uxlab qolgan. Ariza yuborishdan oldin havolalarni tekshiring.
+- Portfolio saytini oylab bezash. Oddiy bir bet yetadi, vaqtni loyihaga sarflang.
+
+:::reja m12-19
+- m12-19-1 | Uchta loyiha tanlandi, har biri internetda ochiladi
+- m12-19-2 | Har birida README: rasm, havola, demo login, qiziq joyi
+- m12-19-3 | GitHub profili to'ldirildi, 3 ta repo pin qilindi
+- m12-19-4 | Bir betlik rezyume, PDF
+- m12-19-5 | LinkedIn profili
+- m12-19-6 | Do'st bilan ikkita sinov suhbati
+- m12-19-7 | Birinchi 10 ta ariza yuborildi, jadvalda
+:::
+
+:::mashq m12-19-a | README tekshirgich
+`yetishmaydi(md)` README'da yo'q qismlarni shu tartibda qaytarsin:
+
+- `"sarlavha"`: `# ` bilan boshlangan qator
+- `"rasm"`: `![...](...)`
+- `"havola"`: `https://` li markdown havola (rasm emas)
+- `"ishga tushirish"`: `npm run dev` yoki `npm start`
+- `"texnologiyalar"`: shu so'z bor sarlavha (`##`, harf katta-kichikligi farqsiz)
+--- kod
+function yetishmaydi(md) {
+  return [];
+}
+--- yechim
+function yetishmaydi(md) {
+  return Object.entries({
+    sarlavha: /^# \S/m,
+    rasm: /!\[[^\]]*\]\([^)]+\)/,
+    havola: /(?<!!)\[[^\]]+\]\(https:\/\/[^)]+\)/,
+    "ishga tushirish": /npm (run dev|start)/,
+    texnologiyalar: /^#{2,} .*texnologiya/im,
+  }).filter(([, r]) => !r.test(md)).map(([n]) => n);
+}
+--- test
+$teng("Bo'sh", () => yetishmaydi(""), ["sarlavha", "rasm", "havola", "ishga tushirish", "texnologiyalar"]);
+$teng("To'liq", () => yetishmaydi("# Do'kon\n[Sayt](https://a.uz)\n![b](r.png)\n## Texnologiyalar\nReact\n```\nnpm run dev\n```"), []);
+$teng("Rasm havola emas", () => yetishmaydi("# A\n![b](https://a.uz/r.png)\n## TEXNOLOGIYALAR\nnpm start"), ["havola"]);
+$teng("## sarlavha emas", () => yetishmaydi("## A\n![b](r.png) [s](https://a.uz)\nnpm start\n## Texnologiyalar"), ["sarlavha"]);
+--- maslahat
+`(?<!!)\[` : oldida `!` bo'lmagan `[`. Qator boshi uchun `m` bayrog'i.
+:::
+
+:::savol m12-19-s1
+Rezyumeda qaysi qator kuchliroq?
+- [x] "Ro'yxat sahifasining LCP'sini 4.1 s dan 1.9 s ga tushirdim"
+- [ ] "React'ni yaxshi bilaman"
+izoh: Natijani tekshirsa va so'rasa bo'ladi. O'lchagan bo'lishingiz shart.
+:::

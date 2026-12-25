@@ -1,0 +1,190 @@
+Bir xil object turini uch joyda qayta yozish charchatadi va biri eskirib qoladi. Turga **nom** beramiz.
+
+## type va interface
+
+```ts ishlat
+type Mahsulot = {
+  id: number;
+  nomi: string;
+  narx: number;
+  rasm?: string;
+};
+
+function yorliq(m: Mahsulot): string {
+  return `${m.nomi}: ${m.narx} so'm`;
+}
+
+const royxat: Mahsulot[] = [
+  { id: 1, nomi: "Quloqchin", narx: 320000 },
+  { id: 2, nomi: "Sichqoncha", narx: 180000 },
+];
+
+console.log(royxat.map(yorliq));
+```
+
+`interface` ham object shaklini yozadi:
+
+```ts ishlat
+interface Odam {
+  ism: string;
+  salomlash(): string;
+}
+
+interface Talaba extends Odam {
+  kurs: number;
+}
+
+const t: Talaba = {
+  ism: "Bek",
+  kurs: 2,
+  salomlash() { return "Men " + this.ism; },
+};
+console.log(t.salomlash(), t.kurs);
+```
+
+| | `type` | `interface` |
+|---|---|---|
+| object shakli | ha | ha |
+| `A \| B` birlashma, tuple, `string` ga nom | ha | yo'q |
+| kengaytirish | `A & B` | `extends` |
+| bir nom ikki marta yozilsa | xato | qo'shilib ketadi |
+
+Qaysi biri? Ikkalasi ham bo'ladi, loyihada bir xil bo'lsin. Bu kursda asosan `type`.
+
+## Birlashtirish: &
+
+```ts ishlat
+type Asos = { id: number; yaratilgan: string };
+type Izoh = Asos & { matn: string; muallif: string };
+
+const izoh: Izoh = { id: 7, yaratilgan: "2026-12-25", matn: "Zo'r", muallif: "Nodira" };
+console.log(izoh.matn, izoh.id);
+```
+
+`&` "ikkalasi ham": hamma kalit bo'lishi shart.
+
+## Shakl muhim, nom emas
+
+```ts ishlat
+type Nuqta = { x: number; y: number };
+
+function chiz(n: Nuqta) { console.log(n.x, n.y); }
+
+const shahar = { x: 10, y: 20, nomi: "Xiva" };
+chiz(shahar); // ortiqcha nomi bor, lekin x va y joyida: mumkin
+```
+
+Kerakli kalitlar bo'lsa, yetadi. Buni structural typing deyishadi. Bitta istisno bor: object'ni **shu yerning o'zida** yozsangiz, ortiqcha kalit xato bo'ladi, chunki u ko'pincha imlo xatosi:
+
+```ts ishlat
+// Ataylab xato beradi: ortiqcha kalit
+type Nuqta = { x: number; y: number };
+const n: Nuqta = { x: 1, y: 2, z: 3 };
+console.log(n);
+```
+
+## Nomlash
+
+Tur nomi katta harf bilan, birlikda: `Mahsulot`, `Mahsulotlar` emas. Ro'yxat `Mahsulot[]`. `IMahsulot` kabi old harf qo'yish eski odat, shart emas.
+
+:::sayt npm | Kutubxona turlarini o'qish
+VS Code'da `useState` ustiga `Ctrl` (macOS'da `Cmd`) bosib tursangiz, uning tur yozilgan fayliga olib o'tadi. Notanish kutubxonada ham funksiya nima olishini shu yerdan bilasiz.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `type Odam = { ism: "string" }`: qo'shtirnoq bilan aynan `"string"` so'zi bo'lib qoladi.
+- `type X = {...}` va `const x: X = {...}` ni adashtirish. Birinchisida `=` dan keyin **turlar**, ikkinchisida **qiymatlar**.
+- Bir nechta kalit birga keladi yoki birga bo'lmaydi, lekin hammasi `?` qilib yozilgan. Buning to'g'ri yo'li union darsida.
+
+:::mashq m7-03-a | Blog turlari | ts
+Turlar yozing:
+
+- `Muallif`: `id` son, `ism` satr
+- `Maqola`: `id` son, `sarlavha` satr, `muallif` `Muallif` turida, `teglar` satrlar array'i, `rasm` ixtiyoriy satr
+
+`qisqa(m)` `Maqola` olib, `"sarlavha (ism)"` qaytarsin.
+--- kod
+type Muallif = {};
+type Maqola = {};
+
+function qisqa(m) {
+
+}
+--- yechim
+type Muallif = { id: number; ism: string };
+type Maqola = {
+  id: number;
+  sarlavha: string;
+  muallif: Muallif;
+  teglar: string[];
+  rasm?: string;
+};
+
+function qisqa(m: Maqola): string {
+  return `${m.sarlavha} (${m.muallif.ism})`;
+}
+--- test
+$teng("Ishlaydi", () => qisqa({ id: 1, sarlavha: "TS", muallif: { id: 2, ism: "Oybek" }, teglar: [] }), "TS (Oybek)");
+--- turlar
+//: Muallif
+type _1 = $Rost<$Teng<Muallif, { id: number; ism: string }>>;
+//: Maqola kalitlari
+type _2 = $Rost<$Teng<Maqola["muallif"], Muallif>>;
+type _3 = $Rost<$Teng<Maqola["teglar"], string[]>>;
+type _4 = $Rost<$Teng<Maqola["id"], number>>;
+//: rasm ixtiyoriy
+const mq: Maqola = { id: 1, sarlavha: "a", muallif: { id: 1, ism: "b" }, teglar: [] };
+type _5 = $Rost<$Teng<Maqola["rasm"], string | undefined>>;
+//: muallif majburiy
+// @ts-expect-error
+const mq2: Maqola = { id: 1, sarlavha: "a", teglar: [] };
+--- maslahat
+Tur ichida boshqa tur ishlatiladi: `muallif: Muallif`.
+:::
+
+:::mashq m7-03-b | Kengaytirish | ts
+- `Foydalanuvchi`: `ism`, `email` (satr)
+- `Admin`: `Foydalanuvchi` ning hammasi va `ruxsatlar: string[]`
+- `ruxsatBor(a, nom)`: admin ruxsatlari ichida `nom` bormi
+--- kod
+type Foydalanuvchi = { ism: string; email: string };
+type Admin = { ism: string };
+
+function ruxsatBor(a: Admin, nom: string) {
+
+}
+--- yechim
+type Foydalanuvchi = { ism: string; email: string };
+type Admin = Foydalanuvchi & { ruxsatlar: string[] };
+
+function ruxsatBor(a: Admin, nom: string): boolean {
+  return a.ruxsatlar.includes(nom);
+}
+--- test
+$teng("Ishlaydi", () => [ruxsatBor({ ism: "a", email: "b", ruxsatlar: ["ochirish"] }, "ochirish"), ruxsatBor({ ism: "a", email: "b", ruxsatlar: [] }, "ochirish")], [true, false]);
+--- turlar
+//: Admin da hamma kalit bor
+type _1 = $Rost<$Teng<keyof Admin, "ism" | "email" | "ruxsatlar">>;
+//: Admin oddiy foydalanuvchi o'rnida ham ishlaydi
+declare const ad: Admin;
+const fo: Foydalanuvchi = ad;
+//: Natija boolean
+type _2 = $Rost<$Teng<ReturnType<typeof ruxsatBor>, boolean>>;
+--- maslahat
+`Foydalanuvchi & { ... }` yoki `interface Admin extends Foydalanuvchi`.
+:::
+
+:::savol m7-03-s1
+`type Javob = "ha" | "yo'q"` ni `interface` bilan yozib bo'ladimi?
+- [ ] Ha
+- [x] Yo'q
+izoh: `interface` faqat object (va funksiya) shaklini yozadi. Birlashma uchun `type`.
+:::
+
+:::savol m7-03-s2
+Funksiya `{ x: number }` kutadi. `const a = { x: 1, y: 2 }; f(a)` bo'ladimi?
+- [x] Ha, kerakli kalit bor
+- [ ] Yo'q, ortiqcha `y` bor
+izoh: Ortiqcha kalit faqat object to'g'ridan-to'g'ri yozilganda xato: `f({ x: 1, y: 2 })`.
+:::

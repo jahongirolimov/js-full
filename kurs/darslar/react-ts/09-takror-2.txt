@@ -1,0 +1,79 @@
+Generic, zod va UI kit'ni mustahkamlaymiz.
+
+:::mashq m10-09-a | Turlangan yuklash hook'i | react
+`useYukla<T>(yukla: () => Promise<T>)` `Holat<T>` birlashmasini qaytarsin: `{ tur: "yuklanmoqda" } | { tur: "xato"; xabar: string } | { tur: "tayyor"; malumot: T }`.
+--- kod
+import { useEffect, useState } from "react";
+
+type Holat<T> = any;
+
+export function useYukla(yukla) {
+  return { tur: "yuklanmoqda" };
+}
+
+const olish = async () => [{ id: 1, nomi: "Sut" }];
+
+export default function App() {
+  const h = useYukla(olish);
+  if (h.tur === "yuklanmoqda") return <p>...</p>;
+  if (h.tur === "xato") return <p>{h.xabar}</p>;
+  return <ul>{h.malumot.map((m) => <li key={m.id}>{m.nomi}</li>)}</ul>;
+}
+--- yechim
+import { useEffect, useState } from "react";
+
+type Holat<T> =
+  | { tur: "yuklanmoqda" }
+  | { tur: "xato"; xabar: string }
+  | { tur: "tayyor"; malumot: T };
+
+export function useYukla<T>(yukla: () => Promise<T>): Holat<T> {
+  const [h, setH] = useState<Holat<T>>({ tur: "yuklanmoqda" });
+  useEffect(() => {
+    let kerak = true;
+    setH({ tur: "yuklanmoqda" });
+    yukla().then(
+      (malumot) => { if (kerak) setH({ tur: "tayyor", malumot }); },
+      (e: unknown) => { if (kerak) setH({ tur: "xato", xabar: e instanceof Error ? e.message : String(e) }); },
+    );
+    return () => { kerak = false; };
+  }, [yukla]);
+  return h;
+}
+
+const olish = async () => [{ id: 1, nomi: "Sut" }];
+
+export default function App() {
+  const h = useYukla(olish);
+  if (h.tur === "yuklanmoqda") return <p>...</p>;
+  if (h.tur === "xato") return <p>{h.xabar}</p>;
+  return <ul>{h.malumot.map((m) => <li key={m.id}>{m.nomi}</li>)}</ul>;
+}
+--- turlar
+//: Uch holat
+type _1 = $Rost<$Teng<Holat<number>["tur"], "yuklanmoqda" | "xato" | "tayyor">>;
+//: Ma'lumot turi saqlanadi
+type _2 = $Rost<$Teng<Extract<Holat<number>, { tur: "tayyor" }>["malumot"], number>>;
+//: Tekshirmasdan ma'lumotga tegib bo'lmaydi
+// @ts-expect-error
+function _X(h: Holat<number>) { return h.malumot; }
+--- test
+$teng("Tayyor", async () => { await $kut(40); return document.querySelector("#root li")?.textContent; }, "Sut");
+$teng("Xato", async () => { const y = async () => { throw new Error("uzildi"); }; const K = () => { const h = useYukla(y); return h.tur + ":" + (h.xabar ?? ""); }; const e = await $chiz(K, {}); await $kut(40); const r = e.textContent; e.ochir(); return r; }, "xato:uzildi");
+--- maslahat
+`useState<Holat<T>>({ tur: "yuklanmoqda" })`. `catch` dagi `e` turi `unknown`.
+:::
+
+:::savol m10-09-s1
+Komponent faqat `Mahsulot[]` ko'rsatadi, boshqa joyda ishlatilmaydi. Generic qilasizmi?
+- [ ] Ha, ehtiyot shart
+- [x] Yo'q, oddiy tur yetadi
+izoh: Generic ikki va undan ko'p tur bilan ishlatilganda kerak.
+:::
+
+:::savol m10-09-s2
+zod tekshiruvi qayerda kerak?
+- [x] Ma'lumot tashqaridan kirgan joyda
+- [ ] Har komponentda
+izoh: Kirishda bir marta tekshirilgach, ichkarida turlarga ishonsa bo'ladi.
+:::

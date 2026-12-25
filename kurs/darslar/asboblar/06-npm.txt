@@ -1,0 +1,169 @@
+npm tayyor kod omboriga eshik: React ham, Vite ham shu yerdan keladi. Paket kerak bo'lsa bitta buyruq bilan o'rnatasiz, lekin nima o'rnatilganini tushunish kerak.
+
+## Loyiha ochish
+
+```terminal
+mkdir npm-sinov
+cd npm-sinov
+npm init -y
+npm install dayjs
+```
+
+Uchta yangi narsa paydo bo'ladi:
+
+| Nima | Vazifasi | Git'ga |
+|---|---|---|
+| `package.json` | loyiha pasporti: nomi, buyruqlar, paketlar | ha |
+| `package-lock.json` | aynan qaysi versiya o'rnatilgani | **ha** |
+| `node_modules` | paketlarning o'zi | yo'q |
+
+`package.json` dagi `"type": "module"` qatori Node'ga fayllar `import` / `export` ishlatishini aytadi. Yo'q bo'lsa, qo'shib qo'ying.
+
+`index.js` yozib, `node index.js` bilan ishga tushiring:
+
+```js
+import dayjs from "dayjs";
+
+console.log(dayjs().format("DD.MM.YYYY"));
+```
+
+## Ikki xil paket
+
+```terminal
+npm install react
+npm install -D vite
+```
+
+- `dependencies`: dastur **ishlashi** uchun kerak (React).
+- `devDependencies` (`-D`): faqat **yozayotganda** kerak (Vite, ESLint, test).
+
+## Versiya nimani aytadi: semver
+
+`19.3.1` = **major.minor.patch**
+
+| Qism | O'zgarsa |
+|---|---|
+| patch `1` | xato tuzatilgan |
+| minor `3` | yangi imkoniyat, eskisi ishlaydi |
+| major `19` | **eski kod buzilishi mumkin**, yo'riqnomani o'qing |
+
+| Yozuv | Nimaga ruxsat |
+|---|---|
+| `^19.3.1` | 19.x ichida yangirog'i, 20 emas |
+| `~19.3.1` | faqat 19.3.x |
+| `19.3.1` | aynan shu |
+
+`0.x` versiyalarda `^` ehtiyotkorroq: `^0.4.2` faqat `0.4.x` ni oladi, chunki u yerda minor ham buzishi mumkin.
+
+`package-lock.json` shu oraliqdan aynan qaysi biri tushganini yozib qo'yadi. Shuning uchun hamkasbingizda ham bir xil versiya bo'ladi.
+
+> npm 12 dan boshlab paketlarning o'rnatish skriptlari (`postinstall`) o'zi ishlamaydi. Ogohlantirish chiqsa va paketga ishonsangiz: `npm approve-scripts paket-nomi`.
+
+## Kerakli buyruqlar
+
+| Buyruq | Ishi |
+|---|---|
+| `npm install` | `package.json` dagi hammasini o'rnatish |
+| `npm ci` | aynan `package-lock.json` bo'yicha, server va CI uchun |
+| `npm outdated` | qaysi paket eskirgan |
+| `npm update` | ruxsat etilgan oraliqda yangilash |
+| `npm audit` | ma'lum xavfsizlik muammolari |
+| `npm run nom` | `scripts` dagi buyruq |
+| `npx nom` | paketni o'rnatmasdan bir marta ishlatish |
+
+## O'z buyruqlaringiz
+
+```json
+"scripts": {
+  "dev": "vite",
+  "build": "vite build",
+  "tekshir": "npm run lint && npm run build"
+}
+```
+
+`&&` "avvalgisi muvaffaqiyatli bo'lsa" degani: `lint` xato bersa, `build` boshlanmaydi. `start` va `test` uchun `run` yozish shart emas: `npm test`.
+
+## Paket tanlash
+
+O'rnatishdan oldin [npmjs.com](https://www.npmjs.com/) da qarang:
+
+- nomi **aynan** to'g'rimi? O'xshash nomli zararli paketlar bo'ladi.
+- yaqinda yangilanganmi, haftalik yuklanishi qancha?
+- o'zingiz 10 qatorda yoza olmaysizmi?
+
+Har paket saytni og'irlashtiradi va yana bir notanish odamga ishonish degani.
+
+:::sayt npm | React sahifasi
+[npmjs.com/package/react](https://www.npmjs.com/package/react) da **Versions** bo'limini oching: patch va minor'lar tez-tez, major kam chiqadi. **Dependencies** soni ham shu yerda.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `node_modules` ni qo'lda tahrirlash. Keyingi `npm install` da yo'qoladi.
+- `package-lock.json` ni `.gitignore` ga qo'shish. Serverda boshqa versiya o'rnatilib, "menda ishlayapti" muammosi chiqadi.
+- G'alati xato chiqsa: `node_modules` ni o'chirib, `npm install`. Lock faylni o'chirish oxirgi chora.
+
+:::mashq m6-06-a | Versiyalarni solishtirish
+`solishtir(a, b)` `a` kattaroq bo'lsa `1`, kichik bo'lsa `-1`, teng bo'lsa `0` qaytarsin. Diqqat: `"1.10.0"` `"1.9.0"` dan katta.
+--- kod
+function solishtir(a, b) {
+
+}
+--- yechim
+function solishtir(a, b) {
+  const x = a.split(".").map(Number), y = b.split(".").map(Number);
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i] ? 1 : -1;
+  return 0;
+}
+--- test
+$teng("10 katta 9 dan", () => solishtir("1.10.0", "1.9.0"), 1);
+$teng("major hal qiladi", () => solishtir("1.99.99", "2.0.0"), -1);
+$teng("Teng", () => solishtir("3.1.4", "3.1.4"), 0);
+$teng("Saralash", () => ["2.0.0", "1.10.1", "1.9.9", "1.10.0"].sort(solishtir), ["1.9.9", "1.10.0", "1.10.1", "2.0.0"]);
+--- maslahat
+Satr sifatida solishtirsangiz `"10" < "9"` bo'ladi. `Number` qiling.
+:::
+
+:::mashq m6-06-b | Mos keladimi
+`mos(oraliq, versiya)` npm qoidasi bilan `true` / `false` qaytarsin:
+
+- `^1.2.3`: major bir xil va versiya kichik emas
+- `~1.2.3`: major va minor bir xil, versiya kichik emas
+- belgisiz: aynan teng
+
+Bu mashqda major doim 1 yoki undan katta.
+--- kod
+function mos(oraliq, versiya) {
+
+}
+--- yechim
+function mos(oraliq, versiya) {
+  const belgi = /^[\^~]/.test(oraliq) ? oraliq[0] : "";
+  const [a, b, c] = oraliq.slice(belgi.length).split(".").map(Number);
+  const [x, y, z] = versiya.split(".").map(Number);
+  if (belgi === "^") return x === a && (y > b || (y === b && z >= c));
+  if (belgi === "~") return x === a && y === b && z >= c;
+  return x === a && y === b && z === c;
+}
+--- test
+$teng("^ minor oshsa ham mayli", () => [mos("^1.2.3", "1.9.0"), mos("^1.2.3", "2.0.0"), mos("^1.2.3", "1.2.2")], [true, false, false]);
+$teng("~ faqat patch", () => [mos("~1.2.3", "1.2.9"), mos("~1.2.3", "1.3.0"), mos("~1.2.3", "1.2.1")], [true, false, false]);
+$teng("Aniq", () => [mos("1.2.3", "1.2.3"), mos("1.2.3", "1.2.4")], [true, false]);
+--- maslahat
+Avval birinchi belgini ajrating, keyin uch sonni solishtiring.
+:::
+
+:::savol m6-06-s1
+`^19.3.1` qaysi versiyani o'rnatishi mumkin?
+- [x] 19.4.0
+- [ ] 20.0.0
+- [ ] 19.3.0
+izoh: `^` major'ni saqlaydi va pastga tushmaydi.
+:::
+
+:::savol m6-06-s2
+ESLint qayerga yoziladi?
+- [ ] `dependencies`
+- [x] `devDependencies`
+izoh: Saytga kirgan odamga ESLint kerak emas, u faqat kod yozayotganda ishlaydi: `npm install -D eslint`.
+:::

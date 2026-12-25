@@ -1,0 +1,210 @@
+Har loyihada qayta-qayta kerak bo'ladigan beshta hook bor. O'zingiz yozib, `src/hooks` papkasiga yig'ing: keyingi loyihada tayyor bo'ladi.
+
+## useDebounce: yozib bo'lishini kutish
+
+```jsx jonli
+import { useEffect, useState } from "react";
+
+function useDebounce(qiymat, ms = 400) {
+  const [kech, setKech] = useState(qiymat);
+  useEffect(() => {
+    const id = setTimeout(() => setKech(qiymat), ms);
+    return () => clearTimeout(id);
+  }, [qiymat, ms]);
+  return kech;
+}
+
+export default function App() {
+  const [soz, setSoz] = useState("");
+  const kech = useDebounce(soz);
+
+  useEffect(() => {
+    if (kech) console.log("so'rov ketdi:", kech);
+  }, [kech]);
+
+  return <><input value={soz} onChange={(e) => setSoz(e.target.value)} placeholder="Tez yozing" /><p>Qidirilmoqda: {kech}</p></>;
+}
+```
+
+Har harfda oldingi taymer o'chadi. 10 harf yozilsa ham bitta so'rov ketadi.
+
+## usePrevious: oldingi qiymat
+
+```jsx jonli
+import { useState } from "react";
+
+function usePrevious(qiymat) {
+  const [juft, setJuft] = useState({ hozir: qiymat, oldingi: undefined });
+  if (juft.hozir !== qiymat) setJuft({ hozir: qiymat, oldingi: juft.hozir });
+  return juft.hozir !== qiymat ? juft.hozir : juft.oldingi;
+}
+
+export default function App() {
+  const [narx, setNarx] = useState(12500);
+  const oldin = usePrevious(narx);
+  return (
+    <>
+      <p>Kurs: {narx} {oldin !== undefined && (narx > oldin ? "▲" : "▼")} {oldin && `(oldin ${oldin})`}</p>
+      <button onClick={() => setNarx(narx + 50)}>Oshdi</button><button onClick={() => setNarx(narx - 30)}>Tushdi</button>
+    </>
+  );
+}
+```
+
+Internetda bu ko'pincha `useRef` + `useEffect` bilan yoziladi va `ref.current` chizish paytida o'qiladi. U ham ishlaydi, lekin React qoidasiga zid, linter ogohlantiradi. Yuqoridagi yozuv qoidaga mos: `set` chizish paytida faqat **shart ichida** chaqirilgan.
+
+## useMediaQuery: ekran shartiga ergashish
+
+Brauzerdagi tayyor manbaga ulanishning rasmiy yo'li `useSyncExternalStore`. Unga "qanday kuzatish" va "hozirgi qiymat" beriladi:
+
+```jsx jonli
+import { useSyncExternalStore } from "react";
+
+function useMediaQuery(sorov) {
+  return useSyncExternalStore(
+    (xabar) => {
+      const m = matchMedia(sorov);
+      m.addEventListener("change", xabar);
+      return () => m.removeEventListener("change", xabar);
+    },
+    () => matchMedia(sorov).matches,
+  );
+}
+
+export default function App() {
+  const tun = useMediaQuery("(prefers-color-scheme: dark)");
+  const keng = useMediaQuery("(min-width: 500px)");
+  return <p>Tizim: {tun ? "tun" : "kun"}, oyna: {keng ? "keng" : "tor"}</p>;
+}
+```
+
+Shu yo'l bilan `navigator.onLine` (`online` va `offline` hodisalari) ni ham kuzatish mumkin.
+
+## useKorindi: ekranga kirganda
+
+```jsx jonli
+import { useEffect, useRef, useState } from "react";
+
+function useKorindi() {
+  const ref = useRef(null);
+  const [korindi, setKorindi] = useState(false);
+  useEffect(() => {
+    const k = new IntersectionObserver(([x]) => { if (x.isIntersecting) { setKorindi(true); k.disconnect(); } });
+    k.observe(ref.current);
+    return () => k.disconnect();
+  }, []);
+  return [ref, korindi];
+}
+
+function Bolim({ nomi }) {
+  const [ref, korindi] = useKorindi();
+  return <section ref={ref} style={{ height: 120, margin: 8, background: korindi ? "teal" : "#ddd", transition: "background 1s", color: "white" }}>{nomi}</section>;
+}
+export default function App() {
+  return ["Bir", "Ikki", "Uch", "To'rt"].map((n) => <Bolim key={n} nomi={n} />);
+}
+```
+
+Shu hook cheksiz ro'yxatda ham ishlatiladi: oxirgi element ko'rinsa, keyingi bet yuklanadi.
+
+:::sayt Google | Taklif har harfda emas
+Tez yozsangiz, takliflar har harfga ulgurmay, bir oz to'xtaganda yangilanadi. O'z qidiruvingizda `useDebounce` ham serverni, ham foydalanuvchi internetini tejaydi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Debounce'ni maydon qiymatining o'ziga qo'yish: yozganingiz kech ko'rinadi. Maydon darrov, **so'rov** kech.
+- Hook ichida `localStorage` yoki `window` ni to'g'ridan-to'g'ri chizish paytida o'qish. Server tomonda chizilganda (Next.js) u yo'q.
+
+:::mashq m9-08-a | useDebounce | react
+`useDebounce(qiymat, ms)` ni yozing va `Qidiruv` da ishlating: `onQidir` faqat yozish to'xtagandan keyin chaqirilsin. Bo'sh so'z uchun chaqirilmasin.
+--- kod
+import { useEffect, useState } from "react";
+
+function useDebounce(qiymat, ms) {
+  return qiymat;
+}
+
+export default function Qidiruv({ onQidir = () => {}, ms = 80 }) {
+  const [soz, setSoz] = useState("");
+  return <input value={soz} onChange={(e) => setSoz(e.target.value)} />;
+}
+--- yechim
+import { useEffect, useState } from "react";
+
+function useDebounce(qiymat, ms) {
+  const [kech, setKech] = useState(qiymat);
+  useEffect(() => {
+    const id = setTimeout(() => setKech(qiymat), ms);
+    return () => clearTimeout(id);
+  }, [qiymat, ms]);
+  return kech;
+}
+
+export default function Qidiruv({ onQidir = () => {}, ms = 80 }) {
+  const [soz, setSoz] = useState("");
+  const kech = useDebounce(soz, ms);
+  useEffect(() => {
+    if (kech) onQidir(kech);
+  }, [kech, onQidir]);
+  return <input value={soz} onChange={(e) => setSoz(e.target.value)} />;
+}
+--- test
+$teng("Bitta chaqiruv", async () => { const r = []; const onQidir = (s) => r.push(s); const e = await $chiz(Qidiruv, { onQidir }); const i = e.querySelector("input"); for (const s of ["r", "re", "rea", "react"]) await $yoz(i, s); const darrov = [...r]; await $kut(160); const ikki = [i.value, darrov, [...r]]; await $yoz(i, ""); await $kut(160); e.ochir(); return [ikki, r]; }, [["react", [], ["react"]], ["react"]]);
+--- maslahat
+Maydonga `soz`, so'rovga `kech` beriladi.
+:::
+
+:::mashq m9-08-b | useNusxa | react
+`useNusxa(ms)` `[nusxalandi, nusxala]` qaytarsin:
+
+- `nusxala(matn)` `navigator.clipboard.writeText` ni chaqiradi, tugagach `nusxalandi` `true`
+- `ms` dan keyin yana `false`. Ketma-ket bosilsa, vaqt qaytadan boshlanadi
+- komponent ketsa, taymer tozalanadi
+--- kod
+import { useEffect, useRef, useState } from "react";
+
+function useNusxa(ms = 1500) {
+  return [false, async () => {}];
+}
+
+export default function Tugma({ matn = "salom", ms = 1500 }) {
+  const [nusxalandi, nusxala] = useNusxa(ms);
+  return <button onClick={() => nusxala(matn)}>{nusxalandi ? "Nusxalandi" : "Nusxa olish"}</button>;
+}
+--- yechim
+import { useEffect, useRef, useState } from "react";
+
+function useNusxa(ms = 1500) {
+  const [nusxalandi, setNusxalandi] = useState(false);
+  const soat = useRef(null);
+  useEffect(() => () => clearTimeout(soat.current), []);
+
+  async function nusxala(matn) {
+    await navigator.clipboard.writeText(matn);
+    setNusxalandi(true);
+    clearTimeout(soat.current);
+    soat.current = setTimeout(() => setNusxalandi(false), ms);
+  }
+  return [nusxalandi, nusxala];
+}
+
+export default function Tugma({ matn = "salom", ms = 1500 }) {
+  const [nusxalandi, nusxala] = useNusxa(ms);
+  return <button onClick={() => nusxala(matn)}>{nusxalandi ? "Nusxalandi" : "Nusxa olish"}</button>;
+}
+--- test
+let bufer = null;
+Object.defineProperty(navigator, "clipboard", { value: { writeText: async (m) => { bufer = m; } }, configurable: true });
+$teng("Nusxalaydi va qaytadi", async () => { const e = await $chiz(Tugma, { matn: "abc", ms: 100 }); const b = e.querySelector("button"); await $bos(b); const a = [bufer, b.textContent]; await $kut(140); const r = [a, b.textContent]; e.ochir(); return r; }, [["abc", "Nusxalandi"], "Nusxa olish"]);
+$teng("Ketma-ket bosilsa vaqt yangilanadi", async () => { const e = await $chiz(Tugma, { matn: "x", ms: 160 }); const b = e.querySelector("button"); await $bos(b); await $kut(90); await $bos(b); await $kut(90); const a = b.textContent; await $kut(120); const r = [a, b.textContent]; e.ochir(); return r; }, ["Nusxalandi", "Nusxa olish"]);
+--- maslahat
+Taymer raqami `useRef` da. Yangisidan oldin `clearTimeout`.
+:::
+
+:::savol m9-08-s1
+Qidiruvda debounce nimaga kerak?
+- [x] Har harfda so'rov yubormaslik uchun
+- [ ] Matn sekinroq chiqishi uchun
+izoh: Maydon darrov yangilanadi, faqat so'rov kechiktiriladi.
+:::

@@ -1,0 +1,152 @@
+Jamoada kod `main` ga to'g'ridan-to'g'ri yozilmaydi. Har o'zgarish **pull request** (PR) orqali o'tadi: boshqalar ko'radi, savol beradi, tekshiruvlar yuradi, keyin qo'shiladi. Yolg'iz ishlasangiz ham foydali: ish suhbatida PR'lar tarixi sizning ish uslubingizni ko'rsatadi.
+
+## PR qadamlari
+
+```terminal
+git switch main
+git pull
+git switch -c qidiruv
+git add .
+git commit -m "feat: mahsulot qidiruvi"
+git push -u origin qidiruv
+```
+
+1. `push` dan keyin GitHub sahifasida **Compare & pull request** tugmasi chiqadi.
+2. Sarlavha: nima qilindi. Tavsif: **nega**, qanday tekshirildi, ko'rinishi o'zgargan bo'lsa rasm.
+3. Boshqalar **Files changed** da izoh yozadi.
+4. Izohlarni shu branch'da tuzatib, yana `push` qilasiz. PR o'zi yangilanadi.
+5. **Merge** bosiladi, branch o'chiriladi.
+6. O'zingizda: `git switch main`, `git pull`.
+
+Yaxshi PR kichik bo'ladi. 100 qatorni diqqat bilan o'qishadi, 2000 qatorni "ko'rdim" deb qo'yishadi.
+
+## Code review
+
+Birovning kodini ko'rayotganda tartib bilan qarang:
+
+1. Kerakli ishni qilyaptimi?
+2. Chekka holatlar: bo'sh ro'yxat, xato javob, ikki marta bosish.
+3. Xavfsizlik: `innerHTML`, maxfiy kalit.
+4. Nomlar va tushunarlilik.
+
+| O'rniga | Shunday yozing |
+|---|---|
+| "Bu xato." | "Ro'yxat bo'sh bo'lsa, `arr[0].nomi` da xato beradi. `?.` qo'shsak-chi?" |
+| "Nega bunday?" | "Bu yerda `Map` tanlanganining sababi bormi?" |
+
+Sizga izoh yozishsa, gap kod haqida, siz haqingizda emas.
+
+## .gitignore
+
+Git kuzatmaydigan fayllar ro'yxati, loyiha ildizida turadi:
+
+```matn
+node_modules
+dist
+.env
+*.local
+*.log
+.DS_Store
+```
+
+| Yozuv | Ma'nosi |
+|---|---|
+| `dist` | shu nomli fayl yoki papka, istalgan joyda |
+| `/dist` | faqat ildizdagisi |
+| `*.log` | `.log` bilan tugaganlar |
+| `!muhim.log` | bundan mustasno |
+
+Fayl **oldin commit qilingan** bo'lsa, `.gitignore` yordam bermaydi. Kuzatuvdan chiqarish: `git rm --cached .env`, keyin commit.
+
+Maxfiy kalit GitHub'ga bir marta chiqdimi, uni o'chirish yetmaydi, tarixda qoladi. Kalitni **almashtiring**.
+
+## Issue
+
+Ish ro'yxati va xatolar uchun. Yaxshi xato xabari uch qismdan iborat: nima qildim, nima kutdim, nima bo'ldi. PR tavsifiga `Closes #12` yozsangiz, PR qo'shilganda 12-issue o'zi yopiladi.
+
+## Ochiq loyihaga hissa qo'shish
+
+1. Loyihaning `CONTRIBUTING.md` faylini o'qing.
+2. **Fork**: loyihaning o'z hisobingizdagi nusxasi.
+3. Fork'ni `git clone` qiling, branch oching, o'zgartiring, `push`.
+4. Asl loyihaga PR oching.
+
+Birinchi hissa hujjatdagi xato yoki tarjima bo'lishi mumkin. `good first issue` belgili vazifalar yangilar uchun. Katta ishdan oldin issue'da so'rang.
+
+:::sayt GitHub | React'dagi haqiqiy PR
+[github.com/facebook/react/pulls](https://github.com/facebook/react/pulls) ni oching va birorta PR'ga kiring. Tavsif, izohlar va avtomatik tekshiruvlar ro'yxati ko'rinadi: aynan shu darsdagi jarayon.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Yangi branch'ni eski `main` dan ochish. Avval `git pull`.
+- Bitta PR'da uchta mustaqil ish.
+- `.env` ni yuborib, keyin faqat faylni o'chirish. Kalit almashtirilishi kerak.
+
+:::mashq m6-05-a | .gitignore
+`kuzatilmaydi(qoidalar, yol)` fayl e'tibordan chiqarilsa `true` qaytarsin. Soddalashtirilgan qoidalar:
+
+- `node_modules`: yo'lning istalgan qismi shu nomda bo'lsa
+- `*.log`: fayl nomi `.log` bilan tugasa
+- `!muhim.log`: shu nomli fayl qaytadan kuzatiladi
+- **oxirgi** mos kelgan qoida yutadi
+--- kod
+function kuzatilmaydi(qoidalar, yol) {
+
+}
+--- yechim
+function kuzatilmaydi(qoidalar, yol) {
+  const qismlar = yol.split("/");
+  const mos = (q) => q.startsWith("*") ? qismlar.at(-1).endsWith(q.slice(1)) : qismlar.includes(q);
+  let natija = false;
+  for (const q of qoidalar) {
+    const inkor = q.startsWith("!");
+    if (mos(inkor ? q.slice(1) : q)) natija = !inkor;
+  }
+  return natija;
+}
+--- test
+const qd = ["node_modules", "*.log", "!muhim.log", ".env"];
+$teng("Papka ichi", () => kuzatilmaydi(qd, "node_modules/react/index.js"), true);
+$teng("Kengaytma", () => kuzatilmaydi(qd, "src/xato.log"), true);
+$teng("Mustasno", () => kuzatilmaydi(qd, "src/muhim.log"), false);
+$teng("Oddiy fayl", () => kuzatilmaydi(qd, "src/main.js"), false);
+$teng("O'xshash nom", () => kuzatilmaydi(qd, "src/node_modules_haqida.md"), false);
+--- maslahat
+`yol.split("/")` va `includes` aynan shu nomni topadi.
+:::
+
+:::mashq m6-05-b | Yopiladigan issue'lar
+`yopadi(tavsif)` PR tavsifidan yopiladigan issue raqamlarini takrorsiz, tartibda qaytarsin. Kalit so'zlar: `closes`, `fixes`, `resolves`, katta-kichik harf farqsiz.
+
+`"Closes #12, fixes #7. #99 ga qarang"` → `[12, 7]`
+--- kod
+function yopadi(tavsif) {
+
+}
+--- yechim
+function yopadi(tavsif) {
+  const topildi = [...tavsif.matchAll(/\b(?:closes|fixes|resolves) #(\d+)/gi)].map((m) => Number(m[1]));
+  return [...new Set(topildi)];
+}
+--- test
+$teng("Ikkitasi", () => yopadi("Closes #12, fixes #7. #99 ga qarang"), [12, 7]);
+$teng("Takror", () => yopadi("Fixes #3 va resolves #3"), [3]);
+$teng("Yo'q", () => yopadi("#5 bilan bog'liq"), []);
+--- maslahat
+`matchAll` va `(\d+)` guruhi, oxirida `Set`.
+:::
+
+:::savol m6-05-s1
+API kaliti GitHub'ga chiqib ketdi. Nima qilasiz?
+- [x] Kalitni bekor qilib, yangisini olaman
+- [ ] Faylni o'chirib, commit qilaman, shu yetadi
+izoh: Eski commit'larda kalit turaveradi va uni qidiradigan dasturlar bor.
+:::
+
+:::savol m6-05-s2
+`.env` `.gitignore` da bor, lekin `git status` da baribir chiqyapti. Nega?
+- [x] U avval commit qilingan, `git rm --cached .env` kerak
+- [ ] `.gitignore` faqat papkalar uchun
+izoh: `.gitignore` faqat hali kuzatilmayotgan fayllarga ta'sir qiladi.
+:::

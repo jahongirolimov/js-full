@@ -1,0 +1,226 @@
+Ikki komponent bir ma'lumotga qarasa, u kimniki? Qoida: state ikkalasining **eng yaqin umumiy otasida** turadi. Buni "state'ni ko'tarish" deyishadi.
+
+## Muammo
+
+Qidiruv va ro'yxat yonma-yon. So'z `Qidiruv` ichida bo'lsa, `Royxat` uni bilmaydi: props yonga bormaydi, faqat pastga.
+
+```jsx jonli
+import { useState } from "react";
+
+const ismlar = ["Aziza", "Bekzod", "Dilnoza", "Jasur"];
+
+function Qidiruv({ soz, onSoz }) {
+  return <input value={soz} onChange={(e) => onSoz(e.target.value)} placeholder="Ism" />;
+}
+
+function Royxat({ soz }) {
+  const topildi = ismlar.filter((i) => i.toLowerCase().includes(soz.toLowerCase()));
+  return <ul>{topildi.map((i) => <li key={i}>{i}</li>)}</ul>;
+}
+
+export default function App() {
+  const [soz, setSoz] = useState(""); // umumiy otada
+  return (
+    <>
+      <Qidiruv soz={soz} onSoz={setSoz} />
+      <Royxat soz={soz} />
+    </>
+  );
+}
+```
+
+Uch qadam:
+
+1. State'ni boladan olib, umumiy otaga ko'chiring.
+2. Qiymatni props qilib bering.
+3. O'zgartirish uchun funksiya bering: `onSoz`.
+
+Endi bitta manba bor. Ikkalasi hech qachon farq qilmaydi.
+
+## Faqat bittasi ochiq bo'lsin
+
+Avvalgi darsda har `Savol` mustaqil ochilardi. Bittasi ochilganda qolganlari yopilsin desak, "qaysi biri ochiq" degan bilim otaga chiqadi:
+
+```jsx jonli
+import { useState } from "react";
+
+function Savol({ matn, javob, ochiq, onBos }) {
+  return (
+    <div>
+      <button aria-expanded={ochiq} onClick={onBos}>{matn}</button>
+      {ochiq && <p>{javob}</p>}
+    </div>
+  );
+}
+
+export default function App() {
+  const [ochiqId, setOchiqId] = useState(1);
+  const r = [{ id: 1, s: "Narxi?", j: "Bepul" }, { id: 2, s: "Muddati?", j: "3 oy" }, { id: 3, s: "Sertifikat?", j: "Bor" }];
+  return r.map((x) => (
+    <Savol key={x.id} matn={x.s} javob={x.j} ochiq={x.id === ochiqId} onBos={() => setOchiqId(x.id === ochiqId ? null : x.id)} />
+  ));
+}
+```
+
+## Qanchalik balandga?
+
+Faqat **kerakli** balandlikka. Hamma state'ni `App` ga yig'sangiz, bitta harf yozilganda butun ilova qayta chiziladi va `App` ni o'qib bo'lmaydi. Maydonning "tegildi" holati shu formaniki, savat esa butun saytniki.
+
+## Prop drilling
+
+Ma'lumot chuqurda kerak, oradagi komponentlar esa uni shunchaki uzatadi:
+
+```matn
+App (foydalanuvchi)
+  Sahifa      uzatadi
+    Tepa      uzatadi
+      Avatar  ishlatadi
+```
+
+Ikki-uch qavat normal. Ko'paysa, uch yechim bor:
+
+1. **children bilan yig'ish**: `Avatar` ni `App` ning o'zida yasab, `<Sahifa tepa={<Avatar f={foydalanuvchi} />}>` qilib berish. Oradagilar hech narsa bilmaydi.
+2. **Context**: keyingi modulda.
+3. **Holat kutubxonasi**: Zustand, Redux. Katta ilovada.
+
+```jsx jonli
+function Sahifa({ tepa, children }) {
+  return <><header style={{ background: "#e8f5f3", padding: 10 }}>{tepa}</header><main>{children}</main></>;
+}
+function Avatar({ ism }) {
+  return <b>{ism[0]} {ism}</b>;
+}
+
+export default function App() {
+  const foydalanuvchi = { ism: "Laylo" };
+  return (
+    <Sahifa tepa={<Avatar ism={foydalanuvchi.ism} />}>
+      <p>Sahifa foydalanuvchi haqida hech narsa bilmaydi.</p>
+    </Sahifa>
+  );
+}
+```
+
+:::sayt Onlayn do'kon | Savat belgisi
+Mahsulot kartasida "Savatga" ni bossangiz, sahifa tepasidagi savat raqami oshadi. Karta va tepa qism uzoqda, demak savat ularning umumiy otasida (yoki context'da) turishi kerak. O'z do'koningizni yozganda birinchi shu savolga javob toping.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Props'ni state'ga ko'chirish: `const [n, setN] = useState(props.narx)`. Keyin ota narxni o'zgartirsa, bola eskisini ko'rsatadi. Props'ni to'g'ridan-to'g'ri ishlating.
+- `useEffect` bilan ikki state'ni tenglashtirish. Bitta state otada bo'lsa, tenglashtirish kerak emas.
+- Komponentni "nolga qaytarish" kerak bo'lsa, `key` ni o'zgartiring: `<Forma key={mahsulotId} />` yangi mahsulotda toza forma ochadi.
+
+:::mashq m8-11-a | Ikki o'lchov | react
+Ikki maydon bir-biriga bog'liq: `#c` Selsiy, `#f` Farengeyt. Biriga yozilsa, ikkinchisi o'zgaradi. `F = C * 9 / 5 + 32`.
+
+`App` da **bitta** state bo'lsin: Selsiy qiymati (satr). `Maydon` komponenti umumiy.
+
+Bo'sh maydonda ikkinchisi ham bo'sh bo'lsin.
+--- kod
+import { useState } from "react";
+
+function Maydon({ id, nomi, qiymat, onQiymat }) {
+  return <label>{nomi} <input id={id} /></label>;
+}
+
+export default function App() {
+  return (
+    <>
+      <Maydon id="c" nomi="Selsiy" />
+      <Maydon id="f" nomi="Farengeyt" />
+    </>
+  );
+}
+--- yechim
+import { useState } from "react";
+
+function Maydon({ id, nomi, qiymat, onQiymat }) {
+  return <label>{nomi} <input id={id} value={qiymat} onChange={(e) => onQiymat(e.target.value)} /></label>;
+}
+
+export default function App() {
+  const [c, setC] = useState("");
+  const f = c === "" ? "" : String((Number(c) * 9) / 5 + 32);
+  return (
+    <>
+      <Maydon id="c" nomi="Selsiy" qiymat={c} onQiymat={setC} />
+      <Maydon id="f" nomi="Farengeyt" qiymat={f} onQiymat={(v) => setC(v === "" ? "" : String(((Number(v) - 32) * 5) / 9))} />
+    </>
+  );
+}
+--- test
+const v11 = () => [document.querySelector("#c").value, document.querySelector("#f").value];
+$teng("Selsiydan", async () => { await $yoz("#c", "100"); return v11(); }, ["100", "212"]);
+$teng("Farengeytdan", async () => { await $yoz("#f", "32"); return v11(); }, ["0", "32"]);
+$teng("Bo'sh", async () => { await $yoz("#c", ""); return v11(); }, ["", ""]);
+--- maslahat
+Farengeyt state emas, `c` dan hisoblanadi.
+:::
+
+:::mashq m8-11-b | Bitta tanlov | react
+`Akkordeon`: bir vaqtda faqat bitta bo'lim ochiq. Ochiq bo'lim bosilsa, yopiladi. Boshida hammasi yopiq.
+
+State `Akkordeon` da, `Bolim` esa hech qanday state'siz.
+--- kod
+import { useState } from "react";
+
+function Bolim({ nomi, matn, ochiq, onBos }) {
+  return null;
+}
+
+export default function Akkordeon() {
+  const bolimlar = [
+    { id: "a", nomi: "HTML", matn: "Tuzilish" },
+    { id: "b", nomi: "CSS", matn: "Ko'rinish" },
+    { id: "c", nomi: "JS", matn: "Harakat" },
+  ];
+  return null;
+}
+--- yechim
+import { useState } from "react";
+
+function Bolim({ nomi, matn, ochiq, onBos }) {
+  return (
+    <section>
+      <button aria-expanded={ochiq} onClick={onBos}>{nomi}</button>
+      {ochiq && <p>{matn}</p>}
+    </section>
+  );
+}
+
+export default function Akkordeon() {
+  const bolimlar = [
+    { id: "a", nomi: "HTML", matn: "Tuzilish" },
+    { id: "b", nomi: "CSS", matn: "Ko'rinish" },
+    { id: "c", nomi: "JS", matn: "Harakat" },
+  ];
+  const [ochiqId, setOchiqId] = useState(null);
+  return bolimlar.map((b) => (
+    <Bolim key={b.id} nomi={b.nomi} matn={b.matn} ochiq={b.id === ochiqId} onBos={() => setOchiqId((o) => (o === b.id ? null : b.id))} />
+  ));
+}
+--- test
+const bt11 = () => [...document.querySelectorAll("#root button")], mt11 = () => [...document.querySelectorAll("#root p")].map((p) => p.textContent);
+$teng("Boshida yopiq", () => [bt11().length, mt11()], [3, []]);
+$teng("Bittasi ochiladi", async () => { await $bos(bt11()[0]); return mt11(); }, ["Tuzilish"]);
+$teng("Boshqasi ochilsa, oldingisi yopiladi", async () => { await $bos(bt11()[2]); return mt11(); }, ["Harakat"]);
+$teng("Yana bosilsa yopiladi", async () => { await $bos(bt11()[2]); return [mt11(), bt11().map((b) => b.getAttribute("aria-expanded"))]; }, [[], ["false", "false", "false"]]);
+$rost("Bolim da state yo'q", () => !/useState/.test(Bolim.toString()), "State Akkordeon da tursin");
+--- maslahat
+State'da ochiq bo'limning `id` si yoki `null`.
+:::
+
+:::savol m8-11-s1
+Ikki yonma-yon komponentga bir xil ma'lumot kerak. State qayerda?
+- [ ] Ikkalasida, `useEffect` bilan tenglab
+- [x] Eng yaqin umumiy otasida
+izoh: Bitta manba bo'lsa, farq qilib qolishi mumkin emas.
+:::
+
+:::savol m8-11-s2
+`useState(props.ism)` ning xavfi nimada?
+- [x] Props keyin o'zgarsa, state eskisicha qoladi
+- [ ] Xato beradi
+izoh: `useState` ga berilgan qiymat faqat birinchi chizishda ishlatiladi.
+:::

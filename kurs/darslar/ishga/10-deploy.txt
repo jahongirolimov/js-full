@@ -1,0 +1,129 @@
+Loyiha internetda turmasa, ish beruvchi uchun u yo'q. Joylash bir necha daqiqa, lekin muhit o'zgaruvchilari va yo'llarda ko'p kishi adashadi.
+
+## Vercel: Vite ham, Next.js ham
+
+1. Kodni GitHub'ga yuboring.
+2. [vercel.com](https://vercel.com) ga GitHub bilan kiring, **Add New › Project**, repo'ni tanlang.
+3. Turini o'zi taniydi. **Environment Variables** ni to'ldiring, **Deploy**.
+
+Shundan keyin `main` ga har push saytni yangilaydi, har PR esa o'z **preview** manzilini oladi: birlashtirishdan oldin ko'rib olasiz.
+
+| Xosting | Nimaga qulay |
+|---|---|
+| Vercel | Next.js, Vite |
+| Netlify, Cloudflare Pages | Vite, statik sayt |
+| GitHub Pages | statik sayt, server yo'q |
+
+Vite ilovasida `BrowserRouter` bo'lsa, Vercel'da `vercel.json`:
+
+```json
+{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
+```
+
+Next.js'ga bu kerak emas.
+
+## Muhit o'zgaruvchilari
+
+```matn
+.env.local        o'zingizda, Git'ga tushmaydi
+.env.example      nomlari bor, qiymati yo'q. Git'da turadi
+Vercel sozlamasi  Production, Preview, Development uchun alohida
+```
+
+| | Vite | Next.js |
+|---|---|---|
+| brauzerga chiqadi | `VITE_API` | `NEXT_PUBLIC_API` |
+| faqat server | yo'q | `DB_URL` |
+| o'qish | `import.meta.env.VITE_API` | `process.env.DB_URL` |
+
+Bu qiymatlar **yig'ish paytida** kodga yoziladi. Vercel'da o'zgartirsangiz, qaytadan deploy qiling.
+
+Ilova ishga tushganda tekshiring, aks holda `undefined/api/...` ga so'rov ketadi:
+
+```ts
+import { z } from "zod";
+export const env = z.object({ VITE_API: z.url() }).parse(import.meta.env);
+```
+
+## Yuborishdan oldin
+
+```terminal
+npm run lint
+npx tsc -b
+npm test -- --run
+npm run build
+npm run preview
+```
+
+Bularni "CI" darsidagidek GitHub Actions'ga ham qo'ying. `npm run preview` tayyor versiyani ochadi: `dev` da ishlab, `build` da buzilgan narsa shu yerda ko'rinadi.
+
+## Buzilib qolsa
+
+- **O'zingizda ishlaydi, serverda yig'ilmaydi**: fayl nomi harfi (`button.tsx` va `Button.tsx`). Windows va Mac farq qilmaydi, server (Linux) farqlaydi.
+- **Oq ekran**: brauzer konsoliga qarang, ko'pincha `env` yo'q.
+- **Tez qaytarish**: Vercel › Deployments › eski versiya › **Rollback**. Avval qaytaring, keyin sababini qidiring.
+
+Haqiqiy foydalanuvchilardagi xatolarni bilish uchun Sentry kabi xizmat ulanadi: brauzerdagi xato sizga xabar bo'lib keladi.
+
+:::sayt Vercel | Preview manzili
+Ochiq kodli Next.js loyihalarining PR'larida Vercel boti izohini ko'rasiz: ichida shu o'zgarish uchun alohida sayt manzili bor. Kodni o'qimasdan ham natijani bosib ko'rish mumkin.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `.env` ni commit qilish.
+- `http://localhost:3000` kodda qolib ketgan.
+- Juma kechqurun deploy qilib, uxlashga ketish.
+
+:::mashq m12-10-a | Muhitni tekshirish
+`muhit(xom, qoida)` tekshirilgan object qaytarsin:
+
+- `qoida`: `{ API: "url", PORT: "son", DEBUG: "bool?" }`. `?` ixtiyoriy
+- `url`: `new URL` o'tsin; `son`: raqamga; `bool`: `"true"`/`"false"` → boolean
+- yo'q ixtiyoriylar natijada bo'lmaydi
+- muammolar **hammasi birdan** aytilsin: `Error("API: url emas; PORT: yo'q")`, `qoida` tartibida
+- xabarlar: `yo'q` (bo'sh satr ham), `url emas`, `son emas`, `bool emas`
+--- kod
+function muhit(xom, qoida) {
+  return xom;
+}
+--- yechim
+function muhit(xom, qoida) {
+  const natija = {}, xatolar = [];
+  const oqi = {
+    url: (v) => (URL.canParse(v) ? v : undefined),
+    son: (v) => (Number.isFinite(Number(v)) ? Number(v) : undefined),
+    bool: (v) => ({ true: true, false: false })[v],
+  };
+  for (const [k, q] of Object.entries(qoida)) {
+    const tur = q.replace("?", ""), v = xom[k]?.trim();
+    if (!v) { if (tur === q) xatolar.push(`${k}: yo'q`); continue; }
+    const r = oqi[tur](v);
+    if (r === undefined) xatolar.push(`${k}: ${tur} emas`);
+    else natija[k] = r;
+  }
+  if (xatolar.length) throw new Error(xatolar.join("; "));
+  return natija;
+}
+--- test
+const Q10 = { API: "url", PORT: "son", DEBUG: "bool?" };
+$teng("To'g'ri", () => muhit({ API: "https://a.uz", PORT: "3000", DEBUG: "false", BOSHQA: "x" }, Q10), { API: "https://a.uz", PORT: 3000, DEBUG: false });
+$teng("Ixtiyoriy yo'q", () => muhit({ API: "https://a.uz", PORT: "0" }, Q10), { API: "https://a.uz", PORT: 0 });
+$teng("Hamma xato birdan", () => { try { muhit({ API: "a.uz", PORT: " ", DEBUG: "ha" }, Q10); return "o'tdi"; } catch (e) { return e.message; } }, "API: url emas; PORT: yo'q; DEBUG: bool emas");
+--- maslahat
+`URL.canParse(v)`. Xatolarni array'ga yig'ib, oxirida bitta `throw`.
+:::
+
+:::savol m12-10-s1
+Vercel'da `VITE_API` ni o'zgartirdim, sayt eskisiga so'rov yuboryapti. Nega?
+- [x] Qiymat yig'ishda yozilgan, qayta deploy kerak
+- [ ] Brauzer keshi, vaqt o'tsa tuzaladi
+izoh: Bu qiymatlar JavaScript fayl ichiga matn bo'lib kiradi.
+:::
+
+:::savol m12-10-s2
+Deploy'dan keyin sayt buzildi. Birinchi ish?
+- [x] Oldingi ishlagan versiyaga qaytarish
+- [ ] Saytni buzuq holda qoldirib, sababini qidirish
+izoh: Avval foydalanuvchilar ishlasin, keyin tinch holda tuzatasiz.
+:::

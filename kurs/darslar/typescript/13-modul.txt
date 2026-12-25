@@ -1,0 +1,231 @@
+Turlar ham fayldan faylga import qilinadi, tayyor kutubxonalarning turlari esa ba'zan alohida paketda bo'ladi. Shu darsda haqiqiy loyihada birinchi kunlarda uchraydigan savollarga javob bor.
+
+## Turni eksport qilish
+
+`src/turlar.ts`:
+
+```ts
+export type Mahsulot = { id: number; nomi: string; narx: number };
+```
+
+Boshqa faylda:
+
+```ts
+import type { Mahsulot } from "./turlar";
+import { yukla, type Sozlama } from "./api";
+```
+
+`import type` "bu faqat tur, tayyor kodda kerak emas" degani. Vite shablonidagi `verbatimModuleSyntax` buni talab qiladi: unutsangiz, muharrir aytadi.
+
+Hamma turni bitta faylga yig'ish shart emas. Tur uni ishlatadigan kod yonida tursa, topish oson. Ko'p joyda kerak bo'lganigina `turlar.ts` ga.
+
+## Kutubxona turlari
+
+| Vaziyat | Nima qilasiz |
+|---|---|
+| Turlari ichida (`zod`, `axios`) | hech narsa |
+| `Could not find a declaration file for module 'x'` | `npm install -D @types/x` |
+| `@types` ham yo'q | o'zingiz qisqa yozasiz, pastga qarang |
+
+React turlari alohida: `@types/react` va `@types/react-dom`. Vite shabloni ularni o'zi qo'shadi.
+
+```terminal
+npm install -D @types/react @types/react-dom
+```
+
+## .d.ts: faqat tur yozilgan fayl
+
+Turi yo'q kutubxona uchun `src/eski-kutubxona.d.ts`:
+
+```ts
+declare module "eski-kutubxona" {
+  export function sanaYoz(d: Date): string;
+}
+```
+
+Muhit o'zgaruvchilari uchun `src/env.d.ts`:
+
+```ts
+interface ImportMetaEnv {
+  readonly VITE_API: string;
+}
+```
+
+Endi `import.meta.env.VITE_AP` deb yozilsa, muharrir ko'rsatadi.
+
+`window` ga narsa qo'shilgan bo'lsa:
+
+```ts
+declare global {
+  interface Window {
+    hisoblagich?: number;
+  }
+}
+export {};
+```
+
+`interface` larning bir nomda qo'shilib ketishi aynan shu yerda kerak bo'ladi.
+
+## JavaScript loyihani TypeScript'ga o'tkazish
+
+Birdaniga emas, fayl-fayl:
+
+1. `npm install -D typescript` va `tsconfig.json`: `allowJs: true`, `strict: true`.
+2. Eng ko'p import qilinadigan, kichik fayldan boshlang: `format.js` → `format.ts`.
+3. Avval parametrlarga tur, keyin umumiy ma'lumotga `type`.
+4. Tushunarsiz joyda `unknown`, `any` emas.
+5. `npx tsc --noEmit` toza bo'lsa, commit. Keyingi fayl.
+
+TypeScript yozmasdan ham foyda olish mumkin: `.js` fayl boshiga `// @ts-check` va JSDoc izoh:
+
+```js
+// @ts-check
+/** @param {number} narx */
+function yoz(narx) { return narx.toFixed(0); }
+```
+
+## Class'larda
+
+```ts ishlat
+class Hisob {
+  readonly egasi: string;
+  #qoldiq = 0;
+
+  constructor(egasi: string) {
+    this.egasi = egasi;
+  }
+  sol(summa: number): this {
+    this.#qoldiq += summa;
+    return this;
+  }
+  get qoldiq(): number {
+    return this.#qoldiq;
+  }
+}
+
+interface Chiqariladi { matn(): string }
+
+class Chek implements Chiqariladi {
+  summa: number;
+  constructor(summa: number) { this.summa = summa; }
+  matn() { return this.summa + " so'm"; }
+}
+
+console.log(new Hisob("Ali").sol(100).sol(50).qoldiq, new Chek(5000).matn());
+```
+
+`implements` class kerakli metodlarga ega ekanini tekshiradi. TypeScript'ning `private` so'zi faqat tekshiruvda, `#` esa ishlayotganda ham yopiq.
+
+:::sayt npm | DT belgisi
+[npmjs.com](https://www.npmjs.com/) da paket nomi yonida ko'k **TS** belgisi bo'lsa, turlari ichida. **DT** bo'lsa, `@types/...` dan o'rnatasiz.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `import { Mahsulot }` tur uchun, `import type` siz: yig'ishda "does not provide an export named" xatosi.
+- `.d.ts` fayl `include` ichidagi papkada emas, TypeScript ko'rmaydi.
+- `@types/x` ni `dependencies` ga o'rnatish. `-D` yetadi.
+
+:::mashq m7-13-a | JS dan TS ga | ts
+Eski modulni o'tkazing: `Xabar` turini yozing va hamma joyga tur bering. `muhim` ixtiyoriy.
+--- kod
+let xabarlar = [];
+let id = 0;
+
+function qosh(matn, sozlama = {}) {
+  const x = { id: ++id, matn, muhim: sozlama.muhim ?? false };
+  xabarlar = [...xabarlar, x];
+  return x;
+}
+
+function qidir(soz, faqatMuhim = false) {
+  return xabarlar.filter((x) => x.matn.includes(soz) && (!faqatMuhim || x.muhim));
+}
+--- yechim
+type Xabar = { id: number; matn: string; muhim: boolean };
+
+let xabarlar: Xabar[] = [];
+let id = 0;
+
+function qosh(matn: string, sozlama: { muhim?: boolean } = {}): Xabar {
+  const x = { id: ++id, matn, muhim: sozlama.muhim ?? false };
+  xabarlar = [...xabarlar, x];
+  return x;
+}
+
+function qidir(soz: string, faqatMuhim = false): Xabar[] {
+  return xabarlar.filter((x) => x.matn.includes(soz) && (!faqatMuhim || x.muhim));
+}
+--- test
+$teng("Ishlaydi", () => { qosh("Salom"); qosh("Salom muhim", { muhim: true }); return [qidir("Salom").length, qidir("Salom", true).map((x) => x.matn)]; }, [2, ["Salom muhim"]]);
+--- turlar
+//: Xabar turi
+type _1 = $Rost<$Teng<Xabar, { id: number; matn: string; muhim: boolean }>>;
+//: qosh
+type _2 = $Rost<$Teng<ReturnType<typeof qosh>, Xabar>>;
+qosh("a");
+qosh("a", {});
+//: qidir Xabar[] qaytaradi
+type _3 = $Rost<$Teng<ReturnType<typeof qidir>, Xabar[]>>;
+//: muhim ga satr xato
+// @ts-expect-error
+qosh("a", { muhim: "ha" });
+--- maslahat
+`sozlama: { muhim?: boolean } = {}`.
+:::
+
+:::mashq m7-13-b | implements | ts
+`Ombor` interface'ini bajaradigan `XotiraOmbor` class'ini yozing. Ma'lumot `#` yopiq `Map` da tursin.
+--- kod
+interface Ombor {
+  ol(kalit: string): string | null;
+  qoy(kalit: string, qiymat: string): void;
+  readonly soni: number;
+}
+
+class XotiraOmbor {
+
+}
+--- yechim
+interface Ombor {
+  ol(kalit: string): string | null;
+  qoy(kalit: string, qiymat: string): void;
+  readonly soni: number;
+}
+
+class XotiraOmbor implements Ombor {
+  #m = new Map<string, string>();
+  ol(kalit: string): string | null {
+    return this.#m.get(kalit) ?? null;
+  }
+  qoy(kalit: string, qiymat: string): void {
+    this.#m.set(kalit, qiymat);
+  }
+  get soni(): number {
+    return this.#m.size;
+  }
+}
+--- test
+$teng("Ishlaydi", () => { const o = new XotiraOmbor(); o.qoy("a", "1"); o.qoy("a", "2"); return [o.ol("a"), o.ol("b"), o.soni]; }, ["2", null, 1]);
+$teng("Ma'lumot yopiq", () => { const o = new XotiraOmbor(); o.qoy("a", "1"); return Object.keys(o); }, []);
+$manba("implements", /class\s+XotiraOmbor\s+implements\s+Ombor/, "class XotiraOmbor implements Ombor");
+--- turlar
+//: Ombor o'rnida ishlaydi
+const omb: Ombor = new XotiraOmbor();
+--- maslahat
+`Map.get` topmasa `undefined` beradi, interface esa `null` so'raydi: `?? null`.
+:::
+
+:::savol m7-13-s1
+`Could not find a declaration file for module 'lodash'`. Yechim?
+- [x] `npm install -D @types/lodash`
+- [ ] `lodash` ni qayta o'rnatish
+izoh: Kutubxona JavaScript'da yozilgan, turlari alohida paketda.
+:::
+
+:::savol m7-13-s2
+Katta JS loyihani qanday o'tkazgan ma'qul?
+- [ ] Hamma faylni bir kunda `.ts` qilib
+- [x] Fayl-fayl, har biridan keyin tekshirib
+izoh: `allowJs` bilan ikkalasi yonma-yon yashaydi.
+:::

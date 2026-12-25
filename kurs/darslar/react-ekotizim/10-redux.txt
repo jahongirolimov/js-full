@@ -1,0 +1,153 @@
+Redux katta React ilovalarida uzoq yillar standart edi, vakansiyalarda hozir ham so'raladi. G'oyasi oddiy: ilova holati **bitta joyda** (store), o'zgartirish yo'li ham bitta (dispatch). Avval g'oyani o'zimiz yozamiz, keyingi darsda zamonaviy yozilishi.
+
+## Uch qoida
+
+1. Holat bitta object'da, **store** da.
+2. Holat faqat o'qiladi. O'zgartirish uchun **amal** (action) yuboriladi: `{ type: "savat/qosh", payload: {...} }`.
+3. Yangi holatni **reducer** hisoblaydi: `(holat, amal) => yangiHolat`.
+
+`useReducer` darsidagi narsaning o'zi, faqat komponentdan tashqarida va butun ilova uchun.
+
+```matn
+bosish ─► dispatch(amal) ─► reducer ─► yangi holat ─► obuna bo'lgan komponentlar qayta chiziladi
+```
+
+## O'z store'imiz, 12 qator
+
+```js ishlat
+function storeYasa(reducer) {
+  let holat = reducer(undefined, { type: "@@boshlash" });
+  const obunachilar = new Set();
+  return {
+    getState: () => holat,
+    dispatch(amal) {
+      holat = reducer(holat, amal);
+      obunachilar.forEach((f) => f());
+      return amal;
+    },
+    subscribe(f) { obunachilar.add(f); return () => obunachilar.delete(f); },
+  };
+}
+
+function savat(holat = [], amal) {
+  switch (amal.type) {
+    case "savat/qosh": return [...holat, amal.payload];
+    case "savat/tozala": return [];
+    default: return holat; // noma'lum amalda o'sha holat
+  }
+}
+
+const store = storeYasa(savat);
+store.subscribe(() => console.log("holat:", store.getState()));
+store.dispatch({ type: "savat/qosh", payload: "Non" });
+store.dispatch({ type: "savat/qosh", payload: "Sut" });
+store.dispatch({ type: "savat/tozala" });
+```
+
+`useReducer` dagidan farqi: noma'lum amalda `throw` emas, **o'sha holat** qaytadi. Chunki bitta amal hamma reducer'larga boradi va har biri faqat o'zinikini taniydi.
+
+## React bilan bog'lash
+
+```jsx jonli
+import { useSyncExternalStore } from "react";
+
+let holat = { son: 0, ism: "Ali" };
+const obuna = new Set();
+const dispatch = (a) => { holat = a.type === "oshir" ? { ...holat, son: holat.son + 1 } : { ...holat, ism: a.payload }; obuna.forEach((f) => f()); };
+const subscribe = (f) => { obuna.add(f); return () => obuna.delete(f); };
+const useSelector = (tanla) => useSyncExternalStore(subscribe, () => tanla(holat));
+
+function Son() { console.log("Son chizildi"); return <button onClick={() => dispatch({ type: "oshir" })}>{useSelector((h) => h.son)}</button>; }
+function Ism() { console.log("Ism chizildi"); return <input value={useSelector((h) => h.ism)} onChange={(e) => dispatch({ type: "ism", payload: e.target.value })} />; }
+export default () => <><Son /><Ism /></>;
+```
+
+Tugmani bosing: faqat `Son` chiziladi. **Selector** (`h => h.son`) context'dan asosiy farq: komponent faqat o'zi o'qigan qism o'zgarsa chiziladi.
+
+## Nega foydali
+
+- **Bashorat qilish oson**: har o'zgarishning nomi bor, reducer sof funksiya.
+- **Redux DevTools**: brauzer kengaytmasi har amalni va holatni ko'rsatadi, orqaga qaytarib ko'rsa bo'ladi.
+- **Uzoqdagi komponentlar** props'siz ulanadi.
+
+## Nega ko'p joyda kerak emas
+
+Kichik ilovada ortiqcha. Serverdan kelgan ma'lumotni TanStack Query yaxshiroq boshqaradi, forma React Hook Form'da. Qolgani ko'pincha context yoki Zustand'ga sig'adi. Redux'ni katta jamoa, murakkab holat va ko'p o'zaro ta'sir bo'lganda tanlashadi.
+
+:::sayt Redux DevTools | Amallar lentasi
+Chrome'ga Redux DevTools kengaytmasini o'rnating. Redux ishlatgan saytni ochganda (o'z loyihangizda ham), DevTools'da **Redux** varag'i chiqadi: chapda amallar ro'yxati, o'ngda holat. Ko'p katta saytlar buni tayyor versiyada o'chirib qo'yadi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Reducer ichida `holat.push(...)`: havola o'zgarmaydi, ekran yangilanmaydi.
+- Reducer ichida `fetch` yoki `Date.now()`.
+- Selector'da har safar yangi array: `h => h.savat.filter(...)`. Har dispatch'da qayta chiziladi. Yechimi keyingi darsda.
+
+:::mashq m11-10-a | combineReducers
+`birlashtir({ savat, mavzu })` bitta reducer qaytarsin: har kalit o'z reducer'iga o'z qismini beradi. Hech bir qism o'zgarmasa, **o'sha** object qaytsin.
+--- kod
+function birlashtir(reducerlar) {
+  return (holat = {}, amal) => holat;
+}
+--- yechim
+function birlashtir(reducerlar) {
+  return (holat = {}, amal) => {
+    let ozgardi = false;
+    const yangi = {};
+    for (const [k, r] of Object.entries(reducerlar)) {
+      yangi[k] = r(holat[k], amal);
+      if (yangi[k] !== holat[k]) ozgardi = true;
+    }
+    return ozgardi ? yangi : holat;
+  };
+}
+--- test
+const sv = (h = [], a) => (a.type === "qosh" ? [...h, a.payload] : h), mv = (h = "kun", a) => (a.type === "mavzu" ? a.payload : h);
+const R10 = birlashtir({ savat: sv, mavzu: mv });
+const B10 = R10(undefined, { type: "x" });
+$teng("Boshlang'ich", () => B10, { savat: [], mavzu: "kun" });
+$teng("Faqat kerakli qism", () => { const h = R10(B10, { type: "qosh", payload: "Non" }); return [h, h.mavzu === B10.mavzu]; }, [{ savat: ["Non"], mavzu: "kun" }, true]);
+$teng("O'zgarmasa o'sha object", () => R10(B10, { type: "noma'lum" }) === B10, true);
+--- maslahat
+`Object.entries(reducerlar)` bo'ylab yuring, `yangi[k] !== holat[k]` ni belgilang.
+:::
+
+:::mashq m11-10-b | Middleware
+Middleware `dispatch` dan oldin ishlaydi. `middlewareQosh(store, ...mw)` `store` ning yangi nusxasini qaytarsin, `mw`: `(store) => (keyingi) => (amal) => natija`. Birinchisi birinchi ishlaydi.
+
+Keyin `thunk` ni yozing: amal funksiya bo'lsa, uni `(dispatch, getState)` bilan chaqiradi.
+--- kod
+function middlewareQosh(store, ...mw) {
+  return store;
+}
+const thunk = (store) => (keyingi) => (amal) => keyingi(amal);
+--- yechim
+function middlewareQosh(store, ...mw) {
+  const yangi = { ...store, dispatch: (a) => zanjir(a) };
+  const zanjir = mw.map((m) => m(yangi)).reduceRight((keyingi, m) => m(keyingi), store.dispatch);
+  return yangi;
+}
+const thunk = (store) => (keyingi) => (amal) => (typeof amal === "function" ? amal(store.dispatch, store.getState) : keyingi(amal));
+--- test
+const s10 = () => { let h = 0; return { getState: () => h, dispatch: (a) => { if (a.type === "osh") h += a.payload ?? 1; return a; } }; };
+$teng("Tartib", () => { const iz = []; const m = (n) => () => (k) => (a) => { iz.push(n); return k(a); }; const s = middlewareQosh(s10(), m("a"), m("b")); s.dispatch({ type: "osh" }); return [iz, s.getState()]; }, [["a", "b"], 1]);
+$teng("thunk", async () => { const s = middlewareQosh(s10(), thunk); await s.dispatch(async (d, g) => { d({ type: "osh" }); await null; d({ type: "osh", payload: g() + 4 }); }); return s.getState(); }, 6);
+$teng("Oddiy amal ham o'tadi", () => { const s = middlewareQosh(s10(), thunk); s.dispatch({ type: "osh" }); return s.getState(); }, 1);
+--- maslahat
+`reduceRight` oxirgisidan boshlab o'raydi: `m(keyingi)`.
+:::
+
+:::savol m11-10-s1
+Redux reducer noma'lum amal olsa nima qiladi?
+- [x] O'sha holatni qaytaradi
+- [ ] Xato tashlaydi
+izoh: Har amal hamma reducer'larga boradi, ko'pchiligi uni tanimaydi.
+:::
+
+:::savol m11-10-s2
+Selector'ning context'dan afzalligi?
+- [x] Komponent faqat o'zi o'qigan qism o'zgarganda chiziladi
+- [ ] Kod qisqaroq
+izoh: Context'da qiymat o'zgarsa, uni o'qigan hamma komponent chiziladi.
+:::

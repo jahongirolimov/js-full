@@ -1,0 +1,146 @@
+Sayt uch soniyada ochilmasa, odam ketadi. Tezlik uch joyda yo'qoladi: **yuklash**, **chizish**, **javob berish**. Avval o'lchaymiz, keyin tuzatamiz.
+
+## Core Web Vitals
+
+| Ko'rsatkich | Nima | Yaxshi |
+|---|---|---|
+| **LCP** | eng katta element qachon ko'rindi | 2.5 s gacha |
+| **INP** | bosishga qancha vaqtda javob beradi | 200 ms gacha |
+| **CLS** | narsalar joyidan sakraydimi | 0.1 gacha |
+
+## O'lchash
+
+1. DevTools › **Lighthouse** › Mobile. **Tayyor** versiyada (`npm run build && npm run preview`) va maxfiy oynada: `npm run dev` sekin, kengaytmalar ham xalaqit beradi.
+2. DevTools › **Performance**: yozib oling, uzun qizil bo'laklarni qidiring.
+3. **Network** da `Slow 4G` va CPU 4x sekinlashtirish: foydalanuvchining telefoni sizning noutbukingiz emas.
+
+## Bundle: nima ko'p joy olyapti
+
+```terminal
+npm run build
+npx vite-bundle-visualizer
+```
+
+Rasmda eng katta bo'laklarni qidiring. Odatiy aybdorlar: moment (o'rniga `Intl`), butun lodash, hamma ikonkalar, faqat bitta sahifada kerak grafik.
+
+| Muammo | Yechim |
+|---|---|
+| og'ir sahifa hammaga yuklanadi | `lazy(() => import(...))` |
+| bitta funksiya uchun katta paket | o'zingiz yozing yoki kichigini oling |
+| hamma til, hamma shrift | faqat keragi |
+
+## Rasmlar
+
+Ko'pincha eng katta yutuq shu yerda:
+
+```html
+<img src="kichik.webp" srcset="kichik.webp 480w, katta.webp 1200w" sizes="(max-width: 600px) 100vw, 600px"
+     width="1200" height="800" alt="Quloqchin" loading="lazy">
+```
+
+- `width` va `height`: joy oldindan ajraladi, CLS bo'lmaydi.
+- Pastdagi rasmlarga `loading="lazy"`. **Tepadagi asosiy rasmga emas**: unga `fetchpriority="high"`.
+- WebP yoki AVIF, kerakli o'lchamda. 4000 px rasm 300 px joyda turmasin.
+
+## Bosishga javob
+
+Bitta uzun ish sahifani qotiradi. Uni bo'lib tashlash mumkin:
+
+```jsx jonli
+import { useState } from "react";
+
+const ish = (ms) => { const t = performance.now(); while (performance.now() - t < ms); };
+
+export default function App() {
+  const [h, setH] = useState("");
+  const qotir = () => { ish(1500); setH("Tugadi (sahifa 1.5 soniya qotdi)"); };
+  const bol = async () => {
+    for (let i = 1; i <= 30; i++) { ish(50); setH(`${i}/30`); await new Promise((r) => setTimeout(r)); } // brauzerga nafas
+    setH("Tugadi (qotmadi)");
+  };
+  return <><button onClick={qotir}>Birdan</button><button onClick={bol}>Bo'lib</button> <input placeholder="Ish paytida yozib ko'ring" /><p>{h}</p></>;
+}
+```
+
+Ikkalasi ham 1.5 soniya ishlaydi, lekin ikkinchisida yozish mumkin. Juda og'ir hisobni Web Worker'ga bering.
+
+React tomoni "memo" darsida: avval Profiler, keyin tuzilish, oxirida `memo`.
+
+## Tartib
+
+1. O'lchang va yozib qo'ying.
+2. **Eng katta** bitta muammoni tuzating.
+3. Qayta o'lchang. Yaxshilanmasa, qaytaring.
+
+:::sayt PageSpeed Insights | Haqiqiy odamlar ko'rsatkichi
+[pagespeed.web.dev](https://pagespeed.web.dev) ga istalgan mashhur sayt manzilini yozing. Tepadagi qism haqiqiy foydalanuvchilardan yig'ilgan, pastdagisi sinov natijasi. O'z saytingizda ham tekshiring.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Lighthouse balini 100 qilish uchun kunlab ishlash. Foydalanuvchi sezadigan narsani tuzating.
+- `npm run dev` da o'lchash.
+- Hamma rasmga `loading="lazy"`: tepadagi rasm kech chiqadi, LCP yomonlashadi.
+
+:::mashq m12-05-a | Ishni bo'lib bajarish
+`bolib(array, ish, { olcham = 100, onHolat })`: har elementga `ish(x)` ni bajarib, natijalar array'ini qaytarsin. Har `olcham` elementdan keyin brauzerga nafas bersin (`setTimeout` orqali) va `onHolat(bajarildi, jami)` ni chaqirsin (oxirgi bo'lakdan keyin ham).
+--- kod
+async function bolib(array, ish, { olcham = 100, onHolat } = {}) {
+  return array.map(ish);
+}
+--- yechim
+async function bolib(array, ish, { olcham = 100, onHolat } = {}) {
+  const r = [];
+  for (let i = 0; i < array.length; i += olcham) {
+    for (const x of array.slice(i, i + olcham)) r.push(ish(x));
+    onHolat?.(r.length, array.length);
+    await new Promise((ok) => setTimeout(ok));
+  }
+  return r;
+}
+--- test
+$teng("Natija", () => bolib([1, 2, 3, 4, 5], (x) => x * 2, { olcham: 2 }), [2, 4, 6, 8, 10]);
+$teng("Holat", async () => { const h = []; await bolib([1, 2, 3, 4, 5], (x) => x, { olcham: 2, onHolat: (a, b) => h.push(a + "/" + b) }); return h; }, ["2/5", "4/5", "5/5"]);
+$teng("Orada boshqa ish ulguradi", async () => { let ulgurdi = false, orada = null; setTimeout(() => { ulgurdi = true; }); await bolib([1, 2, 3, 4], (x) => { if (x === 4) orada = ulgurdi; return x; }, { olcham: 1 }); return orada; }, true);
+$teng("Bo'sh", () => bolib([], (x) => x), []);
+--- maslahat
+`await new Promise((ok) => setTimeout(ok))` navbatdagi boshqa ishlarga yo'l beradi. `await null` yetmaydi.
+:::
+
+:::mashq m12-05-b | Hisobotni o'qish
+`xulosa({ lcp, inp, cls })` (`lcp`, `inp` millisoniyada) yaxshi chegaradan oshganlarini nomi bilan qaytarsin, **eng ko'p oshgani** (chegaraga nisbatan) birinchi. Hammasi yaxshi bo'lsa `[]`.
+--- kod
+function xulosa(k) {
+  return [];
+}
+--- yechim
+function xulosa(k) {
+  const chegara = { lcp: 2500, inp: 200, cls: 0.1 };
+  return Object.keys(chegara)
+    .map((n) => [n, k[n] / chegara[n]])
+    .filter(([, x]) => x > 1)
+    .sort((a, b) => b[1] - a[1])
+    .map(([n]) => n);
+}
+--- test
+$teng("Yaxshi", () => xulosa({ lcp: 2500, inp: 200, cls: 0.1 }), []);
+$teng("Tartib", () => xulosa({ lcp: 3000, inp: 900, cls: 0.2 }), ["inp", "cls", "lcp"]);
+$teng("Bittasi", () => xulosa({ lcp: 1000, inp: 100, cls: 0.5 }), ["cls"]);
+--- maslahat
+Nisbat: `qiymat / chegara`.
+:::
+
+:::savol m12-05-s1
+Sahifa ochilayotganda tugma pastga sakrab, boshqa joyni bosib yubordingiz. Qaysi ko'rsatkich?
+- [x] CLS
+- [ ] LCP
+- [ ] INP
+izoh: Ko'pincha o'lchami yozilmagan rasm yoki keyin chiqadigan reklama sabab.
+:::
+
+:::savol m12-05-s2
+Lighthouse 45 ball berdi. Birinchi ish?
+- [x] Tayyor versiyada o'lchanganini tekshirib, eng katta muammoni topish
+- [ ] Hamma komponentni `memo` ga o'rash
+izoh: Ko'pincha sabab rasm yoki bundle hajmi.
+:::

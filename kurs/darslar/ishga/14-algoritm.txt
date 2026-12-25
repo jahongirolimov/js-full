@@ -1,0 +1,147 @@
+Suhbat masalalarining ko'pi bir necha **naqsh** ga tushadi. Naqshni tanisangiz, yangi masala ham tanish ko'rinadi. To'rttasini o'rganamiz.
+
+## 1. Lug'at (hash map)
+
+"Juftini top", "necha marta", "birinchi takrorlanmagan" desa, `Map` ni o'ylang.
+
+```js ishlat
+// Yig'indisi 9 bo'lgan ikki sonning indeksi
+function juft(a, maqsad) {
+  const korilgan = new Map();
+  for (const [i, x] of a.entries()) {
+    if (korilgan.has(maqsad - x)) return [korilgan.get(maqsad - x), i];
+    korilgan.set(x, i);
+  }
+  return null;
+}
+console.log(juft([2, 7, 11, 15], 9));
+```
+
+## 2. Ikki ko'rsatkich
+
+Saralangan array yoki satrning ikki uchidan ichkariga yurish:
+
+```js ishlat
+function palindrom(s) {
+  const t = s.toLowerCase().replace(/[^\p{L}\d]/gu, "");
+  for (let l = 0, r = t.length - 1; l < r; l++, r--) if (t[l] !== t[r]) return false;
+  return true;
+}
+console.log(palindrom("Kiyik"), palindrom("A-b, a!"), palindrom("olma"));
+```
+
+## 3. Suriladigan oyna
+
+"Eng uzun/katta **ketma-ket** bo'lak" desa: oynaning o'ng chetini suramiz, shart buzilsa chapini.
+
+```js ishlat
+// k ta ketma-ket kunning eng katta savdosi
+function engKatta(a, k) {
+  let oyna = a.slice(0, k).reduce((j, x) => j + x, 0), eng = oyna;
+  for (let i = k; i < a.length; i++) { oyna += a[i] - a[i - k]; eng = Math.max(eng, oyna); }
+  return eng;
+}
+console.log(engKatta([3, 1, 8, 6, 2], 2));
+```
+
+Har safar qayta qo'shmaymiz: kirgani qo'shiladi, chiqqani ayriladi. O(n).
+
+## 4. Rekursiya va eslab qolish
+
+Katta masala o'zining kichigidan yig'iladi. Bir xil kichik masala qaytalansa, natijasini eslab qolamiz (**dinamik dasturlash** ning boshi):
+
+```js ishlat
+let oddiy = 0, eslab = 0;
+const f1 = (n) => (oddiy++, n < 2 ? n : f1(n - 1) + f1(n - 2));
+const x = new Map(), f2 = (n) => { eslab++; if (n < 2) return n; if (!x.has(n)) x.set(n, f2(n - 1) + f2(n - 2)); return x.get(n); };
+console.log(f1(25), f2(25), "| chaqiruvlar:", oddiy, eslab);
+```
+
+## Masalani yechish tartibi
+
+1. O'z so'zingiz bilan qayta ayting, 2 ta misol yozing.
+2. Chekka holatlar: bo'sh, bitta element, takror, manfiy.
+3. Avval oddiy, sekin yechim. "Bu O(n²)".
+4. Qaysi ish takrorlanyapti? `Map` yoki oyna bilan olib tashlasa bo'ladimi?
+5. Yozing va misolni qo'lda yuriting.
+
+Kuniga bitta masala, ikki oy. [LeetCode](https://leetcode.com) da "Easy" dan boshlang, 20 daqiqada chiqmasa, yechimni o'qing va ertaga o'zingiz qayta yozing.
+
+:::sayt LeetCode | Naqsh bo'yicha mashq
+LeetCode'da masalalarni **Topics** bo'yicha tanlash mumkin: Hash Table, Two Pointers, Sliding Window. Aralash emas, bir haftada bitta naqsh ishlang, shunda tanib olish tezlashadi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Darrov kod yozish. Misolni qo'lda yechmasdan boshlamang.
+- `sort()` ni solishtirgichsiz: `[10, 9, 1].sort()` → `[1, 10, 9]`.
+- Yechimni yodlash. Nega ishlashini tushuntira olmasangiz, bilmagan hisoblanadi.
+
+:::mashq m12-14-a | Anagrammalar
+`guruhla(sozlar)` bir xil harflardan tuzilgan so'zlarni bitta array'ga yig'sin. Guruhlar va so'zlar birinchi uchrash tartibida.
+--- kod
+function guruhla(sozlar) {
+  return [];
+}
+--- yechim
+function guruhla(sozlar) {
+  return [...Map.groupBy(sozlar, (s) => [...s].sort().join("")).values()];
+}
+--- test
+$teng("Guruhlar", () => guruhla(["ona", "non", "ano", "nao", "olma"]), [["ona", "ano", "nao"], ["non"], ["olma"]]);
+$teng("Bo'sh", () => guruhla([]), []);
+$teng("Harflar soni muhim", () => guruhla(["aab", "abb"]), [["aab"], ["abb"]]);
+--- maslahat
+Saralangan harflar kalit bo'ladi: `ona` va `ano` ikkalasi `ano`.
+:::
+
+:::mashq m12-14-b | Takrorsiz eng uzun bo'lak
+`uzun(s)` hamma belgisi har xil bo'lgan eng uzun ketma-ket bo'lak **uzunligini** qaytarsin. O(n).
+--- kod
+function uzun(s) {
+  return 0;
+}
+--- yechim
+function uzun(s) {
+  const oxirgi = new Map();
+  let bosh = 0, eng = 0;
+  for (let i = 0; i < s.length; i++) {
+    if (oxirgi.has(s[i])) bosh = Math.max(bosh, oxirgi.get(s[i]) + 1);
+    oxirgi.set(s[i], i);
+    eng = Math.max(eng, i - bosh + 1);
+  }
+  return eng;
+}
+--- test
+$teng("Misollar", () => ["abcabcbb", "bbbb", "pwwkew", "", "abba", "dvdf"].map(uzun), [3, 1, 3, 0, 2, 3]);
+$teng("Tezligi", () => { const t = performance.now(); return [uzun("abcdefghij".repeat(20000)), performance.now() - t < 500]; }, [10, true]);
+--- maslahat
+Har belgining oxirgi joyini eslang. `bosh` hech qachon orqaga qaytmasin: `"abba"` da `Math.max` kerak bo'ladi.
+:::
+
+:::mashq m12-14-c | Bir vaqtdagi uchrashuvlar
+`xonalar(r)`: `[[boshlanish, tugash], ...]` uchrashuvlar uchun kamida nechta xona kerak? Biri 10 da tugab, boshqasi 10 da boshlansa, bitta xona yetadi.
+--- kod
+function xonalar(r) {
+  return r.length;
+}
+--- yechim
+function xonalar(r) {
+  const vaqt = r.flatMap(([b, t]) => [[b, 1], [t, -1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  let hozir = 0, eng = 0;
+  for (const [, d] of vaqt) eng = Math.max(eng, (hozir += d));
+  return eng;
+}
+--- test
+$teng("Misollar", () => [xonalar([[9, 10], [10, 11]]), xonalar([[9, 12], [10, 11], [11, 13]]), xonalar([[1, 5], [2, 6], [3, 4]]), xonalar([])], [1, 2, 3, 0]);
+$teng("Tartibsiz", () => xonalar([[13, 15], [9, 14], [8, 10]]), 2);
+--- maslahat
+Hodisalar: boshlanish +1, tugash -1. Vaqt bo'yicha saralang, teng vaqtda avval tugash.
+:::
+
+:::savol m12-14-s1
+"Eng uzun ketma-ket bo'lak" so'ralsa, qaysi naqshni sinaysiz?
+- [x] Suriladigan oyna
+- [ ] Rekursiya
+izoh: "Ketma-ket" so'zi oynaga ishora.
+:::

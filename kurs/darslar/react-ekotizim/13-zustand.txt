@@ -1,0 +1,180 @@
+Redux katta, context esa hammani qayta chizadi. **Zustand** o'rtasida turadi: bitta hook, Provider yo'q, selector bor. Yangi loyihalarda juda ko'p tanlanadi.
+
+```terminal
+npm i zustand
+```
+
+## Store: bitta hook
+
+```jsx jonli
+import { create } from "zustand";
+
+const useSavat = create((set, get) => ({
+  qatorlar: [],
+  qosh: (nomi) => set((h) => ({ qatorlar: [...h.qatorlar, nomi] })), // set birlashtiradi, ...h shart emas
+  tozala: () => set({ qatorlar: [] }),
+  soni: () => get().qatorlar.length,
+}));
+
+function Tepa() {
+  const n = useSavat((h) => h.qatorlar.length); // faqat uzunlik o'zgarsa chiziladi
+  return <header>Savat: <b>{n}</b></header>;
+}
+function Mahsulot({ nomi }) {
+  const qosh = useSavat((h) => h.qosh);
+  console.log(nomi, "chizildi");
+  return <button onClick={() => qosh(nomi)}>{nomi} +</button>;
+}
+export default () => <><Tepa /><Mahsulot nomi="Non" /><Mahsulot nomi="Sut" /></>;
+```
+
+Bosing: `Tepa` yangilanadi, `Mahsulot` lar qayta chizilmaydi. Holat ham, amallar ham bitta object'da.
+
+React'dan tashqarida ham ishlaydi: `useSavat.getState().qosh("Tuz")`. Masalan, axios interceptor'ida tokenni o'qish uchun.
+
+## Saqlash va bir nechta qiymat
+
+```jsx jonli
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import { useShallow } from "zustand/react/shallow";
+
+const useSozlama = create(persist(
+  (set) => ({ mavzu: "kun", til: "uz", token: null, ozgar: (q) => set(q) }),
+  { name: "sozlama", partialize: ({ mavzu, til }) => ({ mavzu, til }) }, // token saqlanmaydi
+));
+
+export default function App() {
+  const { mavzu, til } = useSozlama(useShallow((h) => ({ mavzu: h.mavzu, til: h.til })));
+  const ozgar = useSozlama((h) => h.ozgar);
+  return (
+    <>
+      <button onClick={() => ozgar({ mavzu: mavzu === "kun" ? "tun" : "kun" })}>{mavzu}</button>
+      <button onClick={() => ozgar({ til: til === "uz" ? "en" : "uz" })}>{til}</button>
+      <button onClick={() => console.log(localStorage.getItem("sozlama"))}>Xotirada nima bor</button>
+    </>
+  );
+}
+```
+
+Selector har safar yangi object qaytarsa (`h => ({ ... })`), Zustand uni har doim o'zgargan deb biladi va cheksiz chizish xatosi chiqadi. Yo har qiymatni alohida selector bilan oling, yo `useShallow` ga o'rang.
+
+TypeScript'da ikki juft qavs bo'ladi: `create<SavatHolati>()((set) => ({ ... }))`.
+
+## Nimani tanlash
+
+Avval savol: ma'lumot **qanday** turda?
+
+| Ma'lumot | Vosita |
+|---|---|
+| serverdan kelgan | TanStack Query yoki RTK Query |
+| URL'da bo'lishi kerak (filtr, bet) | `useSearchParams` |
+| forma | React Hook Form |
+| bitta komponentga kerak | `useState`, `useReducer` |
+| kam o'zgaradi: mavzu, til, foydalanuvchi | context |
+| ko'p joyda, tez o'zgaradi: savat, muharrir | Zustand yoki Redux Toolkit |
+
+Shu jadvaldagi birinchi beshtasini ajratsangiz, "global holat" ga ko'p narsa qolmaydi.
+
+| | Context | Zustand | Redux Toolkit |
+|---|---|---|---|
+| paket | yo'q | juda kichik | kattaroq |
+| selector | yo'q | bor | bor |
+| qat'iy tartib | yo'q | yo'q | bor, katta jamoaga qulay |
+| DevTools | yo'q | middleware bilan | to'liq |
+
+:::sayt Excalidraw kabi muharrirlar | Holati ko'p sahifa
+[excalidraw.com](https://excalidraw.com) da bitta shaklni surib ko'ring: faqat u harakatlanadi, panel va menyular emas. Yuzlab element va tez o'zgaradigan holatda "faqat kerakligi chizilsin" eng muhim talab, selector shuning uchun kerak.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `const h = useSavat()`: selector yo'q, har o'zgarishda chiziladi.
+- `set((h) => { h.qatorlar.push(x); return h; })`: bu yerda Immer yo'q (alohida middleware bor). Yangi object qaytaring.
+- Server javobini Zustand'ga ko'chirish.
+
+:::mashq m11-13-a | Bildirishnomalar store'i | react
+`useXabar` store'i:
+
+- `xabarlar: []`, `qosh(matn, ms)`: `{ id, matn }` qo'shadi, `ms` dan keyin o'zi o'chadi, `id` ni qaytaradi
+- `ochir(id)`
+
+`Xabarlar` `<p role="status">` larni chizadi, bosilsa o'chadi.
+--- kod
+import { create } from "zustand";
+
+const useXabar = create((set) => ({ xabarlar: [] }));
+
+function Xabarlar() {
+  return null;
+}
+export default () => <Xabarlar />;
+--- yechim
+import { create } from "zustand";
+
+let raqam = 0;
+const useXabar = create((set, get) => ({
+  xabarlar: [],
+  qosh(matn, ms = 3000) {
+    const id = ++raqam;
+    set((h) => ({ xabarlar: [...h.xabarlar, { id, matn }] }));
+    setTimeout(() => get().ochir(id), ms);
+    return id;
+  },
+  ochir: (id) => set((h) => ({ xabarlar: h.xabarlar.filter((x) => x.id !== id) })),
+}));
+
+function Xabarlar() {
+  const xabarlar = useXabar((h) => h.xabarlar), ochir = useXabar((h) => h.ochir);
+  return xabarlar.map((x) => <p key={x.id} role="status" onClick={() => ochir(x.id)}>{x.matn}</p>);
+}
+export default () => <Xabarlar />;
+--- test
+const x13 = () => [...document.querySelectorAll("#root [role=status]")].map((p) => p.textContent);
+$teng("Qo'shiladi va o'chadi", async () => { const { qosh } = useXabar.getState(); qosh("A", 60); qosh("B", 200); await $kut(25); const a = x13(); await $kut(80); const b = x13(); await $kut(150); return [a, b, x13()]; }, [["A", "B"], ["B"], []]);
+$teng("Bosilsa", async () => { const id = useXabar.getState().qosh("C", 5000); await $kut(25); await $bos("#root [role=status]"); return [typeof id, x13()]; }, ["number", []]);
+--- maslahat
+`create((set, get) => ...)`, taymer ichida `get().ochir(id)`.
+:::
+
+:::mashq m11-13-b | Qaysi vosita
+`tanla({ server, url, forma, joylar, tez })` tavsiya qaytarsin (tartib muhim):
+
+1. `server` → `"query"`; 2. `url` → `"searchParams"`; 3. `forma` → `"react-hook-form"`
+4. `joylar` 1 → `"useState"`
+5. ko'p joy va `tez` → `"zustand"`, aks holda `"context"`
+--- kod
+function tanla(m) {
+
+}
+--- yechim
+function tanla({ server, url, forma, joylar = 1, tez }) {
+  if (server) return "query";
+  if (url) return "searchParams";
+  if (forma) return "react-hook-form";
+  if (joylar <= 1) return "useState";
+  return tez ? "zustand" : "context";
+}
+--- test
+$teng("Mahsulotlar ro'yxati", () => tanla({ server: true, joylar: 5, tez: true }), "query");
+$teng("Filtr", () => tanla({ url: true, joylar: 2 }), "searchParams");
+$teng("Ro'yxatdan o'tish", () => tanla({ forma: true }), "react-hook-form");
+$teng("Menyu", () => tanla({ joylar: 1 }), "useState");
+$teng("Savat va mavzu", () => [tanla({ joylar: 6, tez: true }), tanla({ joylar: 20 })], ["zustand", "context"]);
+--- maslahat
+Yuqoridan pastga `if ... return`.
+:::
+
+:::savol m11-13-s1
+Mahsulotlar ro'yxati serverdan keladi. Zustand'ga saqlaysizmi?
+- [ ] Ha
+- [x] Yo'q, TanStack Query keshi bor
+izoh: Server ma'lumoti eskiradi, uni yangilab turadigan vosita kerak.
+:::
+
+:::savol m11-13-s2
+`useStore((h) => ({ a: h.a, b: h.b }))` cheksiz chizyapti. Yechim?
+- [x] `useShallow` yoki ikki alohida selector
+- [ ] `useMemo`
+izoh: Har safar yangi object qaytgani uchun "o'zgardi" deb hisoblanadi.
+:::

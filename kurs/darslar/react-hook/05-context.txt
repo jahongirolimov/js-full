@@ -1,0 +1,202 @@
+Mavzu, til, kirgan foydalanuvchi: bular o'nlab komponentga kerak. Har qavatdan props qilib uzatish o'rniga **context** ishlatiladi: ota e'lon qiladi, istalgan chuqurlikdagi bola o'qiydi.
+
+## Uch qadam
+
+```jsx jonli
+import { createContext, useContext, useState } from "react";
+
+const MavzuContext = createContext("kun"); // 1. yaratish
+
+function Karta() {
+  const mavzu = useContext(MavzuContext);  // 3. o'qish, istalgan chuqurlikda
+  const tun = mavzu === "tun";
+  return <div style={{ padding: 16, background: tun ? "#1c2426" : "#e8f5f3", color: tun ? "white" : "black" }}>Mavzu: {mavzu}</div>;
+}
+function Sahifa() {
+  return <main><Karta /></main>; // mavzu haqida hech narsa bilmaydi
+}
+
+export default function App() {
+  const [mavzu, setMavzu] = useState("kun");
+  return (
+    <MavzuContext value={mavzu}>   {/* 2. berish */}
+      <Sahifa />
+      <button onClick={() => setMavzu(mavzu === "kun" ? "tun" : "kun")}>Almashtirish</button>
+    </MavzuContext>
+  );
+}
+```
+
+React 19 gacha `<MavzuContext.Provider value={...}>` yozilgan. Tayyor loyihalarda shuni ko'rasiz, ishi bir xil.
+
+`createContext("kun")` dagi qiymat faqat tepada hech kim bermagan bo'lsa ishlatiladi.
+
+## Loyihada yoziladigan ko'rinishi
+
+Provider va hook'ni bitta faylga oling. Tashqarida context'ning o'zi ko'rinmaydi:
+
+```jsx jonli
+import { createContext, useContext, useState } from "react";
+
+const SavatContext = createContext(null);
+
+function SavatProvider({ children }) {
+  const [savat, setSavat] = useState([]);
+  const qosh = (nomi) => setSavat((s) => [...s, nomi]);
+  return <SavatContext value={{ savat, qosh }}>{children}</SavatContext>;
+}
+function useSavat() {
+  const c = useContext(SavatContext);
+  if (!c) throw new Error("useSavat SavatProvider ichida ishlatilsin");
+  return c;
+}
+
+function Tepa() {
+  return <header>Savat: <b>{useSavat().savat.length}</b></header>;
+}
+function Mahsulot({ nomi }) {
+  const { qosh } = useSavat();
+  return <button onClick={() => qosh(nomi)}>{nomi} +</button>;
+}
+
+export default function App() {
+  return (
+    <SavatProvider>
+      <Tepa />
+      <Mahsulot nomi="Non" /> <Mahsulot nomi="Sut" />
+    </SavatProvider>
+  );
+}
+```
+
+`throw` foydali: Provider unutilsa, "Cannot read properties of null" o'rniga aniq xabar chiqadi.
+
+## Til almashtirish
+
+```jsx jonli
+import { createContext, useContext, useState } from "react";
+
+const lugat = {
+  uz: { salom: "Salom", savat: "Savat" },
+  en: { salom: "Hello", savat: "Cart" },
+};
+const TilContext = createContext("uz");
+const useT = () => { const til = useContext(TilContext); return (k) => lugat[til][k] ?? k; };
+
+function Bosh() {
+  const t = useT();
+  return <h2>{t("salom")}! {t("savat")}: 0</h2>;
+}
+export default function App() {
+  const [til, setTil] = useState("uz");
+  return (
+    <TilContext value={til}>
+      <select value={til} onChange={(e) => setTil(e.target.value)}><option>uz</option><option>en</option></select>
+      <Bosh />
+    </TilContext>
+  );
+}
+```
+
+## Qachon kerak emas
+
+- Bir-ikki qavat: oddiy props tushunarliroq.
+- Tez-tez o'zgaradigan qiymat (har harf, sichqoncha joyi): context qiymati o'zgarsa, uni o'qigan **hamma** komponent qayta chiziladi.
+- Serverdan kelgan ma'lumot: buning uchun TanStack Query kabi vosita.
+
+Bir-biriga bog'liq bo'lmagan narsalarni alohida context'larga bo'ling: `MavzuContext`, `SavatContext`.
+
+:::sayt react.dev | Hujjatning o'zida
+React hujjatlarida yuqori o'ngdagi quyosh yoki oy belgisi bosilsa, butun sayt rangi o'zgaradi, kod namunalari ham. Bunday "hamma joyga kerak, kam o'zgaradi" ma'lumot context uchun eng mos misol.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Provider'ni o'qiydigan komponentning **ichiga** qo'yish. U tepada bo'lishi kerak.
+- Hamma narsani bitta ulkan context'ga yig'ish.
+- `value` siz `<MavzuContext>`: qiymat `undefined` bo'ladi, standarti emas.
+
+:::mashq m9-05-a | Mavzu | react
+Yozing:
+
+- `MavzuProvider`: `mavzu` (`"kun"` / `"tun"`) va `almashtir`
+- `useMavzu()`: Provider bo'lmasa `Error("MavzuProvider yo'q")`
+- `Tugma`: matni `Tun` (kunda) yoki `Kun` (tunda), bosilsa almashtiradi
+- `Panel`: `data-mavzu` atributida hozirgi mavzu
+--- kod
+import { createContext, useContext, useState } from "react";
+
+function MavzuProvider({ children }) {
+  return children;
+}
+function useMavzu() {
+
+}
+function Tugma() {
+  return <button>?</button>;
+}
+function Panel() {
+  return <section>Panel</section>;
+}
+
+export default function App() {
+  return (
+    <MavzuProvider>
+      <div><Panel /></div>
+      <div><div><Tugma /></div></div>
+    </MavzuProvider>
+  );
+}
+--- yechim
+import { createContext, useContext, useState } from "react";
+
+const MavzuContext = createContext(null);
+
+function MavzuProvider({ children }) {
+  const [mavzu, setMavzu] = useState("kun");
+  const almashtir = () => setMavzu((m) => (m === "kun" ? "tun" : "kun"));
+  return <MavzuContext value={{ mavzu, almashtir }}>{children}</MavzuContext>;
+}
+function useMavzu() {
+  const c = useContext(MavzuContext);
+  if (!c) throw new Error("MavzuProvider yo'q");
+  return c;
+}
+function Tugma() {
+  const { mavzu, almashtir } = useMavzu();
+  return <button onClick={almashtir}>{mavzu === "kun" ? "Tun" : "Kun"}</button>;
+}
+function Panel() {
+  return <section data-mavzu={useMavzu().mavzu}>Panel</section>;
+}
+
+export default function App() {
+  return (
+    <MavzuProvider>
+      <div><Panel /></div>
+      <div><div><Tugma /></div></div>
+    </MavzuProvider>
+  );
+}
+--- test
+const h95 = () => [document.querySelector("#root section").dataset.mavzu, document.querySelector("#root button").textContent];
+$teng("Boshida", () => h95(), ["kun", "Tun"]);
+$teng("Almashadi", async () => { await $bos("#root button"); return h95(); }, ["tun", "Kun"]);
+$teng("Provider'siz aniq xato", async () => { let x = ""; const f = () => { try { useMavzu(); } catch (e) { x = e.message; } return null; }; const e = await $chiz(f, {}); e.ochir(); return x; }, "MavzuProvider yo'q");
+--- maslahat
+`createContext(null)`, `useMavzu` da `null` bo'lsa `throw`.
+:::
+
+:::savol m9-05-s1
+Context qiymati o'zgardi. Kim qayta chiziladi?
+- [x] Uni `useContext` bilan o'qigan hamma komponent
+- [ ] Faqat Provider
+izoh: Shuning uchun tez o'zgaradigan narsani context'ga qo'ymaymiz.
+:::
+
+:::savol m9-05-s2
+Ma'lumot otadan bevosita bolaga kerak. Context ishlatasizmi?
+- [ ] Ha, har doim
+- [x] Yo'q, props yetadi
+izoh: Props'da ma'lumot qayerdan kelgani ko'rinib turadi. Context uzoq masofa uchun.
+:::

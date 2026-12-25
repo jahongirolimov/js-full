@@ -1,0 +1,159 @@
+Har frontendchi ko'rgan qizil xato: *"has been blocked by CORS policy"*. Ko'pchilik uni dushman deb biladi, aslida u foydalanuvchini himoya qiladi va tuzatish **serverda**.
+
+## Origin nima
+
+Origin: protokol + domen + port. Bittasi farq qilsa, boshqa origin.
+
+```js ishlat
+const o = (u) => new URL(u).origin;
+console.log(o("https://qadam.uz/dars?x=1"), o("https://qadam.uz/profil"));
+console.log(o("https://qadam.uz") === o("https://api.qadam.uz")); // subdomen boshqa
+console.log(o("http://localhost:5173") === o("http://localhost:3000")); // port boshqa
+```
+
+**Same-origin policy**: sahifadagi JavaScript faqat o'z origin'idagi javoblarni o'qiy oladi. Bu bo'lmasa, siz ochgan istalgan sayt pochtangizni o'qib olar edi, cookie'laringiz bor-ku.
+
+**CORS** shu qoidaga **istisno**: server "bu origin'ga o'qishga ruxsat beraman" deydi.
+
+```matn
+Access-Control-Allow-Origin: https://qadam.uz
+```
+
+## Kim to'sadi
+
+Brauzer. Server javob bergan, brauzer esa uni kodingizga bermayapti. Shuning uchun Postman yoki `curl` da ishlaydi, sahifada yo'q.
+
+## Oldindan so'rash: preflight
+
+`PUT`, `DELETE`, `Content-Type: application/json` yoki `Authorization` bo'lsa, brauzer avval `OPTIONS` yuboradi: "mumkinmi?"
+
+```matn
+OPTIONS /api/mahsulot/5
+Origin: https://qadam.uz
+Access-Control-Request-Method: DELETE
+Access-Control-Request-Headers: authorization
+
+204
+Access-Control-Allow-Origin: https://qadam.uz
+Access-Control-Allow-Methods: GET, POST, DELETE
+Access-Control-Allow-Headers: authorization, content-type
+Access-Control-Max-Age: 600
+```
+
+Network'da ikki qator ko'rinsa, birinchisi shu.
+
+## Tuzatish yo'llari
+
+**1. Server sizniki.** Ruxsat sarlavhasini qo'shing. Express'da:
+
+```js
+import cors from "cors";
+app.use(cors({ origin: ["https://qadam.uz", "http://localhost:5173"], credentials: true }));
+```
+
+**2. Ishlab chiqish paytida: Vite proxy.** Brauzer uchun hammasi bitta origin:
+
+```ts
+// vite.config.ts
+server: { proxy: { "/api": { target: "http://localhost:3000", changeOrigin: true } } }
+```
+
+Keyin `fetch("/api/...")`. Bu **faqat** `npm run dev` da ishlaydi. Tayyor saytda Vercel yoki Netlify'ning yo'naltirish qoidasi yoki 1-yo'l kerak.
+
+**3. Begona API ruxsat bermagan.** O'z serveringiz (yoki serverless funksiya) orqali oling. API kaliti ham shu yerda yashirin turadi.
+
+Yaramaydigan yo'llar:
+
+- `mode: "no-cors"`: xato yo'qoladi, javob ham. Bo'sh, o'qib bo'lmaydigan javob keladi.
+- CORS'ni o'chiradigan brauzer kengaytmasi: faqat sizda ishlaydi va xavfli.
+- Noma'lum "cors proxy" saytlari: hamma ma'lumot begonadan o'tadi.
+
+## Cookie bilan
+
+`credentials: "include"` bo'lsa, server `*` yoza olmaydi, aniq origin va `Access-Control-Allow-Credentials: true` kerak.
+
+So'rovdagi `Origin` ni tekshirmasdan qaytarib yozish esa **hammaga** ruxsat berish bilan bir xil.
+
+:::sayt Istalgan ommaviy API | Sarlavhani ko'rish
+Konsolda `(await fetch("https://api.github.com/users/github")).headers.get("access-control-allow-origin")` deb yozing. `*` chiqadi: bu ma'lumot hammaga ochiq, shuning uchun istalgan saytdan o'qish mumkin.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- React kodida CORS xatosini tuzatishga urinish. Sarlavha **javobda** bo'lishi kerak.
+- `Access-Control-Allow-Origin` ni `fetch` ning `headers` iga yozish: u javob sarlavhasi, foydasi yo'q, preflight'ni ham chaqiradi.
+- Server `500` qaytarganda ham CORS xatosi chiqishi mumkin: xato javobiga sarlavha qo'shilmagan. Avval server logini ko'ring.
+
+:::mashq m15-04-a | CORS sarlavhalari
+`corsJavob({ usul, origin }, ruxsat)` sarlavhalar object'ini qaytarsin:
+
+- `origin` ruxsat ro'yxatida yo'q bo'lsa: `{}`
+- bor bo'lsa: `Access-Control-Allow-Origin` o'sha origin, `Access-Control-Allow-Credentials: "true"`, `Vary: "Origin"`
+- `usul` `OPTIONS` bo'lsa, qo'shimcha: `Access-Control-Allow-Methods: "GET, POST, PATCH, DELETE"`, `Access-Control-Allow-Headers: "content-type, authorization"`
+--- kod
+function corsJavob({ usul, origin }, ruxsat) {
+  return { "Access-Control-Allow-Origin": origin };
+}
+--- yechim
+function corsJavob({ usul, origin }, ruxsat) {
+  if (!ruxsat.includes(origin)) return {};
+  return {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Credentials": "true",
+    Vary: "Origin",
+    ...(usul === "OPTIONS" && {
+      "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE",
+      "Access-Control-Allow-Headers": "content-type, authorization",
+    }),
+  };
+}
+--- test
+const R4 = ["https://qadam.uz", "http://localhost:5173"];
+$teng("Begona", () => [corsJavob({ usul: "GET", origin: "https://yomon.uz" }, R4), corsJavob({ usul: "GET", origin: "https://qadam.uz.yomon.com" }, R4), corsJavob({ usul: "GET" }, R4)], [{}, {}, {}]);
+$teng("GET", () => corsJavob({ usul: "GET", origin: "http://localhost:5173" }, R4), { "Access-Control-Allow-Origin": "http://localhost:5173", "Access-Control-Allow-Credentials": "true", Vary: "Origin" });
+$teng("OPTIONS", () => Object.keys(corsJavob({ usul: "OPTIONS", origin: "https://qadam.uz" }, R4)).length, 5);
+--- maslahat
+`Vary: Origin` keshga "javob origin'ga qarab farq qiladi" deydi.
+:::
+
+:::mashq m15-04-b | Preflight bo'ladimi
+`preflightmi({ usul, sarlavhalar })` `true` bo'lsa, brauzer avval `OPTIONS` yuboradi:
+
+- usul `GET`, `HEAD`, `POST` dan boshqa bo'lsa
+- `content-type` bor va u `application/x-www-form-urlencoded`, `multipart/form-data`, `text/plain` dan biri bo'lmasa (`; charset=...` qismi hisobga olinmaydi)
+- `accept`, `accept-language`, `content-language`, `content-type` dan boshqa sarlavha bo'lsa
+--- kod
+function preflightmi({ usul = "GET", sarlavhalar = {} }) {
+  return false;
+}
+--- yechim
+function preflightmi({ usul = "GET", sarlavhalar = {} }) {
+  if (!["GET", "HEAD", "POST"].includes(usul)) return true;
+  const oddiy = ["accept", "accept-language", "content-language", "content-type"];
+  const turlar = ["application/x-www-form-urlencoded", "multipart/form-data", "text/plain"];
+  return Object.entries(sarlavhalar).some(([k, v]) => {
+    const n = k.toLowerCase();
+    return !oddiy.includes(n) || (n === "content-type" && !turlar.includes(v.split(";")[0].trim().toLowerCase()));
+  });
+}
+--- test
+$teng("Oddiy", () => [preflightmi({}), preflightmi({ usul: "POST", sarlavhalar: { "Content-Type": "text/plain; charset=utf-8" } })], [false, false]);
+$teng("JSON", () => preflightmi({ usul: "POST", sarlavhalar: { "Content-Type": "application/json" } }), true);
+$teng("Token va DELETE", () => [preflightmi({ sarlavhalar: { Authorization: "Bearer x" } }), preflightmi({ usul: "DELETE" })], [true, true]);
+--- maslahat
+Sarlavha nomlarini `toLowerCase()` qiling.
+:::
+
+:::savol m15-04-s1
+Postman'da ishlaydi, saytda CORS xatosi. Nega?
+- [x] CORS'ni brauzer tekshiradi, Postman esa brauzer emas
+- [ ] Postman tezroq
+izoh: Server javob beryapti, unga ruxsat sarlavhasi yetishmayapti.
+:::
+
+:::savol m15-04-s2
+`npm run dev` da proxy bilan ishlaydi, internetda yo'q. Sabab?
+- [x] Vite proxy faqat ishlab chiqish serverida ishlaydi
+- [ ] Vercel buzilgan
+izoh: Tayyor saytda serverda CORS yoki xosting yo'naltirishi kerak.
+:::

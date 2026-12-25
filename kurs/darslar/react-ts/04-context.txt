@@ -1,0 +1,216 @@
+Context va custom hook'ni to'g'ri turlasangiz, ularni ishlatadigan yigirmata komponentda tur yozish kerak bo'lmaydi.
+
+## Context
+
+```jsx jonli
+import { createContext, useContext, useState, type ReactNode } from "react";
+
+type Mavzu = "kun" | "tun";
+type MavzuQiymat = { mavzu: Mavzu; almashtir: () => void };
+
+const MavzuContext = createContext<MavzuQiymat | null>(null);
+
+export function MavzuProvider({ children }: { children: ReactNode }) {
+  const [mavzu, setMavzu] = useState<Mavzu>("kun");
+  const almashtir = () => setMavzu((m) => (m === "kun" ? "tun" : "kun"));
+  return <MavzuContext value={{ mavzu, almashtir }}>{children}</MavzuContext>;
+}
+
+export function useMavzu() {
+  const c = useContext(MavzuContext);
+  if (!c) throw new Error("useMavzu MavzuProvider ichida ishlatilsin");
+  return c; // turi MavzuQiymat, null emas
+}
+
+function Tugma() {
+  const { mavzu, almashtir } = useMavzu();
+  return <button onClick={almashtir}>Mavzu: {mavzu}</button>;
+}
+export default function App() {
+  return <MavzuProvider><Tugma /></MavzuProvider>;
+}
+```
+
+`throw` dan keyin TypeScript `null` ni olib tashlaydi. Har joyda `c?.mavzu` yozish kerak emas.
+
+`createContext({} as MavzuQiymat)` ni ko'p uchratasiz. U yolg'on: Provider unutilsa, `almashtir is not a function` degan tushunarsiz xato chiqadi.
+
+## Custom hook
+
+Array qaytarsangiz, `as const` yozing:
+
+```tsx
+function useToggle(boshi = false) {
+  const [v, setV] = useState(boshi);
+  const almash = () => setV((x) => !x);
+  return [v, almash] as const;   // [boolean, () => void]
+}
+```
+
+`as const` bo'lmasa, tur `(boolean | (() => void))[]` bo'ladi: birinchi element ham, ikkinchisi ham "yo boolean, yo funksiya".
+
+Object qaytarsa, hech narsa kerak emas.
+
+## Generic hook
+
+Hook har xil tur bilan ishlasa, `<T>`:
+
+```jsx jonli
+import { useEffect, useState } from "react";
+
+function useSaqlangan<T>(kalit: string, boshi: T) {
+  const [q, setQ] = useState<T>(() => {
+    const s = localStorage.getItem(kalit);
+    return s === null ? boshi : (JSON.parse(s) as T);
+  });
+  useEffect(() => localStorage.setItem(kalit, JSON.stringify(q)), [kalit, q]);
+  return [q, setQ] as const;
+}
+
+export default function App() {
+  const [til, setTil] = useSaqlangan<"uz" | "en">("til", "uz");
+  const [son, setSon] = useSaqlangan("son", 0); // T = number, o'zi topdi
+  return <><button onClick={() => setTil(til === "uz" ? "en" : "uz")}>{til}</button><button onClick={() => setSon(son + 1)}>{son}</button></>;
+}
+```
+
+`as T` bu yerda va'da, tekshiruv emas: `localStorage` da eski shakldagi ma'lumot yotgan bo'lishi mumkin. Muhim joyda tekshirish kerak, buni zod darsida qilamiz.
+
+`.tsx` faylda strelkali generic: `const f = <T,>(x: T) => x`. Vergulsiz `<T>` JSX deb o'qiladi.
+
+:::sayt TanStack Query | Turlar o'zi oqib keladi
+Bu kutubxonada `useQuery` ga funksiya berasiz, `data` ning turi esa o'sha funksiya qaytargan turdan **o'zi** chiqadi. Yaxshi yozilgan generic hook shunday: ishlatuvchi hech qanday tur yozmaydi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Har komponentda `useContext(X)!`. Bir marta hook ichida tekshiring.
+- `useSaqlangan<any>("k", ...)`.
+- Hook'ning ichki turlarini eksport qilib, hamma joyda qayta yozish. TypeScript o'zi topsin.
+
+:::mashq m10-04-a | Savat context'i | react
+To'liq turlang:
+
+- `useSavat()` turi `{ savat: Mahsulot[]; qosh: (m: Mahsulot) => void }`, `null` emas
+- Provider bo'lmasa `throw`
+--- kod
+import { createContext, useContext, useState, type ReactNode } from "react";
+
+type Mahsulot = { id: number; nomi: string };
+
+const SavatContext = createContext(null);
+
+function SavatProvider({ children }) {
+  const [savat, setSavat] = useState([]);
+  return <>{children}</>;
+}
+function useSavat() {
+  return useContext(SavatContext);
+}
+
+function Tugma() {
+  const { savat, qosh } = useSavat();
+  return <button onClick={() => qosh({ id: 1, nomi: "Non" })}>{savat.length}</button>;
+}
+export default function App() {
+  return <SavatProvider><Tugma /></SavatProvider>;
+}
+--- yechim
+import { createContext, useContext, useState, type ReactNode } from "react";
+
+type Mahsulot = { id: number; nomi: string };
+type SavatQiymat = { savat: Mahsulot[]; qosh: (m: Mahsulot) => void };
+
+const SavatContext = createContext<SavatQiymat | null>(null);
+
+function SavatProvider({ children }: { children: ReactNode }) {
+  const [savat, setSavat] = useState<Mahsulot[]>([]);
+  const qosh = (m: Mahsulot) => setSavat((s) => [...s, m]);
+  return <SavatContext value={{ savat, qosh }}>{children}</SavatContext>;
+}
+function useSavat() {
+  const c = useContext(SavatContext);
+  if (!c) throw new Error("useSavat SavatProvider ichida ishlatilsin");
+  return c;
+}
+
+function Tugma() {
+  const { savat, qosh } = useSavat();
+  return <button onClick={() => qosh({ id: 1, nomi: "Non" })}>{savat.length}</button>;
+}
+export default function App() {
+  return <SavatProvider><Tugma /></SavatProvider>;
+}
+--- turlar
+//: useSavat null qaytarmaydi
+type _1 = $Rost<$Teng<ReturnType<typeof useSavat>["savat"], Mahsulot[]>>;
+//: qosh faqat mahsulot oladi
+type _2 = $Rost<$Teng<Parameters<ReturnType<typeof useSavat>["qosh"]>, [m: Mahsulot]>>;
+--- test
+$teng("Qo'shiladi", async () => { await $bos("#root button"); await $bos("#root button"); return document.querySelector("#root button").textContent; }, "2");
+$teng("Provider'siz xato", async () => { let x = false; const f = () => { try { useSavat(); } catch { x = true; } return null; }; const e = await $chiz(f, {}); e.ochir(); return x; }, true);
+--- maslahat
+`createContext<SavatQiymat | null>(null)`.
+:::
+
+:::mashq m10-04-b | useTanlov | react
+Generic hook: `useTanlov<T>(boshi: T[])` `[tanlangan, almashtir]` qaytaradi. `tanlangan`: `T[]`. `almashtir(x)` bor bo'lsa olib tashlaydi, yo'q bo'lsa qo'shadi. Natija turi aniq juftlik bo'lsin.
+--- kod
+import { useState } from "react";
+
+function useTanlov(boshi) {
+  return [boshi, () => {}];
+}
+
+export default function App() {
+  const [ranglar, almashtir] = useTanlov(["qizil"]);
+  return (
+    <>
+      {["qizil", "yashil"].map((r) => <button key={r} onClick={() => almashtir(r)}>{r}</button>)}
+      <p>{ranglar.join(",")}</p>
+    </>
+  );
+}
+--- yechim
+import { useState } from "react";
+
+function useTanlov<T>(boshi: T[]) {
+  const [tanlangan, setTanlangan] = useState(boshi);
+  const almashtir = (x: T) => setTanlangan((t) => (t.includes(x) ? t.filter((y) => y !== x) : [...t, x]));
+  return [tanlangan, almashtir] as const;
+}
+
+export default function App() {
+  const [ranglar, almashtir] = useTanlov(["qizil"]);
+  return (
+    <>
+      {["qizil", "yashil"].map((r) => <button key={r} onClick={() => almashtir(r)}>{r}</button>)}
+      <p>{ranglar.join(",")}</p>
+    </>
+  );
+}
+--- turlar
+function _T() { return useTanlov([1, 2]); }
+//: birinchisi T[]
+type _1 = $Rost<$Teng<ReturnType<typeof _T>[0], number[]>>;
+//: ikkinchisi funksiya
+type _2 = $Rost<$Teng<Parameters<ReturnType<typeof _T>[1]>[0], number>>;
+--- test
+$teng("Almashadi", async () => { const [q, y] = document.querySelectorAll("#root button"); await $bos(y); const a = document.querySelector("#root p").textContent; await $bos(q); return [a, document.querySelector("#root p").textContent]; }, ["qizil,yashil", "yashil"]);
+--- maslahat
+Oxirida `as const`.
+:::
+
+:::savol m10-04-s1
+Hook `return [qiymat, setQiymat]` qaytaradi va ishlatishda "This expression is not callable" chiqadi. Yechim?
+- [x] `as const` qo'shish
+- [ ] `any` yozish
+izoh: Aks holda array elementlarining turi aralashib ketadi.
+:::
+
+:::savol m10-04-s2
+`createContext({} as Qiymat)` nega yomon?
+- [x] Provider unutilsa ham TypeScript jim turadi
+- [ ] Sekin ishlaydi
+izoh: `null` bilan boshlab, hook ichida tekshirsangiz, xato aniq chiqadi.
+:::

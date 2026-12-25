@@ -53,6 +53,19 @@ async function ogir(kod, tur) {
   return r.outputText;
 }
 
+// Turlar alohida ishchida, haqiqiy kompilyator bilan tekshiriladi (tur-ishchi.js)
+let turIshchi, turRaqam = 0;
+const turKutilgan = new Map();
+function turTekshir(savol) {
+  if (!turIshchi) {
+    const yiqil = (xabar) => { turKutilgan.forEach((ok) => ok({ yiqildi: xabar })); turKutilgan.clear(); turIshchi?.terminate(); turIshchi = null; };
+    try { turIshchi = new Worker(BAZA + "tur-ishchi.js"); } catch (e) { return Promise.resolve({ yiqildi: e.message }); }
+    turIshchi.onmessage = (e) => { turKutilgan.get(e.data.id)?.(e.data); turKutilgan.delete(e.data.id); };
+    turIshchi.onerror = (e) => yiqil(e.message || "Ishchi ishga tushmadi");
+  }
+  return new Promise((ok) => { const id = ++turRaqam; turKutilgan.set(id, ok); turIshchi.postMessage({ ...savol, id }); });
+}
+
 // Har bir natija oynasi alohida to'xtatiladi: bitta darsda bir nechta jonli misol yonma-yon turadi
 const ochiqlar = new Map();
 export function toxtat(kalit) {
@@ -65,7 +78,7 @@ const YOZUV = "Yozilishida xato bor: qavs, qo'shtirnoq yoki vergul tushib qolgan
 // Sahifa ichidagi <script> larga ham sikl qo'riqchisi qo'yiladi
 const skriptlar = (html) => html.replace(/(<script(?![^>]*\bsrc=)[^>]*>)([\s\S]*?)(<\/script>)/gi, (m, a, k, z) => { try { return a + qoriqla(k) + z; } catch { return m; } });
 
-export async function ishgaTushir({ kod, test = "", tur = "js", html = "", css = "", oyna }, yubor) {
+export async function ishgaTushir({ kod, test = "", tur = "js", html = "", css = "", turlar = "", oyna }, yubor) {
   const kalit = oyna || "worker";
   toxtat(kalit);
   let bekor = false;
@@ -73,6 +86,8 @@ export async function ishgaTushir({ kod, test = "", tur = "js", html = "", css =
   if (tur === "html") return ramka({ kod: "", manba: kod, test, tur }, { html: skriptlar(kod), css, oyna }, yubor);
   if (tur === "css") return ramka({ kod: "", manba: kod, test, tur }, { html, css: kod, oyna }, yubor);
   let tayyor = kod;
+  const turli = tur === "ts" || turlar;
+  const turVada = turli && turTekshir({ kod, turlar, tur });
   try {
     if (tur === "dom") tayyor = qoriqla(kod);
     else if (tur !== "js") tayyor = await ogir(kod, tur);
@@ -80,6 +95,21 @@ export async function ishgaTushir({ kod, test = "", tur = "js", html = "", css =
     if (bekor) return;
     yubor({ tur: "xato", nom: e.name, xabar: e.message, qator: e.qator ?? e.loc?.line ?? null, izoh: e.name === "SyntaxError" ? YOZUV : "TypeScript yuklanmadi. Internetni tekshirib, qayta bosing." });
     return yubor({ tur: "tugadi", otdi: 0, jami: 1 });
+  }
+  if (turli) {
+    const r = await turVada;
+    if (bekor) return;
+    if (r.yiqildi) {
+      yubor({ tur: "xato", nom: "Turlar tekshirilmadi", xabar: r.yiqildi, izoh: "Internetni tekshirib, qayta bosing.", qator: null });
+      return yubor({ tur: "tugadi", otdi: 0, jami: 1 });
+    }
+    r.xatolar.forEach((x) => yubor({ tur: "turxato", ...x }));
+    if (test || turlar) {
+      const t = [{ nom: "Turlarda xato yo'q", ok: !r.xatolar.length, xabar: r.xatolar[0] && `${r.xatolar[0].qator}-qator: ${r.xatolar[0].izoh || r.xatolar[0].xabar}` }, ...r.testlar];
+      t.forEach((x) => yubor({ tur: "test", ...x }));
+      const asl = yubor;
+      yubor = (m) => asl(m.tur === "tugadi" ? { ...m, otdi: m.otdi + t.filter((x) => x.ok).length, jami: m.jami + t.length } : m);
+    }
   }
   if (bekor) return;
   const yuk = { kod: tayyor, manba: kod, test, tur };
@@ -144,17 +174,32 @@ addEventListener("click", (e) => { const a = e.target.closest?.("a[href]"); if (
 let t0 = 0, qurol = false;
 window.$qoriqchi = () => { if (!qurol) { qurol = true; t0 = performance.now(); setTimeout(() => { qurol = false; }); } else if (performance.now() - t0 > 2000) throw new Error("Sikl 2 soniyadan oshdi: cheksiz sikl bo'lishi mumkin"); }; }
 `;
+// React ekotizimi kutubxonalari faqat kodda import qilinganda yuklanadi (vosita/kutubxona.mjs yig'adi)
+const KUTUB = { router: ["react-router"], zustand: ["zustand"], forma: ["zod", "react-hook-form", "@hookform/resolvers"], axios: ["axios"], query: ["@tanstack/react-query"], redux: ["@reduxjs/toolkit", "react-redux"], sinash: ["vitest", "@testing-library"] };
+const kutubxonalar = (kod) => {
+  const nomlar = [...kod.matchAll(/(?:from|import|require\()\s*["']([^."'][^"']*)["']/g)].map((m) => m[1]);
+  return Object.keys(KUTUB).filter((k) => KUTUB[k].some((n) => nomlar.some((x) => x === n || x.startsWith(n + "/"))));
+};
 const IFRAME_KOD = `
 const modul = { exports: {} };
 const require = (n) => { const m = window.__react?.[n]; if (!m) throw new Error('"' + n + '" moduli bu yerda mavjud emas'); return m; };
 const keyin = async () => {
+  const sinash = window.__react?.vitest;
+  if (sinash) (await sinash.$yurgiz()).forEach((t) => console[t.ok ? "log" : "error"]((t.ok ? "\u2713 " : "\u2717 ") + t.nom + (t.ok ? "" : ": " + t.xabar)));
   const App = modul.exports.default;
   if (!App || !window.__react) return;
   const ildiz = document.getElementById("root") || document.body.appendChild(Object.assign(document.createElement("div"), { id: "root" }));
   window.__react["react-dom/client"].createRoot(ildiz).render(window.__react.react.createElement(App));
   await new Promise((r) => setTimeout(r, 50));
 };
-Sinov.ishlat(YUK, $yubor, { keyin, nomlar: { exports: modul.exports, module: modul, require } });
+// Testlar bitta komponentni alohida, istalgan props bilan chizishi uchun
+const $chiz = async (K, props) => {
+  const { react, "react-dom/client": dom } = window.__react, el = document.body.appendChild(document.createElement("div"));
+  const ildiz = dom.createRoot(el), chiz = async (p) => { ildiz.render(react.createElement(K, p)); await new Promise((r) => setTimeout(r, 30)); return el; };
+  el.qayta = chiz; el.ochir = () => { ildiz.unmount(); el.remove(); };
+  return chiz(props);
+};
+Sinov.ishlat(YUK, $yubor, { keyin, nomlar: { exports: modul.exports, module: modul, require, $chiz } });
 `;
 
 function ramka(yuk, { html, css, oyna }, yubor) {
@@ -166,7 +211,7 @@ function ramka(yuk, { html, css, oyna }, yubor) {
   addEventListener("message", eshit);
   const react = yuk.tur === "react";
   f.srcdoc = `<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><script src="${BAZA}sinov.js"><\/script><script src="${BAZA}server.js"><\/script><script>${IFRAME_BOSH}<\/script><style>body{font:16px system-ui;margin:16px}</style><style>${xavfsiz(css)}</style></head><body>${html}
-${react ? `<script src="${new URL("../vendor/react.js", BAZA)}"><\/script>` : ""}
+${react ? ["react", ...kutubxonalar(yuk.manba + yuk.test).map((k) => "kutub/" + k)].map((n) => `<script src="${new URL(`../vendor/${n}.js`, BAZA)}"><\/script>`).join("") : ""}
 <script>{const YUK = ${xavfsiz(JSON.stringify(yuk)).replace(/<!--/g, "<\\!--")};${IFRAME_KOD}}<\/script></body></html>`;
   oyna.replaceChildren(f);
   ochiqlar.set(oyna, () => { removeEventListener("message", eshit); f.remove(); });

@@ -1,0 +1,210 @@
+Komponentning asosiy ishi ma'lumotdan ekran chizish. Lekin ba'zan React'dan **tashqaridagi** narsaga ulanish kerak: taymer, server, brauzer sarlavhasi, klaviatura. `useEffect` shu ko'prik.
+
+## Birinchi effect
+
+Tugmani bosing va brauzer varag'i nomi o'rniga konsolga qarang (bu oynada varaq nomi ko'rinmaydi):
+
+```jsx jonli
+import { useEffect, useState } from "react";
+
+export default function App() {
+  const [son, setSon] = useState(0);
+
+  useEffect(() => {
+    document.title = son + " ta xabar";
+    console.log("sarlavha:", document.title);
+  }, [son]);
+
+  return <button onClick={() => setSon(son + 1)}>Xabar: {son}</button>;
+}
+```
+
+Tartibi: React ekranni chizadi, **keyin** effect ishlaydi. Ikkinchi qism, bog'liqliklar array'i, "qachon qayta ishlasin" degani:
+
+| Yozuv | Qachon ishlaydi |
+|---|---|
+| `useEffect(f, [son])` | birinchi chizishda va `son` o'zgarganda |
+| `useEffect(f, [])` | faqat birinchi chizishdan keyin |
+| `useEffect(f)` | har chizishdan keyin |
+
+Effect ichida ishlatilgan har props va state shu ro'yxatda bo'lishi kerak. Qo'lda tanlanmaydi: linter aytadi, siz yozasiz.
+
+## Tozalash
+
+Effect biror narsani **boshlasa**, uni **tugatishi** ham kerak. Buning uchun funksiya qaytaradi:
+
+```jsx jonli
+import { useEffect, useState } from "react";
+
+function Soat() {
+  const [t, setT] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => setT((x) => x + 1), 1000);
+    console.log("taymer yondi");
+    return () => {
+      clearInterval(id);
+      console.log("taymer o'chdi");
+    };
+  }, []);
+
+  return <p>{t} soniya</p>;
+}
+
+export default function App() {
+  const [bor, setBor] = useState(true);
+  return (
+    <>
+      <button onClick={() => setBor(!bor)}>{bor ? "Olib tashlash" : "Qo'yish"}</button>
+      {bor && <Soat />}
+    </>
+  );
+}
+```
+
+Tozalash ikki paytda chaqiriladi: komponent ekrandan ketganda va effect qayta ishlashidan **oldin**. Bo'lmasa, har qo'yganingizda yangi taymer qo'shilib boradi.
+
+| Boshlash | Tozalash |
+|---|---|
+| `setInterval` | `clearInterval` |
+| `addEventListener` | `removeEventListener` |
+| `fetch` | `AbortController.abort()` |
+| `new IntersectionObserver` | `disconnect()` |
+
+## Nega ikki marta ishlayapti?
+
+`npm run dev` da effect ikki marta ishlaganini ko'rasiz. Bu `main.jsx` dagi `<StrictMode>`: u komponentni ataylab qo'yadi, olib tashlaydi va yana qo'yadi, tozalash unutilganini shunday topadi. Tayyor saytda bir marta. `StrictMode` ni o'chirmang, tozalashni yozing.
+
+## Effect kerak emas
+
+Eng ko'p xato shu: effect kerak bo'lmagan joyda yozish.
+
+| Ish | To'g'ri yo'l |
+|---|---|
+| ro'yxatni filtrlash, jami hisoblash | chizish paytida oddiy hisob |
+| tugma bosilganda yuborish | hodisa funksiyasida |
+| props o'zgarganda state'ni tozalash | `key` ni o'zgartirish |
+
+```jsx
+// Kerak emas: ikki marta chizadi
+useEffect(() => { setJami(savat.reduce(...)); }, [savat]);
+
+// Shunday yozing
+const jami = savat.reduce(...);
+```
+
+Savol bering: "Bu **ekranda ko'ringani uchun** bo'lyaptimi yoki odam **biror narsa qilgani uchunmi**?" Birinchisi effect, ikkinchisi hodisa.
+
+:::sayt YouTube | Klaviatura tugmalari
+Video sahifasida `K` pauza, `M` ovozni o'chiradi. Shunday qulaylik uchun `document` ga `keydown` tinglovchi ulanadi. React'da bu effect, sahifadan chiqqanda esa tinglovchi olib tashlanishi shart.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Bog'liqlikni ataylab tushirib qoldirish: effect eski qiymatni ko'raveradi.
+- Effect ichida o'zi bog'liq bo'lgan state'ni o'zgartirish: cheksiz aylana.
+- `useEffect(async () => ...)`: async funksiya Promise qaytaradi, React esa tozalash funksiyasini kutadi. Ichida alohida async funksiya yozing.
+- Object yoki funksiya bog'liqlikda: har chizishda yangi, effect ham har safar ishlaydi. Uni effect ichiga ko'chiring.
+
+:::mashq m9-01-a | Sekundomer | react
+- `#t` da `vaqt` (0 dan)
+- `#boshla` bosilsa har **100 ms** da 1 ga oshadi, tugma matni `To'xtat` bo'ladi
+- yana bosilsa to'xtaydi, matn `Boshla`
+- `#nol` vaqtni 0 qiladi va to'xtatadi
+- taymer effect ichida, tozalashi bilan
+--- kod
+import { useEffect, useState } from "react";
+
+export default function Sekundomer() {
+  return (
+    <>
+      <b id="t">0</b>
+      <button id="boshla">Boshla</button>
+      <button id="nol">Nol</button>
+    </>
+  );
+}
+--- yechim
+import { useEffect, useState } from "react";
+
+export default function Sekundomer() {
+  const [vaqt, setVaqt] = useState(0);
+  const [yurmoqda, setYurmoqda] = useState(false);
+
+  useEffect(() => {
+    if (!yurmoqda) return;
+    const id = setInterval(() => setVaqt((v) => v + 1), 100);
+    return () => clearInterval(id);
+  }, [yurmoqda]);
+
+  return (
+    <>
+      <b id="t">{vaqt}</b>
+      <button id="boshla" onClick={() => setYurmoqda((y) => !y)}>{yurmoqda ? "To'xtat" : "Boshla"}</button>
+      <button id="nol" onClick={() => { setYurmoqda(false); setVaqt(0); }}>Nol</button>
+    </>
+  );
+}
+--- test
+const vq = () => Number(document.querySelector("#t").textContent);
+$teng("Yuradi", async () => { await $bos("#boshla"); await $kut(360); const v = vq(); return [v >= 2 && v <= 5, document.querySelector("#boshla").textContent]; }, [true, "To'xtat"]);
+$teng("To'xtaydi", async () => { await $bos("#boshla"); const v = vq(); await $kut(250); return [vq() === v, document.querySelector("#boshla").textContent]; }, [true, "Boshla"]);
+$teng("Nol", async () => { await $bos("#boshla"); await $kut(150); await $bos("#nol"); await $kut(250); return vq(); }, 0);
+$teng("Ekrandan ketganda taymer o'chadi", async () => { const asl = window.clearInterval; let n = 0; window.clearInterval = (i) => { n++; asl(i); }; const e = await $chiz(Sekundomer, {}); await $bos(e.querySelector("#boshla")); e.ochir(); await $kut(30); window.clearInterval = asl; return n >= 1; }, true);
+--- maslahat
+`if (!yurmoqda) return;` dan keyin `setInterval`. Bog'liqlik: `[yurmoqda]`.
+:::
+
+:::mashq m9-01-b | Klaviatura | react
+`Oyna` komponenti `onYop` oladi. `Escape` bosilganda `onYop` chaqirilsin. Komponent ekrandan ketganda tinglovchi ham ketsin.
+--- kod
+import { useEffect, useState } from "react";
+
+function Oyna({ onYop }) {
+  return <div role="dialog">Esc bosing</div>;
+}
+
+export default function App() {
+  const [ochiq, setOchiq] = useState(true);
+  return ochiq ? <Oyna onYop={() => { console.log("yopildi"); setOchiq(false); }} /> : <p>Yopiq</p>;
+}
+--- yechim
+import { useEffect, useState } from "react";
+
+function Oyna({ onYop }) {
+  useEffect(() => {
+    const eshit = (e) => { if (e.key === "Escape") onYop(); };
+    document.addEventListener("keydown", eshit);
+    return () => document.removeEventListener("keydown", eshit);
+  }, [onYop]);
+  return <div role="dialog">Esc bosing</div>;
+}
+
+export default function App() {
+  const [ochiq, setOchiq] = useState(true);
+  return ochiq ? <Oyna onYop={() => { console.log("yopildi"); setOchiq(false); }} /> : <p>Yopiq</p>;
+}
+--- test
+const tugma9 = async (key) => { document.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true })); await $kut(30); };
+$logda("Boshqa tugma yopmaydi", () => tugma9("a"), []);
+$logda("Escape yopadi", () => tugma9("Escape"), ["yopildi"]);
+$teng("Yopildi", () => document.querySelector("#root").textContent, "Yopiq");
+$logda("Endi tinglovchi yo'q", () => tugma9("Escape"), []);
+$teng("Yangi onYop ishlatiladi", async () => { const r = []; const e = await $chiz(Oyna, { onYop: () => r.push(1) }); await e.qayta({ onYop: () => r.push(2) }); await tugma9("Escape"); e.ochir(); await $kut(30); await tugma9("Escape"); return r; }, [2]);
+--- maslahat
+`removeEventListener` ga aynan o'sha funksiya beriladi, shuning uchun uni `const eshit` ga oling.
+:::
+
+:::savol m9-01-s1
+Savatdagi jami narxni `useEffect` bilan alohida state'ga yozish kerakmi?
+- [ ] Ha
+- [x] Yo'q, chizish paytida hisoblanadi
+izoh: Effect React'dan tashqaridagi narsa uchun. Hisob-kitob uchun ortiqcha chizish beradi.
+:::
+
+:::savol m9-01-s2
+Tozalash funksiyasi qachon chaqiriladi?
+- [x] Effect qayta ishlashidan oldin va komponent ketganda
+- [ ] Faqat sahifa yopilganda
+izoh: Shuning uchun bir vaqtda faqat bitta taymer yoki tinglovchi bo'ladi.
+:::

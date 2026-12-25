@@ -1,0 +1,187 @@
+React odatda tez. Lekin ba'zan bitta harf yozilganda butun sahifa sekin qayta chiziladi. Avval **nega** ekanini topamiz, keyin tuzatamiz.
+
+## Qachon qayta chiziladi
+
+Komponent uch holatda qayta chiziladi: o'z state'i o'zgarsa, otasi qayta chizilsa, o'qiyotgan context'i o'zgarsa. Ikkinchisiga e'tibor bering: props o'zgarmasa ham.
+
+```jsx jonli
+import { memo, useState } from "react";
+
+function Oddiy() { console.log("Oddiy chizildi"); return <p>Oddiy</p>; }
+const Eslab = memo(function Eslab() { console.log("memo chizildi"); return <p>memo</p>; });
+
+export default function App() {
+  const [son, setSon] = useState(0);
+  return <><button onClick={() => setSon(son + 1)}>{son}</button><Oddiy /><Eslab /></>;
+}
+```
+
+Tugmani bosing: `Oddiy` har safar, `Eslab` esa faqat bir marta. `memo` "props o'zgarmasa, eski natijani ishlat" degani.
+
+Qayta chizish yomon emas: funksiya chaqirildi, DOM o'zgarmadi. Muammo faqat komponent **og'ir** bo'lsa.
+
+## Avval tuzilish, keyin memo
+
+Ko'p sekinlik `memo` siz tuzaladi:
+
+1. **State'ni pastga tushiring.** Faqat qidiruvga kerak `soz` `App` da turmasin.
+2. **children bilan o'rang.** O'zgaradigan state `Panel` da, og'ir narsa `children` bo'lib tashqaridan kelsa, u qayta chizilmaydi:
+
+```jsx jonli
+import { useState } from "react";
+
+function Ogir() { console.log("og'ir chizildi"); return <p>Og'ir jadval</p>; }
+function Rangli({ children }) {
+  const [rang, setRang] = useState("#008080");
+  return <div style={{ color: rang }}><input type="color" value={rang} onChange={(e) => setRang(e.target.value)} />{children}</div>;
+}
+export default function App() {
+  return <Rangli><Ogir /></Rangli>; // rang o'zgarsa, Ogir chizilmaydi
+}
+```
+
+## useMemo va useCallback
+
+`memo` props'ni `Object.is` bilan solishtiradi. Har chizishda yangi yaratilgan object yoki funksiya "o'zgargan" hisoblanadi:
+
+```jsx jonli
+import { memo, useCallback, useMemo, useState } from "react";
+
+const Royxat = memo(function Royxat({ r, onTanla }) {
+  console.log("Royxat chizildi");
+  return <ul>{r.map((x) => <li key={x}><button onClick={() => onTanla(x)}>{x}</button></li>)}</ul>;
+});
+
+export default function App() {
+  const [soz, setSoz] = useState("");
+  const [n, setN] = useState(0);
+
+  const r = useMemo(() => ["olma", "anor", "nok"].filter((x) => x.includes(soz)), [soz]);
+  const tanla = useCallback((x) => console.log("tanlandi:", x), []);
+
+  return (
+    <>
+      <button onClick={() => setN(n + 1)}>Aloqasiz: {n}</button>
+      <input value={soz} onChange={(e) => setSoz(e.target.value)} />
+      <Royxat r={r} onTanla={tanla} />
+    </>
+  );
+}
+```
+
+| Hook | Nimani eslaydi |
+|---|---|
+| `useMemo(() => hisob, [a])` | hisobning **natijasini** |
+| `useCallback(fn, [a])` | **funksiyaning o'zini** |
+
+`useCallback(fn, d)` = `useMemo(() => fn, d)`.
+
+## React Compiler
+
+React jamoasining **React Compiler** vositasi yig'ish paytida shu eslab qolishlarni o'zi qo'shadi. U yoqilgan loyihada `memo`, `useMemo`, `useCallback` ni qo'lda yozish deyarli kerak bo'lmaydi. Vite loyihasini ochishda shablon tanlashda uni ko'rasiz. Tayyor loyihalarda esa qo'lda yozilganlari hali ko'p, o'qiy olishingiz kerak.
+
+Compiler faqat **qoidaga mos** kodda ishlaydi: state'ni o'zgartirmaslik, chizish paytida ref'ga tegmaslik.
+
+## Topish: Profiler
+
+Brauzerga **React Developer Tools** kengaytmasini o'rnating. DevTools'da **Profiler** varag'i chiqadi:
+
+1. Yozishni boshlang, sekin joyni bajaring, to'xtating.
+2. Qaysi komponent qancha vaqt olganini ko'ring.
+3. Sozlamada "Record why each component rendered" ni yoqing.
+
+O'lchamasdan optimallashtirmang.
+
+## Uzun ro'yxat
+
+Mingta qator bo'lsa, `memo` ham kam yordam beradi: DOM'ning o'zi og'ir. Yechim **virtualizatsiya**: faqat ko'rinib turgan 20 qatorni chizish. `@tanstack/react-virtual` kabi paketlar bor. Yoki betlarga bo'ling.
+
+:::sayt Google Sheets | Hamma katak birdan emas
+Katta jadvalni tez pastga suring: yangi qatorlar bir zum bo'sh turib, keyin to'ladi. Ekrandan tashqaridagi qatorlarni oldindan chizmaslik katta ro'yxatlarda eng ko'p foyda beradi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Hamma narsani `useMemo` ga o'rash. Solishtirishning ham narxi bor, kod esa o'qilmaydi.
+- `memo` li komponentga `style={{...}}` yoki `onClick={() => ...}` berish: har safar yangi, `memo` ishlamaydi.
+- `useMemo` bog'liqligini tushirib qoldirish: eskirgan natija.
+
+:::mashq m9-10-a | Bekorga chizilmasin | react
+Izoh maydoniga yozilganda `Jadval` qayta chizilmasin (`console.log` chiqmasin). Saralash tugmasi bosilganda esa chizilsin. `Jadval` ichini o'zgartirmang, uni o'rashingiz mumkin.
+--- kod
+import { memo, useCallback, useMemo, useState } from "react";
+
+const malumot = [{ id: 1, n: "Sut", y: 12 }, { id: 2, n: "Non", y: 4 }, { id: 3, n: "Asal", y: 90 }];
+
+function Jadval({ qatorlar, onTanla }) {
+  console.log("Jadval chizildi");
+  return <ul>{qatorlar.map((q) => <li key={q.id} onClick={() => onTanla(q.id)}>{q.n}</li>)}</ul>;
+}
+
+export default function App() {
+  const [izoh, setIzoh] = useState("");
+  const [osish, setOsish] = useState(true);
+  const [tanlangan, setTanlangan] = useState(null);
+
+  const qatorlar = malumot.toSorted((a, b) => (osish ? a.y - b.y : b.y - a.y));
+  const tanla = (id) => setTanlangan(id);
+
+  return (
+    <>
+      <input id="izoh" value={izoh} onChange={(e) => setIzoh(e.target.value)} />
+      <button id="tartib" onClick={() => setOsish(!osish)}>Tartib</button>
+      <Jadval qatorlar={qatorlar} onTanla={tanla} />
+      <p id="t">{tanlangan}</p>
+    </>
+  );
+}
+--- yechim
+import { memo, useCallback, useMemo, useState } from "react";
+
+const malumot = [{ id: 1, n: "Sut", y: 12 }, { id: 2, n: "Non", y: 4 }, { id: 3, n: "Asal", y: 90 }];
+
+const Jadval = memo(function Jadval({ qatorlar, onTanla }) {
+  console.log("Jadval chizildi");
+  return <ul>{qatorlar.map((q) => <li key={q.id} onClick={() => onTanla(q.id)}>{q.n}</li>)}</ul>;
+});
+
+export default function App() {
+  const [izoh, setIzoh] = useState("");
+  const [osish, setOsish] = useState(true);
+  const [tanlangan, setTanlangan] = useState(null);
+
+  const qatorlar = useMemo(() => malumot.toSorted((a, b) => (osish ? a.y - b.y : b.y - a.y)), [osish]);
+  const tanla = useCallback((id) => setTanlangan(id), []);
+
+  return (
+    <>
+      <input id="izoh" value={izoh} onChange={(e) => setIzoh(e.target.value)} />
+      <button id="tartib" onClick={() => setOsish(!osish)}>Tartib</button>
+      <Jadval qatorlar={qatorlar} onTanla={tanla} />
+      <p id="t">{tanlangan}</p>
+    </>
+  );
+}
+--- test
+$logda("Yozganda chizilmaydi", async () => { await $yoz("#izoh", "a"); await $yoz("#izoh", "ab"); }, []);
+$logda("Tartibda bir marta chiziladi", () => $bos("#tartib"), ["Jadval chizildi"]);
+$teng("Saralash ishlaydi", () => [...document.querySelectorAll("#root li")].map((l) => l.textContent), ["Asal", "Sut", "Non"]);
+$logda("Tanlashda chizilmaydi", () => $bos("#root li"), []);
+$teng("Tanlash ishlaydi", () => document.querySelector("#t").textContent, "3");
+--- maslahat
+Uchalasi kerak: `memo(Jadval)`, `useMemo` ro'yxat uchun, `useCallback` funksiya uchun.
+:::
+
+:::savol m9-10-s1
+`memo` li komponent har safar qayta chizilyapti, props'da `sozlama={{ til: "uz" }}`. Nega?
+- [x] Object har chizishda yangi yaratiladi
+- [ ] `memo` object bilan ishlamaydi
+izoh: Object'ni komponentdan tashqariga chiqaring yoki `useMemo` ga oling.
+:::
+
+:::savol m9-10-s2
+Sahifa sekin. Birinchi qadam?
+- [ ] Hamma komponentga `memo` qo'yish
+- [x] Profiler bilan qaysi komponent sekinligini topish
+izoh: Ko'pincha bitta joy aybdor bo'ladi va `memo` siz ham tuzaladi.
+:::

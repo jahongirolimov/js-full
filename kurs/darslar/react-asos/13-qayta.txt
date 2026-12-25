@@ -1,0 +1,223 @@
+Loyihada tugma, maydon va karta o'nlab joyda ishlatiladi. Yaxshi komponent moslashuvchan: siz o'ylamagan atributni ham qabul qiladi, lekin ko'rinishini saqlaydi.
+
+## Qolgan props'ni uzatish
+
+`Tugma` ga `type`, `disabled`, `aria-label`, `onFocus` ham kerak bo'lishi mumkin. Hammasini sanab chiqmaymiz:
+
+```jsx jonli
+function Tugma({ tur = "asosiy", ...qolgani }) {
+  return <button type="button" data-tur={tur} {...qolgani} />;
+}
+
+export default function App() {
+  return (
+    <>
+      <style>{`button { padding: 10px 16px; border: 0; border-radius: 8px; color: white; background: teal; margin-right: 6px } [data-tur=xavfli] { background: crimson }`}</style>
+      <Tugma onClick={() => console.log("bosildi")}>Saqlash</Tugma>
+      <Tugma tur="xavfli" aria-label="Savatni tozalash" title="Tozalash">×</Tugma>
+      <Tugma type="submit" disabled>Yuborish</Tugma>
+    </>
+  );
+}
+```
+
+- `...qolgani`: `tur` dan boshqa hamma props, `children` ham.
+- `{...qolgani}` **keyin** turgani uchun `type="submit"` standart `type="button"` ni yengadi. Tartib muhim: keyingisi yutadi.
+
+`className` ni qo'shib yuboring, aks holda sizniki o'chib ketadi:
+
+```jsx
+function Tugma({ className = "", ...p }) {
+  return <button className={`tugma ${className}`.trim()} {...p} />;
+}
+```
+
+## Label bilan maydon: useId
+
+```jsx jonli
+import { useId } from "react";
+
+function Maydon({ nomi, xato, ...p }) {
+  const id = useId();
+  return (
+    <p>
+      <label htmlFor={id}>{nomi}</label><br />
+      <input id={id} aria-invalid={!!xato} aria-describedby={xato ? id + "-x" : undefined} {...p} />
+      {xato && <small id={id + "-x"} style={{ color: "crimson" }}> {xato}</small>}
+    </p>
+  );
+}
+
+export default function App() {
+  return (
+    <>
+      <Maydon nomi="Email" type="email" placeholder="ali@misol.uz" />
+      <Maydon nomi="Parol" type="password" xato="Kamida 8 belgi" />
+    </>
+  );
+}
+```
+
+`useId` har nusxaga takrorlanmas `id` beradi. Uni `key` uchun ishlatmang, faqat atributlarni bog'lash uchun.
+
+## Bo'sh joylar: JSX props
+
+Bitta `children` yetmasa, JSX'ni alohida props qilib oling:
+
+```jsx jonli
+function Karta({ sarlavha, amal, children }) {
+  return (
+    <article style={{ border: "1px solid #ccc", borderRadius: 10, padding: 14 }}>
+      <header style={{ display: "flex", justifyContent: "space-between" }}><b>{sarlavha}</b>{amal}</header>
+      {children}
+    </article>
+  );
+}
+
+export default function App() {
+  return (
+    <Karta sarlavha="Buyurtma #12" amal={<button>Bekor qilish</button>}>
+      <p>2 ta mahsulot, 45 000 so'm</p>
+    </Karta>
+  );
+}
+```
+
+`tugmaMatni`, `tugmaRangi`, `tugmaBosilganda`, `tugmaKorsat` deb to'rtta props qo'shishdan ko'ra bitta `amal` ancha moslashuvchan.
+
+## Yaxshi komponent belgilari
+
+- Nomi nima qilishini aytadi: `Modal`, `NarxYorligi`.
+- Props'i 5-6 tadan oshsa, bo'linishi kerakmi, o'ylang.
+- Nomlari oddiy HTML'ga o'xshash: `onChange`, `disabled`, `value`. O'rganish kerak bo'lmaydi.
+- Ikki marta takrorlangandan keyin umumlashtiring, birinchisida emas.
+
+:::sayt GitHub | Tayyor komponentlar to'plami
+GitHub o'z saytida ishlatadigan React komponentlarini [primer.style](https://primer.style/) da ochiq ko'rsatadi. `Button` sahifasini oching: `variant`, `size`, `disabled` kabi props'lar ro'yxati bor. O'z komponentingizni ham shunday tasvirlab bera olasizmi?
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `<div {...props}>` bilan o'z props'ingizni ham DOM'ga tushirib yuborish: "React does not recognize the `katta` prop on a DOM element". Avval ajratib oling.
+- `{...qolgani}` ni oldinga yozib, foydalanuvchi bergan qiymatni bosib ketish.
+- `React.cloneElement` bilan bolalarni o'zgartirish. Props yoki context oddiyroq.
+
+:::mashq m8-13-a | Moslashuvchan tugma | react
+`Tugma`:
+
+- standart `type="button"`, lekin bersa bo'ladi
+- class doim `tugma`, ustiga berilgan `className` ham qo'shiladi
+- `belgi` props'i (JSX) matndan oldin `<span className="belgi">` ichida chiqadi. Berilmasa, `span` yo'q
+- qolgan hamma atribut `<button>` ga o'tadi
+- `belgi` DOM atributiga tushmasin
+--- kod
+function Tugma() {
+  return <button></button>;
+}
+
+export default function App() {
+  return (
+    <>
+      <Tugma onClick={() => console.log("saqlandi")} title="Saqlash">Saqlash</Tugma>
+      <Tugma className="keng" type="submit" belgi={<i>+</i>} disabled>Qo'shish</Tugma>
+    </>
+  );
+}
+--- yechim
+function Tugma({ className = "", belgi, children, ...qolgani }) {
+  return (
+    <button type="button" className={`tugma ${className}`.trim()} {...qolgani}>
+      {belgi && <span className="belgi">{belgi}</span>}
+      {children}
+    </button>
+  );
+}
+
+export default function App() {
+  return (
+    <>
+      <Tugma onClick={() => console.log("saqlandi")} title="Saqlash">Saqlash</Tugma>
+      <Tugma className="keng" type="submit" belgi={<i>+</i>} disabled>Qo'shish</Tugma>
+    </>
+  );
+}
+--- test
+const t13 = () => [...document.querySelectorAll("#root button")];
+$teng("type", () => t13().map((t) => t.getAttribute("type")), ["button", "submit"]);
+$teng("class", () => t13().map((t) => t.className), ["tugma", "tugma keng"]);
+$teng("Belgi", () => t13().map((t) => t.querySelector(".belgi i")?.textContent ?? null), [null, "+"]);
+$teng("Qolgan atributlar", () => [t13()[0].title, t13()[1].disabled, t13()[1].hasAttribute("belgi")], ["Saqlash", true, false]);
+$logda("onClick", () => $bos(t13()[0]), ["saqlandi"]);
+--- maslahat
+`({ className = "", belgi, children, ...qolgani })`.
+:::
+
+:::mashq m8-13-b | Forma maydoni | react
+`Maydon` komponenti: `nomi`, `xato` va `input` ning istalgan atributi.
+
+- `label` maydonga `useId` bilan bog'langan
+- `xato` bo'lsa: `<p role="alert">` da xabar va `aria-invalid="true"`
+- `xato` yo'q bo'lsa `alert` yo'q
+--- kod
+import { useId, useState } from "react";
+
+function Maydon({ nomi, xato }) {
+  return <input />;
+}
+
+export default function App() {
+  const [email, setEmail] = useState("");
+  return (
+    <>
+      <Maydon nomi="Ism" name="ism" />
+      <Maydon nomi="Email" value={email} onChange={(e) => setEmail(e.target.value)} xato={email.includes("@") ? "" : "@ yo'q"} />
+    </>
+  );
+}
+--- yechim
+import { useId, useState } from "react";
+
+function Maydon({ nomi, xato, ...p }) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id}>{nomi}</label>
+      <input id={id} aria-invalid={!!xato} {...p} />
+      {xato && <p role="alert">{xato}</p>}
+    </div>
+  );
+}
+
+export default function App() {
+  const [email, setEmail] = useState("");
+  return (
+    <>
+      <Maydon nomi="Ism" name="ism" />
+      <Maydon nomi="Email" value={email} onChange={(e) => setEmail(e.target.value)} xato={email.includes("@") ? "" : "@ yo'q"} />
+    </>
+  );
+}
+--- test
+const in13 = () => [...document.querySelectorAll("#root input")];
+$teng("Label bog'langan", () => in13().map((i) => i.labels[0]?.textContent), ["Ism", "Email"]);
+$teng("id lar har xil", () => new Set(in13().map((i) => i.id)).size, 2);
+$teng("Xato holati", () => [in13().map((i) => i.getAttribute("aria-invalid") === "true"), document.querySelectorAll("#root [role=alert]").length], [[false, true], 1]);
+$teng("Tuzalganda yo'qoladi", async () => { await $yoz(in13()[1], "a@b.uz"); return [in13()[1].value, document.querySelectorAll("#root [role=alert]").length]; }, ["a@b.uz", 0]);
+$teng("Atributlar o'tadi", () => in13()[0].name, "ism");
+--- maslahat
+`<input id={id} aria-invalid={!!xato} {...p} />`.
+:::
+
+:::savol m8-13-s1
+`<button type="button" {...p}>`, `p.type` esa `"submit"`. Natija?
+- [x] `submit`
+- [ ] `button`
+izoh: Keyin yozilgani yutadi, xuddi object spread kabi.
+:::
+
+:::savol m8-13-s2
+Kartaning o'ng tepasiga ba'zan tugma, ba'zan menyu kerak. Eng yaxshi yechim?
+- [ ] `tugmaBor`, `menyuBor`, `tugmaMatni` props'lari
+- [x] Bitta `amal` props'i, unga JSX beriladi
+izoh: Karta nima kelishini bilishi shart emas.
+:::

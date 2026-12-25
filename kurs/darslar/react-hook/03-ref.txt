@@ -1,0 +1,253 @@
+State o'zgarsa, ekran qayta chiziladi. Ba'zan esa qiymatni **eslab qolish** kerak-u, chizish kerak emas: taymer raqami, DOM elementi, oldingi qiymat. Bu `useRef`.
+
+## DOM elementiga qo'l yetkazish
+
+```jsx jonli
+import { useRef } from "react";
+
+export default function App() {
+  const maydon = useRef(null);
+
+  return (
+    <>
+      <input ref={maydon} placeholder="Yozing" />
+      <button onClick={() => maydon.current.focus()}>Maydonga o'tish</button>
+      <button onClick={() => maydon.current.select()}>Hammasini belgilash</button>
+    </>
+  );
+}
+```
+
+`useRef(null)` `{ current: null }` object beradi. React elementni chizgach, `current` ga uni qo'yadi, element ketsa yana `null`.
+
+Ref kerak bo'ladigan ishlar: `focus()`, `scrollIntoView()`, o'lchash, video va audio, `<dialog>`, canvas. Matn yoki class o'zgartirish uchun ref emas, state.
+
+## Chizmaydigan xotira
+
+```jsx jonli
+import { useRef, useState } from "react";
+
+export default function App() {
+  const bosildi = useRef(0);
+  const [, chiz] = useState(0);
+
+  return (
+    <>
+      <button onClick={() => { bosildi.current++; console.log("ref:", bosildi.current); }}>Ref +1</button>
+      <button onClick={() => chiz((x) => x + 1)}>Qayta chizish</button>
+      <p>Ekranda: {bosildi.current}</p>
+    </>
+  );
+}
+```
+
+Ref'ni bosing: konsolda oshadi, ekranda yo'q. Qayta chizsangiz, birdan yetib oladi.
+
+| | state | ref |
+|---|---|---|
+| o'zgarsa qayta chiziladi | ha | yo'q |
+| chizishlar orasida saqlanadi | ha | ha |
+| o'zgartirish | `setX(...)` | `ref.current = ...` |
+
+**Qoida:** ekranda ko'rinadigan narsa state. `ref.current` ni chizish paytida o'qimang va yozmang, faqat hodisa va effect ichida. (Yuqoridagi misol nega yomonligini ko'rsatadi.)
+
+## Taymerni eslab qolish
+
+```jsx jonli
+import { useRef, useState } from "react";
+
+export default function App() {
+  const soat = useRef(null);
+  const [xabar, setXabar] = useState("");
+
+  function saqla() {
+    setXabar("Saqlandi");
+    clearTimeout(soat.current); // ketma-ket bosilsa, vaqt qaytadan boshlansin
+    soat.current = setTimeout(() => setXabar(""), 1500);
+  }
+  return <><button onClick={saqla}>Saqlash</button> {xabar}</>;
+}
+```
+
+Oddiy `let soat` yozilsa, keyingi chizishda yangi o'zgaruvchi bo'ladi va eskisini topib bo'lmaydi.
+
+## O'z komponentingizga ref
+
+React 19 da `ref` oddiy props:
+
+```jsx
+function Maydon({ ref, ...p }) {
+  return <input ref={ref} {...p} />;
+}
+```
+
+Eski kodda `forwardRef(function Maydon(props, ref) { ... })` uchraydi, vazifasi shu.
+
+## Ro'yxatdagi elementlar
+
+`ref` ga funksiya ham bersa bo'ladi, u element bilan chaqiriladi:
+
+```jsx jonli
+import { useRef } from "react";
+
+export default function App() {
+  const qatorlar = useRef(new Map());
+  const r = Array.from({ length: 20 }, (_, i) => i + 1);
+
+  return (
+    <>
+      <button onClick={() => qatorlar.current.get(15).scrollIntoView({ behavior: "smooth", block: "center" })}>15-qatorga</button>
+      <div style={{ height: 110, overflow: "auto", border: "1px solid #ccc" }}>
+        {r.map((n) => (
+          <p key={n} ref={(el) => { qatorlar.current.set(n, el); return () => qatorlar.current.delete(n); }}>Qator {n}</p>
+        ))}
+      </div>
+    </>
+  );
+}
+```
+
+:::sayt Telegram Web | Oxirgi xabarga tushish
+Suhbatni yuqoriga surganingizda o'ng pastda strelkali tugma chiqadi, bossangiz oxirgi xabarga tushadi. React'da bu oxirgi elementga ref va `scrollIntoView()`.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `maydon.focus()`: `current` unutilgan.
+- Effect'dan oldin, chizish paytida `ref.current` ni ishlatish: hali `null`.
+- Ekranda turishi kerak bo'lgan sonni ref'ga yozib, "nega o'zgarmayapti" deyish.
+
+:::mashq m9-03-a | Kod kiritish | react
+SMS kod uchun 4 ta bir xonali maydon:
+
+- maydonga raqam yozilsa, fokus keyingisiga o'tadi
+- raqam bo'lmagan belgi qabul qilinmaydi
+- bo'sh maydonda `Backspace` bosilsa, oldingisiga qaytadi
+- `#kod` da yig'ilgan kod
+--- kod
+import { useRef, useState } from "react";
+
+export default function Kod() {
+  const [r, setR] = useState(["", "", "", ""]);
+
+  return (
+    <>
+      {r.map((x, i) => <input key={i} size="1" value={x} onChange={() => {}} />)}
+      <p id="kod">{r.join("")}</p>
+    </>
+  );
+}
+--- yechim
+import { useRef, useState } from "react";
+
+export default function Kod() {
+  const [r, setR] = useState(["", "", "", ""]);
+  const maydonlar = useRef([]);
+
+  function yozildi(i, qiymat) {
+    const raqam = qiymat.slice(-1);
+    if (qiymat && !/\d/.test(raqam)) return;
+    setR((e) => e.map((x, n) => (n === i ? raqam : x)));
+    if (raqam) maydonlar.current[i + 1]?.focus();
+  }
+
+  return (
+    <>
+      {r.map((x, i) => (
+        <input
+          key={i} size="1" value={x} inputMode="numeric" aria-label={`${i + 1}-raqam`}
+          ref={(el) => { maydonlar.current[i] = el; }}
+          onChange={(e) => yozildi(i, e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Backspace" && !x) maydonlar.current[i - 1]?.focus(); }}
+        />
+      ))}
+      <p id="kod">{r.join("")}</p>
+    </>
+  );
+}
+--- test
+const m9 = () => [...document.querySelectorAll("#root input")], kd = () => document.querySelector("#kod").textContent;
+let fokus = null;
+const aslFokus = HTMLElement.prototype.focus;
+HTMLElement.prototype.focus = function (...a) { fokus = this; return aslFokus.apply(this, a); };
+$teng("Yozilsa keyingisiga o'tadi", async () => { await $yoz(m9()[0], "1"); const a = m9().indexOf(fokus); await $yoz(m9()[1], "2"); return [a, m9().indexOf(fokus), kd()]; }, [1, 2, "12"]);
+$teng("Harf qabul qilinmaydi", async () => { await $yoz(m9()[2], "a"); return kd(); }, "12");
+$teng("Backspace qaytaradi", async () => { fokus = null; m9()[2].dispatchEvent(new KeyboardEvent("keydown", { key: "Backspace", bubbles: true })); await $kut(20); return m9().indexOf(fokus); }, 1);
+$teng("Oxirgisida xato yo'q", async () => { await $yoz(m9()[2], "3"); await $yoz(m9()[3], "4"); return kd(); }, "1234");
+--- maslahat
+`const maydonlar = useRef([])`, har input'da `ref={(el) => { maydonlar.current[i] = el; }}`.
+:::
+
+:::mashq m9-03-b | Dialog | react
+`Oyna` komponenti HTML `<dialog>` ni boshqarsin:
+
+- `ochiq` `true` bo'lsa `showModal()`, `false` bo'lsa `close()` chaqirilsin
+- `Escape` yoki tugma bilan yopilganda (`onClose` hodisasi) ota `onYop` orqali bilsin
+- `children` ichida chiqsin
+--- kod
+import { useEffect, useRef, useState } from "react";
+
+function Oyna({ ochiq, onYop, children }) {
+  return <dialog>{children}</dialog>;
+}
+
+export default function App() {
+  const [ochiq, setOchiq] = useState(false);
+  return (
+    <>
+      <button id="och" onClick={() => setOchiq(true)}>Ochish</button>
+      <Oyna ochiq={ochiq} onYop={() => setOchiq(false)}>
+        <p>Salom</p>
+        <button id="yop" onClick={() => setOchiq(false)}>Yopish</button>
+      </Oyna>
+    </>
+  );
+}
+--- yechim
+import { useEffect, useRef, useState } from "react";
+
+function Oyna({ ochiq, onYop, children }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (ochiq && !d.open) d.showModal();
+    if (!ochiq && d.open) d.close();
+  }, [ochiq]);
+  return <dialog ref={ref} onClose={onYop}>{children}</dialog>;
+}
+
+export default function App() {
+  const [ochiq, setOchiq] = useState(false);
+  return (
+    <>
+      <button id="och" onClick={() => setOchiq(true)}>Ochish</button>
+      <Oyna ochiq={ochiq} onYop={() => setOchiq(false)}>
+        <p>Salom</p>
+        <button id="yop" onClick={() => setOchiq(false)}>Yopish</button>
+      </Oyna>
+    </>
+  );
+}
+--- test
+const dg = () => document.querySelector("#root dialog");
+$teng("Boshida yopiq", () => dg().open, false);
+$teng("Ochiladi", async () => { await $bos("#och"); return [dg().open, dg().matches(":modal")]; }, [true, true]);
+$teng("Yopiladi", async () => { await $bos("#yop"); return dg().open; }, false);
+$teng("O'zi yopilsa ham qayta ochiladi", async () => { await $bos("#och"); dg().close(); await $kut(50); await $bos("#och"); const r = dg().open; dg().close(); return r; }, true);
+--- maslahat
+Oxirgi tekshiruv: dialog o'zi yopilganda ota state'i ham `false` bo'lishi kerak, buni `onClose={onYop}` qiladi.
+:::
+
+:::savol m9-03-s1
+Ekranda ko'rinadigan hisoblagich uchun nima ishlatiladi?
+- [x] `useState`
+- [ ] `useRef`
+izoh: Ref o'zgarsa, ekran qayta chizilmaydi.
+:::
+
+:::savol m9-03-s2
+`setTimeout` raqamini qayerda saqlaysiz?
+- [ ] Komponent ichidagi `let` da
+- [x] `useRef` da
+izoh: `let` har chizishda yangidan yaratiladi, state esa bekorga qayta chizdiradi.
+:::

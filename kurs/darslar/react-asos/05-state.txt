@@ -1,0 +1,220 @@
+Ekran o'zgarishi uchun React'ga xabar kerak: "ma'lumot o'zgardi, qayta chiz". **State** aynan shu: komponentning xotirasi va xabarchisi.
+
+## Oddiy o'zgaruvchi nega yetmaydi
+
+Tugmani bosing. Konsolda son oshadi, ekranda esa yo'q:
+
+```jsx jonli
+export default function App() {
+  let son = 0;
+  return <button onClick={() => { son++; console.log(son); }}>Bosildi: {son}</button>;
+}
+```
+
+React o'zgaruvchi o'zgarganini bilmaydi. Bilganda ham, qayta chizish funksiyani boshidan chaqiradi va `son` yana 0 bo'ladi.
+
+## useState
+
+```jsx jonli
+import { useState } from "react";
+
+export default function App() {
+  const [son, setSon] = useState(0);
+
+  return (
+    <>
+      <p>{son}</p>
+      <button onClick={() => setSon(son + 1)}>+1</button>
+      <button onClick={() => setSon(0)}>Nolga</button>
+    </>
+  );
+}
+```
+
+`useState(0)` ikki narsa qaytaradi: hozirgi qiymat va uni almashtiradigan funksiya. `setSon(5)` chaqirilganda:
+
+1. React yangi qiymatni eslab qoladi.
+2. Komponent funksiyasini qayta chaqiradi (render).
+3. Bu safar `son` 5 bo'ladi.
+4. DOM'da farq qilgan joyni almashtiradi.
+
+Nomlash odati: `[ochiq, setOchiq]`, `[matn, setMatn]`.
+
+## Hodisalar
+
+| Hodisa | Qachon |
+|---|---|
+| `onClick` | bosilganda |
+| `onChange` | maydonga har harf yozilganda |
+| `onSubmit` | forma yuborilganda |
+| `onKeyDown` | tugma bosilganda |
+| `onMouseEnter`, `onFocus`, `onBlur` | ustiga kelganda, tanlanganda, chiqilganda |
+
+Funksiyaning **o'zi** beriladi: `onClick={yop}`. Parametr kerak bo'lsa: `onClick={() => yop(id)}`.
+
+## State bu shu chizishning rasmi
+
+Bir marta bosing. Nechaga oshadi?
+
+```jsx jonli
+import { useState } from "react";
+
+export default function App() {
+  const [son, setSon] = useState(0);
+
+  function uch() {
+    setSon(son + 1);
+    setSon(son + 1);
+    setSon(son + 1);
+    console.log("hozir:", son); // hali eski qiymat
+  }
+  function uchTogri() {
+    setSon((s) => s + 1);
+    setSon((s) => s + 1);
+    setSon((s) => s + 1);
+  }
+
+  return (
+    <>
+      <p>{son}</p>
+      <button onClick={uch}>setSon(son + 1) x3</button>
+      <button onClick={uchTogri}>setSon(s =&gt; s + 1) x3</button>
+    </>
+  );
+}
+```
+
+Birinchisi faqat 1 ga oshiradi. `son` shu chizish davomida o'zgarmaydi: uchala qator ham "0 + 1" deydi. `setSon` qiymatni darrov almashtirmaydi, keyingi chizishga buyurtma beradi.
+
+**Qoida:** yangi qiymat eskisiga bog'liq bo'lsa, funksiya bering: `setSon((s) => s + 1)`.
+
+## Hammasi state emas
+
+Hisoblab topsa bo'ladigan narsani state qilmang:
+
+```jsx
+const [ism, setIsm] = useState("");
+const [familiya, setFamiliya] = useState("");
+const toliq = ism + " " + familiya; // state emas, har chizishda hisoblanadi
+```
+
+Uni ham state qilsangiz, ikkalasini teng ushlab turish sizning ishingiz bo'lib qoladi.
+
+O'zingizdan so'rang: vaqt o'tishi bilan o'zgaradimi? Props'dan kelmaydimi? Boshqasidan hisoblab bo'lmaydimi? Uchalasi "ha" bo'lsa, state.
+
+## Hook qoidalari
+
+`use` bilan boshlanadigan funksiyalar **hook** deyiladi. Ularni faqat komponentning eng tepasida chaqiring: `if`, sikl yoki ichki funksiya ichida emas. React ularni tartibi bo'yicha eslab qoladi.
+
+Har komponent nusxasining state'i o'ziniki: ikkita `<Hisoblagich />` bir-biriga ta'sir qilmaydi.
+
+:::sayt Instagram | Yurakcha
+Yurakchani bossangiz, u qizaradi va hisob oshadi. Bitta state (`yoqdi`) ikki joyni o'zgartiradi: belgi va son. Hisob alohida state emas: `soni + (yoqdi ? 1 : 0)`.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `onClick={setSon(son + 1)}`: chizish paytida chaqiriladi, "Too many re-renders" xatosi chiqadi.
+- `son = son + 1`: ekran o'zgarmaydi, faqat `setSon`.
+- `setSon` dan keyin darrov `console.log(son)` va eski qiymatdan hayron bo'lish.
+
+:::mashq m8-05-a | Hisoblagich | react
+- `#son` da son, boshlanishi `boshi` props'idan (standart 0)
+- `#ayir`, `#qosh` tugmalari 1 ga o'zgartiradi
+- son 0 dan pastga tushmaydi: 0 da `#ayir` o'chirilgan (`disabled`)
+- `#besh` tugmasi `ortir` funksiyasini **5 marta** chaqiradi va son 5 ga oshadi
+--- kod
+import { useState } from "react";
+
+export default function Hisoblagich({ boshi = 0 }) {
+  const son = boshi;
+
+  function ortir() {
+
+  }
+
+  return (
+    <>
+      <b id="son">{son}</b>
+      <button id="ayir">-</button>
+      <button id="qosh">+</button>
+      <button id="besh">+5</button>
+    </>
+  );
+}
+--- yechim
+import { useState } from "react";
+
+export default function Hisoblagich({ boshi = 0 }) {
+  const [son, setSon] = useState(boshi);
+
+  function ortir() {
+    setSon((s) => s + 1);
+  }
+
+  return (
+    <>
+      <b id="son">{son}</b>
+      <button id="ayir" disabled={son === 0} onClick={() => setSon((s) => s - 1)}>-</button>
+      <button id="qosh" onClick={ortir}>+</button>
+      <button id="besh" onClick={() => { for (let i = 0; i < 5; i++) ortir(); }}>+5</button>
+    </>
+  );
+}
+--- test
+const sn = () => document.querySelector("#son").textContent;
+$teng("Boshida 0, ayirish o'chiq", () => [sn(), document.querySelector("#ayir").disabled], ["0", true]);
+$teng("Qo'shish va ayirish", async () => { await $bos("#qosh"); await $bos("#qosh"); const a = sn(); await $bos("#ayir"); return [a, sn()]; }, ["2", "1"]);
+$teng("+5", async () => { await $bos("#besh"); return sn(); }, "6");
+$teng("boshi props'i", async () => { const e = await $chiz(Hisoblagich, { boshi: 7 }); const r = e.querySelector("#son").textContent; e.ochir(); return r; }, "7");
+--- maslahat
+`ortir` ichida `setSon(son + 1)` yozilsa, 5 marta chaqirilganda ham 1 ga oshadi.
+:::
+
+:::mashq m8-05-b | Yoqtirish tugmasi | react
+`Yoqtirish` komponenti `soni` props'ini oladi:
+
+- bosilsa yoqadi, yana bosilsa o'chadi
+- tugma matni: `♡ 12` yoki yoqqanda `♥ 13`
+- `aria-pressed` `true` / `false`
+- **bitta** state yetadi
+--- kod
+import { useState } from "react";
+
+export default function Yoqtirish({ soni = 12 }) {
+  return <button>♡ {soni}</button>;
+}
+--- yechim
+import { useState } from "react";
+
+export default function Yoqtirish({ soni = 12 }) {
+  const [yoqdi, setYoqdi] = useState(false);
+  return (
+    <button aria-pressed={yoqdi} onClick={() => setYoqdi((y) => !y)}>
+      {yoqdi ? "♥" : "♡"} {soni + (yoqdi ? 1 : 0)}
+    </button>
+  );
+}
+--- test
+const yt = () => { const b = document.querySelector("#root button"); return [b.textContent, b.getAttribute("aria-pressed")]; };
+$teng("Boshida", () => yt(), ["♡ 12", "false"]);
+$teng("Yoqdi", async () => { await $bos("#root button"); return yt(); }, ["♥ 13", "true"]);
+$teng("Qaytarildi", async () => { await $bos("#root button"); return yt(); }, ["♡ 12", "false"]);
+$rost("Bitta state", () => (Yoqtirish.toString().match(/useState\)?\(/g) || []).length === 1, "Son yoqdi dan hisoblanadi, alohida state kerak emas");
+--- maslahat
+`setYoqdi((y) => !y)` va `soni + (yoqdi ? 1 : 0)`.
+:::
+
+:::savol m8-05-s1
+`son` 3 ga teng. Bitta hodisada `setSon(son + 1); setSon(son + 1);` dan keyin?
+- [x] 4
+- [ ] 5
+izoh: Ikkalasi ham "3 + 1" deb buyurtma beradi. `setSon((s) => s + 1)` ikki marta bo'lsa, 5.
+:::
+
+:::savol m8-05-s2
+Savat ro'yxati state'da bor. Jami narxni qayerda saqlaysiz?
+- [ ] Yana bitta state'da
+- [x] Saqlamayman, har chizishda ro'yxatdan hisoblayman
+izoh: Shunda ro'yxat va jami hech qachon farq qilib qolmaydi.
+:::

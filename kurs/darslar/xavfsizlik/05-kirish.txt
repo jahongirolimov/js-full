@@ -1,0 +1,139 @@
+Kirish tizimini deyarli har ilovada qilasiz. Parol serverda qanday saqlanishini, frontend nimaga javob berishini bilsangiz, tayyor xizmatni ham to'g'ri ulaysiz.
+
+## Parol qanday saqlanadi
+
+Parolning o'zi **hech qachon** saqlanmaydi. Saqlanadigani **xesh**: bir tomonga ishlaydigan hisob, undan parolni qaytarib bo'lmaydi.
+
+```js ishlat
+async function xesh(matn) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(matn));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+console.log(await xesh("qadam123"));
+console.log(await xesh("qadam124")); // bitta belgi, butunlay boshqa
+console.log(await xesh("qadam123") === await xesh("qadam123"));
+```
+
+Bu yerda SHA-256 faqat g'oyani ko'rsatadi. Parol uchun u **yaramaydi**: juda tez, sekundiga milliardlab variantni sinash mumkin. Serverda ataylab sekin algoritmlar ishlatiladi: **Argon2id**, **scrypt**, **bcrypt**. Ular har parolga tasodifiy qo'shimcha (**salt**) ham qo'shadi, bir xil parollarning xeshi ham har xil chiqadi.
+
+Shuning uchun halol sayt parolingizni eslatib yubora olmaydi, faqat yangisini qo'ydiradi. Eskisini xatda yuborgan saytdan ehtiyot bo'ling.
+
+## Sessiya yoki JWT
+
+| | Sessiya | JWT |
+|---|---|---|
+| Brauzerda | tasodifiy raqam (cookie) | imzolangan ma'lumot |
+| Serverda | kim ekani bazada | hech narsa, imzoni tekshiradi |
+| Darrov chiqarib yuborish | oson: yozuv o'chiriladi | qiyin: muddati tugaguncha yaroqli |
+| Qulay joyi | oddiy veb-sayt | bir nechta server, mobil ilova |
+
+Oddiy veb-sayt uchun `HttpOnly` cookie'dagi sessiya ko'pincha soddaroq va xavfsizroq. JWT'ni "zamonaviy" bo'lgani uchun tanlamang.
+
+## Frontend nimaga javob beradi
+
+- **Parol menejeri ishlasin**: `autocomplete="username"`, `current-password`, `new-password`. Nusxa qo'yishni (paste) taqiqlamang.
+- **Uzunlik muhim, murakkablik emas**: kamida 8, yaxshisi 15 belgi. "Bitta katta harf va belgi" talabi odamlarni `Parol123!` ga majbur qiladi.
+- **Xato xabari umumiy**: "Login yoki parol noto'g'ri". "Bunday email yo'q" desangiz, kim ro'yxatdan o'tganini bilib olish mumkin.
+- **Parol hech qayerga yozilmaydi**: konsol, URL, `localStorage`, xato hisoboti.
+- Ikki bosqichli kirish (kod) va **passkey** (barmoq izi yoki yuz bilan) imkonini bering.
+
+```jsx jonli
+import { useState } from "react";
+
+export default function App() {
+  const [korinadi, setKorinadi] = useState(false);
+  const [p, setP] = useState("");
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); console.log("uzunligi:", p.length); }}>
+      <label>Email <input type="email" name="email" autoComplete="username" /></label><br />
+      <label>Yangi parol <input type={korinadi ? "text" : "password"} autoComplete="new-password" value={p} onChange={(e) => setP(e.target.value)} /></label>
+      <button type="button" aria-pressed={korinadi} onClick={() => setKorinadi(!korinadi)}>{korinadi ? "Yashirish" : "Ko'rsatish"}</button>
+      <p>{p.length < 8 ? `Yana ${8 - p.length} belgi` : p.length < 15 ? "Yaraydi, uzunrog'i yaxshiroq" : "Kuchli"}</p>
+      <button disabled={p.length < 8}>Saqlash</button>
+    </form>
+  );
+}
+```
+
+## O'zingiz yozmang
+
+Haqiqiy loyihada parol bilan ishlashni tayyor xizmatga topshiring: Better Auth, Auth.js, Clerk, Supabase Auth, Firebase Auth. Parolni tiklash, urinishlarni cheklash, ikki bosqichli kirish ularda tayyor.
+
+:::sayt haveibeenpwned.com | Parolingiz tarqalganmi
+[haveibeenpwned.com](https://haveibeenpwned.com) emailingiz qaysi saytlardan sizib chiqqanini ko'rsatadi. Bir parolni ikki saytda ishlatmaslikning sababi shu: biridan chiqsa, boshqalarida ham sinab ko'riladi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Parolni frontend'da xeshlab yuborib, "xavfsiz qildim" deyish. Endi xeshning o'zi parol bo'ldi. HTTPS va serverdagi xesh kerak.
+- Kirish urinishlarini cheklamaslik (server ishi, lekin frontend `429` javobni tushunarli ko'rsatsin).
+- `Math.random()` bilan token yoki kod yasash. `crypto.randomUUID()` yoki `crypto.getRandomValues`.
+
+:::mashq m15-05-a | Parol tekshiruvi
+`parolBahola(parol, { email, mashhur })` `{ ok, sabab }` qaytarsin:
+
+- 8 dan qisqa: `"Kamida 8 belgi"`
+- `mashhur` array'ida bor (harf katta-kichikligi farqsiz): `"Juda mashhur parol"`
+- email'ning `@` gacha qismi parol ichida bor (3 belgidan uzun bo'lsa): `"Parolda email bor"`
+- hammasi bir xil belgi: `"Juda oddiy"`
+- aks holda `{ ok: true, sabab: "" }`
+
+Katta harf yoki belgi talab qilinmaydi.
+--- kod
+function parolBahola(parol, { email = "", mashhur = [] } = {}) {
+  return { ok: true, sabab: "" };
+}
+--- yechim
+function parolBahola(parol, { email = "", mashhur = [] } = {}) {
+  const p = parol.toLowerCase(), nom = email.split("@")[0].toLowerCase();
+  const xato = (sabab) => ({ ok: false, sabab });
+  if (parol.length < 8) return xato("Kamida 8 belgi");
+  if (mashhur.some((m) => m.toLowerCase() === p)) return xato("Juda mashhur parol");
+  if (nom.length > 3 && p.includes(nom)) return xato("Parolda email bor");
+  if (new Set(p).size === 1) return xato("Juda oddiy");
+  return { ok: true, sabab: "" };
+}
+--- test
+const s5 = (p, o) => parolBahola(p, o).sabab;
+$teng("Qisqa", () => s5("abc"), "Kamida 8 belgi");
+$teng("Mashhur", () => s5("Password1", { mashhur: ["password1"] }), "Juda mashhur parol");
+$teng("Email", () => [s5("laylo2024!", { email: "Laylo@a.uz" }), s5("alining kitobi", { email: "ali@a.uz" })], ["Parolda email bor", ""]);
+$teng("Bir xil belgi", () => s5("aaaaaaaa"), "Juda oddiy");
+$teng("Uzun oddiy gap o'tadi", () => parolBahola("yozda anor pishadi"), { ok: true, sabab: "" });
+--- maslahat
+`new Set(p).size === 1`.
+:::
+
+:::mashq m15-05-b | Tasodifiy kod
+`kodYasa(uzunlik)` faqat `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (adashtiradigan `I`, `O`, `0`, `1` yo'q) belgilaridan tasodifiy kod qaytarsin. `crypto.getRandomValues` bilan, `Math.random` siz.
+--- kod
+function kodYasa(uzunlik) {
+  return "";
+}
+--- yechim
+function kodYasa(uzunlik) {
+  const alifbo = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 32 ta: 256 ga qoldiqsiz bo'linadi
+  return Array.from(crypto.getRandomValues(new Uint8Array(uzunlik)), (b) => alifbo[b % alifbo.length]).join("");
+}
+--- test
+$teng("Uzunlik va belgilar", () => [kodYasa(6).length, /^[A-HJ-NP-Z2-9]{200}$/.test(kodYasa(200))], [6, true]);
+$teng("Har xil", () => new Set(Array.from({ length: 200 }, () => kodYasa(8))).size, 200);
+$manba("crypto ishlatilgan", /crypto\.getRandomValues/, "crypto.getRandomValues ishlating");
+$mansiz("Math.random yo'q", /Math\.random/, "Math.random bashorat qilinadi");
+--- maslahat
+Har bayt 0-255. Alifbo 32 belgi bo'lgani uchun `b % 32` hamma belgiga teng imkon beradi.
+:::
+
+:::savol m15-05-s1
+Sayt "parolni unutdim" da eski parolingizni xatda yubordi. Bu nimani bildiradi?
+- [x] Parol xeshlanmasdan saqlanyapti, saytga ishonmang
+- [ ] Xizmat yaxshi
+izoh: Xeshdan parolni qaytarib bo'lmaydi. Yubora olgan bo'lsa, ochiq saqlagan.
+:::
+
+:::savol m15-05-s2
+Kirishda qaysi xabar to'g'ri?
+- [x] "Login yoki parol noto'g'ri"
+- [ ] "Bunday email topilmadi"
+izoh: Ikkinchisi kim ro'yxatdan o'tganini oshkor qiladi.
+:::

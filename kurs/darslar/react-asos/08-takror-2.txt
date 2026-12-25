@@ -1,0 +1,110 @@
+State, shart va ro'yxat birga keldi. Har mashqdan oldin o'ylang: **eng kam** nechta state kerak?
+
+| Belgi | Yechim |
+|---|---|
+| boshqasidan hisoblansa | state emas |
+| yangi qiymat eskisiga bog'liq | `set((x) => ...)` |
+| ro'yxat elementi | `key={x.id}` |
+| son bilan shart | `soni > 0 && ...` |
+
+:::mashq m8-08-a | Varaqlar | react
+`Varaqlar` komponenti `varaqlar` (`{ id, nomi, matn }` array'i) oladi:
+
+- har biriga `role="tab"` tugma, tanlanganida `aria-selected="true"`
+- pastda `role="tabpanel"` da faqat tanlangan matn
+- boshida birinchisi tanlangan
+--- kod
+import { useState } from "react";
+
+const namuna = [
+  { id: "t", nomi: "Tavsif", matn: "Simsiz quloqchin" },
+  { id: "x", nomi: "Xususiyat", matn: "30 soat ishlaydi" },
+  { id: "f", nomi: "Fikrlar", matn: "Hali yo'q" },
+];
+
+export default function Varaqlar({ varaqlar = namuna }) {
+  return null;
+}
+--- yechim
+import { useState } from "react";
+
+const namuna = [
+  { id: "t", nomi: "Tavsif", matn: "Simsiz quloqchin" },
+  { id: "x", nomi: "Xususiyat", matn: "30 soat ishlaydi" },
+  { id: "f", nomi: "Fikrlar", matn: "Hali yo'q" },
+];
+
+export default function Varaqlar({ varaqlar = namuna }) {
+  const [tanlangan, setTanlangan] = useState(varaqlar[0].id);
+  const joriy = varaqlar.find((v) => v.id === tanlangan);
+  return (
+    <>
+      <div role="tablist">
+        {varaqlar.map((v) => (
+          <button key={v.id} role="tab" aria-selected={v.id === tanlangan} onClick={() => setTanlangan(v.id)}>{v.nomi}</button>
+        ))}
+      </div>
+      <div role="tabpanel">{joriy.matn}</div>
+    </>
+  );
+}
+--- test
+const tb8 = () => [...document.querySelectorAll("#root [role=tab]")], pn = () => document.querySelector("#root [role=tabpanel]").textContent;
+$teng("Boshida birinchisi", () => [tb8().map((t) => t.getAttribute("aria-selected")), pn()], [["true", "false", "false"], "Simsiz quloqchin"]);
+$teng("Almashadi", async () => { await $bos(tb8()[1]); return [tb8().map((t) => t.getAttribute("aria-selected")), pn()]; }, [["false", "true", "false"], "30 soat ishlaydi"]);
+$teng("Bitta panel", () => document.querySelectorAll("#root [role=tabpanel]").length, 1);
+--- maslahat
+State'da matn emas, tanlangan `id` tursin.
+:::
+
+:::mashq m8-08-b | Rasmlar ko'rgazmasi | react
+`Korgazma` `rasmlar` (satrlar array'i) oladi:
+
+- `#joriy` da hozirgi nom, `#hisob` da `1 / 3`
+- `#keyin` va `#oldin` aylanib yuradi: oxirgidan keyin birinchisi
+- `.nuqta` tugmalari shu rasmga olib boradi, hozirgisida `faol` class'i
+--- css
+.nuqta { width: 14px; height: 14px; border-radius: 50%; border: 0; margin: 3px; }
+.faol { background: teal; }
+--- kod
+import { useState } from "react";
+
+export default function Korgazma({ rasmlar = ["Tog'", "Dengiz", "Cho'l"] }) {
+  return null;
+}
+--- yechim
+import { useState } from "react";
+
+export default function Korgazma({ rasmlar = ["Tog'", "Dengiz", "Cho'l"] }) {
+  const [i, setI] = useState(0);
+  const sur = (q) => setI((x) => (x + q + rasmlar.length) % rasmlar.length);
+  return (
+    <>
+      <h2 id="joriy">{rasmlar[i]}</h2>
+      <button id="oldin" onClick={() => sur(-1)}>Oldingi</button>
+      <span id="hisob">{i + 1} / {rasmlar.length}</span>
+      <button id="keyin" onClick={() => sur(1)}>Keyingi</button>
+      <div>
+        {rasmlar.map((r, n) => (
+          <button key={r} aria-label={r} className={"nuqta" + (n === i ? " faol" : "")} onClick={() => setI(n)} />
+        ))}
+      </div>
+    </>
+  );
+}
+--- test
+const kh = () => [document.querySelector("#joriy").textContent, document.querySelector("#hisob").textContent, [...document.querySelectorAll("#root .nuqta")].findIndex((n) => n.classList.contains("faol"))];
+$teng("Boshida", () => kh(), ["Tog'", "1 / 3", 0]);
+$teng("Orqaga: oxirgisi", async () => { await $bos("#oldin"); return kh(); }, ["Cho'l", "3 / 3", 2]);
+$teng("Oldinga: birinchisi", async () => { await $bos("#keyin"); return kh(); }, ["Tog'", "1 / 3", 0]);
+$teng("Nuqta", async () => { await $bos(document.querySelectorAll("#root .nuqta")[1]); return kh(); }, ["Dengiz", "2 / 3", 1]);
+--- maslahat
+`(x + q + soni) % soni` ikki tomonga ham ishlaydi.
+:::
+
+:::savol m8-08-s1
+Varaqlar komponentida state'ga nima yozgan ma'qul?
+- [x] Tanlangan varaqning `id` si
+- [ ] Tanlangan varaqning butun object'i
+izoh: Ro'yxat yangilansa, object eski nusxa bo'lib qoladi. `id` bo'yicha har safar yangisini topasiz.
+:::

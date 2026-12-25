@@ -1,0 +1,132 @@
+Suhbatda to'g'ri javobdan ham muhimi: **qanday o'ylayotganingiz ko'rinsin**. Jim o'tirib to'g'ri yechgan odamdan, ovoz chiqarib o'ylab, kichik xatoni o'zi topgan odam yaxshiroq taassurot qoldiradi.
+
+## Psevdokod
+
+Koddan oldin odam tilida qadamlar. Sintaksis haqida o'ylamaysiz, mantiq ko'rinadi:
+
+```matn
+Vazifa: matndagi eng ko'p uchragan so'z
+
+matnni kichik harfga o'tkaz, so'zlarga bo'l
+har so'z uchun:
+    lug'atdagi sonini 1 ga oshir
+eng katta sonli so'zni qaytar
+so'z bo'lmasa, null
+```
+
+Endi har qator deyarli bir qator kod:
+
+```js ishlat
+function engKop(matn) {
+  const son = new Map();
+  for (const s of matn.toLowerCase().match(/[\p{L}'‘’]+/gu) ?? []) son.set(s, (son.get(s) ?? 0) + 1);
+  return [...son].reduce((e, x) => (x[1] > e[1] ? x : e), [null, 0])[0];
+}
+console.log(engKop("Olma yedim. Olma shirin, nok ham shirin, olma!"), engKop("..."));
+```
+
+Psevdokod o'z ishingizda ham foydali: katta funksiyani boshlashdan oldin izoh qilib yozib oling.
+
+## Besh qadam, ovoz chiqarib
+
+1. **Qayta ayting**: "Demak, menga ro'yxat beriladi, takrorlarsiz qaytarishim kerak, to'g'rimi?"
+2. **Savol bering**: bo'sh bo'lishi mumkinmi? Tartib muhimmi? Qancha katta?
+3. **Oddiy yechim**: "Eng sodda yo'li ikki sikl, O(n²). `Set` bilan O(n) qilsa bo'ladi."
+4. **Yozing** va nima qilayotganingizni aytib boring.
+5. **Tekshiring**: bitta oddiy, bitta chekka misolni qo'lda yuriting.
+
+Tiqilib qolsangiz, jim turmang: "Hozir ... da o'ylanyapman, ikki yo'l ko'ryapman". Ko'pincha yo'l-yo'riq berishadi, bu kamchilik emas.
+
+## "Bilmayman" deyish
+
+Yaxshi javob: "Bu bilan ishlamaganman. Nomidan taxmin qilsam, ... Ishda duch kelsam, hujjatidan boshlagan bo'lardim". Yolg'on bilib olinadi va u bilmaslikdan yomonroq.
+
+## Uy vazifasi (test topshiriq)
+
+Junior uchun ko'p beriladi: "API'dan ro'yxat, qidiruv, sahifalash". Baholanadigani:
+
+- README: qanday ishga tushadi, nimalar qilindi, nima qolgan
+- yuklanish, xato, bo'sh holat
+- kichik, tushunarli commit'lar
+- 2-3 ta test
+- so'ralganidan ortiq bezak emas
+
+Vaqt yetmasa, README'da halol yozing: "Vaqt bo'lganda ... qilgan bo'lardim".
+
+:::sayt Pramp, interviewing.io | Sinov suhbati
+Internetda bir-biriga suhbat o'tkazadigan xizmatlar bor. Bo'lmasa, do'stingiz bilan: 30 daqiqa u so'raydi, siz ekranda yechasiz, keyin almashasiz. Birinchi haqiqiy suhbatdan oldin kamida ikki marta qiling.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Savol bermasdan boshlash. Shart ataylab to'liq bo'lmasligi mumkin.
+- "Tayyor" deb tekshirmaslik.
+- Sun'iy intellekt yozgan test topshiriqni o'qimasdan topshirish: keyingi suhbatda aynan shu koddan so'rashadi.
+
+:::mashq m12-15-a | Psevdokoddan kodga
+```matn
+yigirish(matn, eni):
+  so'zlarni ketma-ket qatorga yig'
+  keyingi so'z sig'masa (bo'shliq bilan birga eni dan oshsa), yangi qator boshla
+  so'zning o'zi eni dan uzun bo'lsa, u alohida qatorda butunicha tursin
+  qatorlar array'ini qaytar, bo'sh matnda []
+```
+--- kod
+function yigirish(matn, eni) {
+  return [matn];
+}
+--- yechim
+function yigirish(matn, eni) {
+  const r = [];
+  for (const s of matn.split(/\s+/).filter(Boolean)) {
+    if (r.length && r.at(-1).length + 1 + s.length <= eni) r[r.length - 1] += " " + s;
+    else r.push(s);
+  }
+  return r;
+}
+--- test
+$teng("Oddiy", () => yigirish("men har kuni kod yozaman", 10), ["men har", "kuni kod", "yozaman"]);
+$teng("Aynan sig'adi", () => yigirish("ab cd ef", 5), ["ab cd", "ef"]);
+$teng("Uzun so'z", () => yigirish("a dasturlash b", 4), ["a", "dasturlash", "b"]);
+$teng("Bo'sh va ortiqcha bo'shliq", () => [yigirish("", 5), yigirish("  a   b ", 5)], [[], ["a b"]]);
+--- maslahat
+Oxirgi qatorga sig'adimi: `uzunlik + 1 + so'z <= eni`.
+:::
+
+:::mashq m12-15-b | Chekka holatlarni toping
+Birov yozgan `ortacha(baholar)` `{ ortacha, eng, past }` qaytaradi, lekin suhbatdosh chekka holatlarda sindirdi. Tuzating:
+
+- bo'sh array: hammasi `null`
+- sonli satrlar (`"5"`) songa aylansin, son bo'lmagani tashlab yuborilsin
+- 200 000 element ham ishlasin (`Math.max(...a)` yiqiladi)
+- kirgan array o'zgarmasin, o'rtacha 2 xona aniqlikda (son)
+--- kod
+function ortacha(baholar) {
+  baholar.sort();
+  const j = baholar.reduce((a, b) => a + b);
+  return { ortacha: j / baholar.length, eng: Math.max(...baholar), past: baholar[0] };
+}
+--- yechim
+function ortacha(baholar) {
+  const a = baholar.filter((x) => x !== "" && x !== null).map(Number).filter(Number.isFinite);
+  if (!a.length) return { ortacha: null, eng: null, past: null };
+  let j = 0, eng = -Infinity, past = Infinity;
+  for (const x of a) { j += x; if (x > eng) eng = x; if (x < past) past = x; }
+  return { ortacha: Math.round((j / a.length) * 100) / 100, eng, past };
+}
+--- test
+$teng("Oddiy", () => ortacha([4, 5, 5]), { ortacha: 4.67, eng: 5, past: 4 });
+$teng("Bo'sh", () => [ortacha([]), ortacha(["x"])], [{ ortacha: null, eng: null, past: null }, { ortacha: null, eng: null, past: null }]);
+$teng("Satr va ikki xonali", () => ortacha(["5", 10, 9, "yo'q", null, ""]), { ortacha: 8, eng: 10, past: 5 });
+$teng("Array o'zgarmaydi", () => { const a = [3, 1, 2]; ortacha(a); return a; }, [3, 1, 2]);
+$teng("Katta", () => { try { return ortacha(Array.from({ length: 200000 }, (_, i) => i % 5)).eng; } catch (e) { return e.name; } }, 4);
+--- maslahat
+`Number("")` va `Number(null)` 0 beradi, ularni oldin tashlang.
+:::
+
+:::savol m12-15-s1
+Suhbatda masala tushunarsiz. Nima qilasiz?
+- [x] Aniqlashtiruvchi savol beraman
+- [ ] Taxmin qilib, kod yozaman
+izoh: Savol berish ishdagi odatingizni ko'rsatadi.
+:::

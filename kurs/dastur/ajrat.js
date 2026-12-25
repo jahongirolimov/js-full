@@ -25,12 +25,12 @@ function mashq(bosh, qatorlar) {
   const b = { shart: [] };
   let nom = "shart";
   for (const x of qatorlar) {
-    const r = /^--- (kod|yechim|test|maslahat|html|css)$/.exec(x);
+    const r = /^--- (kod|yechim|test|turlar|maslahat|html|css)$/.exec(x);
     if (r) b[(nom = r[1])] = [];
     else b[nom].push(x);
   }
   const ol = (k) => (b[k] || []).join("\n").trim();
-  return { id, nomi, tur, shart: ol("shart"), kod: ol("kod") || "// kodingizni shu yerga yozing\n", yechim: ol("yechim"), test: ol("test"), maslahat: ol("maslahat"), html: ol("html"), css: ol("css") };
+  return { id, nomi, tur, shart: ol("shart"), kod: ol("kod") || "// kodingizni shu yerga yozing\n", yechim: ol("yechim"), test: ol("test"), turlar: ol("turlar"), maslahat: ol("maslahat"), html: ol("html"), css: ol("css") };
 }
 
 function savol(id, qatorlar) {

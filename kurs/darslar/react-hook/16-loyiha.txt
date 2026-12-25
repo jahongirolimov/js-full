@@ -1,0 +1,116 @@
+Musiqa pleyeri: audio (ref), klaviatura (effect), navbat (reducer), hamma joydan boshqarish (context), saqlash (custom hook). Modulda o'tilgan deyarli hamma narsa kerak bo'ladi.
+
+## Tuzilishi
+
+```matn
+src/
+  pleyer/
+    PleyerProvider.jsx   context, reducer, <audio> elementi shu yerda
+    reducer.js           navbat mantig'i, React'siz
+    usePleyer.js
+  components/
+    Royxat.jsx  Boshqaruv.jsx  Vaqt.jsx  Ovoz.jsx
+  hooks/
+    useSaqlangan.js  useTugma.js
+```
+
+`<audio>` bitta va Provider ichida turadi. Sahifa almashsa ham musiqa uzilmaydi.
+
+## Audio bilan ishlash
+
+`play()` Promise qaytaradi va brauzer rad etishi mumkin: odam hali sahifada hech narsa bosmagan bo'lsa, ovoz chiqarishga ruxsat yo'q.
+
+```jsx
+const audio = useRef(null);
+
+useEffect(() => {
+  if (h.yurmoqda) audio.current.play().catch(() => dispatch({ tur: "pauza" }));
+  else audio.current.pause();
+}, [h.yurmoqda, h.joriy]);
+
+<audio ref={audio} src={qoshiq.manzil}
+  onTimeUpdate={(e) => setVaqt(e.currentTarget.currentTime)}
+  onEnded={() => dispatch({ tur: "keyingi" })} />
+```
+
+Vaqt sekundiga bir necha marta yangilanadi, uni context'ga qo'ymang: faqat `Vaqt` komponentida tinglang, aks holda butun ilova qayta chiziladi.
+
+Qo'shiqlar: o'zingiz yozib olgan ovoz yoki erkin litsenziyali fayllar, `public/musiqa/` papkasida.
+
+## Vaqtni yozish
+
+```js ishlat
+function vaqtYoz(s) {
+  if (!Number.isFinite(s)) return "0:00"; // fayl yuklanmaguncha duration NaN
+  const d = Math.floor(s / 60), q = Math.floor(s % 60);
+  return `${d}:${String(q).padStart(2, "0")}`;
+}
+console.log(vaqtYoz(65), vaqtYoz(9.7), vaqtYoz(NaN));
+```
+
+:::reja m9-16
+- m9-16-1 | Reducer: ijro, pauza, keyingi, oldingi, tanlash, aralashtirish, takrorlash
+- m9-16-2 | `<audio>` ref bilan, `play()` rad etilsa holat to'g'rilanadi
+- m9-16-3 | Vaqt surgichi: surganda o'sha joydan davom etadi
+- m9-16-4 | Klaviatura: bo'shliq pauza, `←` va `→` 5 soniya. Maydonda yozayotganda ishlamaydi
+- m9-16-5 | Ovoz balandligi va oxirgi qo'shiq saqlanadi
+- m9-16-6 | Sevimlilar ro'yxati
+- m9-16-7 | Fayl topilmasa tushunarli xabar, keyingisiga o'tadi
+- m9-16-8 | Vaqt yangilanganda ro'yxat qayta chizilmaydi (Profiler bilan tekshirildi)
+- m9-16-9 | Telefonda qulay, internetda ochiladi
+:::
+
+:::sayt YouTube Music | Brauzerdan tashqarida boshqarish
+Musiqa ijro etilayotganda klaviaturadagi media tugmalar yoki telefon qulf ekranidan pauza qilish mumkin. Bu brauzerning **Media Session API** si: `navigator.mediaSession.setActionHandler("nexttrack", keyingi)`. Loyihangizga qo'shimcha imkoniyat qilib qo'shing.
+:::
+
+:::mashq m9-16-a | Pleyer reducer'i
+`BOSH = { navbat: [], joriy: 0, yurmoqda: false, takror: "yoq" }`. `reducer(h, a)`:
+
+- `tanla` (`i`): shu qo'shiqqa o'tadi va ijro boshlanadi
+- `almashtir`: ijro / pauza. Navbat bo'sh bo'lsa, o'zgarmaydi
+- `keyingi`: keyingisiga. Oxirgisida `takror` `"hammasi"` bo'lsa boshiga qaytadi, aks holda o'sha joyda to'xtaydi
+- `oldingi`: oldingisiga, birinchisida o'sha joyda
+- `tugadi`: `takror` `"bitta"` bo'lsa, **yangi object** qaytadi va o'sha qo'shiq qoladi (`boshidan` 1 ga oshadi), aks holda `keyingi` kabi
+- noma'lum amalda `throw`
+--- kod
+const BOSH = { navbat: [], joriy: 0, yurmoqda: false, takror: "yoq", boshidan: 0 };
+
+function reducer(h, a) {
+  return h;
+}
+--- yechim
+const BOSH = { navbat: [], joriy: 0, yurmoqda: false, takror: "yoq", boshidan: 0 };
+
+function reducer(h, a) {
+  switch (a.tur) {
+    case "tanla": return { ...h, joriy: a.i, yurmoqda: true };
+    case "almashtir": return h.navbat.length ? { ...h, yurmoqda: !h.yurmoqda } : h;
+    case "keyingi":
+      if (h.joriy < h.navbat.length - 1) return { ...h, joriy: h.joriy + 1 };
+      return h.takror === "hammasi" ? { ...h, joriy: 0 } : { ...h, yurmoqda: false };
+    case "oldingi": return { ...h, joriy: Math.max(0, h.joriy - 1) };
+    case "tugadi":
+      return h.takror === "bitta" ? { ...h, boshidan: h.boshidan + 1 } : reducer(h, { tur: "keyingi" });
+    default: throw new Error("Noma'lum amal: " + a.tur);
+  }
+}
+--- test
+const N = { ...BOSH, navbat: ["a", "b", "c"], yurmoqda: true };
+const q16 = (h) => [h.joriy, h.yurmoqda];
+$teng("Tanlash", () => q16(reducer({ ...N, yurmoqda: false }, { tur: "tanla", i: 2 })), [2, true]);
+$teng("Almashtirish", () => [reducer(N, { tur: "almashtir" }).yurmoqda, reducer(BOSH, { tur: "almashtir" }).yurmoqda], [false, false]);
+$teng("Keyingi", () => [q16(reducer(N, { tur: "keyingi" })), q16(reducer({ ...N, joriy: 2 }, { tur: "keyingi" })), q16(reducer({ ...N, joriy: 2, takror: "hammasi" }, { tur: "keyingi" }))], [[1, true], [2, false], [0, true]]);
+$teng("Oldingi", () => [q16(reducer({ ...N, joriy: 1 }, { tur: "oldingi" })), q16(reducer(N, { tur: "oldingi" }))], [[0, true], [0, true]]);
+$teng("Tugadi", () => { const b = reducer({ ...N, joriy: 1, takror: "bitta" }, { tur: "tugadi" }); return [b.joriy, b.boshidan, q16(reducer(N, { tur: "tugadi" }))]; }, [1, 1, [1, true]]);
+$teng("Noma'lum amal", () => { try { reducer(N, { tur: "x" }); return "yo'q"; } catch { return "xato"; } }, "xato");
+--- maslahat
+`tugadi` ichida `reducer(h, { tur: "keyingi" })` ni qayta ishlating.
+:::
+
+:::savol m9-16-s1
+Ijro vaqtini (sekundiga bir necha marta o'zgaradi) context'ga qo'yish yaxshimi?
+- [ ] Ha
+- [x] Yo'q, context'ni o'qigan hamma komponent shuncha marta qayta chiziladi
+izoh: Vaqtni faqat uni ko'rsatadigan komponentda saqlang.
+:::

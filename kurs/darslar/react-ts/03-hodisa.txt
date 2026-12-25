@@ -1,0 +1,197 @@
+JSX ichida yozilgan hodisa funksiyasining turi o'zi aniqlanadi. Uni alohida chiqarganda esa turini yozish kerak bo'ladi.
+
+## Qaysi turni yozish
+
+```tsx
+<input onChange={(e) => setIsm(e.target.value)} />  // e turi ma'lum
+
+function yozildi(e: React.ChangeEvent<HTMLInputElement>) {
+  setIsm(e.target.value);
+}
+```
+
+Nomini yodlash shart emas: `onChange` ustiga sichqonchani olib boring, VS Code ko'rsatadi.
+
+| Hodisa | Tur |
+|---|---|
+| `onChange` (input) | `ChangeEvent<HTMLInputElement>` |
+| `onChange` (select) | `ChangeEvent<HTMLSelectElement>` |
+| `onClick` | `MouseEvent<HTMLButtonElement>` |
+| `onKeyDown` | `KeyboardEvent<HTMLInputElement>` |
+| `onSubmit` | `SubmitEvent<HTMLFormElement>` (eski turlarda `FormEvent`) |
+
+`< >` ichida hodisa qaysi elementda ushlangani yoziladi. `MouseEvent` ni `react` dan import qiling: brauzerning o'zida ham shu nomli boshqa tur bor.
+
+Agar funksiya hodisadan foydalanmasa, tur kerak emas: `const yop = () => setOchiq(false);`.
+
+Butun funksiyani turlash ham mumkin:
+
+```tsx
+const yozildi: React.ChangeEventHandler<HTMLInputElement> = (e) => setIsm(e.target.value);
+```
+
+## target va currentTarget
+
+`e.currentTarget` hodisa ulangan element, turi aniq. `e.target` esa bosilgan eng ichki element, turi `EventTarget`. `onClick` da `currentTarget` ishlating.
+
+## Bitta funksiya, ko'p maydon
+
+```jsx jonli
+import { useState, type ChangeEvent } from "react";
+
+type Forma = { ism: string; shahar: string };
+
+export default function App() {
+  const [f, setF] = useState<Forma>({ ism: "", shahar: "Toshkent" });
+
+  function yozildi(e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
+    setF({ ...f, [e.target.name]: e.target.value });
+  }
+
+  return (
+    <>
+      <input name="ism" value={f.ism} onChange={yozildi} placeholder="Ism" />
+      <select name="shahar" value={f.shahar} onChange={yozildi}><option>Toshkent</option><option>Nukus</option></select>
+      <p>{f.ism || "?"}, {f.shahar}</p>
+    </>
+  );
+}
+```
+
+`[e.target.name]` da kalit oddiy satr, TypeScript imlo xatosini sezmaydi. Aniqroq yo'li `keyof`:
+
+```tsx
+function ozgar<K extends keyof Forma>(kalit: K, qiymat: Forma[K]) {
+  setF((x) => ({ ...x, [kalit]: qiymat }));
+}
+<input value={f.ism} onChange={(e) => ozgar("ism", e.target.value)} />
+```
+
+## Yuborish
+
+```jsx jonli
+import type { SubmitEvent } from "react";
+
+export default function App() {
+  function yubor(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const d = new FormData(e.currentTarget);
+    const email = d.get("email");           // FormDataEntryValue | null: satr yoki fayl
+    if (typeof email !== "string") return;  // toraytirish
+    console.log(email.trim());
+  }
+  return <form onSubmit={yubor}><input name="email" defaultValue="ali@misol.uz" /><button>Yuborish</button></form>;
+}
+```
+
+:::sayt React TypeScript Cheatsheet | Hodisalar ro'yxati
+[react-typescript-cheatsheet.netlify.app](https://react-typescript-cheatsheet.netlify.app/) da **Forms and Events** bo'limini xatcho'pga qo'shing: kamdan-kam ishlatiladigan hodisalarning turi shu yerda.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `e: any`: `e.target.valeu` ham o'tib ketadi.
+- `e.target.value` songa kerak joyda: u doim satr. `Number(...)` yoki `e.target.valueAsNumber`.
+- `(e: Event)`: bu brauzer hodisasi, React'niki emas.
+
+:::mashq m10-03-a | Hodisalarni turlash | react
+Ikki funksiyaga hodisa turini yozing:
+
+- `yozildi`: input `onChange`
+- `bosildi`: input `onKeyDown`, `Enter` bosilsa `qoshildi` ro'yxatiga qo'shadi
+--- kod
+import { useState } from "react";
+
+export default function App() {
+  const [matn, setMatn] = useState("");
+  const [r, setR] = useState<string[]>([]);
+
+  function yozildi(e) {
+    setMatn(e.target.value);
+  }
+  function bosildi(e) {
+    if (e.key !== "Enter" || !matn) return;
+    setR([...r, matn]);
+    setMatn("");
+  }
+
+  return <><input value={matn} onChange={yozildi} onKeyDown={bosildi} /><ul>{r.map((x) => <li key={x}>{x}</li>)}</ul></>;
+}
+--- yechim
+import { useState, type ChangeEvent, type KeyboardEvent } from "react";
+
+export default function App() {
+  const [matn, setMatn] = useState("");
+  const [r, setR] = useState<string[]>([]);
+
+  function yozildi(e: ChangeEvent<HTMLInputElement>) {
+    setMatn(e.target.value);
+  }
+  function bosildi(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key !== "Enter" || !matn) return;
+    setR([...r, matn]);
+    setMatn("");
+  }
+
+  return <><input value={matn} onChange={yozildi} onKeyDown={bosildi} /><ul>{r.map((x) => <li key={x}>{x}</li>)}</ul></>;
+}
+--- turlar
+//: App argumentsiz komponent
+type _1 = $Rost<$Teng<Parameters<typeof App>, []>>;
+--- test
+$mansiz("any ishlatilmagan", /\bany\b/, "Aniq hodisa turini yozing");
+$teng("Ishlaydi", async () => { const i = document.querySelector("#root input"); await $yoz(i, "Sut"); i.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); await $kut(30); return [document.querySelector("#root li")?.textContent, i.value]; }, ["Sut", ""]);
+--- maslahat
+`import { type ChangeEvent, type KeyboardEvent } from "react"`.
+:::
+
+:::mashq m10-03-b | Aniq kalitlar | react
+`ozgar` funksiyasini shunday yozingki, kalit faqat `Profil` da bor nom, qiymat esa **o'sha kalitning turi** bo'lsin. U yangi object qaytaradi.
+--- kod
+type Profil = { ism: string; yosh: number; obuna: boolean };
+
+export function ozgar(p: Profil, kalit: string, qiymat: any): Profil {
+  return p;
+}
+
+export default function App() {
+  return null;
+}
+--- yechim
+type Profil = { ism: string; yosh: number; obuna: boolean };
+
+export function ozgar<K extends keyof Profil>(p: Profil, kalit: K, qiymat: Profil[K]): Profil {
+  return { ...p, [kalit]: qiymat };
+}
+
+export default function App() {
+  return null;
+}
+--- turlar
+//: To'g'ri chaqiruv
+ozgar({ ism: "a", yosh: 1, obuna: true }, "yosh", 20);
+//: Yo'q kalit
+// @ts-expect-error
+ozgar({ ism: "a", yosh: 1, obuna: true }, "email", "x");
+//: Turi boshqa qiymat
+// @ts-expect-error
+ozgar({ ism: "a", yosh: 1, obuna: true }, "yosh", "20");
+--- test
+$teng("Yangi object", () => { const p = { ism: "Ali", yosh: 20, obuna: false }; return [ozgar(p, "obuna", true), p.obuna]; }, [{ ism: "Ali", yosh: 20, obuna: true }, false]);
+--- maslahat
+`<K extends keyof Profil>`, qiymat turi `Profil[K]`.
+:::
+
+:::savol m10-03-s1
+`<input type="number">` da `e.target.value` turi?
+- [x] `string`
+- [ ] `number`
+izoh: DOM doim satr beradi. `Number(...)` yoki `valueAsNumber` kerak.
+:::
+
+:::savol m10-03-s2
+`onClick` da bosilgan tugmaning o'zi kerak. Qaysi biri?
+- [x] `e.currentTarget`
+- [ ] `e.target`
+izoh: `target` ichidagi ikonka bo'lib qolishi mumkin, `currentTarget` esa hodisa ulangan element.
+:::

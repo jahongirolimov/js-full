@@ -1,0 +1,207 @@
+Ro'yxat, jadval, tanlov: ular har xil ma'lumot bilan ishlaydi. Generic komponent bir marta yoziladi va har joyda **o'sha ma'lumot turini** biladi.
+
+## Generic ro'yxat
+
+```jsx jonli
+import type { ReactNode } from "react";
+
+type RoyxatProps<T> = {
+  manba: T[];
+  kalit: (x: T) => string | number;
+  children: (x: T) => ReactNode;
+};
+
+function Royxat<T>({ manba, kalit, children }: RoyxatProps<T>) {
+  return <ul>{manba.map((x) => <li key={kalit(x)}>{children(x)}</li>)}</ul>;
+}
+
+const kitoblar = [{ kod: "a1", nomi: "Alkimyogar", bet: 208 }];
+
+export default function App() {
+  return (
+    <Royxat manba={kitoblar} kalit={(k) => k.kod}>
+      {(k) => <>{k.nomi}, {k.bet} bet</>}
+    </Royxat>
+  );
+}
+```
+
+`T` ni hech kim yozmadi: `manba` dan topildi. `k.` deb yozsangiz, `kod`, `nomi`, `bet` chiqadi. `k.narx` xato.
+
+## Jadval: ustunlar keyof bilan
+
+```jsx jonli
+import type { ReactNode } from "react";
+
+type Ustun<T> = {
+  kalit: keyof T & string;
+  sarlavha: string;
+  chiz?: (qator: T) => ReactNode;
+};
+
+function Jadval<T extends { id: number }>({ qatorlar, ustunlar }: { qatorlar: T[]; ustunlar: Ustun<T>[] }) {
+  return (
+    <table border={1} cellPadding={6}>
+      <thead><tr>{ustunlar.map((u) => <th key={u.kalit}>{u.sarlavha}</th>)}</tr></thead>
+      <tbody>
+        {qatorlar.map((q) => (
+          <tr key={q.id}>{ustunlar.map((u) => <td key={u.kalit}>{u.chiz ? u.chiz(q) : String(q[u.kalit])}</td>)}</tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+export default function App() {
+  const r = [{ id: 1, nomi: "Sut", narx: 12000 }, { id: 2, nomi: "Non", narx: 4000 }];
+  return <Jadval qatorlar={r} ustunlar={[
+    { kalit: "nomi", sarlavha: "Nomi" },
+    { kalit: "narx", sarlavha: "Narxi", chiz: (q) => <b>{q.narx.toLocaleString("ru-RU")}</b> },
+  ]} />;
+}
+```
+
+- `T extends { id: number }`: istalgan tur emas, `id` si bori.
+- `kalit: keyof T`: `"narxi"` deb yozsangiz, darrov xato.
+
+Admin panelda foydalanuvchi, buyurtma, mahsulot jadvallari shu bitta komponentdan chiqadi.
+
+## Tanlov
+
+```tsx
+function Tanlov<T extends string>({ variantlar, qiymat, onQiymat }: {
+  variantlar: readonly T[]; qiymat: T; onQiymat: (q: T) => void;
+}) {
+  return (
+    <select value={qiymat} onChange={(e) => onQiymat(e.target.value as T)}>
+      {variantlar.map((v) => <option key={v}>{v}</option>)}
+    </select>
+  );
+}
+const [tartib, setTartib] = useState<"narx" | "nom">("narx");
+<Tanlov variantlar={["narx", "nom"]} qiymat={tartib} onQiymat={setTartib} />
+```
+
+`as T` bu yerda o'rinli: `<option>` lar faqat `variantlar` dan yasalgan.
+
+## Qachon kerak emas
+
+Komponent bitta turdagi ma'lumot bilan ishlasa, oddiy tur yozing. `T` komponent ichida ikki joyni (`manba` va `children`) **bog'lasagina** foyda beradi.
+
+:::sayt TanStack Table | Shu g'oyaning kattasi
+[tanstack.com/table](https://tanstack.com/table) da ustunlar ta'rifi xuddi yuqoridagidek: kalit, sarlavha, chizish funksiyasi. Saralash, filtr, betlash qo'shilgan. O'z jadvalingizni yozib ko'rgach, uning hujjatini o'qish oson bo'ladi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `manba: any[]`: `children` ichida ham hamma narsa `any`.
+- `const Royxat = <T>(...)` `.tsx` da: `<T,>` yoki `function` yozing.
+- `T` ni bir joyda ishlatish: unda generic kerak emas.
+
+:::mashq m10-06-a | Generic tanlov | react
+`Tanlov` istalgan object bilan ishlasin:
+
+- `variantlar: T[]`, `matn: (x: T) => string`, `onTanla: (x: T) => void`
+- har variant tugma, bosilsa **object'ning o'zi** beriladi
+--- kod
+type TanlovProps = any;
+
+function Tanlov({ variantlar, matn, onTanla }: TanlovProps) {
+  return <div></div>;
+}
+
+export default function App() {
+  const shaharlar = [{ kod: "BUX", nomi: "Buxoro" }, { kod: "NUK", nomi: "Nukus" }];
+  return <Tanlov variantlar={shaharlar} matn={(s) => s.nomi} onTanla={(s) => console.log(s.kod)} />;
+}
+--- yechim
+type TanlovProps<T> = { variantlar: T[]; matn: (x: T) => string; onTanla: (x: T) => void };
+
+function Tanlov<T>({ variantlar, matn, onTanla }: TanlovProps<T>) {
+  return <div>{variantlar.map((v) => <button key={matn(v)} onClick={() => onTanla(v)}>{matn(v)}</button>)}</div>;
+}
+
+export default function App() {
+  const shaharlar = [{ kod: "BUX", nomi: "Buxoro" }, { kod: "NUK", nomi: "Nukus" }];
+  return <Tanlov variantlar={shaharlar} matn={(s) => s.nomi} onTanla={(s) => console.log(s.kod)} />;
+}
+--- turlar
+//: T variantlardan topiladi
+<Tanlov variantlar={[{ a: 1 }]} matn={(x) => x.a.toFixed()} onTanla={() => {}} />;
+//: Yo'q maydon xato
+// @ts-expect-error
+<Tanlov variantlar={[{ a: 1 }]} matn={(x) => x.b} onTanla={() => {}} />;
+--- test
+$teng("Tugmalar", () => [...document.querySelectorAll("#root button")].map((b) => b.textContent), ["Buxoro", "Nukus"]);
+$logda("Object beriladi", () => $bos(document.querySelectorAll("#root button")[1]), ["NUK"]);
+--- maslahat
+`function Tanlov<T>({ ... }: TanlovProps<T>)`.
+:::
+
+:::mashq m10-06-b | Saralanadigan jadval | react
+`Jadval<T>`: `qatorlar: T[]` (`id: number` bor), `ustunlar: (keyof T & string)[]`.
+
+- sarlavhada ustun nomi, bosilsa shu ustun bo'yicha **o'sish** tartibida saralanadi
+- yana bosilsa teskari
+- boshida qanday kelsa, shunday
+--- kod
+import { useState } from "react";
+
+function Jadval({ qatorlar, ustunlar }) {
+  return <table></table>;
+}
+
+export default function App() {
+  return <Jadval qatorlar={[{ id: 1, nomi: "Sut", narx: 12 }, { id: 2, nomi: "Non", narx: 4 }, { id: 3, nomi: "Asal", narx: 90 }]} ustunlar={["nomi", "narx"]} />;
+}
+--- yechim
+import { useState } from "react";
+
+function Jadval<T extends { id: number }>({ qatorlar, ustunlar }: { qatorlar: T[]; ustunlar: (keyof T & string)[] }) {
+  const [tartib, setTartib] = useState<{ ustun: keyof T; osish: boolean } | null>(null);
+
+  const saralangan = tartib
+    ? qatorlar.toSorted((a, b) => {
+        const x = a[tartib.ustun], y = b[tartib.ustun];
+        return (x < y ? -1 : x > y ? 1 : 0) * (tartib.osish ? 1 : -1);
+      })
+    : qatorlar;
+
+  return (
+    <table>
+      <thead>
+        <tr>{ustunlar.map((u) => (
+          <th key={u}><button onClick={() => setTartib((t) => ({ ustun: u, osish: t?.ustun === u ? !t.osish : true }))}>{u}</button></th>
+        ))}</tr>
+      </thead>
+      <tbody>{saralangan.map((q) => <tr key={q.id}>{ustunlar.map((u) => <td key={u}>{String(q[u])}</td>)}</tr>)}</tbody>
+    </table>
+  );
+}
+
+export default function App() {
+  return <Jadval qatorlar={[{ id: 1, nomi: "Sut", narx: 12 }, { id: 2, nomi: "Non", narx: 4 }, { id: 3, nomi: "Asal", narx: 90 }]} ustunlar={["nomi", "narx"]} />;
+}
+--- turlar
+//: Yo'q ustun xato
+// @ts-expect-error
+<Jadval qatorlar={[{ id: 1, nomi: "a" }]} ustunlar={["narx"]} />;
+//: id siz qator xato
+// @ts-expect-error
+<Jadval qatorlar={[{ nomi: "a" }]} ustunlar={["nomi"]} />;
+--- test
+const jq = () => [...document.querySelectorAll("#root tbody tr")].map((r) => r.cells[0].textContent);
+const jb = (i) => $bos(document.querySelectorAll("#root th button")[i]);
+$teng("Boshida", () => jq(), ["Sut", "Non", "Asal"]);
+$teng("Narx bo'yicha", async () => { await jb(1); const a = jq(); await jb(1); return [a, jq()]; }, [["Non", "Sut", "Asal"], ["Asal", "Sut", "Non"]]);
+$teng("Boshqa ustun o'sishdan boshlanadi", async () => { await jb(0); return jq(); }, ["Asal", "Non", "Sut"]);
+--- maslahat
+State: `{ ustun: keyof T; osish: boolean } | null`.
+:::
+
+:::savol m10-06-s1
+`T extends { id: number }` nimani bildiradi?
+- [x] Istalgan object, lekin `id` soni bo'lishi shart
+- [ ] Faqat `id` maydoni bor object
+izoh: Boshqa maydonlar ham saqlanadi va turi yo'qolmaydi.
+:::

@@ -1,0 +1,154 @@
+DOM bilan ishlaganda har o'zgarishni o'zingiz bajardingiz: topdingiz, matnini almashtirdingiz, class qo'shdingiz. Ekran kattalashsa, bittasini unutish oson. React'da esa **ekran qanday ko'rinishi kerakligini** yozasiz, o'zgarishni React bajaradi.
+
+## Bir narsaning ikki yozilishi
+
+Savatda ikki joy bir songa bog'liq: raqam va tugma. Avval oddiy DOM:
+
+```html jonli
+<p>Savatda: <b id="son">0</b></p>
+<button id="qosh">Qo'shish</button>
+<button id="tozala" disabled>Tozalash</button>
+
+<script>
+  let soni = 0;
+  function yangila() {
+    son.textContent = soni;
+    tozala.disabled = soni === 0; // buni unutsangiz, ekran yolg'on ko'rsatadi
+  }
+  qosh.onclick = () => { soni++; yangila(); };
+  tozala.onclick = () => { soni = 0; yangila(); };
+</script>
+```
+
+Endi React:
+
+```jsx jonli
+import { useState } from "react";
+
+export default function Savat() {
+  const [soni, setSoni] = useState(0);
+
+  return (
+    <>
+      <p>Savatda: <b>{soni}</b></p>
+      <button onClick={() => setSoni(soni + 1)}>Qo'shish</button>
+      <button onClick={() => setSoni(0)} disabled={soni === 0}>Tozalash</button>
+    </>
+  );
+}
+```
+
+React'da `yangila()` yo'q. "Son shuncha bo'lsa, ekran shunday" deb yozildi. Son o'zgarsa, React funksiyani qayta chaqiradi, yangi natijani eskisi bilan solishtiradi va DOM'da **faqat farqini** o'zgartiradi.
+
+Asosiy formula: **ekran = funksiya(ma'lumot)**.
+
+## So'zlar
+
+| So'z | Ma'nosi |
+|---|---|
+| komponent | ekranning bir bo'lagini qaytaradigan funksiya |
+| JSX | JavaScript ichidagi HTML'ga o'xshash yozuv |
+| state | vaqt o'tishi bilan o'zgaradigan, ekranga ta'sir qiladigan ma'lumot |
+| props | komponentga tashqaridan beriladigan ma'lumot |
+| render | komponent funksiyasining chaqirilishi |
+
+Hozir hammasini yodlamang. Har biriga alohida dars bor.
+
+## SPA: bitta sahifali ilova
+
+Oddiy saytda har havola yangi HTML yuklaydi, ekran bir zum oqaradi. **SPA** (single-page application) da sahifa bir marta yuklanadi, keyin JavaScript faqat kerakli qismni almashtiradi. Shuning uchun musiqa ijro etilib turib, boshqa bo'limga o'tsa bo'ladi.
+
+Kamchiligi ham bor: birinchi ochilishda ko'proq JavaScript yuklanadi va `index.html` deyarli bo'sh keladi. Buni server tomonda chizadigan Next.js hal qiladi, u oxirgi modulda.
+
+## Bo'laklarga ajratish
+
+React'da ishlash ekranni bo'laklashdan boshlanadi. Do'kon sahifasi:
+
+```matn
+Sahifa
+  Tepa
+    Qidiruv
+  MahsulotRoyxati
+    MahsulotKarta
+    MahsulotKarta
+  Savat
+```
+
+Qoida oddiy: takrorlansa yoki o'z ishi bo'lsa, alohida komponent. Bitta matn uchun alohida komponent ochish shart emas.
+
+## Qayerda yozamiz
+
+Shu moduldagi misol va mashqlar brauzerning o'zida ishlaydi. Yonma-yon VS Code'da ham loyiha ochib qo'ying, qadamlari "React'ni VS Code'da o'rnatish" modulida. Bu yerda o'rgangan komponentingizni o'sha loyihaga ko'chirib, davom ettiring.
+
+:::sayt Spotify | Musiqa to'xtamaydi
+[open.spotify.com](https://open.spotify.com/) da qo'shiq qo'yib, boshqa ijrochi sahifasiga o'ting. Manzil va o'rtadagi qism almashadi, pastdagi pleyer esa o'z joyida ijro etishda davom etadi. SPA'ning foydasi shu.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- React ichida `document.querySelector` bilan matn o'zgartirish. Keyingi chizishda React o'zinikini qo'yib yuboradi.
+- React'ni JavaScript'siz o'rganish. `map`, destructuring, spread va arrow funksiya har qatorda kerak bo'ladi.
+
+:::mashq m8-01-a | Birinchi komponent | react
+`App` komponenti quyidagini chiqarsin:
+
+- `<h1>` da `Salom, React`
+- `<p>` da istalgan bir gap
+
+Ikkalasini `<main>` ichiga oling.
+--- kod
+export default function App() {
+  return null;
+}
+--- yechim
+export default function App() {
+  return (
+    <main>
+      <h1>Salom, React</h1>
+      <p>Bu mening birinchi komponentim.</p>
+    </main>
+  );
+}
+--- test
+$teng("h1", () => document.querySelector("main h1")?.textContent, "Salom, React");
+$rost("p da matn bor", () => document.querySelector("main p")?.textContent.trim().length > 3, "<p> ichiga gap yozing");
+--- maslahat
+`return ( ... )` ichida bitta tashqi element: `<main>`.
+:::
+
+:::mashq m8-01-b | Holatdan ekranga
+React'ning g'oyasini oddiy funksiyada sinaymiz. `chiz(holat)` savat ko'rinishini **satr** qilib qaytarsin:
+
+- `soni` 0 bo'lsa: `"Savat bo'sh"`
+- aks holda: `"3 ta mahsulot, 45000 so'm"`
+
+Funksiya tashqaridagi hech narsani o'zgartirmasin.
+--- kod
+function chiz(holat) {
+
+}
+--- yechim
+function chiz({ soni, jami }) {
+  return soni === 0 ? "Savat bo'sh" : `${soni} ta mahsulot, ${jami} so'm`;
+}
+--- test
+$teng("Bo'sh", () => chiz({ soni: 0, jami: 0 }), "Savat bo'sh");
+$teng("To'la", () => chiz({ soni: 3, jami: 45000 }), "3 ta mahsulot, 45000 so'm");
+$teng("Bir xil holat, bir xil natija", () => chiz({ soni: 1, jami: 5 }) === chiz({ soni: 1, jami: 5 }), true);
+--- maslahat
+Komponent ham aynan shunday funksiya, faqat satr o'rniga JSX qaytaradi.
+:::
+
+:::savol m8-01-s1
+React'da sonni oshirganda ekrandagi raqamni kim almashtiradi?
+- [ ] Siz `textContent` bilan
+- [x] React, yangi natijani eskisi bilan solishtirib
+izoh: Siz faqat ma'lumotni o'zgartirasiz.
+:::
+
+:::savol m8-01-s2
+SPA'da bo'limdan bo'limga o'tganda nima bo'ladi?
+- [ ] Yangi HTML sahifa to'liq yuklanadi
+- [x] Sahifa qoladi, JavaScript kerakli qismini almashtiradi
+izoh: Shuning uchun pleyer kabi qismlar to'xtamaydi.
+:::

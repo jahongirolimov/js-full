@@ -1,0 +1,193 @@
+TypeScript'da komponentning props'i shartnoma bo'ladi: qaysi biri majburiy, qaysi qiymatlar mumkin. Noto'g'ri ishlatsangiz, brauzerni ochmasdan VS Code qizil chizadi.
+
+## Props turi
+
+```jsx jonli
+type KartaProps = {
+  nomi: string;
+  narx: number;
+  chegirma?: number;                       // ixtiyoriy
+  holat: "bor" | "tugagan";                // faqat shu ikki so'z
+  onQosh: (nomi: string) => void;          // funksiya
+};
+
+function Karta({ nomi, narx, chegirma = 0, holat, onQosh }: KartaProps) {
+  return (
+    <article>
+      <h3>{nomi}</h3>
+      <p>{(narx * (1 - chegirma / 100)).toLocaleString("ru-RU")} so'm</p>
+      <button disabled={holat === "tugagan"} onClick={() => onQosh(nomi)}>Savatga</button>
+    </article>
+  );
+}
+
+export default function App() {
+  return <Karta nomi="Quloqchin" narx={320000} chegirma={10} holat="bor" onQosh={(n) => console.log(n)} />;
+}
+```
+
+`<Karta` deb yozib, `Ctrl` + bo'shliq bossangiz, VS Code hamma props'ni ko'rsatadi. Hujjat o'rniga o'tadi.
+
+Fayl nomi `.tsx` bo'ladi. `.ts` da JSX yozib bo'lmaydi.
+
+Qaytariladigan turni yozish shart emas, TypeScript o'zi biladi. Eski kodda `const Karta: React.FC<KartaProps> = ...` ko'rasiz: ishlaydi, lekin foydasi kam.
+
+## children
+
+```tsx
+import type { ReactNode } from "react";
+
+type QutiProps = { sarlavha: string; children: ReactNode };
+```
+
+| Tur | Nima sig'adi |
+|---|---|
+| `ReactNode` | matn, son, JSX, array, `null`: chizish mumkin bo'lgan hamma narsa |
+| `ReactElement` | faqat JSX element |
+| `(x: T) => ReactNode` | render funksiyasi |
+
+Deyarli doim `ReactNode` kerak.
+
+`import type`: bu nom faqat tur, tayyor kodda qolmaydi. Vite loyihasida (`verbatimModuleSyntax`) buni yozish majburiy.
+
+## Bor elementni kengaytirish
+
+O'z `Button` ingiz `type`, `disabled`, `onClick`, `aria-label` ni ham olsin. Ularni qayta sanamaymiz:
+
+```jsx jonli
+import type { ComponentProps } from "react";
+
+type ButtonProps = ComponentProps<"button"> & {
+  tur?: "asosiy" | "xavfli";
+};
+
+function Button({ tur = "asosiy", style, ...qolgani }: ButtonProps) {
+  return <button type="button" style={{ background: tur === "xavfli" ? "#c62828" : "#00796b", color: "white", ...style }} {...qolgani} />;
+}
+
+export default function App() {
+  return <><Button onClick={() => console.log("saqlandi")}>Saqlash</Button> <Button tur="xavfli" disabled title="Ruxsat yo'q">O'chirish</Button></>;
+}
+```
+
+`ComponentProps<typeof Karta>` tayyor komponentning props turini beradi, kutubxona turini eksport qilmaganda asqotadi.
+
+## Bir-biriga bog'liq props
+
+"Yo `href`, yo `onClick`, ikkalasi emas" ni ham yozsa bo'ladi:
+
+```tsx
+type Havola = { href: string; onClick?: never };
+type Tugma = { onClick: () => void; href?: never };
+type Props = { children: ReactNode } & (Havola | Tugma);
+```
+
+:::sayt GitHub | Kutubxonadagi turlar
+`npm i lucide-react` qilib, `<Camera` ustiga `Ctrl` bosib bosing: VS Code kutubxonaning tur fayliga olib boradi. Qaysi props borligini hujjat qidirmasdan bilib olasiz.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `children?: any`: tekshiruv yo'qoladi.
+- `onQosh: Function`: qanday chaqirilishi noma'lum. `(id: number) => void` yozing.
+- Hamma props'ni `?` qilish. Komponent ishlashi uchun kerak bo'lsa, majburiy bo'lsin.
+
+:::mashq m10-01-a | Nishon turlari | react
+`Nishon` props'ini turlang: `matn` satr, `daraja` `"oddiy" | "muhim"` (ixtiyoriy, standart `"oddiy"`), `onYop` ixtiyoriy, argumentsiz.
+
+`onYop` berilsa, `×` tugmasi chiqadi. `<span>` ning `data-daraja` atributida daraja.
+--- kod
+type NishonProps = any;
+
+export default function Nishon({ matn = "Yangi" }: NishonProps) {
+  return <span>{matn}</span>;
+}
+--- yechim
+type NishonProps = {
+  matn: string;
+  daraja?: "oddiy" | "muhim";
+  onYop?: () => void;
+};
+
+export default function Nishon({ matn = "Yangi", daraja = "oddiy", onYop }: NishonProps) {
+  return <span data-daraja={daraja}>{matn}{onYop && <button onClick={onYop}>×</button>}</span>;
+}
+--- turlar
+//: matn majburiy satr
+type _1 = $Rost<$Teng<NishonProps["matn"], string>>;
+//: daraja ikki so'zdan biri yoki yo'q
+type _2 = $Rost<$Teng<NishonProps["daraja"], "oddiy" | "muhim" | undefined>>;
+//: matnsiz ishlatib bo'lmaydi
+// @ts-expect-error
+<Nishon />;
+//: noto'g'ri daraja
+// @ts-expect-error
+<Nishon matn="a" daraja="qizil" />;
+--- test
+$teng("Tugmasiz", async () => { const e = await $chiz(Nishon, { matn: "A" }); const r = [e.querySelector("span").dataset.daraja, !!e.querySelector("button")]; e.ochir(); return r; }, ["oddiy", false]);
+$teng("Yopish", async () => { let n = 0; const e = await $chiz(Nishon, { matn: "A", daraja: "muhim", onYop: () => n++ }); await $bos(e.querySelector("button")); const r = [e.querySelector("span").dataset.daraja, n]; e.ochir(); return r; }, ["muhim", 1]);
+--- maslahat
+Funksiya turi: `onYop?: () => void`.
+:::
+
+:::mashq m10-01-b | Input'ni kengaytirish | react
+`Maydon` oddiy `<input>` ning hamma props'ini va qo'shimcha `yorliq: string`, `xato?: string` ni olsin. Yorliq `<label>` da, xato `role="alert"` da.
+--- kod
+import type { ComponentProps } from "react";
+
+type MaydonProps = { yorliq: string };
+
+function Maydon({ yorliq }: MaydonProps) {
+  return <label>{yorliq}<input /></label>;
+}
+
+export default function App() {
+  return <Maydon yorliq="Email" type="email" placeholder="ali@misol.uz" xato="Noto'g'ri" />;
+}
+--- yechim
+import type { ComponentProps } from "react";
+
+type MaydonProps = ComponentProps<"input"> & { yorliq: string; xato?: string };
+
+function Maydon({ yorliq, xato, ...input }: MaydonProps) {
+  return (
+    <>
+      <label>{yorliq}<input {...input} /></label>
+      {xato && <p role="alert">{xato}</p>}
+    </>
+  );
+}
+
+export default function App() {
+  return <Maydon yorliq="Email" type="email" placeholder="ali@misol.uz" xato="Noto'g'ri" />;
+}
+--- turlar
+//: input props'lari bor
+type _1 = $Rost<$Teng<MaydonProps["maxLength"], ComponentProps<"input">["maxLength"]>>;
+//: yorliqsiz bo'lmaydi
+// @ts-expect-error
+<Maydon type="text" />;
+//: maxLength son bo'lishi kerak
+// @ts-expect-error
+<Maydon yorliq="a" maxLength="5" />;
+--- test
+$teng("Input", () => { const i = document.querySelector("#root input"); return [i.type, i.placeholder, i.labels[0].textContent, i.hasAttribute("xato")]; }, ["email", "ali@misol.uz", "Email", false]);
+$teng("Xato", () => document.querySelector("#root [role=alert]").textContent, "Noto'g'ri");
+--- maslahat
+`ComponentProps<"input"> & { ... }`, qolganini `...input` bilan uzating.
+:::
+
+:::savol m10-01-s1
+`children` uchun eng mos tur?
+- [x] `ReactNode`
+- [ ] `string`
+- [ ] `any`
+izoh: Matn, element, array va `null` ning hammasi `ReactNode` ga sig'adi.
+:::
+
+:::savol m10-01-s2
+Vite TS loyihasida `import { ReactNode } from "react"` xato beryapti. Nega?
+- [x] Faqat tur, `import type` kerak
+- [ ] React turlari o'rnatilmagan
+izoh: Shablondagi `verbatimModuleSyntax` tur va qiymat importini ajratishni talab qiladi.
+:::

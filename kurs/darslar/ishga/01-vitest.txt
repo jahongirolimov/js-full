@@ -1,0 +1,237 @@
+Har o'zgarishdan keyin saytni qo'lda bosib chiqasizmi? Test shuni sizning o'rningizga soniyalarda qiladi. Ishga kirganda "test yoza olasizmi" deb deyarli doim so'raladi.
+
+## Eng kichik test
+
+Bu yerdagi `vitest` va `Testing Library` haqiqiysi (kichik nusxasi). Test natijasi konsolda ✓ yoki ✗ bilan chiqadi:
+
+```jsx jonli
+import { describe, expect, test } from "vitest";
+
+const narxYoz = (n) => n.toLocaleString("ru-RU").replace(/\s/g, " ") + " so'm";
+
+describe("narxYoz", () => {
+  test("mingliklarni ajratadi", () => {
+    expect(narxYoz(12500)).toBe("12 500 so'm");
+  });
+  test("ataylab noto'g'ri kutilgan", () => {
+    expect(narxYoz(0)).toBe("bepul");
+  });
+});
+```
+
+Test uch qismdan iborat: **tayyorla**, **bajar**, **tekshir**.
+
+| Tekshiruv | Ma'nosi |
+|---|---|
+| `toBe(5)` | aynan shu (`Object.is`) |
+| `toEqual({ a: 1 })` | object va array ichi teng |
+| `toContain("x")` | ichida bor |
+| `toThrow("matn")` | funksiya xato tashlaydi: `expect(() => f()).toThrow()` |
+| `not.toBe(...)` | teskarisi |
+
+## Komponent testi
+
+```jsx jonli
+import { useState } from "react";
+import { expect, test, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+function Obuna({ onYubor }) {
+  const [email, setEmail] = useState("");
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); onYubor(email); }}>
+      <label>Email <input value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+      <button disabled={!email.includes("@")}>Obuna</button>
+    </form>
+  );
+}
+
+test("to'g'ri email yuboriladi", async () => {
+  const onYubor = vi.fn();                                   // soxta funksiya: qanday chaqirilganini eslab qoladi
+  render(<Obuna onYubor={onYubor} />);
+
+  await userEvent.type(screen.getByLabelText("Email"), "ali@misol.uz");
+  await userEvent.click(screen.getByRole("button", { name: "Obuna" }));
+
+  expect(onYubor).toHaveBeenCalledWith("ali@misol.uz");
+});
+test("emailsiz tugma ishlamaydi", () => {
+  render(<Obuna />);
+  expect(screen.getByRole("button", { name: "Obuna" })).toBeDisabled();
+});
+```
+
+Testing Library g'oyasi: **foydalanuvchi ko'rganini** tekshiring, ichini emas. Element shunday tartibda qidiriladi:
+
+1. `getByRole("button", { name: "Saqlash" })`
+2. `getByLabelText("Email")`
+3. `getByText("Savat bo'sh")`
+4. boshqa iloj bo'lmasa `getByTestId`
+
+`getByRole` bilan topolmasangiz, ko'pincha sahifaning o'zida kamchilik bor: ekran o'quvchi ham topolmaydi.
+
+| | Topilmasa |
+|---|---|
+| `getBy...` | darrov xato |
+| `queryBy...` | `null`, "yo'qligini" tekshirish uchun |
+| `findBy...` | biroz kutadi, async uchun: `await screen.findByText(...)` |
+
+## Vite loyihasiga qo'shish
+
+```terminal
+npm i -D vitest jsdom @testing-library/react @testing-library/user-event @testing-library/jest-dom
+```
+
+```ts
+// vite.config.ts
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  plugins: [react()],
+  test: { environment: "jsdom", setupFiles: "./src/sozlash.ts", include: ["src/**/*.test.{ts,tsx}"] },
+});
+```
+
+```ts
+// src/sozlash.ts
+import "@testing-library/jest-dom/vitest";
+import { cleanup } from "@testing-library/react";
+import { afterEach } from "vitest";
+
+afterEach(cleanup); // har testdan keyin sahifani tozalash
+```
+
+`package.json` ga `"test": "vitest"`. Keyin `Hisob.tsx` yonida `Hisob.test.tsx` va:
+
+```terminal
+npm test
+```
+
+Vitest ochiq turadi va faylni saqlaganingizda faqat tegishli testlarni qayta yuritadi. Bir marta yuritish: `npx vitest run`.
+
+## Nimani test qilish
+
+Hamma narsani emas. Foydasi katta joylar: hisob-kitob (narx, sana), shartlar (kim ko'ra oladi), forma tekshiruvi, bir marta buzilib tuzatilgan joy. Rang va oddiy matnni test qilish shart emas.
+
+:::sayt GitHub | Kutubxona testlarini o'qing
+[github.com/pmndrs/zustand](https://github.com/pmndrs/zustand) da `tests` papkasi bor. `basic.test.tsx` ni oching: `render`, `findByText`, `expect` larni taniysiz. Testlar ba'zan hujjatdan ham yaxshi tushuntiradi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `await` unutilgan: `userEvent.click(...)` tugamasdan `expect` ishlaydi.
+- State nomini yoki ichki funksiyani tekshirish. Kodni yaxshilasangiz, ishlab tursa ham test yiqiladi.
+- Doim o'tadigan test. Yozgach, kodni ataylab buzib ko'ring: test qizarishi kerak.
+
+:::mashq m12-01-a | Chegirma testi | react
+`chegirma(narx, foiz)` tayyor. Unga **test yozing**: kamida 3 ta. Tekshirgich sizning testlaringizni to'g'ri kodda (hammasi o'tishi kerak) va uchta buzilgan nusxada (har birini kamida bitta test tutishi kerak) yuritadi.
+
+Shartlar: foiz chegiriladi va butun songa yaxlitlanadi, 0 foizda narx o'zgarmaydi, foiz 0 dan kichik yoki 100 dan katta bo'lsa `RangeError`.
+--- kod
+import { expect, test } from "vitest";
+
+let chegirma = (narx, foiz) => {
+  if (foiz < 0 || foiz > 100) throw new RangeError("foiz 0-100");
+  return Math.round(narx * (1 - foiz / 100));
+};
+
+test("10 foiz", () => {
+  // shu yerga yozing
+});
+--- yechim
+import { expect, test } from "vitest";
+
+let chegirma = (narx, foiz) => {
+  if (foiz < 0 || foiz > 100) throw new RangeError("foiz 0-100");
+  return Math.round(narx * (1 - foiz / 100));
+};
+
+test("10 foiz", () => {
+  expect(chegirma(1000, 10)).toBe(900);
+  expect(chegirma(1000, 0)).toBe(1000);
+});
+test("yaxlitlaydi", () => {
+  expect(chegirma(999, 10)).toBe(899);
+});
+test("noto'g'ri foiz", () => {
+  expect(() => chegirma(100, -1)).toThrow(RangeError);
+  expect(() => chegirma(100, 101)).toThrow(RangeError);
+});
+--- test
+const V1 = require("vitest"), asl1 = chegirma;
+const bilan1 = async (f) => { chegirma = f; const r = await V1.$yurgiz(); chegirma = asl1; return r; };
+$teng("Kamida 3 test, hammasi o'tadi", async () => { const r = await bilan1(asl1); return [r.length >= 3, r.every((t) => t.ok)]; }, [true, true]);
+$teng("Hisob xatosini tutadi", async () => (await bilan1((n, f) => { if (f < 0 || f > 100) throw new RangeError(); return Math.round(n - f); })).some((t) => !t.ok), true);
+$teng("Yaxlitlash yo'qligini tutadi", async () => (await bilan1((n, f) => { if (f < 0 || f > 100) throw new RangeError(); return n * (1 - f / 100); })).some((t) => !t.ok), true);
+$teng("Chegara yo'qligini tutadi", async () => (await bilan1((n, f) => Math.round(n * (1 - f / 100)))).some((t) => !t.ok), true);
+--- maslahat
+Yaxlitlash uchun kasr chiqadigan son oling: 999 ning 10 foizi. Xato uchun `expect(() => chegirma(100, 101)).toThrow()`.
+:::
+
+:::mashq m12-01-b | Komponent testi | react
+`Hisob` tayyor. Testlar yozing: boshida `Son: 0`, bosilsa oshadi, 0 da `Kamaytirish` o'chirilgan. Yana uchta buzilgan nusxa bilan sinaladi.
+--- kod
+import { useState } from "react";
+import { expect, test } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+let Hisob = () => {
+  const [son, setSon] = useState(0);
+  return <><p>Son: {son}</p><button onClick={() => setSon(son + 1)}>Oshirish</button><button disabled={son === 0} onClick={() => setSon(son - 1)}>Kamaytirish</button></>;
+};
+
+test("boshida nol", () => {
+  render(<Hisob />);
+});
+--- yechim
+import { useState } from "react";
+import { expect, test } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+let Hisob = () => {
+  const [son, setSon] = useState(0);
+  return <><p>Son: {son}</p><button onClick={() => setSon(son + 1)}>Oshirish</button><button disabled={son === 0} onClick={() => setSon(son - 1)}>Kamaytirish</button></>;
+};
+
+test("boshida nol", () => {
+  render(<Hisob />);
+  expect(screen.getByText("Son: 0")).toBeInTheDocument();
+});
+test("oshiradi", async () => {
+  render(<Hisob />);
+  await userEvent.click(screen.getByRole("button", { name: "Oshirish" }));
+  expect(screen.getByText("Son: 1")).toBeInTheDocument();
+});
+test("nolda kamaymaydi", () => {
+  render(<Hisob />);
+  expect(screen.getByRole("button", { name: "Kamaytirish" })).toBeDisabled();
+});
+--- test
+const V1b = require("vitest"), R1b = require("react"), asl1b = Hisob, h1b = R1b.createElement;
+const bilan1b = async (K) => { Hisob = K; const r = await V1b.$yurgiz(); Hisob = asl1b; return r; };
+const nusxa = (boshi, osh, och) => () => { const [s, q] = R1b.useState(boshi); return h1b("div", null, h1b("p", null, "Son: ", s), h1b("button", { onClick: () => q(s + osh) }, "Oshirish"), h1b("button", { disabled: och && s === 0, onClick: () => q(s - 1) }, "Kamaytirish")); };
+$teng("To'g'ri kodda o'tadi", async () => { const r = await bilan1b(asl1b); return [r.length >= 3, r.filter((t) => !t.ok).map((t) => t.nom)]; }, [true, []]);
+$teng("Noto'g'ri boshlanishni tutadi", async () => (await bilan1b(nusxa(1, 1, true))).some((t) => !t.ok), true);
+$teng("Oshmasligini tutadi", async () => (await bilan1b(nusxa(0, 0, true))).some((t) => !t.ok), true);
+$teng("disabled yo'qligini tutadi", async () => (await bilan1b(nusxa(0, 1, false))).some((t) => !t.ok), true);
+--- maslahat
+`screen.getByRole("button", { name: "Oshirish" })`, `await userEvent.click(...)`.
+:::
+
+:::savol m12-01-s1
+"Savat bo'sh" yozuvi **yo'qligini** qanday tekshirasiz?
+- [x] `expect(screen.queryByText("Savat bo'sh")).not.toBeInTheDocument()`
+- [ ] `expect(screen.getByText("Savat bo'sh")).not.toBeInTheDocument()`
+izoh: `getBy` topolmasa darrov xato tashlaydi, `queryBy` esa `null` qaytaradi.
+:::
+
+:::savol m12-01-s2
+Test nimani tekshirishi kerak?
+- [x] Foydalanuvchi ko'radigan natijani
+- [ ] `useState` ichidagi qiymatni
+izoh: Ichki tuzilish o'zgarsa ham, ish to'g'ri bo'lsa, test o'tishi kerak.
+:::

@@ -1,0 +1,132 @@
+Hooklar moduli yakuni.
+
+| Vaziyat | Hook |
+|---|---|
+| ekranga ta'sir qiladigan xotira | `useState`, `useReducer` |
+| chizmaydigan xotira, DOM | `useRef` |
+| tashqi tizim bilan bog'lanish | `useEffect` |
+| uzoqdagi komponentlarga | `useContext` |
+| og'ir hisob | avval tuzilish, keyin `useMemo` |
+| kutish | `useTransition`, `useActionState` |
+
+:::mashq m9-15-a | Cheksiz ro'yxat | react
+`useBetlar(yukla)` hook'i: `yukla(bet)` `{ qatorlar, yanaBor }` qaytaradigan Promise beradi.
+
+- birinchi bet o'zi yuklanadi
+- `keyingi()` navbatdagi betni **qo'shib** yuklaydi
+- yuklanayotganda yoki `yanaBor` `false` bo'lsa, `keyingi()` hech narsa qilmaydi
+- qaytaradi: `{ qatorlar, yuklanmoqda, yanaBor, keyingi }`
+--- kod
+import { useEffect, useRef, useState } from "react";
+
+function useBetlar(yukla) {
+  return { qatorlar: [], yuklanmoqda: false, yanaBor: true, keyingi() {} };
+}
+
+const standart = async (b) => ({ qatorlar: [b], yanaBor: b < 3 });
+export default function App({ yukla = standart }) {
+  const { qatorlar, yuklanmoqda, yanaBor, keyingi } = useBetlar(yukla);
+  return (
+    <>
+      <ul>{qatorlar.map((q) => <li key={q}>{q}</li>)}</ul>
+      {yuklanmoqda && <p>...</p>}
+      {yanaBor && <button onClick={keyingi}>Yana</button>}
+    </>
+  );
+}
+--- yechim
+import { useEffect, useRef, useState } from "react";
+
+function useBetlar(yukla) {
+  const [h, setH] = useState({ qatorlar: [], yuklanmoqda: true, yanaBor: true });
+  const [bet, setBet] = useState(1);
+
+  useEffect(() => {
+    let kerak = true;
+    setH((x) => ({ ...x, yuklanmoqda: true }));
+    yukla(bet).then((r) => {
+      if (kerak) setH((x) => ({ qatorlar: [...x.qatorlar, ...r.qatorlar], yanaBor: r.yanaBor, yuklanmoqda: false }));
+    });
+    return () => { kerak = false; };
+  }, [bet, yukla]);
+
+  const keyingi = () => { if (!h.yuklanmoqda && h.yanaBor) setBet(bet + 1); };
+  return { ...h, keyingi };
+}
+
+const standart = async (b) => ({ qatorlar: [b], yanaBor: b < 3 });
+export default function App({ yukla = standart }) {
+  const { qatorlar, yuklanmoqda, yanaBor, keyingi } = useBetlar(yukla);
+  return (
+    <>
+      <ul>{qatorlar.map((q) => <li key={q}>{q}</li>)}</ul>
+      {yuklanmoqda && <p>...</p>}
+      {yanaBor && <button onClick={keyingi}>Yana</button>}
+    </>
+  );
+}
+--- test
+$teng("Betlar qo'shiladi", async () => {
+  const chaqiruv = [], yukla = async (b) => { chaqiruv.push(b); await $kut(60); return { qatorlar: [`${b}a`, `${b}b`], yanaBor: b < 2 }; };
+  const e = await $chiz(App, { yukla }), q = () => [...e.querySelectorAll("li")].map((l) => l.textContent);
+  const bosh = q(); await $kut(80); const bir = q();
+  e.querySelector("button").click(); await $kut(5); e.querySelector("button")?.click(); await $kut(120);
+  const r = [bosh, bir, q(), !!e.querySelector("button"), chaqiruv]; e.ochir(); return r;
+}, [[], ["1a", "1b"], ["1a", "1b", "2a", "2b"], false, [1, 2]]);
+--- maslahat
+`bet` state'i effect bog'liqligida. Natijani `[...x.qatorlar, ...r.qatorlar]` bilan qo'shing.
+:::
+
+:::mashq m9-15-b | Buzuq komponentni tuzating | react
+Bu komponentda uch xato bor: taymer to'planib ketadi, `soniya` oshmaydi, jami bekorga state'da. Tuzating.
+
+- `#s` har 50 ms da oshadi
+- `#j` = narxlar yig'indisi, props o'zgarsa darrov yangilanadi
+--- kod
+import { useEffect, useState } from "react";
+
+export default function Panel({ narxlar = [1, 2] }) {
+  const [soniya, setSoniya] = useState(0);
+  const [jami, setJami] = useState(narxlar.reduce((a, b) => a + b, 0));
+
+  useEffect(() => {
+    setInterval(() => setSoniya(soniya + 1), 50);
+  }, []);
+
+  return <><b id="s">{soniya}</b> <b id="j">{jami}</b></>;
+}
+--- yechim
+import { useEffect, useState } from "react";
+
+export default function Panel({ narxlar = [1, 2] }) {
+  const [soniya, setSoniya] = useState(0);
+  const jami = narxlar.reduce((a, b) => a + b, 0);
+
+  useEffect(() => {
+    const id = setInterval(() => setSoniya((s) => s + 1), 50);
+    return () => clearInterval(id);
+  }, []);
+
+  return <><b id="s">{soniya}</b> <b id="j">{jami}</b></>;
+}
+--- test
+$teng("Soniya oshadi", async () => { const e = await $chiz(Panel, {}); await $kut(280); const n = Number(e.querySelector("#s").textContent); e.ochir(); return n >= 3 && n <= 8; }, true);
+$teng("Jami props'ga ergashadi", async () => { const e = await $chiz(Panel, { narxlar: [5] }); await e.qayta({ narxlar: [5, 10] }); const r = e.querySelector("#j").textContent; e.ochir(); return r; }, "15");
+$teng("Taymer tozalanadi", async () => { const a = window.setInterval, c = window.clearInterval, ochiq = new Set(); window.setInterval = (...x) => { const i = a(...x); ochiq.add(i); return i; }; window.clearInterval = (i) => { ochiq.delete(i); c(i); }; const e = await $chiz(Panel, {}); const bor = ochiq.size; e.ochir(); await $kut(30); const r = [bor, ochiq.size]; ochiq.forEach((i) => c(i)); window.setInterval = a; window.clearInterval = c; return r; }, [1, 0]);
+--- maslahat
+`setSoniya((s) => s + 1)`, `return () => clearInterval(id)`, `jami` esa oddiy hisob.
+:::
+
+:::savol m9-15-s1
+`useEffect` da `fetch`, tozalash yo'q. Qaysi muammo chiqishi mumkin?
+- [x] Eskirgan javob yangisining ustiga yozadi
+- [ ] `fetch` umuman ishlamaydi
+izoh: `AbortController` yoki bayroq bilan oldingisini bekor qiling.
+:::
+
+:::savol m9-15-s2
+Foydalanuvchi, mavzu, tilni butun ilova o'qiydi. Qayerda?
+- [x] Alohida context'larda
+- [ ] Har komponentda `useState` da
+izoh: Kam o'zgaradigan, ko'p joyga kerak ma'lumot context uchun.
+:::

@@ -1,0 +1,135 @@
+Brauzer cookie'ni **o'zi** yuboradi: so'rov qaysi sahifadan ketgani muhim emas. Kirgan odam boshqa saytni ochsa, o'sha sayt sizning serveringizga uning nomidan so'rov yuborishi mumkin. Bu **CSRF** (Cross-Site Request Forgery).
+
+## Qanday bo'ladi
+
+1. Ali `bank.uz` ga kirgan, brauzerda sessiya cookie'si bor.
+2. Ali boshqa varaqda begona sahifani ochadi.
+3. Sahifada yashirin forma bor, `bank.uz/otkazma` ga yuboriladi.
+4. Brauzer so'rovga Alining cookie'sini qo'shib yuboradi. Server uchun u Alining o'zi.
+
+Begona sayt javobni **o'qiy olmaydi**, lekin ish bajarilib bo'ldi. Shuning uchun xavf o'zgartiradigan so'rovlarda: o'tkazma, parol almashtirish, o'chirish.
+
+## Himoya 1: SameSite
+
+```matn
+Set-Cookie: sessiya=abc123; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=604800
+```
+
+| Belgi | Ma'nosi |
+|---|---|
+| `HttpOnly` | JavaScript o'qiy olmaydi (XSS'da o'g'irlanmaydi) |
+| `Secure` | faqat HTTPS'da ketadi |
+| `SameSite=Strict` | begona saytdan kelgan hech bir so'rovga qo'shilmaydi |
+| `SameSite=Lax` | begona saytdan faqat havola bosib o'tganda (GET) |
+| `SameSite=None; Secure` | doim ketadi, frontend va server boshqa saytlarda bo'lsa kerak |
+
+Chrome'da `SameSite` yozilmasa, `Lax` deb olinadi, lekin hamma brauzer bir xil emas: **aniq yozing**.
+
+`Lax` dan foyda bo'lishi uchun GET hech narsani o'zgartirmasin. `/chiqish` yoki `/ochirish?id=5` GET bo'lmasligi kerak.
+
+## Himoya 2: CSRF token
+
+Server sahifaga tasodifiy token beradi, forma uni qaytarib yuboradi. Begona sayt sahifangizni o'qiy olmagani uchun tokenni bilmaydi.
+
+```jsx
+await fetch("/api/otkazma", {
+  method: "POST",
+  credentials: "include",                       // cookie boshqa subdomenga ham ketsin
+  headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+  body: JSON.stringify({ kimga, summa }),
+});
+```
+
+## Himoya 3: qayerdan kelganini tekshirish
+
+Zamonaviy brauzerlar `Origin` va `Sec-Fetch-Site` sarlavhalarini qo'shadi, sahifa kodi ularni o'zgartira olmaydi. Server `Sec-Fetch-Site: cross-site` bo'lgan POST'ni rad etsa bo'ladi. Next.js server action'lari ham `Origin` ni solishtiradi.
+
+## Bearer token'da-chi
+
+Token `Authorization` sarlavhasida yuborilsa, uni **sizning kodingiz** qo'shadi, brauzer o'zi emas. Begona sayt buni qila olmaydi, demak CSRF yo'q. Lekin token JavaScript'da turadi, XSS xavfi ortadi.
+
+| | Cookie (`HttpOnly`) | `Authorization` sarlavhasi |
+|---|---|---|
+| CSRF | himoya kerak | yo'q |
+| XSS'da o'g'irlanishi | yo'q | mumkin |
+
+:::sayt GitHub | Muhim amalda parol qayta so'raladi
+GitHub'da email yoki kirish kalitlarini o'zgartirmoqchi bo'lsangiz, allaqachon kirgan bo'lsangiz ham, qayta tasdiqlash so'raladi. Begona so'rov shu qadamdan o'ta olmaydi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- "CORS bizni CSRF'dan himoya qiladi". Yo'q: oddiy forma so'rovi CORS'siz ham **yetib boradi**.
+- `SameSite=None` ni "ishlamadi" deb qo'yib qo'yish.
+- O'chirishni GET bilan qilish.
+
+:::mashq m15-03-a | Cookie qatorini tekshirish
+`cookieTekshir(qator)` `Set-Cookie` qiymatidan muammolar ro'yxatini qaytarsin (shu tartibda):
+
+- `"HttpOnly yo'q"`, `"Secure yo'q"`, `"SameSite yo'q"`
+- `SameSite=None` va `Secure` yo'q bo'lsa, qo'shimcha: `"None Secure'siz ishlamaydi"`
+
+Katta-kichik harf farq qilmaydi. Cookie qiymatida `secure` so'zi bo'lsa ham adashmang.
+--- kod
+function cookieTekshir(qator) {
+  return [];
+}
+--- yechim
+function cookieTekshir(qator) {
+  const [, ...q] = qator.split(";").map((x) => x.trim().toLowerCase());
+  const m = [];
+  if (!q.includes("httponly")) m.push("HttpOnly yo'q");
+  if (!q.includes("secure")) m.push("Secure yo'q");
+  const s = q.find((x) => x.startsWith("samesite="));
+  if (!s) m.push("SameSite yo'q");
+  if (s === "samesite=none" && !q.includes("secure")) m.push("None Secure'siz ishlamaydi");
+  return m;
+}
+--- test
+$teng("Yaxshi", () => cookieTekshir("s=1; HttpOnly; Secure; SameSite=Lax"), []);
+$teng("Yalang'och", () => cookieTekshir("s=1; Path=/"), ["HttpOnly yo'q", "Secure yo'q", "SameSite yo'q"]);
+$teng("None", () => cookieTekshir("s=1; httponly; samesite=none"), ["Secure yo'q", "None Secure'siz ishlamaydi"]);
+$teng("Qiymatdagi so'z", () => cookieTekshir("secure=secure; HttpOnly; SameSite=Strict"), ["Secure yo'q"]);
+--- maslahat
+Birinchi bo'lak nom va qiymat, uni tashlab yuboring: `const [, ...q] = ...`.
+:::
+
+:::mashq m15-03-b | So'rovni qabul qilish
+Serverdagi `qabul({ usul, sarlavha })` funksiyasi, o'z manzilimiz `https://qadam.uz`:
+
+- `GET` va `HEAD`: `true`
+- `sec-fetch-site` bor bo'lsa: faqat `same-origin` yoki `none` da `true`
+- u yo'q bo'lsa: `origin` o'z manzilimizga **aynan teng** bo'lsa `true`
+- aks holda `false`
+--- kod
+function qabul({ usul, sarlavha }) {
+  return true;
+}
+--- yechim
+function qabul({ usul, sarlavha }) {
+  if (usul === "GET" || usul === "HEAD") return true;
+  const joy = sarlavha["sec-fetch-site"];
+  if (joy) return joy === "same-origin" || joy === "none";
+  return sarlavha.origin === "https://qadam.uz";
+}
+--- test
+$teng("GET", () => qabul({ usul: "GET", sarlavha: { "sec-fetch-site": "cross-site" } }), true);
+$teng("POST o'zimizdan", () => [qabul({ usul: "POST", sarlavha: { "sec-fetch-site": "same-origin" } }), qabul({ usul: "POST", sarlavha: { origin: "https://qadam.uz" } })], [true, true]);
+$teng("Begona", () => [qabul({ usul: "POST", sarlavha: { "sec-fetch-site": "cross-site", origin: "https://qadam.uz" } }), qabul({ usul: "DELETE", sarlavha: { origin: "https://qadam.uz.yomon.com" } }), qabul({ usul: "POST", sarlavha: {} })], [false, false, false]);
+--- maslahat
+`startsWith` emas, `===`: `https://qadam.uz.yomon.com` ham shunday boshlanadi.
+:::
+
+:::savol m15-03-s1
+Token `Authorization` sarlavhasida. CSRF xavfi bormi?
+- [ ] Ha
+- [x] Yo'q, uni brauzer o'zi qo'shmaydi
+izoh: CSRF cookie avtomatik yuborilgani uchun ishlaydi.
+:::
+
+:::savol m15-03-s2
+`SameSite=Lax` bor, lekin `GET /ochirish?id=5` o'chiradi. Xavfsizmi?
+- [ ] Ha
+- [x] Yo'q, begona saytdagi havola bosilsa cookie ketadi
+izoh: GET faqat o'qish uchun. O'zgartirish POST, PATCH yoki DELETE da.
+:::

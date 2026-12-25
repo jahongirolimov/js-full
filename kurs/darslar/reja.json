@@ -1358,39 +1358,375 @@
     {
       "id": "asboblar",
       "nomi": "Git, npm va Vite",
-      "holat": "reja",
+      "holat": "tayyor",
       "tavsif": "Jamoada ishlatiladigan asboblar, VS Code'da o'rganiladi.",
-      "mavzular": [
-        "Terminal buyruqlari",
-        "Git: commit, branch, merge, konflikt",
-        "GitHub, pull request va .gitignore",
-        "npm, package.json va semver",
-        "Vite loyihasi va papka tuzilishi",
-        "ESLint va Prettier",
-        "Kod yig'uvchilar: Vite va webpack farqi",
-        "CI/CD: GitHub Actions",
-        "Code review va ochiq loyihaga hissa qo'shish",
-        "Loyihani deploy qilish"
+      "darslar": [
+        {
+          "id": "m6-01",
+          "nomi": "Terminal buyruqlari",
+          "tur": "dars",
+          "tavsif": "Papkalar, yo'llar va xato xabarlari.",
+          "fayl": "asboblar/01-terminal.txt",
+          "birliklar": [
+            "m6-01-a",
+            "m6-01-b",
+            "m6-01-s1",
+            "m6-01-s2"
+          ]
+        },
+        {
+          "id": "m6-02",
+          "nomi": "Git: tarix va ortga qaytish",
+          "tur": "dars",
+          "tavsif": "add, commit, diff, restore, revert.",
+          "fayl": "asboblar/02-git.txt",
+          "birliklar": [
+            "m6-02-a",
+            "m6-02-b",
+            "m6-02-s1",
+            "m6-02-s2"
+          ]
+        },
+        {
+          "id": "m6-03",
+          "nomi": "Branch, merge va konflikt",
+          "tur": "dars",
+          "tavsif": "Alohida yo'lda ishlash va birlashtirish.",
+          "fayl": "asboblar/03-branch.txt",
+          "birliklar": [
+            "m6-03-a",
+            "m6-03-b",
+            "m6-03-s1",
+            "m6-03-s2"
+          ]
+        },
+        {
+          "id": "m6-04",
+          "nomi": "Umumiy mashqlar 1",
+          "tur": "takror",
+          "tavsif": "Konfliktni qo'lda chiqarib, tuzatish.",
+          "fayl": "asboblar/04-takror-1.txt",
+          "birliklar": [
+            "m6-04-a",
+            "m6-04-b",
+            "m6-04-s1",
+            "m6-04-1",
+            "m6-04-2",
+            "m6-04-3"
+          ]
+        },
+        {
+          "id": "m6-05",
+          "nomi": "Pull request, code review va .gitignore",
+          "tur": "dars",
+          "tavsif": "Jamoada ishlash va ochiq loyihaga hissa.",
+          "fayl": "asboblar/05-github.txt",
+          "birliklar": [
+            "m6-05-a",
+            "m6-05-b",
+            "m6-05-s1",
+            "m6-05-s2"
+          ]
+        },
+        {
+          "id": "m6-06",
+          "nomi": "npm, package.json va versiyalar",
+          "tur": "dars",
+          "tavsif": "Paketlar, semver, scripts.",
+          "fayl": "asboblar/06-npm.txt",
+          "birliklar": [
+            "m6-06-a",
+            "m6-06-b",
+            "m6-06-s1",
+            "m6-06-s2"
+          ]
+        },
+        {
+          "id": "m6-07",
+          "nomi": "Vite va kod yig'uvchilar",
+          "tur": "dars",
+          "tavsif": "Loyiha, modullar, .env, webpack farqi.",
+          "fayl": "asboblar/07-vite.txt",
+          "birliklar": [
+            "m6-07-a",
+            "m6-07-b",
+            "m6-07-s1",
+            "m6-07-s2"
+          ]
+        },
+        {
+          "id": "m6-08",
+          "nomi": "Umumiy mashqlar 2",
+          "tur": "takror",
+          "tavsif": "Versiyalar va skriptlar.",
+          "fayl": "asboblar/08-takror-2.txt",
+          "birliklar": [
+            "m6-08-a",
+            "m6-08-b",
+            "m6-08-s1",
+            "m6-08-s2",
+            "m6-08-1",
+            "m6-08-2",
+            "m6-08-3",
+            "m6-08-4"
+          ]
+        },
+        {
+          "id": "m6-09",
+          "nomi": "ESLint va Prettier",
+          "tur": "dars",
+          "tavsif": "Xatoni oldindan topish, bir xil uslub.",
+          "fayl": "asboblar/09-eslint.txt",
+          "birliklar": [
+            "m6-09-a",
+            "m6-09-b",
+            "m6-09-s1",
+            "m6-09-s2"
+          ]
+        },
+        {
+          "id": "m6-10",
+          "nomi": "CI/CD: GitHub Actions",
+          "tur": "dars",
+          "tavsif": "Har push'da avtomatik tekshirish.",
+          "fayl": "asboblar/10-ci.txt",
+          "birliklar": [
+            "m6-10-a",
+            "m6-10-b",
+            "m6-10-s1",
+            "m6-10-s2"
+          ]
+        },
+        {
+          "id": "m6-11",
+          "nomi": "Loyiha: ilovani haqiqiy loyihaga aylantirish",
+          "tur": "loyiha",
+          "tavsif": "Vite, Git, tekshiruv, README, deploy.",
+          "fayl": "asboblar/11-loyiha.txt",
+          "birliklar": [
+            "m6-11-a",
+            "m6-11-s1",
+            "m6-11-1",
+            "m6-11-2",
+            "m6-11-3",
+            "m6-11-4",
+            "m6-11-5",
+            "m6-11-6",
+            "m6-11-7",
+            "m6-11-8",
+            "m6-11-9"
+          ]
+        }
       ]
     },
     {
       "id": "typescript",
       "nomi": "TypeScript",
-      "holat": "reja",
-      "tavsif": "Xatolarni kod ishga tushishidan oldin topish.",
-      "mavzular": [
-        "Nega TypeScript: inference va asosiy turlar",
-        "Array, tuple va object turlari",
-        "type va interface",
-        "Union, literal turlar va narrowing",
-        "Funksiya turlari",
-        "Enum va as const",
-        "Generics",
-        "Utility types: Partial, Pick, Omit, Record",
-        "DOM element va hodisa turlari",
-        "any, unknown va tsconfig strict",
-        "Takrorlash: har 3-4 darsda",
-        "Loyiha: katalogni TS ga o'tkazish"
+      "holat": "tayyor",
+      "tavsif": "Xatoni kod ishga tushmasdan oldin topish.",
+      "darslar": [
+        {
+          "id": "m7-01",
+          "nomi": "Nega TypeScript va asosiy turlar",
+          "tur": "dars",
+          "tavsif": "string, number, boolean va o'zi topiladigan turlar.",
+          "fayl": "typescript/01-nega.txt",
+          "birliklar": [
+            "m7-01-a",
+            "m7-01-b",
+            "m7-01-s1",
+            "m7-01-s2"
+          ]
+        },
+        {
+          "id": "m7-02",
+          "nomi": "Array, object va tuple turlari",
+          "tur": "dars",
+          "tavsif": "Ro'yxat, ixtiyoriy kalit, readonly, Record.",
+          "fayl": "typescript/02-array.txt",
+          "birliklar": [
+            "m7-02-a",
+            "m7-02-b",
+            "m7-02-s1",
+            "m7-02-s2"
+          ]
+        },
+        {
+          "id": "m7-03",
+          "nomi": "type va interface",
+          "tur": "dars",
+          "tavsif": "Turga nom berish va kengaytirish.",
+          "fayl": "typescript/03-type.txt",
+          "birliklar": [
+            "m7-03-a",
+            "m7-03-b",
+            "m7-03-s1",
+            "m7-03-s2"
+          ]
+        },
+        {
+          "id": "m7-04",
+          "nomi": "Umumiy mashqlar 1",
+          "tur": "takror",
+          "tavsif": "JavaScript kodiga tur qo'shish.",
+          "fayl": "typescript/04-takror-1.txt",
+          "birliklar": [
+            "m7-04-a",
+            "m7-04-b",
+            "m7-04-s1"
+          ]
+        },
+        {
+          "id": "m7-05",
+          "nomi": "Union va narrowing",
+          "tur": "dars",
+          "tavsif": "Bir nechta variant, null xavfi, never.",
+          "fayl": "typescript/05-union.txt",
+          "birliklar": [
+            "m7-05-a",
+            "m7-05-b",
+            "m7-05-c",
+            "m7-05-s1",
+            "m7-05-s2"
+          ]
+        },
+        {
+          "id": "m7-06",
+          "nomi": "Funksiya turlari",
+          "tur": "dars",
+          "tavsif": "Callback, void, async, type guard.",
+          "fayl": "typescript/06-funksiya.txt",
+          "birliklar": [
+            "m7-06-a",
+            "m7-06-b",
+            "m7-06-s1",
+            "m7-06-s2"
+          ]
+        },
+        {
+          "id": "m7-07",
+          "nomi": "as const, enum va satisfies",
+          "tur": "dars",
+          "tavsif": "Oldindan ma'lum ro'yxatlar.",
+          "fayl": "typescript/07-enum.txt",
+          "birliklar": [
+            "m7-07-a",
+            "m7-07-b",
+            "m7-07-s1",
+            "m7-07-s2"
+          ]
+        },
+        {
+          "id": "m7-08",
+          "nomi": "Generics",
+          "tur": "dars",
+          "tavsif": "Istalgan tur bilan ishlaydigan funksiya.",
+          "fayl": "typescript/08-generics.txt",
+          "birliklar": [
+            "m7-08-a",
+            "m7-08-b",
+            "m7-08-c",
+            "m7-08-s1",
+            "m7-08-s2"
+          ]
+        },
+        {
+          "id": "m7-09",
+          "nomi": "Umumiy mashqlar 2",
+          "tur": "takror",
+          "tavsif": "Hodisalar markazi va reducer.",
+          "fayl": "typescript/09-takror-2.txt",
+          "birliklar": [
+            "m7-09-a",
+            "m7-09-b",
+            "m7-09-s1"
+          ]
+        },
+        {
+          "id": "m7-10",
+          "nomi": "Utility types",
+          "tur": "dars",
+          "tavsif": "Partial, Pick, Omit va mapped type.",
+          "fayl": "typescript/10-utility.txt",
+          "birliklar": [
+            "m7-10-a",
+            "m7-10-b",
+            "m7-10-s1",
+            "m7-10-s2"
+          ]
+        },
+        {
+          "id": "m7-11",
+          "nomi": "DOM va hodisa turlari",
+          "tur": "dars",
+          "tavsif": "querySelector, forma, klaviatura.",
+          "fayl": "typescript/11-dom.txt",
+          "birliklar": [
+            "m7-11-a",
+            "m7-11-b",
+            "m7-11-s1",
+            "m7-11-s2"
+          ]
+        },
+        {
+          "id": "m7-12",
+          "nomi": "unknown, any va tsconfig",
+          "tur": "dars",
+          "tavsif": "Tashqaridan kelgan ma'lumotni tekshirish.",
+          "fayl": "typescript/12-unknown.txt",
+          "birliklar": [
+            "m7-12-a",
+            "m7-12-b",
+            "m7-12-s1",
+            "m7-12-s2"
+          ]
+        },
+        {
+          "id": "m7-13",
+          "nomi": "Loyihada turlar: import type va @types",
+          "tur": "dars",
+          "tavsif": ".d.ts, class, JavaScript'dan o'tish.",
+          "fayl": "typescript/13-modul.txt",
+          "birliklar": [
+            "m7-13-a",
+            "m7-13-b",
+            "m7-13-s1",
+            "m7-13-s2"
+          ]
+        },
+        {
+          "id": "m7-14",
+          "nomi": "Umumiy mashqlar 3",
+          "tur": "takror",
+          "tavsif": "API qatlami va forma turlari.",
+          "fayl": "typescript/14-takror-3.txt",
+          "birliklar": [
+            "m7-14-a",
+            "m7-14-b",
+            "m7-14-s1",
+            "m7-14-s2",
+            "m7-14-s3"
+          ]
+        },
+        {
+          "id": "m7-15",
+          "nomi": "Loyiha: katalogni TypeScript'ga o'tkazish",
+          "tur": "loyiha",
+          "tavsif": "Turli ma'lumot, savat, saqlash.",
+          "fayl": "typescript/15-loyiha.txt",
+          "birliklar": [
+            "m7-15-a",
+            "m7-15-s1",
+            "m7-15-1",
+            "m7-15-2",
+            "m7-15-3",
+            "m7-15-4",
+            "m7-15-5",
+            "m7-15-6",
+            "m7-15-7",
+            "m7-15-8"
+          ]
+        }
       ]
     },
     {
@@ -1519,126 +1855,1219 @@
     {
       "id": "react-asos",
       "nomi": "React asoslari",
-      "holat": "reja",
+      "holat": "tayyor",
       "tavsif": "Komponentlardan interfeys yig'ish.",
-      "mavzular": [
-        "SPA va React qanday ishlaydi",
-        "JSX va komponentlar",
-        "Props va children",
-        "Hodisalar va useState",
-        "Ro'yxat va key",
-        "Shartli ko'rsatish",
-        "State'ni o'zgartirmasdan yangilash",
-        "Formalar: controlled input",
-        "State'ni yuqoriga ko'tarish",
-        "CSS Modules, SCSS va Tailwind",
-        "Prop drilling",
-        "Spread atributlar va children bilan ishlash",
-        "Rasm, audio va video",
-        "Controlled va uncontrolled input",
-        "Takrorlash: har 3-4 darsda",
-        "Loyiha: kalkulyator",
-        "Loyiha: Todo ilovasi"
+      "darslar": [
+        {
+          "id": "m8-01",
+          "nomi": "React nima va qanday o'ylaydi",
+          "tur": "dars",
+          "tavsif": "Ekran = funksiya(ma'lumot), SPA, bo'laklarga ajratish.",
+          "fayl": "react-asos/01-spa.txt",
+          "birliklar": [
+            "m8-01-a",
+            "m8-01-b",
+            "m8-01-s1",
+            "m8-01-s2"
+          ]
+        },
+        {
+          "id": "m8-02",
+          "nomi": "JSX",
+          "tur": "dars",
+          "tavsif": "HTML'dan farqi, jingalak qavs, fragment.",
+          "fayl": "react-asos/02-jsx.txt",
+          "birliklar": [
+            "m8-02-a",
+            "m8-02-b",
+            "m8-02-s1",
+            "m8-02-s2"
+          ]
+        },
+        {
+          "id": "m8-03",
+          "nomi": "Komponent, props va children",
+          "tur": "dars",
+          "tavsif": "Bitta komponentni ko'p joyda ishlatish.",
+          "fayl": "react-asos/03-props.txt",
+          "birliklar": [
+            "m8-03-a",
+            "m8-03-b",
+            "m8-03-s1",
+            "m8-03-s2"
+          ]
+        },
+        {
+          "id": "m8-04",
+          "nomi": "Umumiy mashqlar 1",
+          "tur": "takror",
+          "tavsif": "Baho yulduzlari va sahifa qolipi.",
+          "fayl": "react-asos/04-takror-1.txt",
+          "birliklar": [
+            "m8-04-a",
+            "m8-04-b",
+            "m8-04-s1",
+            "m8-04-s2"
+          ]
+        },
+        {
+          "id": "m8-05",
+          "nomi": "Hodisalar va useState",
+          "tur": "dars",
+          "tavsif": "Komponent xotirasi, qayta chizish.",
+          "fayl": "react-asos/05-state.txt",
+          "birliklar": [
+            "m8-05-a",
+            "m8-05-b",
+            "m8-05-s1",
+            "m8-05-s2"
+          ]
+        },
+        {
+          "id": "m8-06",
+          "nomi": "Shartli ko'rsatish",
+          "tur": "dars",
+          "tavsif": "Yuklanish, xato, bo'sh, tayyor.",
+          "fayl": "react-asos/06-shart.txt",
+          "birliklar": [
+            "m8-06-a",
+            "m8-06-b",
+            "m8-06-s1",
+            "m8-06-s2"
+          ]
+        },
+        {
+          "id": "m8-07",
+          "nomi": "Ro'yxat va key",
+          "tur": "dars",
+          "tavsif": "map, filtr, saralash, key nega kerak.",
+          "fayl": "react-asos/07-royxat.txt",
+          "birliklar": [
+            "m8-07-a",
+            "m8-07-b",
+            "m8-07-s1",
+            "m8-07-s2"
+          ]
+        },
+        {
+          "id": "m8-08",
+          "nomi": "Umumiy mashqlar 2",
+          "tur": "takror",
+          "tavsif": "Varaqlar va rasmlar ko'rgazmasi.",
+          "fayl": "react-asos/08-takror-2.txt",
+          "birliklar": [
+            "m8-08-a",
+            "m8-08-b",
+            "m8-08-s1"
+          ]
+        },
+        {
+          "id": "m8-09",
+          "nomi": "State'ni o'zgartirmasdan yangilash",
+          "tur": "dars",
+          "tavsif": "Array va object uchun to'rt yozuv.",
+          "fayl": "react-asos/09-yangilash.txt",
+          "birliklar": [
+            "m8-09-a",
+            "m8-09-b",
+            "m8-09-s1",
+            "m8-09-s2"
+          ]
+        },
+        {
+          "id": "m8-10",
+          "nomi": "Formalar: controlled va uncontrolled",
+          "tur": "dars",
+          "tavsif": "Maydonlar, tekshiruv, yuborish.",
+          "fayl": "react-asos/10-forma.txt",
+          "birliklar": [
+            "m8-10-a",
+            "m8-10-b",
+            "m8-10-s1",
+            "m8-10-s2"
+          ]
+        },
+        {
+          "id": "m8-11",
+          "nomi": "State'ni ko'tarish va prop drilling",
+          "tur": "dars",
+          "tavsif": "Ma'lumot kimniki?",
+          "fayl": "react-asos/11-kotarish.txt",
+          "birliklar": [
+            "m8-11-a",
+            "m8-11-b",
+            "m8-11-s1",
+            "m8-11-s2"
+          ]
+        },
+        {
+          "id": "m8-12",
+          "nomi": "React'da uslub berish",
+          "tur": "dars",
+          "tavsif": "CSS Modules, Tailwind, style, rasm va video.",
+          "fayl": "react-asos/12-uslub.txt",
+          "birliklar": [
+            "m8-12-a",
+            "m8-12-b",
+            "m8-12-s1",
+            "m8-12-s2"
+          ]
+        },
+        {
+          "id": "m8-13",
+          "nomi": "Qayta ishlatiladigan komponentlar",
+          "tur": "dars",
+          "tavsif": "Spread props, useId, JSX props.",
+          "fayl": "react-asos/13-qayta.txt",
+          "birliklar": [
+            "m8-13-a",
+            "m8-13-b",
+            "m8-13-s1",
+            "m8-13-s2"
+          ]
+        },
+        {
+          "id": "m8-14",
+          "nomi": "Umumiy mashqlar 3",
+          "tur": "takror",
+          "tavsif": "Tahrirlanadigan ro'yxat va filtr.",
+          "fayl": "react-asos/14-takror-3.txt",
+          "birliklar": [
+            "m8-14-a",
+            "m8-14-b",
+            "m8-14-s1",
+            "m8-14-s2"
+          ]
+        },
+        {
+          "id": "m8-15",
+          "nomi": "Loyiha: kalkulyator",
+          "tur": "loyiha",
+          "tavsif": "Mantiqni ekrandan ajratish.",
+          "fayl": "react-asos/15-kalkulyator.txt",
+          "birliklar": [
+            "m8-15-a",
+            "m8-15-b",
+            "m8-15-s1",
+            "m8-15-1",
+            "m8-15-2",
+            "m8-15-3",
+            "m8-15-4",
+            "m8-15-5",
+            "m8-15-6",
+            "m8-15-7",
+            "m8-15-8"
+          ]
+        },
+        {
+          "id": "m8-16",
+          "nomi": "Loyiha: Todo ilovasi",
+          "tur": "loyiha",
+          "tavsif": "Hamma narsa bir joyda.",
+          "fayl": "react-asos/16-todo.txt",
+          "birliklar": [
+            "m8-16-a",
+            "m8-16-s1",
+            "m8-16-s2",
+            "m8-16-1",
+            "m8-16-2",
+            "m8-16-3",
+            "m8-16-4",
+            "m8-16-5",
+            "m8-16-6",
+            "m8-16-7",
+            "m8-16-8",
+            "m8-16-9",
+            "m8-16-10"
+          ]
+        }
       ]
     },
     {
       "id": "react-hook",
       "nomi": "React hooklari",
-      "holat": "reja",
+      "holat": "tayyor",
       "tavsif": "Effektlar, umumiy holat va o'z hooklaringiz.",
-      "mavzular": [
-        "useEffect va cleanup",
-        "Ma'lumot yuklash va race condition",
-        "useRef",
-        "useContext: tema va til",
-        "useReducer",
-        "Custom hooklar",
-        "memo, useMemo, useCallback",
-        "Portal, lazy va Suspense",
-        "Error boundary",
-        "Hook qoidalari",
-        "usePrevious va boshqa foydali hooklar",
-        "Compound component: Radio guruhi",
-        "Higher-order component va render props",
-        "Takrorlash: har 3-4 darsda",
-        "Loyiha: musiqa pleyeri"
+      "darslar": [
+        {
+          "id": "m9-01",
+          "nomi": "useEffect va tozalash",
+          "tur": "dars",
+          "tavsif": "Tashqi narsaga ulanish, bog'liqliklar.",
+          "fayl": "react-hook/01-effect.txt",
+          "birliklar": [
+            "m9-01-a",
+            "m9-01-b",
+            "m9-01-s1",
+            "m9-01-s2"
+          ]
+        },
+        {
+          "id": "m9-02",
+          "nomi": "Ma'lumot yuklash",
+          "tur": "dars",
+          "tavsif": "Yuklanish, xato, eskirgan javob.",
+          "fayl": "react-hook/02-yuklash.txt",
+          "birliklar": [
+            "m9-02-a",
+            "m9-02-b",
+            "m9-02-s1",
+            "m9-02-s2"
+          ]
+        },
+        {
+          "id": "m9-03",
+          "nomi": "useRef",
+          "tur": "dars",
+          "tavsif": "DOM elementi va chizmaydigan xotira.",
+          "fayl": "react-hook/03-ref.txt",
+          "birliklar": [
+            "m9-03-a",
+            "m9-03-b",
+            "m9-03-s1",
+            "m9-03-s2"
+          ]
+        },
+        {
+          "id": "m9-04",
+          "nomi": "Umumiy mashqlar 1",
+          "tur": "takror",
+          "tavsif": "Orqaga hisob va tashqariga bosish.",
+          "fayl": "react-hook/04-takror-1.txt",
+          "birliklar": [
+            "m9-04-a",
+            "m9-04-b",
+            "m9-04-s1"
+          ]
+        },
+        {
+          "id": "m9-05",
+          "nomi": "useContext",
+          "tur": "dars",
+          "tavsif": "Mavzu, til va savatni uzatmasdan ulashish.",
+          "fayl": "react-hook/05-context.txt",
+          "birliklar": [
+            "m9-05-a",
+            "m9-05-s1",
+            "m9-05-s2"
+          ]
+        },
+        {
+          "id": "m9-06",
+          "nomi": "useReducer",
+          "tur": "dars",
+          "tavsif": "Murakkab o'zgarishlarni bir joyga yig'ish.",
+          "fayl": "react-hook/06-reducer.txt",
+          "birliklar": [
+            "m9-06-a",
+            "m9-06-b",
+            "m9-06-s1",
+            "m9-06-s2"
+          ]
+        },
+        {
+          "id": "m9-07",
+          "nomi": "Custom hook va hook qoidalari",
+          "tur": "dars",
+          "tavsif": "Mantiqni qayta ishlatish.",
+          "fayl": "react-hook/07-custom.txt",
+          "birliklar": [
+            "m9-07-a",
+            "m9-07-b",
+            "m9-07-s1",
+            "m9-07-s2"
+          ]
+        },
+        {
+          "id": "m9-08",
+          "nomi": "Foydali hooklar to'plami",
+          "tur": "dars",
+          "tavsif": "useDebounce, usePrevious, useMediaQuery.",
+          "fayl": "react-hook/08-foydali.txt",
+          "birliklar": [
+            "m9-08-a",
+            "m9-08-b",
+            "m9-08-s1"
+          ]
+        },
+        {
+          "id": "m9-09",
+          "nomi": "Umumiy mashqlar 2",
+          "tur": "takror",
+          "tavsif": "Bildirishnomalar va useForma.",
+          "fayl": "react-hook/09-takror-2.txt",
+          "birliklar": [
+            "m9-09-a",
+            "m9-09-b",
+            "m9-09-s1"
+          ]
+        },
+        {
+          "id": "m9-10",
+          "nomi": "Tezlik: memo, useMemo, useCallback",
+          "tur": "dars",
+          "tavsif": "Qayta chizishni tushunish va o'lchash.",
+          "fayl": "react-hook/10-memo.txt",
+          "birliklar": [
+            "m9-10-a",
+            "m9-10-s1",
+            "m9-10-s2"
+          ]
+        },
+        {
+          "id": "m9-11",
+          "nomi": "Portal, lazy va Suspense",
+          "tur": "dars",
+          "tavsif": "Modal va kerak bo'lganda yuklash.",
+          "fayl": "react-hook/11-portal.txt",
+          "birliklar": [
+            "m9-11-a",
+            "m9-11-b",
+            "m9-11-s1",
+            "m9-11-s2"
+          ]
+        },
+        {
+          "id": "m9-12",
+          "nomi": "Error boundary va class komponentlar",
+          "tur": "dars",
+          "tavsif": "Bitta xato butun saytni yiqitmasin.",
+          "fayl": "react-hook/12-xato.txt",
+          "birliklar": [
+            "m9-12-a",
+            "m9-12-s1",
+            "m9-12-s2"
+          ]
+        },
+        {
+          "id": "m9-13",
+          "nomi": "React 19: kutish va formalar",
+          "tur": "dars",
+          "tavsif": "useTransition, useActionState, useOptimistic, use.",
+          "fayl": "react-hook/13-react19.txt",
+          "birliklar": [
+            "m9-13-a",
+            "m9-13-b",
+            "m9-13-s1",
+            "m9-13-s2"
+          ]
+        },
+        {
+          "id": "m9-14",
+          "nomi": "Komponent naqshlari",
+          "tur": "dars",
+          "tavsif": "Compound component, render props, HOC.",
+          "fayl": "react-hook/14-naqsh.txt",
+          "birliklar": [
+            "m9-14-a",
+            "m9-14-b",
+            "m9-14-s1",
+            "m9-14-s2"
+          ]
+        },
+        {
+          "id": "m9-15",
+          "nomi": "Umumiy mashqlar 3",
+          "tur": "takror",
+          "tavsif": "Cheksiz ro'yxat va xatolarni tuzatish.",
+          "fayl": "react-hook/15-takror-3.txt",
+          "birliklar": [
+            "m9-15-a",
+            "m9-15-b",
+            "m9-15-s1",
+            "m9-15-s2"
+          ]
+        },
+        {
+          "id": "m9-16",
+          "nomi": "Loyiha: musiqa pleyeri",
+          "tur": "loyiha",
+          "tavsif": "Hamma hook bir ilovada.",
+          "fayl": "react-hook/16-loyiha.txt",
+          "birliklar": [
+            "m9-16-a",
+            "m9-16-s1",
+            "m9-16-1",
+            "m9-16-2",
+            "m9-16-3",
+            "m9-16-4",
+            "m9-16-5",
+            "m9-16-6",
+            "m9-16-7",
+            "m9-16-8",
+            "m9-16-9"
+          ]
+        }
       ]
     },
     {
       "id": "react-ts",
       "nomi": "React + TypeScript",
-      "holat": "reja",
+      "holat": "tayyor",
       "tavsif": "Ishga olishda so'raladigan asosiy juftlik.",
-      "mavzular": [
-        "Props va children turlari",
-        "useState, useRef, useReducer turlari",
-        "Hodisa va forma turlari",
-        "Context va custom hook turlari",
-        "Generic komponentlar",
-        "API javobini turlash va zod",
-        "UI kit: Button, Input, Select, Card",
-        "Takrorlash: har 3-4 darsda",
-        "Loyiha: admin panel qobig'i"
+      "darslar": [
+        {
+          "id": "m10-01",
+          "nomi": "Props va children turlari",
+          "tur": "dars",
+          "tavsif": "Komponent shartnomasi va ComponentProps.",
+          "fayl": "react-ts/01-props.txt",
+          "birliklar": [
+            "m10-01-a",
+            "m10-01-b",
+            "m10-01-s1",
+            "m10-01-s2"
+          ]
+        },
+        {
+          "id": "m10-02",
+          "nomi": "Hook turlari",
+          "tur": "dars",
+          "tavsif": "useState, useRef, useReducer.",
+          "fayl": "react-ts/02-hook.txt",
+          "birliklar": [
+            "m10-02-a",
+            "m10-02-b",
+            "m10-02-s1",
+            "m10-02-s2"
+          ]
+        },
+        {
+          "id": "m10-03",
+          "nomi": "Hodisa va forma turlari",
+          "tur": "dars",
+          "tavsif": "ChangeEvent, SubmitEvent, keyof.",
+          "fayl": "react-ts/03-hodisa.txt",
+          "birliklar": [
+            "m10-03-a",
+            "m10-03-b",
+            "m10-03-s1",
+            "m10-03-s2"
+          ]
+        },
+        {
+          "id": "m10-04",
+          "nomi": "Context va custom hook turlari",
+          "tur": "dars",
+          "tavsif": "null'siz context va generic hook.",
+          "fayl": "react-ts/04-context.txt",
+          "birliklar": [
+            "m10-04-a",
+            "m10-04-b",
+            "m10-04-s1",
+            "m10-04-s2"
+          ]
+        },
+        {
+          "id": "m10-05",
+          "nomi": "Umumiy mashqlar 1",
+          "tur": "takror",
+          "tavsif": "Tayyor komponentni to'liq turlash.",
+          "fayl": "react-ts/05-takror-1.txt",
+          "birliklar": [
+            "m10-05-a",
+            "m10-05-s1"
+          ]
+        },
+        {
+          "id": "m10-06",
+          "nomi": "Generic komponentlar",
+          "tur": "dars",
+          "tavsif": "Ro'yxat, jadval va tanlov.",
+          "fayl": "react-ts/06-generic.txt",
+          "birliklar": [
+            "m10-06-a",
+            "m10-06-b",
+            "m10-06-s1"
+          ]
+        },
+        {
+          "id": "m10-07",
+          "nomi": "API javobi va zod",
+          "tur": "dars",
+          "tavsif": "Tashqi ma'lumotni kirishda tekshirish.",
+          "fayl": "react-ts/07-zod.txt",
+          "birliklar": [
+            "m10-07-a",
+            "m10-07-b",
+            "m10-07-s1",
+            "m10-07-s2"
+          ]
+        },
+        {
+          "id": "m10-08",
+          "nomi": "UI kit: Button, Input, Select",
+          "tur": "dars",
+          "tavsif": "Qayta ishlatiladigan komponentlar.",
+          "fayl": "react-ts/08-uikit.txt",
+          "birliklar": [
+            "m10-08-a",
+            "m10-08-b",
+            "m10-08-s1"
+          ]
+        },
+        {
+          "id": "m10-09",
+          "nomi": "Umumiy mashqlar 2",
+          "tur": "takror",
+          "tavsif": "Turlangan yuklash hook'i.",
+          "fayl": "react-ts/09-takror-2.txt",
+          "birliklar": [
+            "m10-09-a",
+            "m10-09-s1",
+            "m10-09-s2"
+          ]
+        },
+        {
+          "id": "m10-10",
+          "nomi": "Loyiha: admin panel qobig'i",
+          "tur": "loyiha",
+          "tavsif": "UI kit, jadval va menyu TypeScript'da.",
+          "fayl": "react-ts/10-loyiha.txt",
+          "birliklar": [
+            "m10-10-a",
+            "m10-10-s1",
+            "m10-10-1",
+            "m10-10-2",
+            "m10-10-3",
+            "m10-10-4",
+            "m10-10-5",
+            "m10-10-6",
+            "m10-10-7",
+            "m10-10-8",
+            "m10-10-9"
+          ]
+        }
       ]
     },
     {
       "id": "react-ekotizim",
       "nomi": "Router, formalar va holat boshqaruvi",
-      "holat": "reja",
+      "holat": "tayyor",
       "tavsif": "Katta ilovalar uchun kutubxonalar.",
-      "mavzular": [
-        "React Router: nested, useParams, useNavigate",
-        "Himoyalangan sahifalar",
-        "JWT, access va refresh token",
-        "axios interceptor",
-        "React Hook Form va zod",
-        "TanStack Query",
-        "Redux asoslari: store, action, reducer",
-        "Redux Toolkit: createSlice, createAsyncThunk",
-        "RTK Query",
-        "Zustand va qaysi birini tanlash",
-        "shadcn/ui",
-        "Takrorlash: har 3-4 darsda",
-        "Loyiha: onlayn do'kon va admin panel"
+      "darslar": [
+        {
+          "id": "m11-01",
+          "nomi": "React Router asoslari",
+          "tur": "dars",
+          "tavsif": "Yo'llar, ichma-ich ko'rinish, parametrlar.",
+          "fayl": "react-ekotizim/01-router.txt",
+          "birliklar": [
+            "m11-01-a",
+            "m11-01-b",
+            "m11-01-s1",
+            "m11-01-s2"
+          ]
+        },
+        {
+          "id": "m11-02",
+          "nomi": "URL'dagi holat va loader",
+          "tur": "dars",
+          "tavsif": "Filtr, bet, useNavigate va data mode.",
+          "fayl": "react-ekotizim/02-url.txt",
+          "birliklar": [
+            "m11-02-a",
+            "m11-02-s1",
+            "m11-02-s2"
+          ]
+        },
+        {
+          "id": "m11-03",
+          "nomi": "Himoyalangan sahifalar",
+          "tur": "dars",
+          "tavsif": "Kirish, rol va qaytish manzili.",
+          "fayl": "react-ekotizim/03-himoya.txt",
+          "birliklar": [
+            "m11-03-a",
+            "m11-03-b",
+            "m11-03-s1",
+            "m11-03-s2"
+          ]
+        },
+        {
+          "id": "m11-04",
+          "nomi": "Umumiy mashqlar 1",
+          "tur": "takror",
+          "tavsif": "Kichik do'kon yo'llari.",
+          "fayl": "react-ekotizim/04-takror-1.txt",
+          "birliklar": [
+            "m11-04-a",
+            "m11-04-s1"
+          ]
+        },
+        {
+          "id": "m11-05",
+          "nomi": "JWT: access va refresh token",
+          "tur": "dars",
+          "tavsif": "Server sizni qanday taniydi.",
+          "fayl": "react-ekotizim/05-jwt.txt",
+          "birliklar": [
+            "m11-05-a",
+            "m11-05-b",
+            "m11-05-s1",
+            "m11-05-s2"
+          ]
+        },
+        {
+          "id": "m11-06",
+          "nomi": "axios va interceptor",
+          "tur": "dars",
+          "tavsif": "Token qo'shish va bir marta yangilash.",
+          "fayl": "react-ekotizim/06-axios.txt",
+          "birliklar": [
+            "m11-06-a",
+            "m11-06-b",
+            "m11-06-s1",
+            "m11-06-s2"
+          ]
+        },
+        {
+          "id": "m11-07",
+          "nomi": "React Hook Form va zod",
+          "tur": "dars",
+          "tavsif": "Katta formalarni oson boshqarish.",
+          "fayl": "react-ekotizim/07-rhf.txt",
+          "birliklar": [
+            "m11-07-a",
+            "m11-07-s1",
+            "m11-07-s2"
+          ]
+        },
+        {
+          "id": "m11-08",
+          "nomi": "TanStack Query",
+          "tur": "dars",
+          "tavsif": "Server ma'lumotini keshlash va yangilash.",
+          "fayl": "react-ekotizim/08-query.txt",
+          "birliklar": [
+            "m11-08-a",
+            "m11-08-b",
+            "m11-08-s1",
+            "m11-08-s2"
+          ]
+        },
+        {
+          "id": "m11-09",
+          "nomi": "Umumiy mashqlar 2",
+          "tur": "takror",
+          "tavsif": "Kalitlar va izoh formasi.",
+          "fayl": "react-ekotizim/09-takror-2.txt",
+          "birliklar": [
+            "m11-09-a",
+            "m11-09-b",
+            "m11-09-s1"
+          ]
+        },
+        {
+          "id": "m11-10",
+          "nomi": "Redux asoslari",
+          "tur": "dars",
+          "tavsif": "Store, amal, reducer, middleware.",
+          "fayl": "react-ekotizim/10-redux.txt",
+          "birliklar": [
+            "m11-10-a",
+            "m11-10-b",
+            "m11-10-s1",
+            "m11-10-s2"
+          ]
+        },
+        {
+          "id": "m11-11",
+          "nomi": "Redux Toolkit",
+          "tur": "dars",
+          "tavsif": "createSlice va async amallar.",
+          "fayl": "react-ekotizim/11-rtk.txt",
+          "birliklar": [
+            "m11-11-a",
+            "m11-11-s1",
+            "m11-11-s2"
+          ]
+        },
+        {
+          "id": "m11-12",
+          "nomi": "RTK Query",
+          "tur": "dars",
+          "tavsif": "Redux ichida yuklash va kesh.",
+          "fayl": "react-ekotizim/12-rtkquery.txt",
+          "birliklar": [
+            "m11-12-a",
+            "m11-12-s1"
+          ]
+        },
+        {
+          "id": "m11-13",
+          "nomi": "Zustand va qaysi birini tanlash",
+          "tur": "dars",
+          "tavsif": "Yengil global holat.",
+          "fayl": "react-ekotizim/13-zustand.txt",
+          "birliklar": [
+            "m11-13-a",
+            "m11-13-b",
+            "m11-13-s1",
+            "m11-13-s2"
+          ]
+        },
+        {
+          "id": "m11-14",
+          "nomi": "Umumiy mashqlar 3",
+          "tur": "takror",
+          "tavsif": "Zustand'ni o'zingiz yozasiz.",
+          "fayl": "react-ekotizim/14-takror-3.txt",
+          "birliklar": [
+            "m11-14-a",
+            "m11-14-s1",
+            "m11-14-s2"
+          ]
+        },
+        {
+          "id": "m11-15",
+          "nomi": "shadcn/ui",
+          "tur": "dars",
+          "tavsif": "Tayyor komponentlar, kodi sizniki.",
+          "fayl": "react-ekotizim/15-shadcn.txt",
+          "birliklar": [
+            "m11-15-a",
+            "m11-15-s1"
+          ]
+        },
+        {
+          "id": "m11-16",
+          "nomi": "Loyiha: do'kon va admin panel",
+          "tur": "loyiha",
+          "tavsif": "Hamma vosita bitta ilovada.",
+          "fayl": "react-ekotizim/16-loyiha.txt",
+          "birliklar": [
+            "m11-16-a",
+            "m11-16-s1",
+            "m11-16-s2",
+            "m11-16-1",
+            "m11-16-2",
+            "m11-16-3",
+            "m11-16-4",
+            "m11-16-5",
+            "m11-16-6",
+            "m11-16-7",
+            "m11-16-8",
+            "m11-16-9",
+            "m11-16-10",
+            "m11-16-11",
+            "m11-16-12"
+          ]
+        }
       ]
     },
     {
       "id": "xavfsizlik",
       "nomi": "JavaScript va React xavfsizligi",
-      "holat": "reja",
+      "holat": "tayyor",
       "tavsif": "JavaScript va React kodida nimadan ehtiyot bo'lish kerak.",
-      "mavzular": [
-        "Xavflar qayerdan keladi",
-        "XSS turlari va Content Security Policy",
-        "CSRF va SameSite cookie",
-        "CORS nima va nega xato beradi",
-        "Kirish: parol, sessiya, JWT",
-        "OAuth: Google bilan kirish",
-        "Maxfiy kalitlar, HTTPS va npm paketlari xavfi",
-        "Takrorlash",
-        "Loyiha: zaif sahifani himoyalash"
+      "darslar": [
+        {
+          "id": "m15-01",
+          "nomi": "Xavflar qayerdan keladi",
+          "tur": "dars",
+          "tavsif": "Brauzerga ishonib bo'lmaydi.",
+          "fayl": "xavfsizlik/01-xavflar.txt",
+          "birliklar": [
+            "m15-01-a",
+            "m15-01-b",
+            "m15-01-s1",
+            "m15-01-s2"
+          ]
+        },
+        {
+          "id": "m15-02",
+          "nomi": "XSS turlari va CSP",
+          "tur": "dars",
+          "tavsif": "Begona matn kodga aylanmasin.",
+          "fayl": "xavfsizlik/02-xss.txt",
+          "birliklar": [
+            "m15-02-a",
+            "m15-02-b",
+            "m15-02-s1",
+            "m15-02-s2"
+          ]
+        },
+        {
+          "id": "m15-03",
+          "nomi": "CSRF va SameSite cookie",
+          "tur": "dars",
+          "tavsif": "Begona sayt sizning nomingizdan yubormasin.",
+          "fayl": "xavfsizlik/03-csrf.txt",
+          "birliklar": [
+            "m15-03-a",
+            "m15-03-b",
+            "m15-03-s1",
+            "m15-03-s2"
+          ]
+        },
+        {
+          "id": "m15-04",
+          "nomi": "CORS nima va nega xato beradi",
+          "tur": "dars",
+          "tavsif": "Eng ko'p uchraydigan qizil xato.",
+          "fayl": "xavfsizlik/04-cors.txt",
+          "birliklar": [
+            "m15-04-a",
+            "m15-04-b",
+            "m15-04-s1",
+            "m15-04-s2"
+          ]
+        },
+        {
+          "id": "m15-05",
+          "nomi": "Parol, sessiya, JWT",
+          "tur": "dars",
+          "tavsif": "Kirish tizimi ichida nima bor.",
+          "fayl": "xavfsizlik/05-kirish.txt",
+          "birliklar": [
+            "m15-05-a",
+            "m15-05-b",
+            "m15-05-s1",
+            "m15-05-s2"
+          ]
+        },
+        {
+          "id": "m15-06",
+          "nomi": "Umumiy mashqlar 1",
+          "tur": "takror",
+          "tavsif": "Xavfli qatorlarni topish.",
+          "fayl": "xavfsizlik/06-takror-1.txt",
+          "birliklar": [
+            "m15-06-a",
+            "m15-06-s1",
+            "m15-06-s2"
+          ]
+        },
+        {
+          "id": "m15-07",
+          "nomi": "OAuth: Google bilan kirish",
+          "tur": "dars",
+          "tavsif": "state, PKCE va qaytish manzili.",
+          "fayl": "xavfsizlik/07-oauth.txt",
+          "birliklar": [
+            "m15-07-a",
+            "m15-07-s1",
+            "m15-07-s2"
+          ]
+        },
+        {
+          "id": "m15-08",
+          "nomi": "Maxfiy kalitlar, HTTPS va npm xavfi",
+          "tur": "dars",
+          "tavsif": "Eng qimmatga tushadigan xatolar.",
+          "fayl": "xavfsizlik/08-kalit.txt",
+          "birliklar": [
+            "m15-08-a",
+            "m15-08-b",
+            "m15-08-s1",
+            "m15-08-s2"
+          ]
+        },
+        {
+          "id": "m15-09",
+          "nomi": "Umumiy mashqlar 2",
+          "tur": "takror",
+          "tavsif": "Sozlama va kalitlarni ajratish.",
+          "fayl": "xavfsizlik/09-takror-2.txt",
+          "birliklar": [
+            "m15-09-a",
+            "m15-09-s1",
+            "m15-09-s2"
+          ]
+        },
+        {
+          "id": "m15-10",
+          "nomi": "Loyiha: zaif sahifani himoyalash",
+          "tur": "loyiha",
+          "tavsif": "Beshta teshikni topib tuzatasiz.",
+          "fayl": "xavfsizlik/10-loyiha.txt",
+          "birliklar": [
+            "m15-10-a",
+            "m15-10-s1",
+            "m15-10-1",
+            "m15-10-2",
+            "m15-10-3",
+            "m15-10-4",
+            "m15-10-5",
+            "m15-10-6",
+            "m15-10-7",
+            "m15-10-8",
+            "m15-10-9"
+          ]
+        }
       ]
     },
     {
       "id": "ishga",
       "nomi": "Test, Next.js va ishga tayyorgarlik",
-      "holat": "reja",
+      "holat": "tayyor",
       "tavsif": "Portfolio, suhbat va birinchi ish.",
-      "mavzular": [
-        "Vitest va Testing Library",
-        "Playwright asoslari",
-        "Tezlik: bundle, lazy, Lighthouse",
-        "Accessibility",
-        "Next.js: App Router va server components",
-        "Next.js: SEO, metadata, server actions",
-        "Deploy va muhit o'zgaruvchilari",
-        "Algoritm masalalari",
-        "JavaScript va React suhbat savollari",
-        "TDD va BDD",
-        "Ma'lumot tuzilmalari va Big O",
-        "Psevdokod va suhbatda fikrni tushuntirish",
-        "Portfolio, README va rezyume",
-        "Yakuniy loyiha: musiqa sayti Next.js da"
+      "darslar": [
+        {
+          "id": "m12-01",
+          "nomi": "Vitest va Testing Library",
+          "tur": "dars",
+          "tavsif": "Kodni o'zi tekshiradigan kod.",
+          "fayl": "ishga/01-vitest.txt",
+          "birliklar": [
+            "m12-01-a",
+            "m12-01-b",
+            "m12-01-s1",
+            "m12-01-s2"
+          ]
+        },
+        {
+          "id": "m12-02",
+          "nomi": "TDD va BDD",
+          "tur": "dars",
+          "tavsif": "Avval test, keyin kod.",
+          "fayl": "ishga/02-tdd.txt",
+          "birliklar": [
+            "m12-02-a",
+            "m12-02-b",
+            "m12-02-s1",
+            "m12-02-s2"
+          ]
+        },
+        {
+          "id": "m12-03",
+          "nomi": "Playwright: haqiqiy brauzerda",
+          "tur": "dars",
+          "tavsif": "Foydalanuvchi yo'lini boshidan oxirigacha.",
+          "fayl": "ishga/03-playwright.txt",
+          "birliklar": [
+            "m12-03-a",
+            "m12-03-s1",
+            "m12-03-s2"
+          ]
+        },
+        {
+          "id": "m12-04",
+          "nomi": "Umumiy mashqlar 1",
+          "tur": "takror",
+          "tavsif": "Tayyor komponentga test yozasiz.",
+          "fayl": "ishga/04-takror-1.txt",
+          "birliklar": [
+            "m12-04-a",
+            "m12-04-s1"
+          ]
+        },
+        {
+          "id": "m12-05",
+          "nomi": "Tezlik: bundle, rasm, Lighthouse",
+          "tur": "dars",
+          "tavsif": "LCP, INP, CLS va ularni tuzatish.",
+          "fayl": "ishga/05-tezlik.txt",
+          "birliklar": [
+            "m12-05-a",
+            "m12-05-b",
+            "m12-05-s1",
+            "m12-05-s2"
+          ]
+        },
+        {
+          "id": "m12-06",
+          "nomi": "Accessibility",
+          "tur": "dars",
+          "tavsif": "Klaviatura va ekran o'quvchi uchun.",
+          "fayl": "ishga/06-a11y.txt",
+          "birliklar": [
+            "m12-06-a",
+            "m12-06-b",
+            "m12-06-s1",
+            "m12-06-s2"
+          ]
+        },
+        {
+          "id": "m12-07",
+          "nomi": "Next.js: App Router",
+          "tur": "dars",
+          "tavsif": "Server va client komponentlar.",
+          "fayl": "ishga/07-next.txt",
+          "birliklar": [
+            "m12-07-a",
+            "m12-07-s1",
+            "m12-07-s2"
+          ]
+        },
+        {
+          "id": "m12-08",
+          "nomi": "Next.js: ma'lumot va server action",
+          "tur": "dars",
+          "tavsif": "use cache, Suspense, o'zgartirish.",
+          "fayl": "ishga/08-next-malumot.txt",
+          "birliklar": [
+            "m12-08-a",
+            "m12-08-s1",
+            "m12-08-s2"
+          ]
+        },
+        {
+          "id": "m12-09",
+          "nomi": "Next.js: metadata, rasm, shrift",
+          "tur": "dars",
+          "tavsif": "Havola ko'rinishi va sitemap.",
+          "fayl": "ishga/09-next-meta.txt",
+          "birliklar": [
+            "m12-09-a",
+            "m12-09-s1"
+          ]
+        },
+        {
+          "id": "m12-10",
+          "nomi": "Deploy va muhit o'zgaruvchilari",
+          "tur": "dars",
+          "tavsif": "Loyihani internetga chiqarish.",
+          "fayl": "ishga/10-deploy.txt",
+          "birliklar": [
+            "m12-10-a",
+            "m12-10-s1",
+            "m12-10-s2"
+          ]
+        },
+        {
+          "id": "m12-11",
+          "nomi": "Umumiy mashqlar 2",
+          "tur": "takror",
+          "tavsif": "Next.js, tezlik va deploy.",
+          "fayl": "ishga/11-takror-2.txt",
+          "birliklar": [
+            "m12-11-a",
+            "m12-11-s1",
+            "m12-11-s2",
+            "m12-11-s3"
+          ]
+        },
+        {
+          "id": "m12-12",
+          "nomi": "Big O: kod qanchalik tez",
+          "tur": "dars",
+          "tavsif": "Murakkablikni baholash.",
+          "fayl": "ishga/12-bigo.txt",
+          "birliklar": [
+            "m12-12-a",
+            "m12-12-b",
+            "m12-12-s1",
+            "m12-12-s2"
+          ]
+        },
+        {
+          "id": "m12-13",
+          "nomi": "Ma'lumot tuzilmalari",
+          "tur": "dars",
+          "tavsif": "Stack, queue, daraxt, graf.",
+          "fayl": "ishga/13-tuzilma.txt",
+          "birliklar": [
+            "m12-13-a",
+            "m12-13-b",
+            "m12-13-s1",
+            "m12-13-s2"
+          ]
+        },
+        {
+          "id": "m12-14",
+          "nomi": "Algoritm naqshlari",
+          "tur": "dars",
+          "tavsif": "Lug'at, oyna, ikki ko'rsatkich.",
+          "fayl": "ishga/14-algoritm.txt",
+          "birliklar": [
+            "m12-14-a",
+            "m12-14-b",
+            "m12-14-c",
+            "m12-14-s1"
+          ]
+        },
+        {
+          "id": "m12-15",
+          "nomi": "Psevdokod va fikrni tushuntirish",
+          "tur": "dars",
+          "tavsif": "Suhbatda ovoz chiqarib o'ylash.",
+          "fayl": "ishga/15-fikr.txt",
+          "birliklar": [
+            "m12-15-a",
+            "m12-15-b",
+            "m12-15-s1"
+          ]
+        },
+        {
+          "id": "m12-16",
+          "nomi": "JavaScript suhbat savollari",
+          "tur": "dars",
+          "tavsif": "Eng ko'p so'raladiganlari.",
+          "fayl": "ishga/16-suhbat-js.txt",
+          "birliklar": [
+            "m12-16-a",
+            "m12-16-b",
+            "m12-16-s1",
+            "m12-16-s2"
+          ]
+        },
+        {
+          "id": "m12-17",
+          "nomi": "React suhbat savollari",
+          "tur": "dars",
+          "tavsif": "Savollar va jonli kodlash.",
+          "fayl": "ishga/17-suhbat-react.txt",
+          "birliklar": [
+            "m12-17-a",
+            "m12-17-b",
+            "m12-17-s1",
+            "m12-17-s2"
+          ]
+        },
+        {
+          "id": "m12-18",
+          "nomi": "Umumiy mashqlar 3",
+          "tur": "takror",
+          "tavsif": "Suhbatdagidek uch masala.",
+          "fayl": "ishga/18-takror-3.txt",
+          "birliklar": [
+            "m12-18-a",
+            "m12-18-b",
+            "m12-18-c",
+            "m12-18-s1"
+          ]
+        },
+        {
+          "id": "m12-19",
+          "nomi": "Portfolio, README va rezyume",
+          "tur": "dars",
+          "tavsif": "Birinchi ishga yo'l.",
+          "fayl": "ishga/19-portfolio.txt",
+          "birliklar": [
+            "m12-19-a",
+            "m12-19-s1",
+            "m12-19-1",
+            "m12-19-2",
+            "m12-19-3",
+            "m12-19-4",
+            "m12-19-5",
+            "m12-19-6",
+            "m12-19-7"
+          ]
+        },
+        {
+          "id": "m12-20",
+          "nomi": "Yakuniy loyiha: Next.js musiqa sayti",
+          "tur": "loyiha",
+          "tavsif": "Hamma bilim bitta ishda.",
+          "fayl": "ishga/20-loyiha.txt",
+          "birliklar": [
+            "m12-20-a",
+            "m12-20-s1",
+            "m12-20-s2",
+            "m12-20-1",
+            "m12-20-2",
+            "m12-20-3",
+            "m12-20-4",
+            "m12-20-5",
+            "m12-20-6",
+            "m12-20-7",
+            "m12-20-8",
+            "m12-20-9"
+          ]
+        }
       ]
     }
   ]

@@ -45,7 +45,7 @@ for (const m of reja.modullar) for (const d of m.darslar || []) {
   }
   for (const x of dars.mashqlar) {
     mashqSoni++; yagona(x.id, d.id);
-    for (const k of ["nomi", "shart", "kod", "yechim", "test"]) if (!x[k]) yomon(x.id, "bo'lim bo'sh:", k);
+    for (const k of ["nomi", "shart", "kod", "yechim", "test"]) if (!x[k] && !(k === "test" && x.turlar)) yomon(x.id, "bo'lim bo'sh:", k);
     if (x.tur !== "js") continue; // qolganlari brauzerda: vosita/brauzer.mjs
     const y = await yur({ kod: x.yechim, test: x.test });
     if (!y.t.jami || y.t.otdi !== y.t.jami) yomon(x.id, "yechim o'tmadi:", y.xato?.xabar, JSON.stringify(y.testlar.filter((t) => !t.ok)));

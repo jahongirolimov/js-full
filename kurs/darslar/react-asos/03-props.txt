@@ -1,0 +1,216 @@
+Komponent o'z ma'lumotini ichida yozib qo'ysa, faqat bir joyda ishlaydi. **Props** orqali tashqaridan bersangiz, bitta karta mingta mahsulotga yetadi. Bu funksiya parametrining o'zi.
+
+## Props berish va olish
+
+```jsx jonli
+function Karta({ nomi, narx, yangi = false }) {
+  return (
+    <article style={{ border: "1px solid #ccc", borderRadius: 10, padding: 12, marginBottom: 10 }}>
+      <h3>{nomi} {yangi && <small>yangi</small>}</h3>
+      <p>{narx} so'm</p>
+    </article>
+  );
+}
+
+export default function App() {
+  return (
+    <>
+      <Karta nomi="Quloqchin" narx={320000} yangi />
+      <Karta nomi="Sichqoncha" narx={180000} />
+    </>
+  );
+}
+```
+
+- Satr qo'shtirnoqda, qolgan hammasi `{}` da: `narx={320000}`, `teglar={["a", "b"]}`.
+- `yangi` yolg'iz yozilsa, `yangi={true}`.
+- `yangi = false` standart qiymat.
+- Komponent nomi **katta harf** bilan. `<karta>` ni React oddiy HTML teg deb o'ylaydi.
+
+## Props o'zgarmaydi
+
+Komponent o'ziga berilgan props'ni o'qiydi, o'zgartirmaydi. `narx = 0` deb yozish yomon odat: ota boshqa narsa bergan bo'ladi. O'zgarishi kerak bo'lgan narsa state bo'ladi, u keyingi darslarda.
+
+Ma'lumot faqat **pastga**, otadan bolaga oqadi. Bola yuqoriga xabar bermoqchi bo'lsa, ota unga funksiya beradi:
+
+```jsx jonli
+function Tugma({ matn, onBos }) {
+  return <button onClick={onBos}>{matn}</button>;
+}
+
+export default function App() {
+  return (
+    <>
+      <Tugma matn="Saqlash" onBos={() => console.log("saqlandi")} />
+      <Tugma matn="O'chirish" onBos={() => console.log("o'chdi")} />
+    </>
+  );
+}
+```
+
+`Tugma` nima bo'lishini bilmaydi, faqat "bosildi" deydi. Shuning uchun uni istalgan joyda ishlatsa bo'ladi.
+
+## children: ichidagi narsa
+
+Teg **orasiga** yozilgani `children` bo'lib keladi. Quti, modal, sahifa qolipi shunday yasaladi:
+
+```jsx jonli
+function Panel({ sarlavha, children }) {
+  return (
+    <section style={{ background: "#e8f5f3", padding: 14, borderRadius: 10 }}>
+      <h3>{sarlavha}</h3>
+      {children}
+    </section>
+  );
+}
+
+export default function App() {
+  return (
+    <Panel sarlavha="Aloqa">
+      <p>Telefon: +998 90 000 00 00</p>
+      <button>Yozish</button>
+    </Panel>
+  );
+}
+```
+
+## Object'ni yoyib berish
+
+Kalitlari props nomlari bilan bir xil bo'lsa: `<Karta {...mahsulot} />`. Qisqa, lekin nima ketayotgani ko'rinmaydi. Kam ishlating.
+
+## Fayllarga ajratish
+
+VS Code'da har komponent o'z faylida turadi:
+
+```jsx
+// src/components/Karta.jsx
+export default function Karta({ nomi, narx }) { ... }
+
+// src/App.jsx
+import Karta from "./components/Karta";
+```
+
+Komponentni boshqa komponentning **ichida** e'lon qilmang: har chizishda yangi funksiya bo'ladi va React uni noldan yaratadi, ichidagi yozuvlar yo'qoladi.
+
+:::sayt YouTube | Bitta karta, ko'p joy
+Bosh sahifada, qidiruvda va video yonidagi ro'yxatda bir xil ma'lumot turadi: rasm, nom, kanal, ko'rishlar. Shunday sahifa yasasangiz, bitta `VideoKarta` ni uch joyda, har xil props bilan ishlatasiz.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `function Karta(nomi, narx)`: props bitta object bo'lib keladi, `{ nomi, narx }` kerak.
+- `narx="320000"`: satr bo'lib qoladi, `narx + 1000` da `"3200001000"` chiqadi.
+- `onBos={ochir()}`: funksiya **darrov** chaqiriladi. `onBos={ochir}` yoki `onBos={() => ochir(id)}`.
+
+:::mashq m8-03-a | Foydalanuvchi kartasi | react
+`Avatar` komponentini yozing:
+
+- `.harflar` da ismning bosh harflari: `"Oybek Karimov"` → `OK`
+- `.ism` da to'liq ism
+- `onlayn` props'i `true` bo'lsa, `.holat` da `onlayn`, bo'lmasa `oflayn`. Berilmasa, oflayn.
+--- kod
+function Avatar() {
+  return <div></div>;
+}
+
+export default function App() {
+  return (
+    <>
+      <Avatar ism="Oybek Karimov" onlayn />
+      <Avatar ism="Laylo Rustamova" />
+    </>
+  );
+}
+--- yechim
+function Avatar({ ism, onlayn = false }) {
+  const harflar = ism.split(" ").map((s) => s[0]).join("");
+  return (
+    <div>
+      <span className="harflar">{harflar}</span>
+      <b className="ism">{ism}</b>
+      <small className="holat">{onlayn ? "onlayn" : "oflayn"}</small>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <>
+      <Avatar ism="Oybek Karimov" onlayn />
+      <Avatar ism="Laylo Rustamova" />
+    </>
+  );
+}
+--- test
+const hm = (s) => [...document.querySelectorAll("#root " + s)].map((e) => e.textContent);
+$teng("Bosh harflar", () => hm(".harflar"), ["OK", "LR"]);
+$teng("Holat", () => hm(".holat"), ["onlayn", "oflayn"]);
+$teng("Boshqa ism bilan", async () => { const e = await $chiz(Avatar, { ism: "Ali Vali Soli" }); const r = [e.querySelector(".harflar").textContent, e.querySelector(".ism").textContent]; e.ochir(); return r; }, ["AVS", "Ali Vali Soli"]);
+--- maslahat
+`function Avatar({ ism, onlayn = false })`.
+:::
+
+:::mashq m8-03-b | Ogohlantirish qutisi | react
+`Quti` komponenti:
+
+- `tur`: `"ok"` yoki `"xato"`, class `quti quti--ok` ko'rinishida. Standart `"ok"`
+- ichidagi hamma narsani (`children`) chiqaradi
+- `onYop` **berilgan bo'lsa**, "Yopish" tugmasi chiqadi va bosilganda shu funksiya chaqiriladi
+--- css
+.quti { padding: 12px; border-radius: 10px; margin-bottom: 8px; }
+.quti--ok { background: honeydew; }
+.quti--xato { background: mistyrose; }
+--- kod
+function Quti() {
+
+}
+
+export default function App() {
+  return (
+    <>
+      <Quti><b>Saqlandi</b></Quti>
+      <Quti tur="xato" onYop={() => console.log("yopildi")}>Internet yo'q</Quti>
+    </>
+  );
+}
+--- yechim
+function Quti({ tur = "ok", onYop, children }) {
+  return (
+    <div className={`quti quti--${tur}`}>
+      {children}
+      {onYop && <button onClick={onYop}>Yopish</button>}
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <>
+      <Quti><b>Saqlandi</b></Quti>
+      <Quti tur="xato" onYop={() => console.log("yopildi")}>Internet yo'q</Quti>
+    </>
+  );
+}
+--- test
+const qt = () => [...document.querySelectorAll("#root .quti")];
+$teng("Class'lar", () => qt().map((e) => e.className), ["quti quti--ok", "quti quti--xato"]);
+$teng("children", () => [qt()[0].querySelector("b")?.textContent, qt()[1].textContent.includes("Internet yo'q")], ["Saqlandi", true]);
+$teng("Tugma faqat onYop bilan", () => qt().map((e) => e.querySelectorAll("button").length), [0, 1]);
+$logda("onYop chaqiriladi", () => $bos("#root .quti--xato button"), ["yopildi"]);
+--- maslahat
+`{onYop && <button onClick={onYop}>Yopish</button>}`.
+:::
+
+:::savol m8-03-s1
+`<Karta narx="100" />` va `<Karta narx={100} />` farqi?
+- [x] Birinchisida satr, ikkinchisida son keladi
+- [ ] Farqi yo'q
+izoh: Satr bo'lmagan hamma qiymat `{}` ichida beriladi.
+:::
+
+:::savol m8-03-s2
+Bola komponent otadagi ma'lumotni o'zgartirmoqchi. Qanday?
+- [ ] Props'ga yangi qiymat yozadi
+- [x] Ota bergan funksiyani chaqiradi
+izoh: Ma'lumot pastga, hodisalar funksiya orqali yuqoriga ketadi.
+:::

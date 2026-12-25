@@ -1,0 +1,205 @@
+Ikki yordamchi kodni siz uchun kuzatadi. **ESLint** ehtimoliy xatoni topadi: ishlatilmagan o'zgaruvchi, unutilgan `await`. **Prettier** ko'rinishni bir xil qiladi: bo'shliq, qo'shtirnoq, qator uzunligi. Jamoada "bo'shliq qayerda" degan bahs tugaydi.
+
+| | ESLint | Prettier |
+|---|---|---|
+| Savoli | kod xato bo'lishi mumkinmi? | kod qanday ko'rinadi? |
+| Misol | `=` o'rniga `==` | 2 yoki 4 bo'shliq |
+| Dastur ishiga ta'siri | bor | yo'q |
+
+React loyihasi hozir **oxlint** bilan ochiladi: vazifasi ESLint bilan bir xil, lekin ancha tez va qoidalari kamroq. Ishda ko'proq ESLint uchraydi, qoida nomlari ikkalasida ham o'xshash.
+
+## Prettier
+
+```terminal
+npm install -D prettier
+```
+
+`.prettierrc`:
+
+```json
+{
+  "semi": true,
+  "singleQuote": false,
+  "printWidth": 100
+}
+```
+
+VS Code'ga **Prettier** kengaytmasini o'rnating va sozlamada **Format On Save** ni yoqing, standart formatlovchi qilib Prettier'ni tanlang. Endi `Ctrl + S` bosilganda kod o'zi tekislanadi.
+
+```terminal
+npx prettier --write .
+npx prettier --check .
+```
+
+`--write` tuzatadi, `--check` faqat tekshiradi (CI uchun).
+
+## ESLint
+
+```terminal
+npm init @eslint/config@latest
+```
+
+Savollarga javob bersangiz, `eslint.config.js` tayyor bo'ladi. Eng oddiy ko'rinishi:
+
+```js
+import js from "@eslint/js";
+import globals from "globals";
+import { defineConfig } from "eslint/config";
+
+export default defineConfig([
+  { ignores: ["dist"] },
+  {
+    files: ["**/*.js"],
+    plugins: { js },
+    extends: ["js/recommended"],
+    languageOptions: { globals: globals.browser },
+    rules: {
+      eqeqeq: "error",
+      "prefer-const": "warn",
+    },
+  },
+]);
+```
+
+Eski loyihalarda `.eslintrc.json` uchraydi, yangi ESLint uni o'qimaydi.
+
+| Daraja | Ma'nosi |
+|---|---|
+| `"error"` | tekshiruv yiqiladi |
+| `"warn"` | ogohlantiradi |
+| `"off"` | o'chirilgan |
+
+```terminal
+npx eslint .
+npx eslint . --fix
+```
+
+## Ular nimani topadi
+
+Shu kodda uchta muammo bor. Ishga tushiring, dastur xato bermaydi, lekin natija noto'g'ri:
+
+```js ishlat
+function topshir(ballar) {
+  let jami = 0;
+  let ortacha = 0;
+  for (const b of ballar) jami += b;
+  return jami / ballar.length;
+}
+
+const natija = topshir([90, 80]);
+if (natija == "85") console.log("Mos keldi:", typeof natija);
+```
+
+- `no-unused-vars`: `ortacha` ishlatilmagan, balki `return ortacha` bo'lishi kerakdir?
+- `eqeqeq`: `==` son va satrni teng deb hisobladi.
+
+React uchun `eslint-plugin-react-hooks` juda muhim: hooklar `if` ichida chaqirilsa yoki `useEffect` bog'liqligi unutilsa, darrov aytadi.
+
+## Commit'dan oldin o'zi yursin
+
+**husky** Git commit'iga buyruq ulaydi, **lint-staged** faqat o'zgargan fayllarni tekshiradi:
+
+```terminal
+npm install -D husky lint-staged
+npx husky init
+```
+
+`.husky/pre-commit` ichiga `npx lint-staged`, `package.json` ga:
+
+```json
+"lint-staged": {
+  "*.{js,jsx}": ["eslint --fix", "prettier --write"]
+}
+```
+
+:::sayt GitHub | PR'dagi tekshiruvlar
+Ko'p ochiq loyihalarning PR sahifasi pastida `lint`, `test`, `build` nomli yashil yoki qizil belgilar turadi. Qizil bo'lsa, odam o'qishidan oldin muallif tuzatadi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Xatoni o'qimay `// eslint-disable-next-line` qo'yish. Avval nega aytayotganini tushuning.
+- ESLint'ning uslub qoidalari Prettier bilan urishadi. `eslint-config-prettier` ularni o'chiradi.
+- Eski loyihani bir commit'da `prettier --write .` qilib, ichiga kod o'zgarishini ham qo'shish. Formatlash alohida commit bo'lsin.
+
+:::mashq m6-09-a | Linter topgan xatolar
+ESLint to'rtta narsani ko'rsatdi. Natija saqlangan holda tuzating:
+
+- `var` o'rniga `const` yoki `let`
+- `==` o'rniga `===`
+- ishlatilmagan `kunlar` o'chirilsin
+- `topildi` hech qayerda e'lon qilinmagan
+--- kod
+function idTop(royxat, id) {
+  var kunlar = 7;
+  topildi = null;
+  for (var i = 0; i < royxat.length; i++) {
+    if (royxat[i].id == id) topildi = royxat[i];
+  }
+  return topildi;
+}
+--- yechim
+function idTop(royxat, id) {
+  let topildi = null;
+  for (let i = 0; i < royxat.length; i++) {
+    if (royxat[i].id === id) topildi = royxat[i];
+  }
+  return topildi;
+}
+--- test
+$teng("Topadi", () => idTop([{ id: 1 }, { id: 2, n: "b" }], 2), { id: 2, n: "b" });
+$teng("Topmasa null", () => idTop([{ id: 1 }], 5), null);
+$teng("Satr va son teng emas", () => idTop([{ id: 1 }], "1"), null);
+$mansiz("var yo'q", /\bvar\b/, "let yoki const");
+$mansiz("== yo'q", /[^=!]==[^=]/, "=== yozing");
+$mansiz("kunlar yo'q", /kunlar/, "Ishlatilmagan o'zgaruvchi");
+$manba("topildi e'lon qilingan", /(let|const)\s+topildi/, "let topildi = null;");
+--- maslahat
+`topildi` siklda o'zgaradi, demak `let`.
+:::
+
+:::mashq m6-09-b | Mini linter
+`lint(kod)` qatorma-qator qarab, `[{ qator, xabar }]` qaytarsin:
+
+- `var ` bor: `"no-var"`
+- `console.log` bor: `"no-console"`
+- `==` bor, lekin `===` emas (`!=` ni hisoblamang): `"eqeqeq"`
+
+Bitta qatorda bir nechta bo'lsa, shu tartibda. `//` bilan boshlangan qator tashlanadi.
+--- kod
+function lint(kod) {
+
+}
+--- yechim
+function lint(kod) {
+  const qoidalar = [
+    ["no-var", /\bvar\s/],
+    ["no-console", /console\.log/],
+    ["eqeqeq", /[^=!]==[^=]/],
+  ];
+  return kod.split("\n").flatMap((q, i) =>
+    q.trim().startsWith("//") ? [] : qoidalar.filter(([, re]) => re.test(q)).map(([xabar]) => ({ qator: i + 1, xabar }))
+  );
+}
+--- test
+$teng("Ikki qoida", () => lint("var a = 1;\nif (a == 1) console.log(a);"), [{ qator: 1, xabar: "no-var" }, { qator: 2, xabar: "no-console" }, { qator: 2, xabar: "eqeqeq" }]);
+$teng("=== mumkin", () => lint("if (a === 1) b();"), []);
+$teng("Izoh", () => lint("// var eski"), []);
+$teng("variant so'zi var emas", () => lint("let variant = 2;"), []);
+--- maslahat
+`\bvar\s` "variant" ga mos kelmaydi. Haqiqiy ESLint kodni matn emas, daraxt qilib o'qiydi.
+:::
+
+:::savol m6-09-s1
+Qator uzunligini kim hal qiladi?
+- [ ] ESLint
+- [x] Prettier
+izoh: Ko'rinish Prettier'niki, xatolar ESLint'niki.
+:::
+
+:::savol m6-09-s2
+ESLint `error` berdi, sayt esa brauzerda ishlayapti. Bu mumkinmi?
+- [x] Ha, linter ehtimoliy xatoni oldindan aytadi
+- [ ] Yo'q, sayt ochilmasligi kerak edi
+izoh: Masalan, ishlatilmagan o'zgaruvchi dasturni to'xtatmaydi, lekin ko'pincha biror narsa unutilganini bildiradi.
+:::

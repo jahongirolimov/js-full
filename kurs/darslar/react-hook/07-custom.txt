@@ -1,0 +1,214 @@
+Ikki komponentda bir xil `useState` + `useEffect` takrorlansa, uni funksiyaga chiqaramiz. Nomi `use` bilan boshlangan bunday funksiya **custom hook** deyiladi. Mantiq ulashiladi, state esa har kimda o'ziniki.
+
+## Ajratib olish
+
+```jsx jonli
+import { useEffect, useState } from "react";
+
+function useOynaEni() {
+  const [eni, setEni] = useState(window.innerWidth);
+  useEffect(() => {
+    const olch = () => setEni(window.innerWidth);
+    window.addEventListener("resize", olch);
+    return () => window.removeEventListener("resize", olch);
+  }, []);
+  return eni;
+}
+
+export default function App() {
+  const eni = useOynaEni();
+  return <p>Oyna {eni}px: {eni < 500 ? "tor" : "keng"}</p>;
+}
+```
+
+Komponentda endi "qanday" emas, "nima" yozilgan. Hook oddiy funksiya: parametr oladi, istagan narsasini qaytaradi.
+
+## Nima qaytarish kerak
+
+- Bitta qiymat: o'zini, `const eni = useOynaEni()`.
+- Qiymat va funksiya: array, chaqirgan joyda nomini o'zi tanlaydi: `const [ochiq, almashtir] = useToggle()`.
+- Uch va undan ko'p: object, `const { malumot, xato, yuklanmoqda } = useYukla(url)`.
+
+```jsx jonli
+import { useState } from "react";
+
+function useToggle(boshi = false) {
+  const [yoqiq, setYoqiq] = useState(boshi);
+  return [yoqiq, () => setYoqiq((y) => !y)];
+}
+
+export default function App() {
+  const [menyu, menyuAlmash] = useToggle();
+  const [ovoz, ovozAlmash] = useToggle(true);
+  return (
+    <>
+      <button onClick={menyuAlmash}>Menyu: {menyu ? "ochiq" : "yopiq"}</button>
+      <button onClick={ovozAlmash}>Ovoz: {ovoz ? "bor" : "yo'q"}</button>
+    </>
+  );
+}
+```
+
+Ikki chaqiruv, ikki mustaqil state.
+
+## Hook qoidalari
+
+1. Faqat **eng tepada**: `if`, sikl, ichki funksiya yoki erta `return` dan keyin emas.
+2. Faqat React komponentida yoki boshqa hook ichida.
+
+Sababi: React state'larni nomi bilan emas, **chaqirilish tartibi** bilan eslaydi: birinchi `useState`, ikkinchi `useState`. Shart tufayli bittasi tushib qolsa, qolganlari siljiydi.
+
+```jsx
+// Xato
+if (kirgan) { const [ism, setIsm] = useState(""); }
+
+// To'g'ri: hook tepada, shart keyin
+const [ism, setIsm] = useState("");
+if (!kirgan) return <Kirish />;
+```
+
+`npm run lint` buni o'zi topadi. (`use` hook'i istisno, uni shart ichida ham chaqirsa bo'ladi, bu haqda React 19 darsida.)
+
+## Effect ichidan eng yangi qiymatni o'qish
+
+Ba'zan effect qiymatni **o'qiydi**, lekin u o'zgarganda qayta ishlashi kerak emas. React 19.2 dan buning uchun `useEffectEvent` bor:
+
+```jsx jonli
+import { useEffect, useEffectEvent, useState } from "react";
+
+function useInterval(ish, ms) {
+  const oxirgi = useEffectEvent(ish); // doim eng yangi ish
+  useEffect(() => {
+    const id = setInterval(() => oxirgi(), ms);
+    return () => clearInterval(id);
+  }, [ms]); // ish o'zgarsa, taymer uzilmaydi
+}
+
+export default function App() {
+  const [son, setSon] = useState(0);
+  const [qadam, setQadam] = useState(1);
+  useInterval(() => setSon(son + qadam), 1000);
+  return <><h2>{son}</h2><button onClick={() => setQadam(qadam + 1)}>Qadam: {qadam}</button></>;
+}
+```
+
+:::sayt usehooks.com | Tayyor to'plamlar
+[usehooks.com](https://usehooks.com/) da ko'p ishlatiladigan hook'lar kodi bilan ochiq turadi: `useDebounce`, `useLocalStorage`, `useCopyToClipboard`. Avval o'zingiz yozib ko'ring, keyin solishtiring.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Nomi `use` bilan boshlanmaydi: linter qoidalarni tekshira olmaydi.
+- Ichida hook yo'q funksiyani `useNarxYoz` deb nomlash. Oddiy `narxYoz` yetadi.
+- "Ikki komponent bitta hook'ni chaqirdi, demak state umumiy" deb o'ylash. Umumiysi uchun context.
+
+:::mashq m9-07-a | useLocalStorage | react
+`useSaqlangan(kalit, boshi)` `useState` kabi ishlasin, lekin qiymatni `localStorage` da JSON qilib saqlasin:
+
+- birinchi ochilishda saqlangani o'qiladi, yo'q yoki buzuq bo'lsa `boshi`
+- har o'zgarishda yoziladi
+- `set((x) => ...)` ham ishlaydi
+--- kod
+import { useEffect, useState } from "react";
+
+function useSaqlangan(kalit, boshi) {
+  return useState(boshi);
+}
+
+export default function App({ kalit = "son" }) {
+  const [son, setSon] = useSaqlangan(kalit, 0);
+  return <button onClick={() => setSon((s) => s + 1)}>{son}</button>;
+}
+--- yechim
+import { useEffect, useState } from "react";
+
+function useSaqlangan(kalit, boshi) {
+  const [qiymat, setQiymat] = useState(() => {
+    try {
+      const s = localStorage.getItem(kalit);
+      return s === null ? boshi : JSON.parse(s);
+    } catch {
+      return boshi;
+    }
+  });
+  useEffect(() => {
+    localStorage.setItem(kalit, JSON.stringify(qiymat));
+  }, [kalit, qiymat]);
+  return [qiymat, setQiymat];
+}
+
+export default function App({ kalit = "son" }) {
+  const [son, setSon] = useSaqlangan(kalit, 0);
+  return <button onClick={() => setSon((s) => s + 1)}>{son}</button>;
+}
+--- test
+const och7 = async (kalit) => { const e = await $chiz(App, { kalit }); const r = e.querySelector("button").textContent; return [e, r]; };
+$teng("Yozadi", async () => { await $bos("#root button"); await $bos("#root button"); return localStorage.getItem("son"); }, "2");
+$teng("Saqlangani o'qiladi", async () => { localStorage.setItem("k1", "41"); const [e, r] = await och7("k1"); await $bos(e.querySelector("button")); const b = [r, e.querySelector("button").textContent, localStorage.getItem("k1")]; e.ochir(); return b; }, ["41", "42", "42"]);
+$teng("Buzuq yozuv", async () => { localStorage.setItem("k2", "{buzuq"); const [e, r] = await och7("k2"); e.ochir(); return r; }, "0");
+--- maslahat
+O'qish `useState(() => ...)` ichida, yozish `useEffect` da. `JSON.parse` ni `try` ga oling.
+:::
+
+:::mashq m9-07-b | useYukla | react
+`useYukla(yukla)` `{ malumot, xato, yuklanmoqda }` qaytarsin. `yukla` Promise qaytaradigan funksiya, o'zgarsa qayta chaqiriladi. Eskirgan javob e'tiborga olinmaydi.
+--- kod
+import { useEffect, useState } from "react";
+
+function useYukla(yukla) {
+  return { malumot: null, xato: null, yuklanmoqda: true };
+}
+
+const standart = async () => "Tayyor";
+export default function App({ yukla = standart }) {
+  const { malumot, xato, yuklanmoqda } = useYukla(yukla);
+  if (yuklanmoqda) return <p>...</p>;
+  return xato ? <p>Xato: {xato.message}</p> : <p>{malumot}</p>;
+}
+--- yechim
+import { useEffect, useState } from "react";
+
+const KUTISH = { malumot: null, xato: null, yuklanmoqda: true };
+
+function useYukla(yukla) {
+  const [h, setH] = useState(KUTISH);
+  useEffect(() => {
+    let kerak = true;
+    setH(KUTISH);
+    yukla().then(
+      (malumot) => kerak && setH({ malumot, xato: null, yuklanmoqda: false }),
+      (xato) => kerak && setH({ malumot: null, xato, yuklanmoqda: false }),
+    );
+    return () => { kerak = false; };
+  }, [yukla]);
+  return h;
+}
+
+const standart = async () => "Tayyor";
+export default function App({ yukla = standart }) {
+  const { malumot, xato, yuklanmoqda } = useYukla(yukla);
+  if (yuklanmoqda) return <p>...</p>;
+  return xato ? <p>Xato: {xato.message}</p> : <p>{malumot}</p>;
+}
+--- test
+const kech = (ms, q) => async () => { await $kut(ms); if (q instanceof Error) throw q; return q; };
+$teng("Yuklanadi", async () => { const e = await $chiz(App, { yukla: kech(80, "A") }); const a = e.textContent; await $kut(100); const r = [a, e.textContent]; e.ochir(); return r; }, ["...", "A"]);
+$teng("Xato", async () => { const e = await $chiz(App, { yukla: kech(10, new Error("uzildi")) }); await $kut(50); const r = e.textContent; e.ochir(); return r; }, "Xato: uzildi");
+$teng("Eskirgani tashlanadi", async () => { const e = await $chiz(App, { yukla: kech(200, "eski") }); await e.qayta({ yukla: kech(20, "yangi") }); await $kut(250); const r = e.textContent; e.ochir(); return r; }, "yangi");
+--- maslahat
+"Ma'lumot yuklash" darsidagi effect'ni funksiyaga ko'chiring.
+:::
+
+:::savol m9-07-s1
+Ikki komponent `useSavat()` ni chaqiradi, ichida oddiy `useState`. Savat umumiymi?
+- [ ] Ha
+- [x] Yo'q, har birida alohida
+izoh: Custom hook mantiqni ulashadi. Umumiy state uchun context yoki holat kutubxonasi.
+:::
+
+:::savol m9-07-s2
+Hook nega `if` ichida chaqirilmaydi?
+- [x] React ularni chaqirilish tartibi bilan taniydi
+- [ ] `if` sekin ishlaydi
+izoh: Bitta hook tushib qolsa, qolganlari boshqa state'ga bog'lanib ketadi.
+:::

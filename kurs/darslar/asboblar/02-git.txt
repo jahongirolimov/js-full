@@ -1,0 +1,144 @@
+Git loyihaning har bosqichini rasmga olib qo'yadi. Kod buzilsa, kechagi holatga qaytasiz. Nima qachon va nega o'zgarganini ham ko'rasiz. Git'ni o'rnatish va GitHub'ga birinchi yuklash "React'ni VS Code'da o'rnatish" modulidagi **GitHub** qo'llanmasida bor.
+
+## Uch joy
+
+Fayl o'zgarishi uch bosqichdan o'tadi:
+
+1. **Ish papkasi**: siz tahrirlayotgan fayllar.
+2. **Staging** (tayyorlov): keyingi commit'ga nima kirishini tanlaysiz, `git add`.
+3. **Repo** (tarix): commit'lar, `git commit`.
+
+O'xshatish: narsalarni stolga yoyasiz, keraklisini qutiga solasiz, qutini yopib ustiga nom yozasiz.
+
+```terminal
+mkdir git-sinov
+cd git-sinov
+git init
+echo "salom" > matn.txt
+git status
+git add matn.txt
+git commit -m "Birinchi matn"
+git log --oneline
+```
+
+`git status` eng foydali buyruq: hozir qaysi bosqichdaligingizni va keyingi qadamni aytib turadi.
+
+## Nima o'zgardi
+
+| Buyruq | Ko'rsatadi |
+|---|---|
+| `git diff` | hali `add` qilinmagan o'zgarish |
+| `git diff --staged` | commit'ga tayyori |
+| `git log --oneline` | tarix, har qatorda bitta commit |
+| `git show a1b2c3d` | shu commit'da nima o'zgargan |
+
+`git log` uzun chiqsa, `q` bosib chiqasiz.
+
+VS Code'ning **Source Control** bo'limida hammasi ko'rinadi: chapda eski, o'ngda yangi. Yashil qo'shilgan, qizil o'chirilgan.
+
+## Ortga qaytarish
+
+| Vaziyat | Buyruq |
+|---|---|
+| faylni oxirgi commit holatiga qaytarish | `git restore matn.txt` |
+| `add` ni bekor qilish | `git restore --staged matn.txt` |
+| oxirgi commit xabarini tuzatish (hali push qilinmagan) | `git commit --amend -m "Yangi xabar"` |
+| push qilingan commit'ni bekor qilish | `git revert a1b2c3d` |
+| oxirgi commit'ni ochib, o'zgarishni saqlash | `git reset --soft HEAD~1` |
+
+`git restore` saqlanmagan ishni **qaytarib bo'lmaydigan** qilib o'chiradi. `git reset --hard` ham shunday. Internetdan ko'chirib berishdan oldin ikki marta o'ylang.
+
+`revert` tarixni o'zgartirmaydi: teskari commit qo'shadi. Shuning uchun boshqalar bilan ishlaganda u xavfsiz.
+
+## Yaxshi commit
+
+- Bitta ish, bitta commit. "Kirish formasi, rang va README" uchta commit.
+- Xabar nima qilinganini aytsin: `Savatda soni 0 bo'lsa qatorni o'chirish`.
+- Jamoalarda ko'p uchraydigan tartib, Conventional Commits: `feat: qidiruv qo'shildi`, `fix: narx NaN chiqishi`, `docs: README`.
+
+:::sayt GitHub | Har qatorning tarixi
+GitHub'da istalgan faylni ochib **Blame** ni bossangiz, har qator yonida uni kim, qachon va qaysi commit bilan o'zgartirgani chiqadi. Commit xabari tushunarli yozilgan bo'lsa, kodning sababini shu yerdan bilib olasiz.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `git add .` ni o'ylamay bosish: parolli fayl ham kirib ketadi. Avval `git status`.
+- Haftada bitta ulkan commit. Buzilgan joyni topib bo'lmaydi.
+- Bo'sh papka commit'ga kirmaydi: Git fayllarni kuzatadi, papkani emas.
+
+:::mashq m6-02-a | Mini Git
+`repoYasa()` shunday object qaytarsin:
+
+- `yoz(nom, matn)`: ish papkasidagi faylni o'zgartiradi
+- `add(nom)`: faylning **hozirgi** matnini staging'ga oladi
+- `commit(xabar)`: staging'ni tarixga yozadi va uni bo'shatadi. Staging bo'sh bo'lsa, `false`
+- `log()`: xabarlar, yangisi birinchi
+- `restore(nom)`: faylni oxirgi commit holatiga qaytaradi
+- `oqi(nom)`: ish papkasidagi matn
+--- kod
+function repoYasa() {
+
+}
+--- yechim
+function repoYasa() {
+  const papka = {};
+  let staging = {};
+  const tarix = [];
+  let oxirgi = {};
+  return {
+    yoz(nom, matn) { papka[nom] = matn; },
+    oqi: (nom) => papka[nom],
+    add(nom) { staging[nom] = papka[nom]; },
+    commit(xabar) {
+      if (Object.keys(staging).length === 0) return false;
+      oxirgi = { ...oxirgi, ...staging };
+      tarix.push({ xabar, fayllar: oxirgi });
+      staging = {};
+      return true;
+    },
+    log: () => tarix.map((c) => c.xabar).reverse(),
+    restore(nom) { papka[nom] = oxirgi[nom]; },
+  };
+}
+--- test
+$teng("Commit va log", () => { const r = repoYasa(); r.yoz("a", "1"); r.add("a"); r.commit("bir"); r.yoz("a", "2"); r.add("a"); r.commit("ikki"); return r.log(); }, ["ikki", "bir"]);
+$teng("add siz commit yo'q", () => { const r = repoYasa(); r.yoz("a", "1"); return [r.commit("x"), r.log()]; }, [false, []]);
+$teng("restore", () => { const r = repoYasa(); r.yoz("a", "yaxshi"); r.add("a"); r.commit("c"); r.yoz("a", "buzildi"); r.restore("a"); return r.oqi("a"); }, "yaxshi");
+$teng("add dan keyingi o'zgarish commit'ga kirmaydi", () => { const r = repoYasa(); r.yoz("a", "1"); r.add("a"); r.yoz("a", "2"); r.commit("c"); r.restore("a"); return r.oqi("a"); }, "1");
+--- maslahat
+Oxirgi commit holatini alohida object'da saqlang: `{ ...oxirgi, ...staging }`.
+:::
+
+:::mashq m6-02-b | Commit xabari
+`tekshir(xabar)` `tur: tavsif` ko'rinishini tekshirsin va `{ tur, tavsif }` qaytarsin, mos kelmasa `null`. Turlar: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`. Tavsif kamida 5 belgi.
+--- kod
+function tekshir(xabar) {
+
+}
+--- yechim
+function tekshir(xabar) {
+  const m = xabar.match(/^(feat|fix|docs|refactor|test|chore): (.{5,})$/);
+  return m && { tur: m[1], tavsif: m[2] };
+}
+--- test
+$teng("To'g'ri", () => tekshir("feat: qidiruv qo'shildi"), { tur: "feat", tavsif: "qidiruv qo'shildi" });
+$teng("Noma'lum tur", () => tekshir("yangi: qidiruv"), null);
+$teng("Juda qisqa", () => tekshir("fix: ok"), null);
+$teng("Tursiz", () => tekshir("tuzatdim"), null);
+--- maslahat
+`match` topilmasa `null` qaytaradi.
+:::
+
+:::savol m6-02-s1
+`git add` dan keyin fayl yana o'zgardi. `git commit` ga nima kiradi?
+- [x] `add` paytidagi holati
+- [ ] Eng oxirgi holati
+izoh: Yangi o'zgarish uchun yana `git add` kerak. `git status` ikkalasini ham ko'rsatadi.
+:::
+
+:::savol m6-02-s2
+GitHub'ga ketgan xato commit'ni qanday bekor qilgan xavfsiz?
+- [x] `git revert`
+- [ ] `git reset --hard` va majburiy push
+izoh: `revert` tarixni buzmaydi, hamkasblaringizda muammo chiqmaydi.
+:::

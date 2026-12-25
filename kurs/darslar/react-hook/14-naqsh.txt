@@ -1,0 +1,228 @@
+Tayyor UI kutubxonalarida `<Tabs><Tabs.List>...` kabi yozuvlarni, eski kodda `withRouter(Komponent)` ni ko'rasiz. Bular komponentlarni bog'lashning uch naqshi.
+
+## Compound component: bir oila
+
+Qismlar alohida yoziladi, holatni esa context orqali jimgina ulashadi:
+
+```jsx jonli
+import { createContext, useContext, useState } from "react";
+
+const VaraqC = createContext(null);
+
+function Varaqlar({ boshi, children }) {
+  const [tanlangan, setTanlangan] = useState(boshi);
+  return <VaraqC value={{ tanlangan, setTanlangan }}>{children}</VaraqC>;
+}
+Varaqlar.Tugma = function Tugma({ id, children }) {
+  const { tanlangan, setTanlangan } = useContext(VaraqC);
+  return <button role="tab" aria-selected={id === tanlangan} onClick={() => setTanlangan(id)} style={{ fontWeight: id === tanlangan ? "bold" : "normal" }}>{children}</button>;
+};
+Varaqlar.Matn = function Matn({ id, children }) {
+  return useContext(VaraqC).tanlangan === id ? <div role="tabpanel">{children}</div> : null;
+};
+
+export default function App() {
+  return (
+    <Varaqlar boshi="a">
+      <div role="tablist">
+        <Varaqlar.Tugma id="a">Tavsif</Varaqlar.Tugma>
+        <Varaqlar.Tugma id="b">Fikrlar</Varaqlar.Tugma>
+      </div>
+      <hr />
+      <Varaqlar.Matn id="a"><p>Simsiz quloqchin</p></Varaqlar.Matn>
+      <Varaqlar.Matn id="b"><p>Hali yo'q</p></Varaqlar.Matn>
+    </Varaqlar>
+  );
+}
+```
+
+Foydasi: ishlatuvchi tartib va ko'rinishni o'zi tanlaydi, orasiga istagan narsasini qo'yadi. `<Varaqlar royxat={[...]} chiziqBormi tugmaRangi />` kabi yigirmata props kerak bo'lmaydi.
+
+HTML'da ham shunday: `<select>` va `<option>` faqat birga ma'noga ega.
+
+## Render props: "nima chizishni sen ayt"
+
+Komponent mantiqni biladi, ko'rinishni funksiya so'raydi:
+
+```jsx jonli
+import { useState } from "react";
+
+function Joylashuv({ children }) {
+  const [j, setJ] = useState({ x: 0, y: 0 });
+  return <div style={{ height: 120, background: "#eef6f5" }} onMouseMove={(e) => setJ({ x: e.clientX, y: e.clientY })}>{children(j)}</div>;
+}
+
+export default function App() {
+  return <Joylashuv>{({ x, y }) => <p>Sichqoncha: {x}, {y}</p>}</Joylashuv>;
+}
+```
+
+Mantiqni ulashish uchun hozir custom hook qulayroq. Render props esa "ro'yxatning har qatorini qanday chizay" kabi joylarda qoldi: `renderItem={(x) => ...}`.
+
+## HOC: komponent o'rovchi funksiya
+
+Komponent oladi, kuchaytirilgan komponent qaytaradi:
+
+```jsx jonli
+function kirganlarga(Komponent) {
+  return function Himoyalangan({ foydalanuvchi, ...p }) {
+    if (!foydalanuvchi) return <p>Avval kiring</p>;
+    return <Komponent foydalanuvchi={foydalanuvchi} {...p} />;
+  };
+}
+
+const Profil = ({ foydalanuvchi }) => <h3>Salom, {foydalanuvchi.ism}</h3>;
+const HimoyaliProfil = kirganlarga(Profil); // komponentdan tashqarida
+
+export default function App() {
+  return <><HimoyaliProfil /><HimoyaliProfil foydalanuvchi={{ ism: "Bek" }} /></>;
+}
+```
+
+`memo(Komponent)` ham HOC. Eski loyihalarda `connect(...)(Karta)`, `withRouter(Karta)` ko'rasiz. Yangi kodda ularning o'rnini hook'lar egallagan.
+
+## Qaysi biri
+
+| Kerak | Naqsh |
+|---|---|
+| mantiqni ulashish | custom hook |
+| bir oilaga tegishli qismlar | compound component |
+| ro'yxat qatorini tashqaridan chizish | render props |
+| tayyor komponentni o'rash | HOC yoki oddiy o'rovchi komponent |
+
+:::sayt Radix UI | Compound component hujjatda
+[radix-ui.com](https://www.radix-ui.com/primitives) da **Dialog** yoki **Tabs** sahifasini oching: `Tabs.Root`, `Tabs.List`, `Tabs.Trigger`, `Tabs.Content`. Mashhur shadcn/ui ham shu qismlar ustiga qurilgan.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- HOC'ni chizish paytida chaqirish: `const X = kirganlarga(Profil)` komponent ichida. Har safar yangi komponent, state yo'qoladi.
+- Compound qismni ota'siz ishlatish. Context `null` bo'lsa, aniq xato bering.
+- Ikki marta ishlatiladigan narsaga murakkab naqsh. Avval oddiy props.
+
+:::mashq m9-14-a | Radio guruhi | react
+Compound component yozing:
+
+```jsx
+<Guruh nomi="tolov" qiymat={q} onQiymat={setQ}>
+  <Guruh.Variant qiymat="naqd">Naqd</Guruh.Variant>
+  ...
+</Guruh>
+```
+
+- har `Variant`: `label` ichida `input type="radio"`, `name` guruhdan
+- tanlangani `checked`, bosilsa `onQiymat(qiymat)`
+- `Guruh` `role="radiogroup"` li element
+--- kod
+import { createContext, useContext, useState } from "react";
+
+function Guruh({ children }) {
+  return <div>{children}</div>;
+}
+Guruh.Variant = function Variant({ children }) {
+  return <label>{children}</label>;
+};
+
+export default function App() {
+  const [q, setQ] = useState("karta");
+  return (
+    <>
+      <Guruh nomi="tolov" qiymat={q} onQiymat={setQ}>
+        <Guruh.Variant qiymat="naqd">Naqd</Guruh.Variant>
+        <section><Guruh.Variant qiymat="karta">Karta</Guruh.Variant></section>
+      </Guruh>
+      <p id="q">{q}</p>
+    </>
+  );
+}
+--- yechim
+import { createContext, useContext, useState } from "react";
+
+const GuruhC = createContext(null);
+
+function Guruh({ nomi, qiymat, onQiymat, children }) {
+  return <GuruhC value={{ nomi, qiymat, onQiymat }}><div role="radiogroup">{children}</div></GuruhC>;
+}
+Guruh.Variant = function Variant({ qiymat, children }) {
+  const g = useContext(GuruhC);
+  return (
+    <label>
+      <input type="radio" name={g.nomi} value={qiymat} checked={g.qiymat === qiymat} onChange={() => g.onQiymat(qiymat)} />
+      {children}
+    </label>
+  );
+};
+
+export default function App() {
+  const [q, setQ] = useState("karta");
+  return (
+    <>
+      <Guruh nomi="tolov" qiymat={q} onQiymat={setQ}>
+        <Guruh.Variant qiymat="naqd">Naqd</Guruh.Variant>
+        <section><Guruh.Variant qiymat="karta">Karta</Guruh.Variant></section>
+      </Guruh>
+      <p id="q">{q}</p>
+    </>
+  );
+}
+--- test
+const rd = () => [...document.querySelectorAll("#root [role=radiogroup] input[type=radio]")];
+$teng("Radio va name", () => rd().map((r) => [r.name, r.checked, r.labels[0]?.textContent]), [["tolov", false, "Naqd"], ["tolov", true, "Karta"]]);
+$teng("Tanlash", async () => { await $bos(rd()[0]); return [document.querySelector("#q").textContent, rd().map((r) => r.checked)]; }, ["naqd", [true, false]]);
+--- maslahat
+`Guruh` context'ga `{ nomi, qiymat, onQiymat }` ni qo'yadi, `Variant` o'qiydi.
+:::
+
+:::mashq m9-14-b | Render props bilan ro'yxat | react
+`Royxat` komponenti `manba`, `kalit(x)`, `bosh` (bo'sh bo'lsa ko'rsatiladigan JSX) va `children(x, i)` funksiyasini oladi. Har elementni `<li>` ichida chizadi.
+--- kod
+function Royxat() {
+  return <ul></ul>;
+}
+
+const kitoblar = [{ kod: "a", nomi: "Alkimyogar" }, { kod: "b", nomi: "Atom odatlar" }];
+
+export default function App() {
+  return (
+    <Royxat manba={kitoblar} kalit={(k) => k.kod} bosh={<p>Kitob yo'q</p>}>
+      {(k, i) => <b>{i + 1}. {k.nomi}</b>}
+    </Royxat>
+  );
+}
+--- yechim
+function Royxat({ manba, kalit, bosh = null, children }) {
+  if (manba.length === 0) return bosh;
+  return <ul>{manba.map((x, i) => <li key={kalit(x)}>{children(x, i)}</li>)}</ul>;
+}
+
+const kitoblar = [{ kod: "a", nomi: "Alkimyogar" }, { kod: "b", nomi: "Atom odatlar" }];
+
+export default function App() {
+  return (
+    <Royxat manba={kitoblar} kalit={(k) => k.kod} bosh={<p>Kitob yo'q</p>}>
+      {(k, i) => <b>{i + 1}. {k.nomi}</b>}
+    </Royxat>
+  );
+}
+--- test
+$teng("Chizadi", () => [...document.querySelectorAll("#root li b")].map((b) => b.textContent), ["1. Alkimyogar", "2. Atom odatlar"]);
+$teng("Bo'sh", async () => { const e = await $chiz(Royxat, { manba: [], kalit: (x) => x, bosh: "yo'q", children: () => "x" }); const r = [e.textContent, !!e.querySelector("ul")]; e.ochir(); return r; }, ["yo'q", false]);
+$teng("key ishlatilgan", async () => { const p = (m) => ({ manba: m, kalit: (x) => x, children: (x) => x }); const e = await $chiz(Royxat, p(["a", "b"])); const b = e.querySelectorAll("li")[1]; await e.qayta(p(["b", "a"])); const r = e.querySelector("li") === b; e.ochir(); return r; }, true);
+--- maslahat
+`children` oddiy funksiya bo'lsa, uni chaqirasiz: `children(x, i)`.
+:::
+
+:::savol m9-14-s1
+Ikki komponentda bir xil "oynadan tashqariga bosilsa yop" mantig'i. Eng yaxshisi?
+- [x] Custom hook
+- [ ] HOC
+- [ ] Nusxa ko'chirish
+izoh: Hook qo'shimcha qavat yaratmaydi va qayerdan kelgani ko'rinib turadi.
+:::
+
+:::savol m9-14-s2
+`Tabs.List` va `Tabs.Trigger` bir-birini qanday "biladi"?
+- [x] Ota komponentning context'i orqali
+- [ ] `document.querySelector` bilan
+izoh: `Tabs.Root` holatni context'ga qo'yadi, qismlar o'qiydi.
+:::

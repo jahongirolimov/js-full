@@ -1,0 +1,140 @@
+Testni koddan keyin emas, **oldin** yozish ham mumkin. Bu **TDD** (Test-Driven Development). Avval nima kerakligini aniqlaysiz, keyin yozasiz.
+
+## Uch qadam
+
+1. **Qizil**: hali yo'q narsaga test yozing, u yiqilsin.
+2. **Yashil**: test o'tadigan eng oddiy kodni yozing.
+3. **Tozalash**: kodni chiroyli qiling, testlar o'tib tursin.
+
+Keyin keyingi holat. Har aylanish bir necha daqiqa.
+
+`slug("O'zbek tili") → "ozbek-tili"` ni shunday yozamiz:
+
+```jsx jonli
+import { expect, test } from "vitest";
+
+// 1-aylanish: kichik harf. 2: bo'shliq. 3: tutuq belgisi. 4: chetdagi chiziqcha
+const slug = (s) => s.toLowerCase().replace(/['‘’ʻ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+test("kichik harf", () => expect(slug("Salom")).toBe("salom"));
+test("bo'shliq chiziqcha bo'ladi", () => expect(slug("Yangi  dars")).toBe("yangi-dars"));
+test("tutuq belgisi tushadi", () => expect(slug("O‘zbek tili")).toBe("ozbek-tili"));
+test("chetida chiziqcha qolmaydi", () => expect(slug("Nima? ")).toBe("nima"));
+test.each([["", ""], ["---", ""], ["React 19!", "react-19"]])("slug(%s)", (kir, chiq) => expect(slug(kir)).toBe(chiq));
+```
+
+`test.each` bir xil testni jadval bo'yicha yuritadi.
+
+## Qachon foydali
+
+Yaxshi: kirish va natija aniq bo'lgan funksiyalar, xatoni tuzatish (avval xatoni takrorlaydigan test, keyin tuzatish).
+
+Qiyin: ko'rinishi hali aniq bo'lmagan sahifa. U yerda avval chizib ko'rib, keyin test yozgan ma'qul. TDD qoida emas, asbob.
+
+## BDD: odam tilida
+
+**BDD** (Behavior-Driven Development) da xatti-harakat jamoa tushunadigan gap bilan yoziladi:
+
+```matn
+Berilgan:  savatda 2 ta non bor
+Qachonki:  "Tozalash" bosilsa
+Shunda:    "Savat bo'sh" chiqadi
+```
+
+Test nomlarida ham shu fikr: `test("savat tozalansa, bo'sh yozuvi chiqadi")`. `test("clear ishlaydi")` hech narsa demaydi.
+
+## Soxtalashtirish (mock)
+
+Test internetga, vaqtga, tasodifga bog'liq bo'lmasin:
+
+```tsx
+const yukla = vi.fn().mockResolvedValue([{ id: 1, nomi: "Non" }]);   // server o'rniga
+vi.useFakeTimers(); vi.advanceTimersByTime(400);                     // 400 ms ni kutmasdan
+vi.setSystemTime(new Date("2026-03-21"));                            // bugungi sana
+```
+
+Funksiyani props yoki argument qilib qabul qiladigan kodni soxtalashtirish oson. `fetch` ni butunlay almashtirish uchun **MSW** paketi bor: so'rovni tarmoqda ushlab, tayyor javob beradi.
+
+Hamma narsani soxtalashtirmang: unda test haqiqiy kodni emas, soxtalarni tekshiradi.
+
+:::sayt TypeScript | Har xato uchun test
+[github.com/microsoft/TypeScript](https://github.com/microsoft/TypeScript) da tuzatilgan har xato uchun test qo'shiladi, minglab kichik fayl yig'ilgan. Shuning uchun eski xato qaytib kelmaydi. O'z loyihangizda ham shunday odat qiling.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Birdan o'nta test yozib, keyin kod yozish. Bittadan.
+- Qizil holatini ko'rmaslik: test boshidan yashil bo'lsa, u hech narsani tekshirmayotgan bo'lishi mumkin.
+- Testlar bir-biriga bog'liq: birinchisi yiqilsa, qolgani ham. Har test o'zi mustaqil bo'lsin.
+
+:::mashq m12-02-a | Testlar tayyor, kod sizdan
+Testlar oldindan yozilgan (tekshirgichda). `davomiylik(soniya)` ni shunday yozingki:
+
+- `5` → `"0:05"`, `65` → `"1:05"`
+- `3600` → `"1:00:00"`, `3725` → `"1:02:05"`
+- kasr pastga yaxlitlanadi, manfiy va `NaN` → `"0:00"`
+
+Bittadan qo'shib, har safar tekshiring.
+--- kod
+function davomiylik(soniya) {
+  return "0:00";
+}
+--- yechim
+function davomiylik(soniya) {
+  const s = Math.max(0, Math.floor(soniya)) || 0;
+  const ikki = (n) => String(n).padStart(2, "0");
+  const soat = Math.floor(s / 3600), daq = Math.floor((s % 3600) / 60);
+  return soat ? `${soat}:${ikki(daq)}:${ikki(s % 60)}` : `${daq}:${ikki(s % 60)}`;
+}
+--- test
+$teng("1: soniyalar", () => davomiylik(5), "0:05");
+$teng("2: daqiqa", () => [davomiylik(65), davomiylik(600)], ["1:05", "10:00"]);
+$teng("3: soat", () => [davomiylik(3600), davomiylik(3725)], ["1:00:00", "1:02:05"]);
+$teng("4: kasr", () => davomiylik(59.9), "0:59");
+$teng("5: noto'g'ri qiymat", () => [davomiylik(-3), davomiylik(NaN)], ["0:00", "0:00"]);
+--- maslahat
+Avval faqat birinchi test o'tsin, keyin ikkinchisi.
+:::
+
+:::mashq m12-02-b | vi.fn ni o'zingiz yozing
+`soxta(ish)` funksiya qaytarsin:
+
+- `f.calls`: har chaqiruv argumentlari array'i
+- `ish` berilsa, uning natijasini qaytaradi, bo'lmasa `undefined`
+- `f.keyin(q)`: keyingi **bitta** chaqiruvda `q` qaytadi, bir nechtasi navbat bilan
+--- kod
+function soxta(ish) {
+  return () => {};
+}
+--- yechim
+function soxta(ish) {
+  const navbat = [];
+  const f = (...a) => {
+    f.calls.push(a);
+    return navbat.length ? navbat.shift() : ish?.(...a);
+  };
+  f.calls = [];
+  f.keyin = (q) => { navbat.push(q); return f; };
+  return f;
+}
+--- test
+$teng("Argumentlar", () => { const f = soxta(); f(1, 2); f("a"); return [f.calls, f()]; }, [[[1, 2], ["a"], []], undefined]);
+$teng("Ish", () => soxta((a, b) => a + b)(2, 3), 5);
+$teng("Navbat", () => { const f = soxta(() => "oddiy"); f.keyin(1); f.keyin(undefined); return [f(), f(), f()]; }, [1, undefined, "oddiy"]);
+--- maslahat
+Funksiya ham object: `f.calls = []`. Navbat uzunligini tekshiring, qiymatini emas: `undefined` ham navbatda bo'lishi mumkin.
+:::
+
+:::savol m12-02-s1
+Foydalanuvchi xato topdi. TDD bo'yicha birinchi qadam?
+- [x] Shu xatoni takrorlaydigan, yiqiladigan test yozish
+- [ ] Darrov tuzatish
+izoh: Test tuzatganingizni isbotlaydi va xato qaytib kelsa, xabar beradi.
+:::
+
+:::savol m12-02-s2
+Debounce testi 400 ms kutishi kerak. Nima qilasiz?
+- [x] `vi.useFakeTimers()` va vaqtni surish
+- [ ] Testda haqiqiy 400 ms kutish
+izoh: Yuzta shunday test 40 soniya bo'lib ketadi, sekin kompyuterda esa ba'zan yiqiladi.
+:::

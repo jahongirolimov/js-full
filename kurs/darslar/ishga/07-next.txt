@@ -1,0 +1,167 @@
+React'ning o'zi faqat brauzerda chizadi: server bo'sh HTML beradi, sahifa JavaScript yuklangach paydo bo'ladi. **Next.js** sahifani **serverda** chizib beradi: tez ochiladi, qidiruv tizimi o'qiydi, ma'lumot bazasiga ham shu yerdan ulansa bo'ladi. React vakansiyalarining katta qismi Next.js so'raydi.
+
+Bu mavzudagi darslar o'z kompyuteringizda bajariladi: server kerak.
+
+## Boshlash
+
+```terminal
+npx create-next-app@latest musiqa
+cd musiqa
+npm run dev
+```
+
+Savollarda tavsiya etilgan sozlamani (recommended defaults) tanlang: TypeScript, ESLint, Tailwind, App Router. Sayt `http://localhost:3000` da.
+
+> Bu darslar Next.js 16.5 da tekshirilgan. Internetdagi eski darslarda `pages/` papkasi, `getServerSideProps` va boshqa keshlash qoidalari uchraydi: ular eski usul.
+
+## Papka = manzil
+
+```matn
+src/app/
+  layout.tsx              hamma sahifa uchun qobiq (html, body, menyu)
+  page.tsx                /
+  sevimlilar/page.tsx     /sevimlilar
+  qoshiq/[id]/page.tsx    /qoshiq/bahor
+  qoshiq/[id]/not-found.tsx
+  loading.tsx             yuklanayotganda
+  error.tsx               xato bo'lsa
+  api/xabar/route.ts      /api/xabar (server javobi)
+```
+
+React Router'dagi `Outlet` o'rniga `layout.tsx` ning `children` i, `useParams` o'rniga papka nomidagi `[id]`.
+
+```tsx
+// src/app/layout.tsx
+import Link from "next/link";
+import "./globals.css";
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="uz">
+      <body>
+        <nav><Link href="/">Bosh</Link> <Link href="/sevimlilar">Sevimlilar</Link></nav>
+        <main>{children}</main>
+      </body>
+    </html>
+  );
+}
+```
+
+`Link` `next/link` dan, `to` emas `href`. `LayoutProps` va `PageProps` turlarini Next o'zi yasaydi, import kerak emas.
+
+## Server va client komponent
+
+`app/` ichidagi hamma komponent **server komponent**: kodi serverda ishlaydi, brauzerga faqat natijasi keladi. Shuning uchun `async` bo'lishi mumkin:
+
+```tsx
+// src/app/page.tsx: server komponent
+import Link from "next/link";
+import { hammasi } from "@/lib/qoshiqlar";
+
+export default async function Bosh() {
+  const qoshiqlar = await hammasi(); // useEffect ham, useState ham yo'q
+  return (
+    <ul>
+      {qoshiqlar.map((q) => (
+        <li key={q.id}><Link href={`/qoshiq/${q.id}`}>{q.nomi}</Link> ({q.ijrochi})</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+Bosish, state, effect kerak bo'lsa, fayl boshiga `"use client"`:
+
+```tsx
+// src/components/Hisob.tsx
+"use client";
+import { useState } from "react";
+export function Hisob() { const [n, setN] = useState(0); return <button onClick={() => setN(n + 1)}>{n}</button>; }
+```
+
+| | Server | Client (`"use client"`) |
+|---|---|---|
+| `async`, baza, maxfiy kalit | ha | yo'q |
+| `useState`, `useEffect`, `onClick` | yo'q | ha |
+| `window`, `localStorage` | yo'q | ha, effect yoki hodisada |
+| JavaScript hajmiga qo'shiladi | yo'q | ha |
+
+**Qoida:** hammasi server, faqat interaktiv **barg** client. Butun sahifaga emas, `Yurak` tugmasiga `"use client"` yozing.
+
+Client komponent ham birinchi marta serverda chiziladi, keyin brauzerda "jonlanadi" (**hydration**). Server va brauzer natijasi farq qilsa (`Date.now()`, `Math.random()`, `localStorage`), hydration xatosi chiqadi.
+
+Client komponent server komponentni import qila olmaydi, lekin `children` bo'lib olishi mumkin. Serverdan client'ga beriladigan props oddiy ma'lumot bo'lsin: funksiya o'tmaydi (server action bundan mustasno).
+
+## Yo'l parametri
+
+```tsx
+// src/app/qoshiq/[id]/page.tsx
+import { notFound } from "next/navigation";
+
+export async function generateStaticParams() {
+  return (await hammasi()).map((q) => ({ id: q.id })); // yig'ishda oldindan chiziladi
+}
+
+export default async function Sahifa({ params }: PageProps<"/qoshiq/[id]">) {
+  const { id } = await params;   // params Promise
+  const q = await bitta(id);
+  if (!q) notFound();            // yonidagi not-found.tsx chiqadi
+  return <h1>{q.nomi}</h1>;
+}
+```
+
+`params` va `searchParams` Promise: `await` unutilsa, `id` `undefined` bo'ladi.
+
+:::sayt nextjs.org/showcase | Kim ishlatadi
+[nextjs.org/showcase](https://nextjs.org/showcase) da Next.js'da qurilgan saytlar bor. Bittasini ochib, sahifa manba kodini ko'ring (`Ctrl+U`): matn HTML ichida tayyor turadi. Vite ilovangizda esa bo'sh `<div id="root">`.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `useState` ni server komponentda ishlatish: xato xabarining o'zi `"use client"` qo'shishni aytadi.
+- `"use client"` ni `layout.tsx` ga yozish: butun ilova client bo'lib qoladi.
+- O'z `/api` ingizga server komponentdan `fetch` qilish. Funksiyani to'g'ridan-to'g'ri chaqiring.
+
+:::mashq m12-07-a | Fayldan manzilga
+`manzil(fayl)` `app/` ichidagi yo'lni manzilga aylantirsin:
+
+- `page.tsx` → `/`, `sevimlilar/page.tsx` → `/sevimlilar`
+- `qoshiq/[id]/page.tsx` → `/qoshiq/:id`
+- qavsdagi guruh manzilga kirmaydi: `(dokon)/savat/page.tsx` → `/savat`
+- `[...yol]` → `*`: `hujjat/[...yol]/page.tsx` → `/hujjat/*`
+- `page.tsx` yoki `route.ts` bilan tugamasa: `null`
+--- kod
+function manzil(fayl) {
+  return "/";
+}
+--- yechim
+function manzil(fayl) {
+  const q = fayl.split("/"), oxir = q.pop();
+  if (!["page.tsx", "route.ts"].includes(oxir)) return null;
+  return "/" + q
+    .filter((x) => !/^\(.*\)$/.test(x))
+    .map((x) => (x.startsWith("[...") ? "*" : x.replace(/^\[(.+)\]$/, ":$1")))
+    .join("/");
+}
+--- test
+$teng("Oddiy", () => ["page.tsx", "sevimlilar/page.tsx", "api/xabar/route.ts"].map(manzil), ["/", "/sevimlilar", "/api/xabar"]);
+$teng("Parametr", () => ["qoshiq/[id]/page.tsx", "a/[x]/b/[y]/page.tsx", "hujjat/[...yol]/page.tsx"].map(manzil), ["/qoshiq/:id", "/a/:x/b/:y", "/hujjat/*"]);
+$teng("Guruh", () => ["(dokon)/savat/page.tsx", "(dokon)/page.tsx"].map(manzil), ["/savat", "/"]);
+$teng("Sahifa emas", () => ["layout.tsx", "savat/Tugma.tsx"].map(manzil), [null, null]);
+--- maslahat
+`split("/")`, guruhlarni `filter`, qavslarni `replace`.
+:::
+
+:::savol m12-07-s1
+Sahifada ro'yxat va bitta "yoqdi" tugmasi bor. `"use client"` qayerda?
+- [x] Faqat tugma komponentida
+- [ ] Butun sahifada
+izoh: Shunda ro'yxat kodi brauzerga yuborilmaydi va ma'lumotni serverda olsa bo'ladi.
+:::
+
+:::savol m12-07-s2
+Server komponentda `onClick` yozildi. Nima bo'ladi?
+- [x] Xato: hodisa faqat client komponentda
+- [ ] Serverda ishlaydi
+izoh: Server komponentning JavaScript'i brauzerga bormaydi, bosishni ushlaydigan kod yo'q.
+:::

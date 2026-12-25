@@ -1,0 +1,118 @@
+Xavfsizlik alohida mutaxassisning ishi emas: ko'p teshiklar oddiy frontend kodida paydo bo'ladi. Bu modulda faqat JavaScript va React dasturchisi bilishi kerak bo'lgan qismi bor. Hamma misol o'zimizning kichik sahifada, **begona saytlarda sinab ko'rmang**: ruxsatsiz tekshirish qonunga zid.
+
+## Bitta asosiy qoida
+
+> Brauzerdagi hamma narsa foydalanuvchi qo'lida. Unga ishonib bo'lmaydi.
+
+Har kim DevTools ochib, kodingizni o'qiydi, tugmaning `disabled` ini olib tashlaydi, so'rovni o'zgartirib yuboradi. Ko'ring:
+
+```jsx jonli
+import { useState } from "react";
+
+export default function App() {
+  const [xabar, setXabar] = useState("");
+  const [narx] = useState(320000);
+  return (
+    <>
+      <p>Narxi: {narx}</p>
+      <button disabled id="maxfiy" onClick={() => setXabar("Bu tugma o'chirilgan edi...")}>Faqat admin uchun</button>
+      <button onClick={() => { const b = document.querySelector("#maxfiy"); b.disabled = false; setXabar("DevTools'da ham xuddi shunday qilinadi"); }}>Foydalanuvchi DevTools ochdi</button>
+      <p>{xabar}</p>
+    </>
+  );
+}
+```
+
+React bu tugmani himoya qilgandek ko'rinadi, aslida faqat **ko'rinish**. Shuning uchun:
+
+| Frontend'da | Server'da |
+|---|---|
+| maydonni tekshirish, qulaylik uchun | xuddi shu tekshiruv, **majburiy** |
+| admin tugmasini yashirish | har so'rovda rolni tekshirish |
+| narxni ko'rsatish | narxni o'z bazasidan olish |
+
+## Xavf qayerdan kiradi
+
+1. **Begona matn**: izoh, ism, URL parametri, API javobi. Sahifaga HTML yoki kod bo'lib tushsa, XSS.
+2. **Begona sayt**: foydalanuvchi sizga kirgan holda boshqa saytni ochsa, u sizga so'rov yuborishi mumkin (CSRF).
+3. **Begona kod**: o'rnatgan npm paketingiz, sahifaga qo'yilgan statistika skripti.
+4. **O'zimiz**: GitHub'ga tushib qolgan kalit, konsolga yozilgan token.
+
+## OWASP Top 10
+
+OWASP tashkiloti veb-ilovalardagi eng keng tarqalgan xavflar ro'yxatini chiqaradi. 2025-yilgi ro'yxatning boshida: **ruxsatni noto'g'ri tekshirish**, **noto'g'ri sozlash**, **paketlar zanjiri**. Suhbatda ham so'raladi.
+
+Birinchisiga misol: `/api/buyurtma/15` ni ochgan odam raqamni 16 ga almashtirsa, boshqaning buyurtmasi chiqadi. Frontend'da havola yo'qligi himoya emas, server "bu buyurtma shu odamnikimi" deb tekshirishi kerak.
+
+:::sayt GitHub | Yo'q sahifa 404 beradi
+Birovning yopiq repository'si manzilini ochsangiz, "ruxsat yo'q" emas, **404** chiqadi. Shunda begona odam bunday repo borligini ham bilmaydi. Tekshiruv serverda qilinadi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- "Bu manzilni hech kim bilmaydi". Yashirilgan manzil himoya emas.
+- Foydalanuvchiga to'liq texnik xatoni ko'rsatish: baza nomi, fayl yo'li, kutubxona versiyasi chiqib qoladi.
+- Hamma API javobini ishlatish: server `parolHash` ni ham yuborib qo'ygan bo'lsa, frontend uni ko'rsatmasa ham, Network'da ko'rinib turadi.
+
+:::mashq m15-01-a | Narxni server hisoblaydi
+Brauzerdan `{ qatorlar: [{ id, soni, narx }], promo }` keldi. `hisobla(sorov, baza, promolar)` serverdagi funksiya:
+
+- `narx` ga ishonmaydi, `baza[id].narx` dan oladi
+- `id` bazada yo'q yoki `soni` 1 dan 99 gacha butun son bo'lmasa, `Error("Noto'g'ri buyurtma")`
+- `promolar[promo]` foiz chegirma, yo'q promo e'tiborga olinmaydi
+- jami sonni qaytaradi
+--- kod
+function hisobla(sorov, baza, promolar) {
+  return sorov.qatorlar.reduce((j, q) => j + q.narx * q.soni, 0);
+}
+--- yechim
+function hisobla(sorov, baza, promolar) {
+  const jami = sorov.qatorlar.reduce((j, { id, soni }) => {
+    if (!Object.hasOwn(baza, id) || !Number.isInteger(soni) || soni < 1 || soni > 99) throw new Error("Noto'g'ri buyurtma");
+    return j + baza[id].narx * soni;
+  }, 0);
+  const foiz = Object.hasOwn(promolar, sorov.promo) ? promolar[sorov.promo] : 0;
+  return jami * (1 - foiz / 100);
+}
+--- test
+const BZ = { 1: { narx: 1000 }, 2: { narx: 5000 } }, PR = { YOZ: 10 };
+const h1 = (q, promo) => { try { return hisobla({ qatorlar: q, promo }, BZ, PR); } catch (e) { return e.message; } };
+$teng("Soxta narx ishlamaydi", () => h1([{ id: 1, soni: 2, narx: 1 }, { id: 2, soni: 1, narx: 1 }]), 7000);
+$teng("Promo", () => [h1([{ id: 1, soni: 1 }], "YOZ"), h1([{ id: 1, soni: 1 }], "SOXTA"), h1([{ id: 1, soni: 1 }], "constructor")], [900, 1000, 1000]);
+$teng("Manfiy va kasr son", () => [-5, 0, 1.5, "2", 1000].map((soni) => h1([{ id: 1, soni }])), Array(5).fill("Noto'g'ri buyurtma"));
+$teng("Yo'q mahsulot", () => [h1([{ id: 9, soni: 1 }]), h1([{ id: "toString", soni: 1 }])], ["Noto'g'ri buyurtma", "Noto'g'ri buyurtma"]);
+--- maslahat
+`soni: -5` bo'lsa, do'kon odamga pul qaytaradi. `Number.isInteger` va chegara.
+:::
+
+:::mashq m15-01-b | Ortiqcha maydonlarni chiqarmaslik
+`ommaviy(odam)` faqat `id`, `ism`, `rasm` ni qaytarsin. `delete` bilan emas, **ruxsat ro'yxati** bilan: keyin qo'shilgan yangi maydon ham o'zi chiqib ketmasin.
+--- kod
+function ommaviy(odam) {
+  const { parolHash, ...q } = odam;
+  return q;
+}
+--- yechim
+function ommaviy({ id, ism, rasm }) {
+  return { id, ism, rasm };
+}
+--- test
+$teng("Faqat uchtasi", () => Object.keys(ommaviy({ id: 1, ism: "Ali", rasm: "a.jpg", parolHash: "x", telefon: "+998", keyinQoshilgan: 1 })).sort(), ["id", "ism", "rasm"]);
+$teng("Qiymatlar", () => ommaviy({ id: 1, ism: "Ali", rasm: "a.jpg", rol: "admin" }), { id: 1, ism: "Ali", rasm: "a.jpg" });
+--- maslahat
+"Bulari yo'q" emas, "faqat shular bor".
+:::
+
+:::savol m15-01-s1
+Formani zod bilan tekshirdik. Server ham tekshirishi kerakmi?
+- [x] Ha, so'rovni formasiz ham yuborish mumkin
+- [ ] Yo'q, ikki marta ish
+izoh: Frontend tekshiruvi qulaylik, serverdagisi himoya.
+:::
+
+:::savol m15-01-s2
+`/api/buyurtma/16` da boshqaning buyurtmasi chiqdi. Tuzatish qayerda?
+- [x] Serverda: buyurtma egasi so'rov yuborgan odammi
+- [ ] Frontend'da raqamni yashirish
+izoh: OWASP ro'yxatida birinchi o'rindagi xato shu.
+:::

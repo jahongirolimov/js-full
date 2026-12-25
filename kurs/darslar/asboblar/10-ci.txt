@@ -1,0 +1,171 @@
+Har safar qo'lda "lint, test, build, yukla" qilish esdan chiqadi. **CI/CD** buni robotga topshiradi:
+
+- **CI** (continuous integration): har push va PR'da kod o'zi tekshiriladi.
+- **CD** (continuous deployment): tekshiruvdan o'tsa, sayt o'zi yangilanadi.
+
+GitHub'da buni **GitHub Actions** qiladi.
+
+## Fayl tuzilishi
+
+`.github/workflows/tekshir.yml`:
+
+```yaml
+name: Tekshirish
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tekshir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+```
+
+| Kalit | Ma'nosi |
+|---|---|
+| `on` | qachon yuradi |
+| `jobs` | ishlar, o'z holicha **bir vaqtda** yuradi |
+| `runs-on` | qanday kompyuterda, har safar yangi va toza |
+| `steps` | qadamlar, ketma-ket. Bittasi yiqilsa, qolgani to'xtaydi |
+| `uses` | tayyor qadam |
+| `run` | terminal buyrug'i |
+
+YAML'da bo'shliqlar ma'noli: `Tab` emas, ikki bo'shliq. Bir bo'shliq xato bo'lsa, fayl o'qilmaydi.
+
+Toza kompyuter foydali: "menda ishlayapti" degan muammo darrov chiqadi, chunki u yerda faqat repoda bor narsa bor.
+
+## Natijani ko'rish
+
+Repo'da **Actions** bo'limini oching. Qizil bo'lsa, ishni bosing, yiqilgan qadamni oching va **birinchi** xatoni o'qing. Keyin o'sha buyruqni o'zingizda bering: masalan `npm run build`. Ko'pincha xato shu yerda ham takrorlanadi.
+
+PR qoidasi: **Settings › Rules** da `main` uchun tekshiruv o'tishi shart qilib qo'ysa bo'ladi. Shunda qizil PR qo'shilmaydi.
+
+## Ishlar ketma-ketligi
+
+Deploy tekshiruvdan keyin boshlansin:
+
+```yaml
+jobs:
+  tekshir:
+    runs-on: ubuntu-latest
+    steps: [...]
+  deploy:
+    needs: tekshir
+    runs-on: ubuntu-latest
+    steps: [...]
+```
+
+## Maxfiy qiymatlar
+
+Kalitni YAML'ga yozmang. **Settings › Secrets and variables › Actions** da saqlang va shunday oling:
+
+```yaml
+- run: npm run yubor
+  env:
+    KALIT: ${{ secrets.KALIT }}
+```
+
+Frontend kodiga tushgan qiymat baribir hammaga ko'rinadi, `secrets` uni yashirmaydi.
+
+## Deploy
+
+React yoki Vite loyihasini GitHub Pages va Vercel'ga chiqarish qadamlari, tayyor `deploy.yml` bilan, "React'ni VS Code'da o'rnatish" modulidagi **Internetga chiqarish** qo'llanmasida.
+
+| Joy | Qachon |
+|---|---|
+| GitHub Pages | statik sayt, kod GitHub'da |
+| Vercel, Netlify | har PR'ga alohida sinov manzili kerak |
+| Vercel | Next.js |
+
+:::sayt Vite | Ochiq jarayon
+[github.com/vitejs/vite/actions](https://github.com/vitejs/vite/actions) da har o'zgarish qanday tekshirilayotgani ko'rinadi. `.github/workflows` papkasidagi fayllarni o'qish ham yaxshi mashq.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `package-lock.json` commit qilinmagan: `npm ci` yiqiladi.
+- Fayl nomi harfi farqi: `Karta.js` va `./karta.js`. Windows kechiradi, Linux server yo'q.
+- `.env.local` repoda yo'q, demak CI'da qiymat ham yo'q.
+
+:::mashq m6-10-a | Quvur
+`quvur(qadamlar)` qadamlarni ketma-ket bajarsin (har biri `async` funksiya bo'lishi mumkin). Birinchi xatoda to'xtasin:
+
+- hammasi o'tsa: `{ ok: true, bajarildi: ["lint", "build"] }`
+- xato bo'lsa: `{ ok: false, bajarildi: [...], yiqildi: "build", xabar: "..." }`
+--- kod
+async function quvur(qadamlar) {
+
+}
+--- yechim
+async function quvur(qadamlar) {
+  const bajarildi = [];
+  for (const { nom, ish } of qadamlar) {
+    try {
+      await ish();
+      bajarildi.push(nom);
+    } catch (e) {
+      return { ok: false, bajarildi, yiqildi: nom, xabar: e.message };
+    }
+  }
+  return { ok: true, bajarildi };
+}
+--- test
+const yaxshi = (nom) => ({ nom, ish: async () => { await $kut(5); } });
+$teng("Hammasi o'tdi", () => quvur([yaxshi("lint"), yaxshi("build")]), { ok: true, bajarildi: ["lint", "build"] });
+$teng("O'rtada yiqildi", async () => { let keyingi = false; const r = await quvur([yaxshi("lint"), { nom: "test", ish: async () => { throw new Error("2 ta test yiqildi"); } }, { nom: "deploy", ish: () => { keyingi = true; } }]); return [r, keyingi]; }, [{ ok: false, bajarildi: ["lint"], yiqildi: "test", xabar: "2 ta test yiqildi" }, false]);
+--- maslahat
+`for...of` ichida `await`, `try/catch` ham sikl ichida.
+:::
+
+:::mashq m6-10-b | needs
+`bosqichlar(ishlar)` qaysi ishlar bir vaqtda yura olishini qaytarsin. `ishlar = { lint: [], test: [], build: ["lint", "test"], deploy: ["build"] }` → `[["lint", "test"], ["build"], ["deploy"]]`
+
+Aylana bog'liqlik bo'lsa, `Error("Aylana")`.
+--- kod
+function bosqichlar(ishlar) {
+
+}
+--- yechim
+function bosqichlar(ishlar) {
+  const natija = [], tayyor = new Set();
+  let qolgan = Object.keys(ishlar);
+  while (qolgan.length) {
+    const hozir = qolgan.filter((i) => ishlar[i].every((n) => tayyor.has(n)));
+    if (!hozir.length) throw new Error("Aylana");
+    natija.push(hozir);
+    hozir.forEach((i) => tayyor.add(i));
+    qolgan = qolgan.filter((i) => !tayyor.has(i));
+  }
+  return natija;
+}
+--- test
+$teng("Uch bosqich", () => bosqichlar({ lint: [], test: [], build: ["lint", "test"], deploy: ["build"] }), [["lint", "test"], ["build"], ["deploy"]]);
+$teng("Hammasi mustaqil", () => bosqichlar({ a: [], b: [] }), [["a", "b"]]);
+$teng("Aylana", () => { try { bosqichlar({ a: ["b"], b: ["a"] }); } catch (e) { return e.message; } }, "Aylana");
+--- maslahat
+Har aylanishda hamma `needs` i tayyor bo'lganlarini oling.
+:::
+
+:::savol m6-10-s1
+CI'da `npm install` o'rniga nega `npm ci`?
+- [x] Aynan `package-lock.json` dagi versiyalarni o'rnatadi
+- [ ] U internetsiz ishlaydi
+izoh: Lock fayl `package.json` ga mos kelmasa ham aniq xato beradi.
+:::
+
+:::savol m6-10-s2
+`lint` qadami yiqildi. Shu job'dagi `build` qadami yuradimi?
+- [ ] Ha
+- [x] Yo'q
+izoh: Qadamlar ketma-ket, xato keyingilarini to'xtatadi.
+:::

@@ -1,0 +1,208 @@
+Serverdagi ma'lumot sizniki emas: uni boshqalar ham o'zgartiradi, nusxasi eskiradi. **TanStack Query** (eski nomi React Query) shu nusxani boshqaradi: yuklaydi, keshlaydi, yangilaydi, takrorlaydi.
+
+```terminal
+npm i @tanstack/react-query
+```
+
+## useQuery
+
+```jsx jonli
+import { useState } from "react";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+
+const mijoz = new QueryClient();
+const ol = async (u) => { console.log("so'rov:", u); const j = await fetch(u + "?kut=600"); if (!j.ok) throw new Error("Xato: " + j.status); return j.json(); };
+
+function Mahsulot({ id }) {
+  const { data, isPending, isError, error, isFetching } = useQuery({
+    queryKey: ["mahsulot", id],
+    queryFn: () => ol("/api/mahsulotlar/" + id),
+    staleTime: 10_000, // 10 soniya "yangi" hisoblanadi
+  });
+  if (isPending) return <p>Yuklanmoqda...</p>;
+  if (isError) return <p role="alert">{error.message}</p>;
+  return <p>{data.nomi}: {data.narx} {isFetching && "(yangilanmoqda)"}</p>;
+}
+function Ichi() {
+  const [id, setId] = useState(1);
+  return <>{[1, 2, 3].map((n) => <button key={n} onClick={() => setId(n)}>{n}</button>)}<Mahsulot id={id} /></>;
+}
+export default () => <QueryClientProvider client={mijoz}><Ichi /></QueryClientProvider>;
+```
+
+1, 2, 1 deb bosing: ikkinchi marta 1 ga qaytganda darrov chiqadi, so'rov ketmaydi.
+
+- **queryKey**: keshdagi nomi. So'rov nimaga bog'liq bo'lsa, hammasi shu yerda: `["mahsulotlar", { tur, bet }]`. Effect bog'liqligiga o'xshaydi.
+- **queryFn**: Promise qaytaradi, muammo bo'lsa **xato tashlaydi**. `fetch` da `ok` ni tekshirish unutilmasin.
+- **staleTime**: shu vaqt ichida qayta so'ramaydi. Standart `0`: keshdagini ko'rsatib turib, orqada yangilaydi.
+
+O'zi qiladigan ishlari: bir xil so'rovlarni birlashtiradi, xatoda 3 marta urinadi, oynaga qaytganda yangilaydi, eskirgan javobni tashlaydi.
+
+## useMutation: o'zgartirish
+
+```jsx jonli
+import { QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+const mijoz = new QueryClient();
+const api = (u, s) => fetch("/api/vazifalar" + u, s).then((j) => { if (!j.ok) throw new Error(j.status); return j.status === 204 ? null : j.json(); });
+
+function Vazifalar() {
+  const qc = useQueryClient();
+  const { data = [], isPending } = useQuery({ queryKey: ["vazifalar"], queryFn: () => api("") });
+  const yangila = { onSuccess: () => qc.invalidateQueries({ queryKey: ["vazifalar"] }) }; // "eskirdi" deymiz, o'zi qayta oladi
+
+  const qosh = useMutation({ mutationFn: (matn) => api("", { method: "POST", body: JSON.stringify({ matn, bajarildi: false }) }), ...yangila });
+  const ochir = useMutation({ mutationFn: (id) => api("/" + id, { method: "DELETE" }), ...yangila });
+
+  if (isPending) return <p>Yuklanmoqda...</p>;
+  return (
+    <>
+      <form onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget; qosh.mutate(new FormData(f).get("matn"), { onSuccess: () => f.reset() }); }}>
+        <input name="matn" required /> <button disabled={qosh.isPending}>Qo'shish</button>
+      </form>
+      {qosh.isError && <p role="alert">Qo'shilmadi</p>}
+      <ul>{data.map((v) => <li key={v.id}>{v.matn} <button onClick={() => ochir.mutate(v.id)}>×</button></li>)}</ul>
+    </>
+  );
+}
+export default () => <QueryClientProvider client={mijoz}><Vazifalar /></QueryClientProvider>;
+```
+
+Ro'yxatni qo'lda yangilamadik: `invalidateQueries` "bu kalit eskirdi" deydi, ekrandagisi o'zi qayta yuklanadi. `["vazifalar"]` bilan boshlangan **hamma** kalitga ta'sir qiladi.
+
+## Kerakli sozlamalar
+
+| | Vazifasi |
+|---|---|
+| `enabled: !!id` | shart bajarilmaguncha yubormaydi |
+| `placeholderData: keepPreviousData` | bet almashganda eski ro'yxat turib turadi |
+| `select: (d) => d.length` | keshdan kerakli qismini oladi |
+| `refetchInterval: 5000` | har 5 soniyada |
+| `useInfiniteQuery` | cheksiz ro'yxat |
+
+`npm i -D @tanstack/react-query-devtools` keshni ko'rsatadigan oyna qo'shadi, o'rganishda juda foydali.
+
+## State'mi, Query'mi
+
+Ma'lumotning **asl nusxasi** qayerda? Serverda bo'lsa, Query. Brauzerda bo'lsa (ochiq menyu, mavzu, forma), `useState`, context yoki Zustand. Query natijasini `useState` ga ko'chirmang: ikkinchi nusxa eskirib qoladi.
+
+:::sayt X (Twitter) | "Yangi postlarni ko'rsatish"
+Lentani ochib, boshqa varaqqa o'tib qaytsangiz, eski lenta turadi, tepada esa yangi postlar borligi aytiladi. Keshdagini darrov ko'rsatib, orqada yangilash shu tarzda ishlaydi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- `queryKey: ["mahsulotlar"]`, ichida esa `tur` ishlatilgan: tur almashsa ham eski ro'yxat.
+- `new QueryClient()` ni komponent ichida yaratish: har chizishda kesh yo'qoladi.
+- `isLoading` o'rniga har joyda `isFetching`: orqada yangilanganda ham butun sahifa yashirinadi.
+
+:::mashq m11-08-a | Mahsulotlar | react
+`Royxat` da `tur` bo'yicha yuklang (`yukla(tur)` props'i Promise beradi):
+
+- kutishda `<p>Yuklanmoqda...</p>`, xatoda `role="alert"`
+- kalit `tur` ni ham o'z ichiga olsin
+- `staleTime` 1 daqiqa: qaytib kelganda qayta so'ralmasin
+- xatoda qayta urinmasin (`retry: false`)
+--- kod
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+
+function Royxat({ tur, yukla }) {
+  return <p>Yuklanmoqda...</p>;
+}
+
+const mijoz = new QueryClient();
+export default function App({ tur = "kitob", yukla = async (t) => [t + " 1"] }) {
+  return <QueryClientProvider client={mijoz}><Royxat tur={tur} yukla={yukla} /></QueryClientProvider>;
+}
+--- yechim
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+
+function Royxat({ tur, yukla }) {
+  const { data, isPending, isError, error } = useQuery({
+    queryKey: ["mahsulotlar", tur],
+    queryFn: () => yukla(tur),
+    staleTime: 60_000,
+    retry: false,
+  });
+  if (isPending) return <p>Yuklanmoqda...</p>;
+  if (isError) return <p role="alert">{error.message}</p>;
+  return <ul>{data.map((x) => <li key={x}>{x}</li>)}</ul>;
+}
+
+const mijoz = new QueryClient();
+export default function App({ tur = "kitob", yukla = async (t) => [t + " 1"] }) {
+  return <QueryClientProvider client={mijoz}><Royxat tur={tur} yukla={yukla} /></QueryClientProvider>;
+}
+--- test
+$teng("Keshlaydi", async () => { const c = [], yukla = async (t) => { c.push(t); await $kut(20); return [t]; }; const e = await $chiz(App, { tur: "a", yukla }); await $kut(60); await e.qayta({ tur: "b", yukla }); await $kut(60); const b = e.textContent; await e.qayta({ tur: "a", yukla }); const r = [b, e.textContent, c]; e.ochir(); return r; }, ["b", "a", ["a", "b"]]);
+$teng("Xato bir marta", async () => { let n = 0; const e = await $chiz(App, { tur: "x", yukla: async () => { n++; throw new Error("Uzildi"); } }); await $kut(60); const r = [e.querySelector("[role=alert]")?.textContent, n]; e.ochir(); return r; }, ["Uzildi", 1]);
+--- maslahat
+`queryKey: ["mahsulotlar", tur]`.
+:::
+
+:::mashq m11-08-b | Optimistik belgilash | react
+Vazifa bosilganda darrov almashsin, `saqla(id)` yiqilsa, qaytsin. `useMutation` ning `onMutate` (keshni o'zgartiradi, eskisini qaytaradi) va `onError` (eskisini tiklaydi) dan foydalaning.
+--- kod
+import { QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+const mijoz = new QueryClient();
+mijoz.setQueryData(["v"], [{ id: 1, matn: "Non", bajarildi: false }, { id: 2, matn: "Sut", bajarildi: false }]);
+
+function Vazifalar({ saqla }) {
+  const qc = useQueryClient();
+  const { data } = useQuery({ queryKey: ["v"], queryFn: () => qc.getQueryData(["v"]), staleTime: Infinity });
+
+  const almash = useMutation({ mutationFn: saqla });
+
+  return <ul>{data.map((v) => <li key={v.id} aria-checked={v.bajarildi} onClick={() => almash.mutate(v.id)}>{v.matn}</li>)}</ul>;
+}
+export default function App({ saqla = async () => {} }) {
+  return <QueryClientProvider client={mijoz}><Vazifalar saqla={saqla} /></QueryClientProvider>;
+}
+--- yechim
+import { QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+const mijoz = new QueryClient();
+mijoz.setQueryData(["v"], [{ id: 1, matn: "Non", bajarildi: false }, { id: 2, matn: "Sut", bajarildi: false }]);
+
+function Vazifalar({ saqla }) {
+  const qc = useQueryClient();
+  const { data } = useQuery({ queryKey: ["v"], queryFn: () => qc.getQueryData(["v"]), staleTime: Infinity });
+
+  const almash = useMutation({
+    mutationFn: saqla,
+    onMutate: async (id) => {
+      await qc.cancelQueries({ queryKey: ["v"] });
+      const eski = qc.getQueryData(["v"]);
+      qc.setQueryData(["v"], (r) => r.map((v) => (v.id === id ? { ...v, bajarildi: !v.bajarildi } : v)));
+      return { eski };
+    },
+    onError: (xato, id, natija) => qc.setQueryData(["v"], natija.eski),
+  });
+
+  return <ul>{data.map((v) => <li key={v.id} aria-checked={v.bajarildi} onClick={() => almash.mutate(v.id)}>{v.matn}</li>)}</ul>;
+}
+export default function App({ saqla = async () => {} }) {
+  return <QueryClientProvider client={mijoz}><Vazifalar saqla={saqla} /></QueryClientProvider>;
+}
+--- test
+const v8 = (e) => [...e.querySelectorAll("li")].map((l) => l.getAttribute("aria-checked"));
+$teng("Darrov, keyin xatoda qaytadi", async () => { const e = await $chiz(App, { saqla: async () => { await $kut(80); throw new Error("x"); } }); e.querySelectorAll("li")[1].click(); await $kut(30); const a = v8(e); await $kut(120); const r = [a, v8(e)]; e.ochir(); return r; }, [["false", "true"], ["false", "false"]]);
+$teng("Muvaffaqiyatda qoladi", async () => { const e = await $chiz(App, { saqla: async () => {} }); e.querySelector("li").click(); await $kut(60); const r = v8(e); e.ochir(); return r; }, ["true", "false"]);
+--- maslahat
+`onMutate` qaytargan object `onError` ning uchinchi argumenti bo'lib keladi.
+:::
+
+:::savol m11-08-s1
+`queryFn` ichida `bet` ishlatilgan. Kalit qanday?
+- [x] `["mahsulotlar", bet]`
+- [ ] `["mahsulotlar"]`
+izoh: Aks holda bet almashsa ham kesh "bu bor-ku" deb eskisini beradi.
+:::
+
+:::savol m11-08-s2
+Yangi mahsulot saqlandi. Ro'yxatni qanday yangilaysiz?
+- [x] `invalidateQueries({ queryKey: ["mahsulotlar"] })`
+- [ ] `location.reload()`
+izoh: Kalit eskirgan deb belgilanadi va ekrandagisi o'zi qayta yuklanadi.
+:::

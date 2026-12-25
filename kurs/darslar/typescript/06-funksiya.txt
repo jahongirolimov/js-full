@@ -1,0 +1,208 @@
+Funksiya turi "nima oladi, nima qaytaradi" degan shartnoma. Callback'lar, hodisalar va React props'lari shu yozuvga tayanadi.
+
+## Parametrlar
+
+```ts ishlat
+function narxYoz(summa: number, valyuta: string = "so'm", kasr?: number): string {
+  return summa.toFixed(kasr ?? 0) + " " + valyuta;
+}
+
+console.log(narxYoz(5000));
+console.log(narxYoz(12.5, "$", 2));
+
+function yigindi(...sonlar: number[]): number {
+  return sonlar.reduce((a, b) => a + b, 0);
+}
+console.log(yigindi(1, 2, 3));
+```
+
+- `valyuta = "so'm"`: standart qiymatdan tur o'zi topiladi, `: string` shart emas.
+- `kasr?`: berilmasa `undefined`. Ixtiyoriylar oxirida turadi.
+
+## Funksiyaning o'z turi
+
+```ts ishlat
+type Amal = (a: number, b: number) => number;
+
+const qosh: Amal = (a, b) => a + b;      // a va b turi Amal dan keladi
+const kopaytir: Amal = (a, b) => a * b;
+
+function hisobla(x: number, y: number, amal: Amal): number {
+  return amal(x, y);
+}
+console.log(hisobla(4, 5, qosh), hisobla(4, 5, kopaytir));
+```
+
+`=>` tur ichida "qaytaradi" degan ma'noda. Parametr nomi faqat tushunish uchun.
+
+## void: natijasi kerak emas
+
+```ts ishlat
+function harBiri(ismlar: string[], ish: (ism: string, i: number) => void) {
+  ismlar.forEach((ism, i) => ish(ism, i));
+}
+
+harBiri(["Ali", "Vali"], (ism) => console.log(ism));       // ikkinchisini olmasa ham bo'ladi
+harBiri(["Ali"], (ism, i) => console.log(i + 1, ism));
+```
+
+Callback kamroq parametr olishi mumkin, bu xato emas. `map((x) => ...)` da `i` ni yozmaganimiz kabi.
+
+React'da shu yozuvni har kuni ko'rasiz: `onTanla: (id: number) => void`.
+
+## Object parametr
+
+Uchtadan ko'p parametr bo'lsa, object qulay: tartibini eslash shart emas.
+
+```ts ishlat
+type Sozlama = { matn: string; katta?: boolean; takror?: number };
+
+function yoz({ matn, katta = false, takror = 1 }: Sozlama): string {
+  return (katta ? matn.toUpperCase() : matn).repeat(takror);
+}
+
+console.log(yoz({ matn: "ha" }));
+console.log(yoz({ matn: "ha", takror: 3, katta: true }));
+```
+
+Tur **butun** object'ga yoziladi. `{ matn: string }` deb destructuring ichida yozsangiz, bu `matn` ni `string` degan nomga ko'chirish bo'lib qoladi.
+
+## async
+
+```ts ishlat
+type Mahsulot = { id: number; nomi: string; narx: number };
+
+async function mahsulotlar(): Promise<Mahsulot[]> {
+  const j = await fetch("/api/mahsulotlar?bet=1&soni=2");
+  if (!j.ok) throw new Error("Holat: " + j.status);
+  return j.json();
+}
+
+mahsulotlar().then((r) => console.log(r.map((m) => m.nomi)));
+```
+
+`async` funksiya doim `Promise<...>` qaytaradi.
+
+## Type guard: o'z tekshiruvingiz
+
+`x is string` "true qaytsa, x shu turda" degan va'da:
+
+```ts ishlat
+type Rasm = { tur: "rasm"; url: string };
+type Matn = { tur: "matn"; yozuv: string };
+
+function rasmmi(b: Rasm | Matn): b is Rasm {
+  return b.tur === "rasm";
+}
+
+const bloklar: (Rasm | Matn)[] = [{ tur: "rasm", url: "a.png" }, { tur: "matn", yozuv: "Salom" }];
+const rasmlar = bloklar.filter(rasmmi); // Rasm[]
+console.log(rasmlar.map((r) => r.url));
+```
+
+## Bir necha ko'rinish: overload
+
+Natija kirishga bog'liq bo'lsa, ko'rinishlar ustma-ust yoziladi. Avval union yetmaydimi, o'ylab ko'ring:
+
+```ts ishlat
+function ol(id: number): string;
+function ol(idlar: number[]): string[];
+function ol(x: number | number[]) {
+  return Array.isArray(x) ? x.map((i) => "#" + i) : "#" + x;
+}
+console.log(ol(5).toUpperCase(), ol([1, 2]).length);
+```
+
+:::sayt MDN | Hujjatni tur bilan o'qish
+MDN'da `Array.prototype.slice()` sahifasining **Syntax** qismida `slice(start, end)` ko'rinishlari turadi, ikkalasi ham ixtiyoriy. TypeScript'da shu ma'lumot `slice(start?: number, end?: number): T[]` bo'lib, funksiya ustiga borganda chiqadi.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Natija turini yozmaslik xato emas, lekin ko'p joyda ishlatiladigan funksiyaga yozing: ichida adashsangiz, xato shu yerda chiqadi, uzoqda emas.
+- `Function` turi. U hamma narsani qabul qiladi, `() => void` kabi aniq yozing.
+- Type guard yolg'on aytsa, TypeScript ishonaveradi. Tekshiruvni to'g'ri yozing.
+
+:::mashq m7-06-a | Saralash funksiyasi | ts
+- `Mos` turi: `string` oladi, `boolean` qaytaradi
+- `tanla(sozlar, mos)`: `mos` `true` qaytargan so'zlar
+- `boshlanadi(harf)`: `Mos` turidagi funksiya **qaytaradi**
+--- kod
+type Mos = unknown;
+
+function tanla(sozlar: string[], mos: Mos) {
+
+}
+
+function boshlanadi(harf: string) {
+
+}
+--- yechim
+type Mos = (soz: string) => boolean;
+
+function tanla(sozlar: string[], mos: Mos): string[] {
+  return sozlar.filter(mos);
+}
+
+function boshlanadi(harf: string): Mos {
+  return (soz) => soz.startsWith(harf);
+}
+--- test
+$teng("Birga", () => tanla(["olma", "anor", "o'rik"], boshlanadi("o")), ["olma", "o'rik"]);
+$teng("O'z callback'i", () => tanla(["a", "abc"], (s) => s.length > 2), ["abc"]);
+--- turlar
+//: Mos turi
+type _1 = $Rost<$Teng<Mos, (soz: string) => boolean>>;
+//: tanla satrlar array'i qaytaradi
+type _2 = $Rost<$Teng<ReturnType<typeof tanla>, string[]>>;
+//: boshlanadi funksiya qaytaradi
+const bt: Mos = boshlanadi("a");
+//: Son qaytaradigan callback xato
+// @ts-expect-error
+tanla(["a"], (s: string) => s.length);
+--- maslahat
+Funksiya turi: `(soz: string) => boolean`.
+:::
+
+:::mashq m7-06-b | Type guard | ts
+`satrmi(x)` `x` satr bo'lsa `true` qaytarsin va turni **toraytirsin**. Shunda `faqatSatrlar` natijasi `string[]` bo'ladi.
+--- kod
+function satrmi(x: string | number | null) {
+  return typeof x === "string";
+}
+
+function faqatSatrlar(r: (string | number | null)[]): string[] {
+  const natija = [];
+  return natija;
+}
+--- yechim
+function satrmi(x: string | number | null): x is string {
+  return typeof x === "string";
+}
+
+function faqatSatrlar(r: (string | number | null)[]): string[] {
+  return r.filter(satrmi);
+}
+--- test
+$teng("Ajratadi", () => faqatSatrlar(["a", 1, null, "b"]), ["a", "b"]);
+--- turlar
+//: satrmi toraytiradi
+declare const nx: string | number | null;
+if (satrmi(nx)) { const s: string = nx; }
+--- maslahat
+Natija turi: `x is string`.
+:::
+
+:::savol m7-06-s1
+`onYop: () => void` props'iga `() => 5` berilsa?
+- [x] Mumkin, natija shunchaki ishlatilmaydi
+- [ ] Xato, hech narsa qaytarmasligi kerak
+izoh: `void` "natijaga qaramayman" degani.
+:::
+
+:::savol m7-06-s2
+`async function f(): number` nega xato?
+- [x] `async` funksiya `Promise` qaytaradi, `Promise<number>` yozish kerak
+- [ ] `async` da tur yozib bo'lmaydi
+izoh: Ichida `return 5` yozilsa ham, tashqariga `Promise<number>` chiqadi.
+:::

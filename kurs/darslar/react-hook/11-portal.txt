@@ -1,0 +1,206 @@
+Modal otasining `overflow: hidden` i ostida kesilib qolmasin, og'ir sahifa faqat kerak bo'lganda yuklansin. Birinchisiga portal, ikkinchisiga `lazy` va `Suspense`.
+
+## Portal: boshqa joyga chizish
+
+```jsx jonli
+import { useState } from "react";
+import { createPortal } from "react-dom";
+
+function Modal({ onYop, children }) {
+  return createPortal(
+    <div onClick={onYop} style={{ position: "fixed", inset: 0, background: "rgb(0 0 0 / .5)", display: "grid", placeItems: "center" }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ background: "white", padding: 20, borderRadius: 12 }}>{children}</div>
+    </div>,
+    document.body,
+  );
+}
+
+export default function App() {
+  const [ochiq, setOchiq] = useState(false);
+  return (
+    <div style={{ overflow: "hidden", height: 50, border: "1px solid #ccc" }}>
+      <button onClick={() => setOchiq(true)}>Modal</button>
+      {ochiq && <Modal onYop={() => setOchiq(false)}><p>Qutidan tashqaridaman</p><button onClick={() => setOchiq(false)}>Yopish</button></Modal>}
+    </div>
+  );
+}
+```
+
+DOM'da modal `body` oxirida, React uchun esa hamon `App` ning bolasi: context ishlaydi va hodisalar React bo'yicha **otasiga** ko'tariladi. Shuning uchun portal ichidagi bosish ham ota `onClick` ini chaqirishi mumkin.
+
+## Yaxshi modal
+
+Portalning o'zi yetmaydi. Klaviatura ham o'ylangan bo'lsin: `Escape` yopsin, `Tab` modal ichida aylansin, yopilganda fokus tugmaga qaytsin. HTML `<dialog>` + `showModal()` shularning ko'pini tayyor beradi va brauzerning eng ustki qatlamida ochiladi, unga portal ham kerak emas. Oddiy modal uchun `<dialog>` ni tanlang.
+
+Portal kerak bo'ladigan joylar: ochiladigan ro'yxat, maslahatcha (tooltip), bildirishnoma.
+
+## lazy: kerak bo'lganda yuklash
+
+Grafik kutubxonasi 300 KB, uni esa har o'ninchi odam ochadi. `lazy` komponentni alohida faylga ajratadi:
+
+```jsx
+import { lazy, Suspense } from "react";
+
+const Grafik = lazy(() => import("./Grafik")); // komponentdan tashqarida
+
+<Suspense fallback={<p>Yuklanmoqda...</p>}>
+  {korsat && <Grafik />}
+</Suspense>
+```
+
+`Suspense` "ichidagi hali tayyor emas" bo'lganda `fallback` ni ko'rsatadi. Bu yerda `import` o'rniga sun'iy kechikish bilan ko'ramiz:
+
+```jsx jonli
+import { lazy, Suspense, useState } from "react";
+
+const kech = (ms) => new Promise((r) => setTimeout(r, ms));
+const Grafik = lazy(async () => {
+  await kech(1200); // haqiqiy loyihada: import("./Grafik")
+  return { default: () => <div style={{ height: 80, background: "linear-gradient(90deg, teal, gold)" }}>Grafik</div> };
+});
+
+export default function App() {
+  const [korsat, setKorsat] = useState(false);
+  return (
+    <>
+      <button onClick={() => setKorsat(true)}>Grafikni ochish</button>
+      <Suspense fallback={<p>Grafik yuklanmoqda...</p>}>{korsat && <Grafik />}</Suspense>
+    </>
+  );
+}
+```
+
+Qoidalar:
+
+- `lazy` komponentdan **tashqarida** e'lon qilinadi. Ichkarida bo'lsa, har chizishda qaytadan yuklanadi.
+- Yuklanadigan fayl `export default` qilsin.
+- Eng foydali joyi: sahifalar (route'lar), og'ir muharrir, grafik, xarita.
+- Kichik komponentni ajratmang: har fayl alohida so'rov.
+
+`npm run build` dan keyin `dist/assets` da alohida `Grafik-xxxx.js` fayli paydo bo'lganini ko'rasiz.
+
+## Suspense chegarasini qayerga qo'yish
+
+Bitta katta `Suspense` butun sahifani yashiradi. Har mustaqil bo'lakka o'ziniki: menyu turaveradi, faqat grafik joyida qolip ko'rinadi.
+
+:::sayt Notion yoki GitHub | Network'da kuzating
+DevTools **Network** ni ochib, **JS** ni tanlang va saytning biror kam ishlatiladigan bo'limiga kiring. Ko'p ilovalarda shu paytda yangi JavaScript fayllari yuklanadi: kod bo'laklarga ajratilgan.
+:::
+
+## Ko'p uchraydigan xatolar
+
+- Modal foniga `onClick={onYop}` qo'yib, ichidagi bosishni to'xtatmaslik: istalgan joyni bossa yopiladi.
+- `lazy(() => import("./Grafik").Grafik)`: nomli eksport uchun `.then((m) => ({ default: m.Grafik }))`.
+- Suspense'siz `lazy`: xato beradi yoki butun ekran bo'sh qoladi.
+
+:::mashq m9-11-a | Portal modal | react
+`Modal` ni portal bilan `document.body` ga chizing:
+
+- tashqi quti `className="fon"`, ichida `role="dialog"`
+- fonga bosilsa `onYop`, dialog ichiga bosilsa yo'q
+--- kod
+import { useState } from "react";
+import { createPortal } from "react-dom";
+
+function Modal({ onYop, children }) {
+  return null;
+}
+
+export default function App() {
+  const [ochiq, setOchiq] = useState(false);
+  return (
+    <>
+      <button id="och" onClick={() => setOchiq(true)}>Ochish</button>
+      {ochiq && <Modal onYop={() => setOchiq(false)}><p id="ich">Matn</p></Modal>}
+    </>
+  );
+}
+--- yechim
+import { useState } from "react";
+import { createPortal } from "react-dom";
+
+function Modal({ onYop, children }) {
+  return createPortal(
+    <div className="fon" onClick={(e) => { if (e.target === e.currentTarget) onYop(); }}>
+      <div role="dialog">{children}</div>
+    </div>,
+    document.body,
+  );
+}
+
+export default function App() {
+  const [ochiq, setOchiq] = useState(false);
+  return (
+    <>
+      <button id="och" onClick={() => setOchiq(true)}>Ochish</button>
+      {ochiq && <Modal onYop={() => setOchiq(false)}><p id="ich">Matn</p></Modal>}
+    </>
+  );
+}
+--- test
+$teng("body ichida, #root tashqarisida", async () => { await $bos("#och"); const f = document.querySelector(".fon"); return [f.parentElement === document.body, !!document.querySelector("#root .fon"), !!f.querySelector("[role=dialog] #ich")]; }, [true, false, true]);
+$teng("Ichiga bosilsa turadi", async () => { await $bos("#ich"); return !!document.querySelector(".fon"); }, true);
+$teng("Fonga bosilsa yopiladi", async () => { await $bos(".fon"); return !!document.querySelector(".fon"); }, false);
+--- maslahat
+`e.target === e.currentTarget`: aynan fonning o'zi bosilgan.
+:::
+
+:::mashq m9-11-b | Kerak bo'lganda yuklash | react
+`Hisobot` komponentini `lazy` qiling (`yukla()` `{ default: Komponent }` qaytaradi). Tugma bosilguncha `yukla` **chaqirilmasin**. Kutish paytida `<p>Kuting...</p>`. Yopib yana ochilganda qayta yuklanmasin.
+--- kod
+import { lazy, Suspense, useState } from "react";
+
+let soni = 0;
+async function yukla() {
+  soni++;
+  await new Promise((r) => setTimeout(r, 80));
+  return { default: () => <h2>Hisobot</h2> };
+}
+
+export default function App() {
+  const [ochiq, setOchiq] = useState(false);
+  return <button onClick={() => setOchiq(!ochiq)}>Hisobot</button>;
+}
+--- yechim
+import { lazy, Suspense, useState } from "react";
+
+let soni = 0;
+async function yukla() {
+  soni++;
+  await new Promise((r) => setTimeout(r, 80));
+  return { default: () => <h2>Hisobot</h2> };
+}
+const Hisobot = lazy(yukla);
+
+export default function App() {
+  const [ochiq, setOchiq] = useState(false);
+  return (
+    <>
+      <button onClick={() => setOchiq(!ochiq)}>Hisobot</button>
+      <Suspense fallback={<p>Kuting...</p>}>{ochiq && <Hisobot />}</Suspense>
+    </>
+  );
+}
+--- test
+const rt = () => [document.querySelector("#root p")?.textContent ?? null, document.querySelector("#root h2")?.textContent ?? null, soni];
+$teng("Boshida yuklanmaydi", () => rt(), [null, null, 0]);
+$teng("Kutish", async () => { await $bos("#root button"); return rt(); }, ["Kuting...", null, 1]);
+$teng("Tayyor", async () => { for (let i = 0; i < 60 && !document.querySelector("#root h2"); i++) await $kut(20); return rt(); }, [null, "Hisobot", 1]);
+$teng("Qayta ochilsa, qayta yuklanmaydi", async () => { await $bos("#root button"); await $bos("#root button"); await $kut(30); return rt(); }, [null, "Hisobot", 1]);
+--- maslahat
+`const Hisobot = lazy(yukla);` komponentdan tashqarida.
+:::
+
+:::savol m9-11-s1
+`lazy(...)` ni komponent ichida e'lon qilsa nima bo'ladi?
+- [x] Har chizishda yangi komponent, state yo'qoladi va qayta yuklanadi
+- [ ] Hech narsa, farqi yo'q
+izoh: Fayl boshida, import'lar yonida yozing.
+:::
+
+:::savol m9-11-s2
+Oddiy tasdiqlash oynasi uchun nima oson?
+- [x] `<dialog>` va `showModal()`
+- [ ] Portal, `Escape` va fokusni o'zim yozaman
+izoh: Brauzer fokus va `Escape` ni tayyor beradi.
+:::
